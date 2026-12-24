@@ -1,0 +1,3 @@
+# Local preview files. Bosses, models and sounds of others do not belong in this public repository
+/preview/
+node_modules/

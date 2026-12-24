@@ -1,0 +1,3554 @@
+{
+	"format": 1,
+	"parts": [
+		{
+			"name": "rage_target_aim",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "action",
+			"description": "Picks the enemy under the crosshair as the boss's target",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "distance",
+					"example": "10000.0",
+					"description": "Max distance",
+					"type": "number"
+				},
+				{
+					"name": "width",
+					"example": "20.0",
+					"description": "How far off the crosshair can be",
+					"type": "number"
+				},
+				{
+					"name": "friendly",
+					"example": "false",
+					"description": "If teammates can be picked",
+					"type": "boolean"
+				},
+				{
+					"name": "low",
+					"example": "10",
+					"description": "Lowest slot to activate when a target was found. If left blank, \"high\" is used",
+					"default": "\"high\"",
+					"type": "slot to activate"
+				},
+				{
+					"name": "high",
+					"example": "10",
+					"description": "Highest slot to activate when a target was found. If left blank, \"low\" is used",
+					"default": "\"low\"",
+					"type": "slot to activate"
+				},
+				{
+					"name": "miss_low",
+					"example": "",
+					"description": "Lowest slot to activate when there was no target. If left blank, \"miss_high\" is used",
+					"default": "\"miss_high\"",
+					"type": "slot to activate"
+				},
+				{
+					"name": "miss_high",
+					"example": "",
+					"description": "Highest slot to activate when there was no target. If left blank, \"miss_low\" is used",
+					"default": "\"miss_low\"",
+					"type": "slot to activate"
+				}
+			]
+		},
+		{
+			"name": "rage_target_swap",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "action",
+			"description": "The boss and the target trade places",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				}
+			]
+		},
+		{
+			"name": "rage_target_copy_weapons",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "action",
+			"description": "Replaces the boss's weapons with copies of the target's",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "melee",
+					"example": "false",
+					"description": "If to also copy the melee weapon",
+					"type": "boolean"
+				},
+				{
+					"name": "tools",
+					"example": "false",
+					"description": "If to also copy an Engineer's PDAs and toolbox",
+					"type": "boolean"
+				},
+				{
+					"name": "class",
+					"example": "true",
+					"description": "If the boss also changes to the target's class. The model stays the same",
+					"type": "boolean"
+				},
+				{
+					"name": "delay",
+					"example": "1.0",
+					"description": "Time before the boss can attack again",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "rage_target_boss",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "action",
+			"description": "Turns the target into a boss on the same team as this boss",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "minion",
+					"example": "false",
+					"description": "If the new boss doesn't have to die for the round to end",
+					"type": "boolean"
+				},
+				{
+					"name": "allow bosses",
+					"example": "false",
+					"description": "If this works on a target that is already a boss",
+					"type": "boolean"
+				},
+				{
+					"name": "character",
+					"description": "",
+					"settings": [],
+					"type": "section"
+				}
+			]
+		},
+		{
+			"name": "rage_target_sound",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "action",
+			"description": "Plays a sound from the target",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot, also the value of the sound to play in \"sound_target\"",
+					"type": "slot"
+				},
+				{
+					"name": "count",
+					"example": "1",
+					"description": "Times to play at once, for quiet sounds",
+					"type": "number"
+				}
+			],
+			"sounds": [
+				{
+					"name": "sound_target",
+					"example": [
+						{
+							"name": "vo/null.mp3",
+							"example": "0",
+							"description": "",
+							"type": "number"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "rage_hold",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "action",
+			"description": "Stops players from moving, aiming and attacking",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "duration",
+					"example": "2.0",
+					"description": "Hold duration",
+					"type": "number"
+				},
+				{
+					"name": "boss",
+					"example": "true",
+					"description": "If to hold the boss",
+					"type": "boolean"
+				},
+				{
+					"name": "target",
+					"example": "true",
+					"description": "If to hold the target",
+					"type": "boolean"
+				},
+				{
+					"name": "enemies",
+					"example": "false",
+					"description": "If to hold enemies",
+					"type": "boolean"
+				},
+				{
+					"name": "allies",
+					"example": "false",
+					"description": "If to hold allies",
+					"type": "boolean"
+				},
+				{
+					"name": "distance",
+					"example": "",
+					"description": "Max distance of enemies and allies",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "rage_condition",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "action",
+			"description": "Gives conditions, see https://wiki.teamfortress.com/wiki/Cheats#addcond. 22 sets players on fire and 25 makes them bleed, with the boss as attacker",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "boss",
+					"example": "33 ; 5.0",
+					"description": "Conditions and durations for the boss",
+					"type": "conditions"
+				},
+				{
+					"name": "target",
+					"example": "50 ; 2.0",
+					"description": "Conditions and durations for the target",
+					"type": "conditions"
+				},
+				{
+					"name": "enemies",
+					"example": "30 ; 8.0",
+					"description": "Conditions and durations for enemies",
+					"type": "conditions"
+				},
+				{
+					"name": "allies",
+					"example": "16 ; 8.0",
+					"description": "Conditions and durations for allies",
+					"type": "conditions"
+				},
+				{
+					"name": "distance",
+					"example": "800.0",
+					"description": "Max distance of enemies and allies",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "special_condition",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "passive",
+			"description": "Conditions the boss has all the time, or while holding a button that uses up rage",
+			"settings": [
+				{
+					"name": "start",
+					"example": "5 ; 3.0",
+					"description": "Conditions and durations for when the boss spawns",
+					"type": "text"
+				},
+				{
+					"name": "always",
+					"example": "57 ; 64",
+					"description": "Conditions without durations. With \"button\", only while it is held",
+					"type": "text"
+				},
+				{
+					"name": "button",
+					"example": "0",
+					"description": "Button to hold (0=None, 11=M2, 13=Reload, 25=M3)",
+					"options": [
+						{
+							"value": 0,
+							"text": "None"
+						},
+						{
+							"value": 11,
+							"text": "M2"
+						},
+						{
+							"value": 13,
+							"text": "Reload"
+						},
+						{
+							"value": 25,
+							"text": "M3"
+						}
+					],
+					"type": "choice"
+				},
+				{
+					"name": "minimum",
+					"example": "20.0",
+					"description": "Rage needed to begin with the button",
+					"type": "number"
+				},
+				{
+					"name": "drain",
+					"example": "2.5",
+					"description": "Rage used up every second with the button",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "rage_speed",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "action",
+			"description": "Sets the movement speed. A Scout has 400, most classes 300",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "boss",
+					"example": "520.0",
+					"description": "Speed of the boss",
+					"type": "number"
+				},
+				{
+					"name": "target",
+					"example": "",
+					"description": "Speed of the target",
+					"type": "number"
+				},
+				{
+					"name": "enemies",
+					"example": "150.0",
+					"description": "Speed of enemies",
+					"type": "number"
+				},
+				{
+					"name": "allies",
+					"example": "",
+					"description": "Speed of allies",
+					"type": "number"
+				},
+				{
+					"name": "distance",
+					"example": "500.0",
+					"description": "Max distance of enemies and allies",
+					"type": "number"
+				},
+				{
+					"name": "duration",
+					"example": "10.0",
+					"description": "Duration",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "special_speed",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "passive",
+			"description": "Movement speed of the boss by health, in place of \"maxspeed\". \"rage_speed\" goes before it",
+			"settings": [
+				{
+					"name": "full health",
+					"example": "340.0",
+					"description": "Speed with full health",
+					"type": "number"
+				},
+				{
+					"name": "no health",
+					"example": "410.0",
+					"description": "Speed when almost dead, everything between is gradual",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "rage_damage",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "action",
+			"description": "Hurts players, with the boss as attacker",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "target",
+					"example": "",
+					"description": "Damage to the target",
+					"type": "number"
+				},
+				{
+					"name": "enemies",
+					"example": "25.0",
+					"description": "Damage to enemies",
+					"type": "number"
+				},
+				{
+					"name": "distance",
+					"example": "500.0",
+					"description": "Max distance of enemies",
+					"type": "number"
+				},
+				{
+					"name": "type",
+					"example": "0",
+					"description": "Damage types added together",
+					"options": [
+						{
+							"value": 8,
+							"text": "Fire"
+						},
+						{
+							"value": 64,
+							"text": "Explosion"
+						},
+						{
+							"value": 256,
+							"text": "Electric"
+						},
+						{
+							"value": 1048576,
+							"text": "Critical hit"
+						}
+					],
+					"type": "flags"
+				}
+			]
+		},
+		{
+			"name": "rage_model",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "action",
+			"description": "Changes the model",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "model",
+					"example": "models/player/saxton_hale/w_easteregg.mdl",
+					"description": "Filepath",
+					"type": "model"
+				},
+				{
+					"name": "animations",
+					"example": "true",
+					"description": "If the model plays the class's animations",
+					"type": "boolean"
+				},
+				{
+					"name": "duration",
+					"example": "10.0",
+					"description": "Duration, the old model comes back after. 0 to keep it",
+					"type": "number"
+				},
+				{
+					"name": "boss",
+					"example": "true",
+					"description": "If to change the boss",
+					"type": "boolean"
+				},
+				{
+					"name": "target",
+					"example": "false",
+					"description": "If to change the target",
+					"type": "boolean"
+				},
+				{
+					"name": "enemies",
+					"example": "false",
+					"description": "If to change enemies",
+					"type": "boolean"
+				},
+				{
+					"name": "allies",
+					"example": "false",
+					"description": "If to change allies",
+					"type": "boolean"
+				},
+				{
+					"name": "distance",
+					"example": "",
+					"description": "Max distance of enemies and allies",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "rage_scale",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "action",
+			"description": "Changes the size. Growing in a tight space can get a player stuck",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "boss",
+					"example": "1.5",
+					"description": "Size of the boss",
+					"type": "number"
+				},
+				{
+					"name": "target",
+					"example": "",
+					"description": "Size of the target",
+					"type": "number"
+				},
+				{
+					"name": "enemies",
+					"example": "0.5",
+					"description": "Size of enemies",
+					"type": "number"
+				},
+				{
+					"name": "allies",
+					"example": "",
+					"description": "Size of allies",
+					"type": "number"
+				},
+				{
+					"name": "distance",
+					"example": "500.0",
+					"description": "Max distance of enemies and allies",
+					"type": "number"
+				},
+				{
+					"name": "duration",
+					"example": "10.0",
+					"description": "Duration",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "special_scale",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "passive",
+			"description": "Size of the boss when \"rage_scale\" is not changing it",
+			"settings": [
+				{
+					"name": "scale",
+					"example": "0.7",
+					"description": "Size",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "rage_outline",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "action",
+			"description": "Shows players through walls, to everyone",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "duration",
+					"example": "8.0",
+					"description": "Duration",
+					"type": "number"
+				},
+				{
+					"name": "boss",
+					"example": "false",
+					"description": "If to outline the boss",
+					"type": "boolean"
+				},
+				{
+					"name": "target",
+					"example": "false",
+					"description": "If to outline the target",
+					"type": "boolean"
+				},
+				{
+					"name": "enemies",
+					"example": "true",
+					"description": "If to outline enemies",
+					"type": "boolean"
+				},
+				{
+					"name": "allies",
+					"example": "false",
+					"description": "If to outline allies",
+					"type": "boolean"
+				},
+				{
+					"name": "distance",
+					"example": "",
+					"description": "Max distance of enemies and allies",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "rage_particle",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "action",
+			"description": "Shows a particle effect on players",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "particle",
+					"example": "ghost_appearation",
+					"description": "Particle effect",
+					"type": "text"
+				},
+				{
+					"name": "duration",
+					"example": "3.0",
+					"description": "Duration",
+					"type": "number"
+				},
+				{
+					"name": "height",
+					"example": "40.0",
+					"description": "How far above the feet",
+					"type": "number"
+				},
+				{
+					"name": "boss",
+					"example": "true",
+					"description": "If to show it on the boss",
+					"type": "boolean"
+				},
+				{
+					"name": "target",
+					"example": "false",
+					"description": "If to show it on the target",
+					"type": "boolean"
+				},
+				{
+					"name": "enemies",
+					"example": "false",
+					"description": "If to show it on enemies",
+					"type": "boolean"
+				},
+				{
+					"name": "allies",
+					"example": "false",
+					"description": "If to show it on allies",
+					"type": "boolean"
+				},
+				{
+					"name": "distance",
+					"example": "",
+					"description": "Max distance of enemies and allies",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "special_glide",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "passive",
+			"description": "Jump in midair to fall slowly",
+			"settings": [
+				{
+					"name": "speed",
+					"example": "50.0",
+					"description": "Falling speed",
+					"type": "number"
+				},
+				{
+					"name": "decay",
+					"example": "0.0",
+					"description": "Falling speed added every second",
+					"type": "number"
+				},
+				{
+					"name": "duration",
+					"example": "5.0",
+					"description": "Max duration, 0 for no limit",
+					"type": "number"
+				},
+				{
+					"name": "cooldown",
+					"example": "2.0",
+					"description": "Time after gliding before it can be used again",
+					"type": "number"
+				},
+				{
+					"name": "hold",
+					"example": "false",
+					"description": "If jump has to be held. If false, jumping again stops the glide",
+					"type": "boolean"
+				}
+			],
+			"sounds": [
+				{
+					"name": "sound_glide",
+					"example": [
+						{
+							"name": "items/para_open.wav",
+							"example": "",
+							"description": "",
+							"type": "text"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "rage_delay",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "action",
+			"description": "Activates other slots later",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "delay",
+					"example": "2.0",
+					"description": "Time to wait",
+					"type": "number"
+				},
+				{
+					"name": "restart",
+					"example": "true",
+					"description": "If using this again while waiting starts the wait over. If false, both waits finish",
+					"type": "boolean"
+				},
+				{
+					"name": "low",
+					"example": "11",
+					"description": "Lowest slot to activate. If left blank, \"high\" is used",
+					"default": "\"high\"",
+					"type": "slot to activate"
+				},
+				{
+					"name": "high",
+					"example": "11",
+					"description": "Highest slot to activate. If left blank, \"low\" is used",
+					"default": "\"low\"",
+					"type": "slot to activate"
+				}
+			]
+		},
+		{
+			"name": "rage_restore_loadout",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "action",
+			"description": "Gives the boss the class, model and weapons from its config again. Health and lives stay the same",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				}
+			]
+		},
+		{
+			"name": "special_hud_text",
+			"plugin": "ff2r_basic_abilities",
+			"kind": "passive",
+			"description": "Always shows a text to the boss",
+			"settings": [
+				{
+					"name": "text",
+					"example": "HELLO",
+					"description": "Text, can use \"text_en\", etc.",
+					"type": "text"
+				},
+				{
+					"name": "x",
+					"example": "-1.0",
+					"description": "Horizontal position, from 0.0 to 1.0. -1.0 for the center",
+					"type": "number"
+				},
+				{
+					"name": "y",
+					"example": "0.78",
+					"description": "Vertical position, from 0.0 to 1.0. -1.0 for the center",
+					"type": "number"
+				},
+				{
+					"name": "red",
+					"example": "255",
+					"description": "Text color",
+					"type": "number"
+				},
+				{
+					"name": "green",
+					"example": "255",
+					"description": "",
+					"type": "number"
+				},
+				{
+					"name": "blue",
+					"example": "255",
+					"description": "",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "rage_danmaku_condition",
+			"plugin": "ff2r_danmaku_abilities",
+			"kind": "action",
+			"description": "Gives conditions and more damage, and nearby players react with a voice line",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "damage",
+					"example": "1.5",
+					"description": "Damage multiplier",
+					"type": "number"
+				},
+				{
+					"name": "duration",
+					"example": "15.0",
+					"description": "Damage multiplier duration",
+					"type": "number"
+				},
+				{
+					"name": "scare",
+					"example": "400.0",
+					"description": "Victim reaction range",
+					"type": "number"
+				},
+				{
+					"name": "conditions",
+					"description": "",
+					"settings": [
+						{
+							"name": "28",
+							"example": "15.0",
+							"description": "Index and Duration",
+							"type": "number"
+						}
+					],
+					"type": "section"
+				}
+			],
+			"sounds": [
+				{
+					"name": "sound_danmaku_reaction",
+					"example": [
+						{
+							"name": "vo/heavy_sf13_magic_reac01.mp3",
+							"example": "heavy",
+							"description": "",
+							"type": "text"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "rage_danmaku_teleport",
+			"plugin": "ff2r_danmaku_abilities",
+			"kind": "action",
+			"description": "Gives teleports to where the boss is looking",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "charges",
+					"example": "2",
+					"description": "Teleports charges on ability",
+					"type": "number"
+				},
+				{
+					"name": "add",
+					"example": "true",
+					"description": "Add charges instead of overriding",
+					"type": "boolean"
+				},
+				{
+					"name": "button",
+					"example": "11",
+					"description": "Button type (11=M2, 13=Reload, 25=M3)",
+					"options": [
+						{
+							"value": 11,
+							"text": "M2"
+						},
+						{
+							"value": 13,
+							"text": "Reload"
+						},
+						{
+							"value": 25,
+							"text": "M3"
+						}
+					],
+					"type": "choice"
+				},
+				{
+					"name": "distance",
+					"example": "9999.9",
+					"description": "Maximum distance",
+					"type": "number"
+				},
+				{
+					"name": "oldparticle",
+					"example": "ghost_smoke",
+					"description": "Particle at old position",
+					"type": "text"
+				},
+				{
+					"name": "newparticle",
+					"example": "ghost_smoke",
+					"description": "Particle at new position",
+					"type": "text"
+				},
+				{
+					"name": "preserve",
+					"example": "true",
+					"description": "Preserve momentum",
+					"type": "boolean"
+				},
+				{
+					"name": "emptyclip",
+					"example": "false",
+					"description": "Empty current weapon's clip",
+					"type": "boolean"
+				},
+				{
+					"name": "delay",
+					"example": "1.0",
+					"description": "Attack delay",
+					"type": "number"
+				}
+			],
+			"sounds": [
+				{
+					"name": "sound_danmaku_teleport",
+					"example": [
+						{
+							"name": "buttons/blip1.wav",
+							"example": "",
+							"description": "",
+							"type": "text"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "rage_danmaku_resupply",
+			"plugin": "ff2r_danmaku_abilities",
+			"kind": "action",
+			"description": "Gives new weapons, and can raise the difficulty",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "difficulty",
+					"example": "0",
+					"description": "Difficulty increase",
+					"type": "number"
+				},
+				{
+					"name": "section",
+					"example": "weapons",
+					"description": "Section in special_danmaku_soul to give weapons",
+					"type": "text"
+				},
+				{
+					"name": "reequip",
+					"example": "15.0",
+					"description": "Equip again after time",
+					"type": "number"
+				}
+			],
+			"sounds": [
+				{
+					"name": "sound_danmaku_resupply",
+					"example": [
+						{
+							"name": "vo/medic_taunts08.mp3",
+							"example": "medic",
+							"description": "",
+							"type": "text"
+						},
+						{
+							"name": "vo/soldier_taunts16.mp3",
+							"example": "soldier",
+							"description": "",
+							"type": "text"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "special_danmaku_soul",
+			"plugin": "ff2r_danmaku_abilities",
+			"kind": "passive",
+			"description": "Changes class and weapons during the round, for projectile bosses",
+			"settings": [
+				{
+					"name": "projectiles",
+					"example": "true",
+					"description": "If to remove all owned projectiles on swap",
+					"type": "boolean"
+				},
+				{
+					"name": "killmelee",
+					"example": "sawblade",
+					"description": "Kill feed for melee",
+					"type": "text"
+				},
+				{
+					"name": "killrange",
+					"example": "firedeath",
+					"description": "Kill feed for ranged",
+					"type": "text"
+				},
+				{
+					"name": "rageonkill",
+					"example": "5.0",
+					"description": "RAGE gain on kill",
+					"type": "number"
+				},
+				{
+					"name": "critmulti",
+					"example": "0.5",
+					"description": "Crit damage multiplier",
+					"type": "number"
+				},
+				{
+					"name": "classes",
+					"description": "",
+					"settings": [
+						{
+							"name": "soldier",
+							"example": "",
+							"description": "",
+							"type": "text"
+						},
+						{
+							"name": "medic",
+							"example": "",
+							"description": "",
+							"type": "text"
+						}
+					],
+					"type": "section"
+				},
+				{
+					"name": "weapons",
+					"description": "",
+					"settings": [
+						{
+							"name": "0",
+							"description": "",
+							"settings": [
+								{
+									"name": "1",
+									"description": "",
+									"settings": [
+										{
+											"name": "name",
+											"example": "tf_weapon_rocketlauncher",
+											"description": "",
+											"type": "text"
+										},
+										{
+											"name": "index",
+											"example": "205",
+											"description": "",
+											"type": "number"
+										}
+									],
+									"type": "section"
+								}
+							],
+							"type": "section"
+						},
+						{
+							"name": "2",
+							"description": "",
+							"settings": [
+								{
+									"name": "medic",
+									"description": "",
+									"settings": [
+										{
+											"name": "name",
+											"example": "tf_weapon_knife",
+											"description": "",
+											"type": "text"
+										},
+										{
+											"name": "index",
+											"example": "1003",
+											"description": "",
+											"type": "number"
+										}
+									],
+									"type": "section"
+								}
+							],
+							"type": "section"
+						}
+					],
+					"type": "section"
+				},
+				{
+					"name": "difficulty",
+					"description": "",
+					"settings": [
+						{
+							"name": "basediff",
+							"example": "1",
+							"description": "Default starting difficulty",
+							"type": "number"
+						},
+						{
+							"name": "tracker",
+							"example": "1",
+							"description": "Raise and decrease difficulty per map with wins/losses (2 for mapless)",
+							"type": "number"
+						},
+						{
+							"name": "1",
+							"description": "",
+							"settings": [
+								{
+									"name": "name",
+									"example": "Normal",
+									"description": "Display difficulty (support languages)",
+									"type": "text"
+								},
+								{
+									"name": "name_en",
+									"example": "Normal",
+									"description": "",
+									"type": "text"
+								},
+								{
+									"name": "health",
+									"example": "1.0",
+									"description": "Health multiplier",
+									"type": "number"
+								},
+								{
+									"name": "tf_weapon_rocketlauncher",
+									"description": "",
+									"settings": [
+										{
+											"name": "attributes",
+											"description": "",
+											"settings": [
+												{
+													"name": "fire rate bonus",
+													"example": "0.9",
+													"description": "",
+													"type": "number"
+												}
+											],
+											"type": "section"
+										}
+									],
+									"type": "section"
+								}
+							],
+							"type": "section"
+						},
+						{
+							"name": "2",
+							"description": "",
+							"settings": [
+								{
+									"name": "name",
+									"example": "Hard",
+									"description": "",
+									"type": "text"
+								},
+								{
+									"name": "name_en",
+									"example": "Hard",
+									"description": "",
+									"type": "text"
+								},
+								{
+									"name": "tf_weapon_rocketlauncher",
+									"description": "",
+									"settings": [
+										{
+											"name": "attributes",
+											"description": "",
+											"settings": [
+												{
+													"name": "fire rate bonus",
+													"example": "0.8",
+													"description": "",
+													"type": "number"
+												}
+											],
+											"type": "section"
+										}
+									],
+									"type": "section"
+								}
+							],
+							"type": "section"
+						}
+					],
+					"type": "section"
+				}
+			],
+			"sounds": [
+				{
+					"name": "sound_danmaku_difficulty",
+					"example": [
+						{
+							"name": "mvm/mvm_warning.wav",
+							"example": "",
+							"description": "",
+							"type": "text"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "special_danmaku_changes",
+			"plugin": "ff2r_danmaku_abilities",
+			"kind": "passive",
+			"description": "Changes the attributes of weapons that players carry",
+			"settings": [
+				{
+					"name": "CWX",
+					"description": "",
+					"settings": [],
+					"type": "section"
+				},
+				{
+					"name": "Indexes",
+					"description": "",
+					"settings": [],
+					"type": "section"
+				},
+				{
+					"name": "Classnames",
+					"description": "",
+					"settings": [],
+					"type": "section"
+				}
+			]
+		},
+		{
+			"name": "special_danmaku_waves",
+			"plugin": "ff2r_danmaku_abilities",
+			"kind": "passive",
+			"description": "Players have to survive a number of timed waves",
+			"settings": [
+				{
+					"name": "time",
+					"example": "(15*w)+60",
+					"description": "Time between waves, w being current wave (\"Wave 1/5\" = 0)",
+					"type": "text"
+				},
+				{
+					"name": "maxwaves",
+					"example": "5",
+					"description": "Max number of waves, if over, boss loses",
+					"type": "number"
+				},
+				{
+					"name": "resupply",
+					"example": "true",
+					"description": "Resupply bosses with danmaku souls on wave end",
+					"type": "boolean"
+				},
+				{
+					"name": "revivewave",
+					"example": "true",
+					"description": "If to revive players on wave end",
+					"type": "boolean"
+				},
+				{
+					"name": "revivemarkers",
+					"example": "true",
+					"description": "If to spawn revive markers",
+					"type": "boolean"
+				},
+				{
+					"name": "reviveshared",
+					"example": "n",
+					"description": "Shared number of revives for all players",
+					"type": "formula"
+				},
+				{
+					"name": "revivepersonal",
+					"example": "1",
+					"description": "Max number of revives per player",
+					"type": "number"
+				}
+			],
+			"sounds": [
+				{
+					"name": "sound_danmaku_wave",
+					"example": [
+						{
+							"name": "misc/halloween/clock_tick.wav",
+							"example": "tick",
+							"description": "",
+							"type": "text"
+						},
+						{
+							"name": "misc/halloween/strongman_bell_01.wav",
+							"example": "end",
+							"description": "",
+							"type": "text"
+						}
+					]
+				},
+				{
+					"name": "sound_danmaku_killed",
+					"example": [
+						{
+							"name": "mvm/mvm_player_died.wav",
+							"example": "revive",
+							"description": "",
+							"type": "text"
+						},
+						{
+							"name": "#music/mvm_lost_wave.wav",
+							"example": "dead",
+							"description": "",
+							"type": "text"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "special_danmaku_killtrack",
+			"plugin": "ff2r_danmaku_abilities",
+			"kind": "passive",
+			"description": "Keeps count of the boss's kills between rounds",
+			"settings": []
+		},
+		{
+			"name": "rage_cloneattack",
+			"plugin": "ff2r_default_abilities",
+			"kind": "action",
+			"description": "Brings dead players back as minions",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "amount",
+					"example": "n/3 + 1",
+					"description": "Amount of clones to summon",
+					"type": "formula"
+				},
+				{
+					"name": "die on boss death",
+					"example": "true",
+					"description": "If clones die when the boss dies",
+					"type": "boolean"
+				},
+				{
+					"name": "allow bosses",
+					"example": "false",
+					"description": "Allow bosses to become minions (in the process the boss becomes normal player)",
+					"type": "boolean"
+				},
+				{
+					"name": "rival",
+					"example": "false",
+					"description": "Whether players will spawn on ally or rival team",
+					"type": "boolean"
+				},
+				{
+					"name": "move to spawn",
+					"example": "false",
+					"description": "Whether player should be moved to spawnroom",
+					"type": "boolean"
+				},
+				{
+					"name": "low prio",
+					"example": "false",
+					"description": "If clones can be resummoned while still alive and bypasses \"allow bosses\" (if true, does not resummon other low prio)",
+					"type": "boolean"
+				},
+				{
+					"name": "high prio",
+					"example": "false",
+					"description": "If the clone is NOT considered a minion",
+					"type": "boolean"
+				},
+				{
+					"name": "weapons only",
+					"example": "false",
+					"description": "If the clone is NOT considered a boss (will use config to setup, then removed after)",
+					"type": "boolean"
+				},
+				{
+					"name": "character",
+					"description": "",
+					"settings": [],
+					"type": "section"
+				}
+			]
+		},
+		{
+			"name": "rage_explosive_dance",
+			"plugin": "ff2r_default_abilities",
+			"kind": "action",
+			"description": "Explosions around the boss",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "initial",
+					"example": "0.15",
+					"description": "Initial delay before explosions",
+					"type": "number"
+				},
+				{
+					"name": "delay",
+					"example": "0.12",
+					"description": "Delay between ticks",
+					"type": "number"
+				},
+				{
+					"name": "count",
+					"example": "35",
+					"description": "Amount of ticks",
+					"type": "number"
+				},
+				{
+					"name": "taunt",
+					"example": "true",
+					"description": "Force taunt on first explosion",
+					"type": "boolean"
+				},
+				{
+					"name": "amount",
+					"example": "5",
+					"description": "Amount of explosions per a tick",
+					"type": "number"
+				},
+				{
+					"name": "damage",
+					"example": "180.0",
+					"description": "Explosion damage force",
+					"type": "number"
+				},
+				{
+					"name": "distance",
+					"example": "350.0",
+					"description": "Max spawn distance from the boss",
+					"type": "number"
+				},
+				{
+					"name": "magnitude",
+					"example": "280",
+					"description": "Explosion magnitude",
+					"type": "number"
+				},
+				{
+					"name": "radius",
+					"example": "200",
+					"description": "Explosion radius",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "rage_instant_teleport",
+			"plugin": "ff2r_default_abilities",
+			"kind": "action",
+			"description": "Teleports to a random player",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "friendly",
+					"example": "false",
+					"description": "If to prefer teleporting to allies",
+					"type": "boolean"
+				},
+				{
+					"name": "stun",
+					"example": "2.0",
+					"description": "Self stun time",
+					"type": "number"
+				},
+				{
+					"name": "slowdown",
+					"example": "0.0",
+					"description": "Stun slowdown",
+					"type": "number"
+				},
+				{
+					"name": "flags",
+					"example": "97",
+					"description": "Stun flags",
+					"options": [
+						{
+							"value": 1,
+							"text": "Slows movement"
+						},
+						{
+							"value": 2,
+							"text": "Bonk stun, with stars"
+						},
+						{
+							"value": 4,
+							"text": "Limits movement"
+						},
+						{
+							"value": 8,
+							"text": "Cheer sound"
+						},
+						{
+							"value": 32,
+							"text": "No sound or effect"
+						},
+						{
+							"value": 64,
+							"text": "Third person view and no weapon"
+						},
+						{
+							"value": 128,
+							"text": "Ghost effect"
+						},
+						{
+							"value": 256,
+							"text": "Stun sound"
+						}
+					],
+					"type": "flags"
+				},
+				{
+					"name": "sound",
+					"example": "false",
+					"description": "Stun sound",
+					"type": "boolean"
+				},
+				{
+					"name": "particle",
+					"example": "",
+					"description": "Stun particle effect",
+					"type": "text"
+				}
+			]
+		},
+		{
+			"name": "rage_tradespam",
+			"plugin": "ff2r_default_abilities",
+			"kind": "action",
+			"description": "Covers the enemies' screens with pictures, faster and faster",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "path",
+					"example": "freak_fortress_2/demopan/trade_",
+					"description": "Filepath (Numbers are added to the end with the count)",
+					"type": "text"
+				},
+				{
+					"name": "duration",
+					"example": "6.0",
+					"description": "Overlay duration",
+					"type": "number"
+				},
+				{
+					"name": "blind",
+					"example": "0",
+					"description": "If to blind the player (1 = Last Only, 2 = All)",
+					"options": [
+						{
+							"value": 1,
+							"text": "Last Only"
+						},
+						{
+							"value": 2,
+							"text": "All"
+						}
+					],
+					"type": "choice"
+				},
+				{
+					"name": "muffle",
+					"example": "1",
+					"description": "If to confuse the player (1 = Last Only, 2 = All)",
+					"options": [
+						{
+							"value": 1,
+							"text": "Last Only"
+						},
+						{
+							"value": 2,
+							"text": "All"
+						}
+					],
+					"type": "choice"
+				},
+				{
+					"name": "count",
+					"example": "12",
+					"description": "Amount of phases",
+					"type": "number"
+				},
+				{
+					"name": "delay",
+					"example": "1.0 / n",
+					"description": "Delay between phases (n is phase here)",
+					"type": "formula"
+				}
+			],
+			"sounds": [
+				{
+					"name": "sound_tradespam",
+					"example": [
+						{
+							"name": "ui/notification_alert.wav",
+							"description": "",
+							"settings": [
+								{
+									"name": "mode",
+									"example": "2",
+									"description": "",
+									"type": "number"
+								},
+								{
+									"name": "channel",
+									"example": "0",
+									"description": "",
+									"type": "number"
+								},
+								{
+									"name": "volume",
+									"example": "1.0",
+									"description": "",
+									"type": "number"
+								}
+							],
+							"type": "section"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "rage_matrix_attack",
+			"plugin": "ff2r_default_abilities",
+			"kind": "action",
+			"description": "Slows down time. Attacking dashes to an enemy and hits them",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "timescale",
+					"example": "0.1",
+					"description": "Server timescale",
+					"type": "number"
+				},
+				{
+					"name": "duration",
+					"example": "6.0",
+					"description": "Ability duration (Timescale taken into account)",
+					"type": "number"
+				},
+				{
+					"name": "initial",
+					"example": "0.5",
+					"description": "Initial delay between strikes (Timescale taken into account)",
+					"type": "number"
+				},
+				{
+					"name": "delay",
+					"example": "2.0",
+					"description": "Delay between strikes (Timescale taken into account)",
+					"type": "number"
+				},
+				{
+					"name": "speed",
+					"example": "2012.0",
+					"description": "Strike push force",
+					"type": "number"
+				},
+				{
+					"name": "distance",
+					"example": "1500.0",
+					"description": "Max strike distance",
+					"type": "number"
+				},
+				{
+					"name": "damage",
+					"example": "850.0",
+					"description": "Strike damage",
+					"type": "number"
+				}
+			],
+			"sounds": [
+				{
+					"name": "sound_time_speedup",
+					"example": [
+						{
+							"name": "replay/exitperformancemode.wav",
+							"example": "",
+							"description": "",
+							"type": "text"
+						}
+					]
+				},
+				{
+					"name": "sound_time_speeddown",
+					"example": [
+						{
+							"name": "replay/enterperformancemode.wav",
+							"example": "",
+							"description": "",
+							"type": "text"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "rage_new_weapon",
+			"plugin": "ff2r_default_abilities",
+			"kind": "action",
+			"description": "Gives a weapon",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "classname",
+					"example": "tf_weapon_compound_bow",
+					"description": "Weapon classname",
+					"type": "text"
+				},
+				{
+					"name": "attributes",
+					"example": "2 ; 3.0 ; 6 ; 0.5 ; 37 ; 0.0",
+					"description": "Weapon attributes (Values can be formulas)",
+					"type": "attributes"
+				},
+				{
+					"name": "weapon slot",
+					"example": "0",
+					"description": "Weapon slot (Auto detects if removed)",
+					"type": "number"
+				},
+				{
+					"name": "index",
+					"example": "1005",
+					"description": "Weapon index",
+					"type": "number"
+				},
+				{
+					"name": "level",
+					"example": "101",
+					"description": "Weapon level",
+					"type": "number"
+				},
+				{
+					"name": "quality",
+					"example": "5",
+					"description": "Weapon quality",
+					"type": "number"
+				},
+				{
+					"name": "preserve",
+					"example": "true",
+					"description": "Preserve weapon attributes",
+					"type": "boolean"
+				},
+				{
+					"name": "rank",
+					"example": "19",
+					"description": "Weapon strange rank",
+					"type": "number"
+				},
+				{
+					"name": "clip",
+					"example": "1",
+					"description": "Weapon clip",
+					"type": "number"
+				},
+				{
+					"name": "ammo",
+					"example": "n",
+					"description": "Weapon ammo",
+					"type": "formula"
+				},
+				{
+					"name": "max",
+					"example": "5",
+					"description": "Max weapon ammo (For forumla purposes)",
+					"type": "number"
+				},
+				{
+					"name": "show",
+					"example": "true",
+					"description": "Weapon visibility",
+					"type": "boolean"
+				},
+				{
+					"name": "worldmodel",
+					"example": "",
+					"description": "Weapon worldmodel",
+					"type": "text"
+				},
+				{
+					"name": "alpha",
+					"example": "255",
+					"description": "Weapon alpha",
+					"type": "number"
+				},
+				{
+					"name": "red",
+					"example": "255",
+					"description": "Weapon red",
+					"type": "number"
+				},
+				{
+					"name": "green",
+					"example": "255",
+					"description": "Weapon green",
+					"type": "number"
+				},
+				{
+					"name": "blue",
+					"example": "255",
+					"description": "Weapon blue",
+					"type": "number"
+				},
+				{
+					"name": "class",
+					"example": "",
+					"description": "Override class setup",
+					"type": "text"
+				},
+				{
+					"name": "force switch",
+					"example": "false",
+					"description": "Always force weapon switch",
+					"type": "boolean"
+				},
+				{
+					"name": "lifetime",
+					"example": "",
+					"description": "Weapon lifetime (Won't replace weapon slot if used)",
+					"type": "text"
+				}
+			]
+		},
+		{
+			"name": "rage_overlay",
+			"plugin": "ff2r_default_abilities",
+			"kind": "action",
+			"description": "Shows a picture over the enemies' screens",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "path",
+					"example": "freak_fortress_2/demopan/trade_12",
+					"description": "Filepath",
+					"type": "text"
+				},
+				{
+					"name": "duration",
+					"example": "6.0",
+					"description": "Overlay duration",
+					"type": "number"
+				},
+				{
+					"name": "blind",
+					"example": "false",
+					"description": "If to blind the player (For full-screen overlays)",
+					"type": "boolean"
+				},
+				{
+					"name": "muffle",
+					"example": "true",
+					"description": "If to confuse the player (For majority screen blocking overlays)",
+					"type": "boolean"
+				}
+			]
+		},
+		{
+			"name": "rage_stun",
+			"plugin": "ff2r_default_abilities",
+			"kind": "action",
+			"description": "Stuns nearby enemies",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "delay",
+					"example": "0.1",
+					"description": "Ability delay",
+					"type": "number"
+				},
+				{
+					"name": "duration",
+					"example": "2.25",
+					"description": "Base stun duration",
+					"type": "number"
+				},
+				{
+					"name": "distance",
+					"example": "800.0",
+					"description": "Stun radius",
+					"type": "number"
+				},
+				{
+					"name": "flags",
+					"example": "97",
+					"description": "Stun flags",
+					"options": [
+						{
+							"value": 1,
+							"text": "Slows movement"
+						},
+						{
+							"value": 2,
+							"text": "Bonk stun, with stars"
+						},
+						{
+							"value": 4,
+							"text": "Limits movement"
+						},
+						{
+							"value": 8,
+							"text": "Cheer sound"
+						},
+						{
+							"value": 32,
+							"text": "No sound or effect"
+						},
+						{
+							"value": 64,
+							"text": "Third person view and no weapon"
+						},
+						{
+							"value": 128,
+							"text": "Ghost effect"
+						},
+						{
+							"value": 256,
+							"text": "Stun sound"
+						}
+					],
+					"type": "flags"
+				},
+				{
+					"name": "slowdown",
+					"example": "0.34",
+					"description": "Stun slowdown",
+					"type": "number"
+				},
+				{
+					"name": "sound",
+					"example": "false",
+					"description": "Stun sound",
+					"type": "boolean"
+				},
+				{
+					"name": "particle",
+					"example": "yikes_fx",
+					"description": "Stun particle effect",
+					"type": "text"
+				},
+				{
+					"name": "uber",
+					"example": "0",
+					"description": "Penerate Uber (1 = Uber, 2 = Quick-Fix, 3 = Both)",
+					"options": [
+						{
+							"value": 1,
+							"text": "Uber"
+						},
+						{
+							"value": 2,
+							"text": "Quick-Fix"
+						},
+						{
+							"value": 3,
+							"text": "Both"
+						}
+					],
+					"type": "choice"
+				},
+				{
+					"name": "friendly",
+					"example": "",
+					"description": "Friendly fire (Auto detects if removed)",
+					"type": "text"
+				},
+				{
+					"name": "basejumper",
+					"example": "false",
+					"description": "Removes base jumper effect",
+					"type": "boolean"
+				},
+				{
+					"name": "add",
+					"example": "0.75",
+					"description": "Duration added per player hit",
+					"type": "number"
+				},
+				{
+					"name": "max",
+					"example": "6.0",
+					"description": "Max stun duration",
+					"type": "number"
+				},
+				{
+					"name": "solo",
+					"example": "2.5",
+					"description": "Stun duration on single hit",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "rage_stunsg",
+			"plugin": "ff2r_default_abilities",
+			"kind": "action",
+			"description": "Disables nearby buildings",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "delay",
+					"example": "0.1",
+					"description": "Ability delay",
+					"type": "number"
+				},
+				{
+					"name": "duration",
+					"example": "5.0",
+					"description": "Base stun duration",
+					"type": "number"
+				},
+				{
+					"name": "distance",
+					"example": "800.0",
+					"description": "Stun radius",
+					"type": "number"
+				},
+				{
+					"name": "health",
+					"example": "0.6",
+					"description": "Building health multiplier",
+					"type": "number"
+				},
+				{
+					"name": "ammo",
+					"example": "0.5",
+					"description": "Building ammo/metal multiplier",
+					"type": "number"
+				},
+				{
+					"name": "rocket",
+					"example": "0.4",
+					"description": "Sentry rocket multiplier",
+					"type": "number"
+				},
+				{
+					"name": "particle",
+					"example": "yikes_fx",
+					"description": "Stun particle effect",
+					"type": "text"
+				},
+				{
+					"name": "building",
+					"example": "1",
+					"description": "Building types (1 = Sentry, 2 = Dispenser, 4 = Teleporter)",
+					"options": [
+						{
+							"value": 1,
+							"text": "Sentry"
+						},
+						{
+							"value": 2,
+							"text": "Dispenser"
+						},
+						{
+							"value": 4,
+							"text": "Teleporter"
+						}
+					],
+					"type": "flags"
+				},
+				{
+					"name": "friendly",
+					"example": "",
+					"description": "Friendly fire (Auto detects if removed)",
+					"type": "text"
+				},
+				{
+					"name": "add",
+					"example": "1.0",
+					"description": "Duration added per building hit",
+					"type": "number"
+				},
+				{
+					"name": "max",
+					"example": "10.0",
+					"description": "Max stun duration",
+					"type": "number"
+				},
+				{
+					"name": "solo",
+					"example": "5.75",
+					"description": "Stun duration on single hit",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "rage_uber",
+			"plugin": "ff2r_default_abilities",
+			"kind": "action",
+			"description": "Makes the boss invulnerable",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "duration",
+					"example": "10.0",
+					"description": "Base uration",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "spawn_many_objects_on_death",
+			"plugin": "ff2r_default_abilities",
+			"kind": "passive",
+			"description": "Drops pickups when the boss dies",
+			"settings": [
+				{
+					"name": "model",
+					"example": "models/player/saxton_hale/w_easteregg.mdl",
+					"description": "Pickup model",
+					"type": "model"
+				},
+				{
+					"name": "skin",
+					"example": "1",
+					"description": "Model skin",
+					"type": "number"
+				},
+				{
+					"name": "amount",
+					"example": "4",
+					"description": "Pickup count",
+					"type": "number"
+				},
+				{
+					"name": "distance",
+					"example": "30.0",
+					"description": "Spawn position offset upwards",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "spawn_many_objects_on_kill",
+			"plugin": "ff2r_default_abilities",
+			"kind": "passive",
+			"description": "Drops pickups from players the boss kills",
+			"settings": [
+				{
+					"name": "model",
+					"example": "models/player/saxton_hale/w_easteregg.mdl",
+					"description": "Pickup model",
+					"type": "model"
+				},
+				{
+					"name": "skin",
+					"example": "1",
+					"description": "Model skin",
+					"type": "number"
+				},
+				{
+					"name": "amount",
+					"example": "n / 3",
+					"description": "Pickup count",
+					"type": "formula"
+				},
+				{
+					"name": "distance",
+					"example": "30.0",
+					"description": "Spawn position offset upwards",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "special_anchor",
+			"plugin": "ff2r_default_abilities",
+			"kind": "passive",
+			"description": "Crouching makes the boss hard to push",
+			"settings": [
+				{
+					"name": "basic",
+					"example": "0.5",
+					"description": "Crouch time before gaining knockback resistance",
+					"type": "number"
+				},
+				{
+					"name": "full",
+					"example": "3.5",
+					"description": "Crouch time before gaining stun & airblast resistance",
+					"type": "number"
+				},
+				{
+					"name": "speed",
+					"example": "175.0",
+					"description": "Movement speed while crouching (Capped at 173 HU/s by default TF2)",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "special_cbs_multimelee",
+			"plugin": "ff2r_default_abilities",
+			"kind": "passive",
+			"description": "Changes to a random melee weapon on a kill",
+			"settings": [
+				{
+					"name": "1",
+					"example": "171",
+					"description": "",
+					"type": "number"
+				},
+				{
+					"name": "2",
+					"example": "193",
+					"description": "",
+					"type": "number"
+				},
+				{
+					"name": "3",
+					"example": "232",
+					"description": "",
+					"type": "number"
+				},
+				{
+					"name": "4",
+					"example": "401",
+					"description": "",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "special_democharge",
+			"plugin": "ff2r_default_abilities",
+			"kind": "passive",
+			"description": "Charge with a shield, using rage",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Charge slot",
+					"type": "slot"
+				},
+				{
+					"name": "button",
+					"example": "13",
+					"description": "Button type (11=M2, 13=Reload, 25=M3)",
+					"options": [
+						{
+							"value": 11,
+							"text": "M2"
+						},
+						{
+							"value": 13,
+							"text": "Reload"
+						},
+						{
+							"value": 25,
+							"text": "M3"
+						}
+					],
+					"type": "choice"
+				},
+				{
+					"name": "minimum",
+					"example": "10.0",
+					"description": "Minimum charge amount",
+					"type": "number"
+				},
+				{
+					"name": "maximum",
+					"example": "90.0",
+					"description": "Maximum charge amount",
+					"type": "number"
+				},
+				{
+					"name": "rage",
+					"example": "1.0",
+					"description": "Charge to drain if within minimum and maximum",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "special_dissolve",
+			"plugin": "ff2r_default_abilities",
+			"kind": "passive",
+			"description": "Killed players dissolve",
+			"settings": []
+		},
+		{
+			"name": "special_dropprop",
+			"plugin": "ff2r_default_abilities",
+			"kind": "passive",
+			"description": "Killed players drop a prop",
+			"settings": [
+				{
+					"name": "model",
+					"example": "models/freak_fortress_2/demopan/giant_shako.mdl",
+					"description": "Model",
+					"type": "model"
+				},
+				{
+					"name": "remove ragdolls",
+					"example": "true",
+					"description": "Remove ragdoll",
+					"type": "boolean"
+				},
+				{
+					"name": "duration",
+					"example": "120.0",
+					"description": "Prop lifetime",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "special_projectile_model",
+			"plugin": "ff2r_default_abilities",
+			"kind": "passive",
+			"description": "Changes the model of the boss's projectiles",
+			"settings": [
+				{
+					"name": "tf_projectile_pipe",
+					"description": "",
+					"settings": [
+						{
+							"name": "model",
+							"example": "models/player/saxton_hale/w_easteregg.mdl",
+							"description": "Model",
+							"type": "model"
+						},
+						{
+							"name": "hitbox",
+							"example": "true",
+							"description": "If to replace hitbox",
+							"type": "boolean"
+						},
+						{
+							"name": "scale",
+							"example": "1.0",
+							"description": "Size",
+							"type": "number"
+						}
+					],
+					"type": "section"
+				}
+			]
+		},
+		{
+			"name": "special_mobility",
+			"plugin": "ff2r_default_abilities",
+			"kind": "passive",
+			"description": "Super Jump or teleport, by holding and releasing a button",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "1",
+					"description": "Charge slot (Only used for sound_ability)",
+					"type": "slot"
+				},
+				{
+					"name": "options",
+					"example": "1",
+					"description": "Mobility flags (1=Super Jump, 2=Teleport)",
+					"options": [
+						{
+							"value": 1,
+							"text": "Super Jump"
+						},
+						{
+							"value": 2,
+							"text": "Teleport"
+						}
+					],
+					"type": "choice"
+				},
+				{
+					"name": "button",
+					"example": "11",
+					"description": "Button type (11=M2, 13=Reload, 25=M3)",
+					"options": [
+						{
+							"value": 11,
+							"text": "M2"
+						},
+						{
+							"value": 13,
+							"text": "Reload"
+						},
+						{
+							"value": 25,
+							"text": "M3"
+						}
+					],
+					"type": "choice"
+				},
+				{
+					"name": "charge",
+					"example": "1.5",
+					"description": "Time to fully charge",
+					"type": "number"
+				},
+				{
+					"name": "cooldown",
+					"example": "5.0",
+					"description": "Cooldown after use",
+					"type": "number"
+				},
+				{
+					"name": "delay",
+					"example": "5.0",
+					"description": "Delay before first use",
+					"type": "number"
+				},
+				{
+					"name": "upward",
+					"example": "750 + (n * 3.25)",
+					"description": "Super Jump upward velocity set (n=0.0 ~ 100.0)",
+					"type": "formula"
+				},
+				{
+					"name": "forward",
+					"example": "1.0 + (n * 0.00275)",
+					"description": "Super Jump forward velocity multi (n=0.0 ~ 100.0)",
+					"type": "formula"
+				},
+				{
+					"name": "emergency",
+					"example": "2000.0",
+					"description": "Super Jump upward velocity added when touching a hazard",
+					"type": "number"
+				},
+				{
+					"name": "stun",
+					"example": "2.0",
+					"description": "Teleport stun duration",
+					"type": "number"
+				},
+				{
+					"name": "flags",
+					"example": "97",
+					"description": "Teleport stun flags",
+					"options": [
+						{
+							"value": 1,
+							"text": "Slows movement"
+						},
+						{
+							"value": 2,
+							"text": "Bonk stun, with stars"
+						},
+						{
+							"value": 4,
+							"text": "Limits movement"
+						},
+						{
+							"value": 8,
+							"text": "Cheer sound"
+						},
+						{
+							"value": 32,
+							"text": "No sound or effect"
+						},
+						{
+							"value": 64,
+							"text": "Third person view and no weapon"
+						},
+						{
+							"value": 128,
+							"text": "Ghost effect"
+						},
+						{
+							"value": 256,
+							"text": "Stun sound"
+						}
+					],
+					"type": "flags"
+				},
+				{
+					"name": "slowdown",
+					"example": "1.0",
+					"description": "Teleport stun slowdown",
+					"type": "number"
+				},
+				{
+					"name": "sound",
+					"example": "false",
+					"description": "Teleport stun sound",
+					"type": "boolean"
+				},
+				{
+					"name": "particle",
+					"example": "",
+					"description": "Teleport stun particle effect",
+					"type": "text"
+				},
+				{
+					"name": "reset on attack",
+					"example": "false",
+					"description": "Reset charge on attack",
+					"type": "boolean"
+				},
+				{
+					"name": "targets",
+					"example": "3",
+					"description": "Teleport targets (1=Teammates, 2=Enemies)",
+					"options": [
+						{
+							"value": 1,
+							"text": "Teammates"
+						},
+						{
+							"value": 2,
+							"text": "Enemies"
+						}
+					],
+					"type": "choice"
+				}
+			],
+			"sounds": [
+				{
+					"name": "sound_ability",
+					"example": [
+						{
+							"name": "vo/null.mp3",
+							"example": "1",
+							"description": "",
+							"type": "number"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "special_noanims",
+			"plugin": "ff2r_default_abilities",
+			"kind": "passive",
+			"description": "Changes how a custom model is animated",
+			"settings": [
+				{
+					"name": "custom model animation",
+					"example": "false",
+					"description": "Playermodel plays animations",
+					"type": "boolean"
+				},
+				{
+					"name": "custom model rotates",
+					"example": "true",
+					"description": "Playermodel rotates",
+					"type": "boolean"
+				}
+			]
+		},
+		{
+			"name": "special_weighdown",
+			"plugin": "ff2r_default_abilities",
+			"kind": "passive",
+			"description": "Look down and crouch in midair to fall fast",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "2",
+					"description": "Charge slot (Only used for sound_ability)",
+					"type": "slot"
+				},
+				{
+					"name": "delay",
+					"example": "3.0",
+					"description": "Airtime before being able to use",
+					"type": "number"
+				},
+				{
+					"name": "gravity",
+					"example": "6.0",
+					"description": "Weighdown gravity",
+					"type": "number"
+				},
+				{
+					"name": "velocity",
+					"example": "1000.0",
+					"description": "Downward velocity",
+					"type": "number"
+				}
+			],
+			"sounds": [
+				{
+					"name": "sound_ability",
+					"example": [
+						{
+							"name": "vo/null.mp3",
+							"example": "2",
+							"description": "",
+							"type": "number"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "rage_ability_management",
+			"plugin": "ff2r_epic_abilities",
+			"kind": "action",
+			"description": "Gives a list of spells that cost rage, each activating its own slots",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot, if 0, will override \"ragemode\" and \"ragemin\" values",
+					"type": "slot"
+				},
+				{
+					"name": "altfire",
+					"example": "false",
+					"description": "Can use alt-fire to activate/cycle abilities",
+					"type": "boolean"
+				},
+				{
+					"name": "reload",
+					"example": "true",
+					"description": "Can use reload to activate/cycle abilities",
+					"type": "boolean"
+				},
+				{
+					"name": "special",
+					"example": "true",
+					"description": "Can use special attack to activate/cycle abilities",
+					"type": "boolean"
+				},
+				{
+					"name": "cycler",
+					"example": "false",
+					"description": "Force to use a cycler regardless of other factors",
+					"type": "boolean"
+				},
+				{
+					"name": "spells",
+					"description": "",
+					"settings": [
+						{
+							"name": "0",
+							"description": "Sorted in number and ABC order",
+							"settings": [
+								{
+									"name": "name",
+									"example": "RAGE",
+									"description": "Name, can use \"name_en\", etc. If left blank, section name is used instead",
+									"default": "section name",
+									"type": "text"
+								},
+								{
+									"name": "desc",
+									"example": "Use your magic",
+									"description": "Description, can use \"desc_en\", etc.",
+									"type": "text"
+								},
+								{
+									"name": "delay",
+									"example": "10.0",
+									"description": "Initial cooldown",
+									"type": "number"
+								},
+								{
+									"name": "cooldown",
+									"example": "30.0",
+									"description": "Cooldown on use",
+									"type": "number"
+								},
+								{
+									"name": "cost",
+									"example": "100.0",
+									"description": "RAGE cost to use",
+									"type": "number"
+								},
+								{
+									"name": "consume",
+									"example": "true",
+									"description": "Consumes RAGE on use",
+									"type": "boolean"
+								},
+								{
+									"name": "flags",
+									"example": "3",
+									"description": "Casting flags",
+									"options": [
+										{
+											"value": 1,
+											"text": "Magic (Sapper effect prevents casting)"
+										},
+										{
+											"value": 2,
+											"text": "Mind (Stun effects DOESN'T prevent casting)"
+										},
+										{
+											"value": 4,
+											"text": "Summon (Requires a dead summonable player to cast)"
+										},
+										{
+											"value": 8,
+											"text": "Partner (Requires a teammate boss alive to cast)"
+										},
+										{
+											"value": 16,
+											"text": "Last Life (Requires a single life left to cast)"
+										},
+										{
+											"value": 32,
+											"text": "Grounded (Requires being on the ground to cast)"
+										},
+										{
+											"value": 64,
+											"text": "Aimed (Requires an enemy under the crosshair to cast)"
+										}
+									],
+									"type": "flags"
+								},
+								{
+									"name": "cast_low",
+									"example": "8",
+									"description": "Lowest ability slot to activate on cast. If left blank, \"cast_high\" is used",
+									"default": "\"cast_high\"",
+									"type": "slot to activate"
+								},
+								{
+									"name": "cast_high",
+									"example": "8",
+									"description": "Highest ability slot to activate on cast. If left blank, \"cast_low\" is used",
+									"default": "\"cast_low\"",
+									"type": "slot to activate"
+								},
+								{
+									"name": "nocast_low",
+									"example": "9",
+									"description": "Lowest ability slot to activate trying to cast but unable. If left blank, \"nocast_high\" is used",
+									"default": "\"nocast_high\"",
+									"type": "slot to activate"
+								},
+								{
+									"name": "nocast_high",
+									"example": "9",
+									"description": "Highest ability slot to activate trying to cast but unable. If left blank, \"nocast_low\" is used",
+									"default": "\"nocast_low\"",
+									"type": "slot to activate"
+								}
+							],
+							"type": "section"
+						}
+					],
+					"type": "section"
+				}
+			]
+		},
+		{
+			"name": "rage_dodge_hitscan",
+			"plugin": "ff2r_epic_abilities",
+			"kind": "action",
+			"description": "Slows down time, and bullets miss the boss",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "duration",
+					"example": "7.5",
+					"description": "Duration (Timescale taken into account)",
+					"type": "number"
+				},
+				{
+					"name": "timescale",
+					"example": "0.5",
+					"description": "Server timescale",
+					"type": "number"
+				},
+				{
+					"name": "speed",
+					"example": "520.0",
+					"description": "Movement speed (Capped at 520 HU/s by default TF2)",
+					"type": "number"
+				}
+			],
+			"sounds": [
+				{
+					"name": "sound_time_speedup",
+					"example": [
+						{
+							"name": "replay/exitperformancemode.wav",
+							"example": "",
+							"description": "",
+							"type": "text"
+						}
+					]
+				},
+				{
+					"name": "sound_time_speeddown",
+					"example": [
+						{
+							"name": "replay/enterperformancemode.wav",
+							"example": "",
+							"description": "",
+							"type": "text"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "rage_random_slot",
+			"plugin": "ff2r_epic_abilities",
+			"kind": "action",
+			"description": "Activates random slots",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "low",
+					"example": "10",
+					"description": "Lowest slot to activate",
+					"type": "slot to activate"
+				},
+				{
+					"name": "high",
+					"example": "14",
+					"description": "Highest slot to activate",
+					"type": "slot to activate"
+				},
+				{
+					"name": "count",
+					"example": "1",
+					"description": "How many unique slots to activate",
+					"type": "number"
+				},
+				{
+					"name": "repeat",
+					"example": "false",
+					"description": "If can cast the same slot when count is enabled",
+					"type": "boolean"
+				}
+			],
+			"pick": "count"
+		},
+		{
+			"name": "rage_weapon_steal",
+			"plugin": "ff2r_epic_abilities",
+			"kind": "action",
+			"description": "Lets the boss pick up and use dropped weapons",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "pickups",
+					"example": "true",
+					"description": "Can passively pick up weapons",
+					"type": "boolean"
+				},
+				{
+					"name": "classswap",
+					"example": "true",
+					"description": "If to swap to the correct class",
+					"type": "boolean"
+				},
+				{
+					"name": "animswap",
+					"example": "true",
+					"description": "If to swap animations to the correct class",
+					"type": "boolean"
+				},
+				{
+					"name": "hands",
+					"example": "models/weapons/c_models/c_scout_arms.mdl",
+					"description": "Arm model if doing class swap, blank to use default",
+					"type": "model"
+				}
+			]
+		},
+		{
+			"name": "special_damage_multi",
+			"plugin": "ff2r_epic_abilities",
+			"kind": "passive",
+			"description": "Changes the damage the boss deals",
+			"settings": [
+				{
+					"name": "players",
+					"example": "2.0",
+					"description": "Damage against players",
+					"type": "number"
+				},
+				{
+					"name": "buildings",
+					"example": "2.0",
+					"description": "Damage against buildings",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "special_razorback_shield",
+			"plugin": "ff2r_epic_abilities",
+			"kind": "passive",
+			"description": "A Razorback that absorbs damage until it breaks",
+			"settings": [
+				{
+					"name": "secondary",
+					"example": "false",
+					"description": "Use secondary weapon slot instead of primary",
+					"type": "boolean"
+				},
+				{
+					"name": "durability",
+					"example": "2250",
+					"description": "Damage that can be absorbed before breaking",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "special_wall_jump",
+			"plugin": "ff2r_epic_abilities",
+			"kind": "passive",
+			"description": "Jump off walls",
+			"settings": [
+				{
+					"name": "walljumps",
+					"example": "true",
+					"description": "If to allow wall jumps",
+					"type": "boolean"
+				},
+				{
+					"name": "stale",
+					"example": "false",
+					"description": "Wall jump cooldown increases each jump until landed",
+					"type": "boolean"
+				},
+				{
+					"name": "wall_jump",
+					"example": "2.0",
+					"description": "Jump height multiplier",
+					"type": "number"
+				},
+				{
+					"name": "wall_speed",
+					"example": "1.3",
+					"description": "Jump speed multiplier (Capped at 520 HU/s by default TF2)",
+					"type": "number"
+				},
+				{
+					"name": "wall_air",
+					"example": "10.0",
+					"description": "Air control multiplier that decays over time",
+					"type": "number"
+				},
+				{
+					"name": "double",
+					"example": "true",
+					"description": "Restore double jumps after wall jump",
+					"type": "boolean"
+				},
+				{
+					"name": "double_jump",
+					"example": "1.0",
+					"description": "Jump height multiplier",
+					"type": "number"
+				},
+				{
+					"name": "double_speed",
+					"example": "1.3",
+					"description": "Jump speed multiplier (Capped at 520 HU/s by default TF2)",
+					"type": "number"
+				},
+				{
+					"name": "double_air",
+					"example": "5.0",
+					"description": "Air control multiplier that decays over time",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "rage_random_slot",
+			"plugin": "ff2r_gray_abilities",
+			"kind": "action",
+			"description": "Activates random slots",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "low",
+					"example": "10",
+					"description": "Lowest slot to activate",
+					"type": "slot to activate"
+				},
+				{
+					"name": "high",
+					"example": "14",
+					"description": "Highest slot to activate",
+					"type": "slot to activate"
+				},
+				{
+					"name": "count",
+					"example": "1",
+					"description": "How many unique slots to activate",
+					"type": "number"
+				},
+				{
+					"name": "repeat",
+					"example": "false",
+					"description": "If can cast the same slot when count is enabled",
+					"type": "boolean"
+				}
+			],
+			"pick": "count"
+		},
+		{
+			"name": "rage_sentry_buster",
+			"plugin": "ff2r_gray_abilities",
+			"kind": "action",
+			"description": "Explodes like a Sentry Buster",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "death",
+					"example": "true",
+					"description": "Use ability on death",
+					"type": "boolean"
+				},
+				{
+					"name": "thirdperson",
+					"example": "true",
+					"description": "Spawn in thirdperson",
+					"type": "boolean"
+				}
+			]
+		},
+		{
+			"name": "special_announcer",
+			"plugin": "ff2r_gray_abilities",
+			"kind": "passive",
+			"description": "Plays the Mann vs. Machine announcer's lines",
+			"settings": []
+		},
+		{
+			"name": "special_bomb_point",
+			"plugin": "ff2r_gray_abilities",
+			"kind": "passive",
+			"description": "A bomb to carry to the control point",
+			"settings": [
+				{
+					"name": "minions",
+					"example": "true",
+					"description": "If only minions can pick up the bomb",
+					"type": "boolean"
+				}
+			],
+			"sounds": [
+				{
+					"name": "sound_bomb_spawn",
+					"example": []
+				}
+			]
+		},
+		{
+			"name": "special_interval",
+			"plugin": "ff2r_gray_abilities",
+			"kind": "passive",
+			"description": "Activates slots again and again",
+			"settings": [
+				{
+					"name": "mintime",
+					"example": "20.0",
+					"description": "Minimum time between activations. If left blank, \"maxtime\" is used. Formulas supported",
+					"default": "\"maxtime\"",
+					"type": "number"
+				},
+				{
+					"name": "maxtime",
+					"example": "20.0",
+					"description": "Maximum time between activations. If left blank, \"mintime\" is used. Formulas supported",
+					"default": "\"mintime\"",
+					"type": "number"
+				},
+				{
+					"name": "low",
+					"example": "6",
+					"description": "Lowest ability slot to activate. If left blank, \"high\" is used",
+					"default": "\"high\"",
+					"type": "slot to activate"
+				},
+				{
+					"name": "high",
+					"example": "6",
+					"description": "Highest ability slot to activate. If left blank, \"low\" is used",
+					"default": "\"low\"",
+					"type": "slot to activate"
+				},
+				{
+					"name": "rand",
+					"example": "false",
+					"description": "If to randomly pick one ability slot instead of all",
+					"type": "boolean"
+				}
+			]
+		},
+		{
+			"name": "special_minion_master",
+			"plugin": "ff2r_gray_abilities",
+			"kind": "passive",
+			"description": "Minions are stunned when the boss dies",
+			"settings": [
+				{
+					"name": "stun on death",
+					"example": "20.0",
+					"description": "Time to stun team's minions on death",
+					"type": "number"
+				},
+				{
+					"name": "boss refund",
+					"example": "40.0",
+					"description": "RAGE refund for killing a boss minion",
+					"type": "number"
+				}
+			]
+		},
+		{
+			"name": "special_mvm_teleporter",
+			"plugin": "ff2r_gray_abilities",
+			"kind": "passive",
+			"description": "Minions appear at the Engineer minion's teleporter",
+			"settings": []
+		},
+		{
+			"name": "special_robot",
+			"plugin": "ff2r_gray_abilities",
+			"kind": "passive",
+			"description": "Sounds like a robot",
+			"settings": [
+				{
+					"name": "giant",
+					"example": "0",
+					"description": "If to use giant sound variants (2 for Sentry Buster)",
+					"type": "number"
+				},
+				{
+					"name": "vip",
+					"example": "0",
+					"description": "Announce their arrival (1 is Engineer, 2 is Spy, 3 is Sentry Buster, 4 is Boss Bot)",
+					"type": "number"
+				}
+			],
+			"sounds": [
+				{
+					"name": "sound_mega_spawn",
+					"example": []
+				}
+			]
+		},
+		{
+			"name": "special_menu_manager",
+			"plugin": "ff2r_menu_abilities",
+			"kind": "passive",
+			"description": "Gives a menu of spells, with its own kinds of mana",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot to count for refresh rage flag",
+					"type": "slot"
+				},
+				{
+					"name": "tickrate",
+					"example": "0.1",
+					"description": "Menu tick rate",
+					"type": "number"
+				},
+				{
+					"name": "weapon",
+					"example": "-1",
+					"description": "Weapon slot (0-9) or weapon index (10+)",
+					"type": "number"
+				},
+				{
+					"name": "limit",
+					"example": "-1",
+					"description": "Max amount of spells to choose from at once",
+					"type": "number"
+				},
+				{
+					"name": "refresh",
+					"example": "0",
+					"description": "When to refresh spell list if limit is enabled",
+					"options": [
+						{
+							"value": 1,
+							"text": "On Kill"
+						},
+						{
+							"value": 2,
+							"text": "On Spell Cast"
+						},
+						{
+							"value": 4,
+							"text": "On Rage (Uses \"slot\")"
+						}
+					],
+					"type": "flags"
+				},
+				{
+					"name": "manas",
+					"description": "",
+					"settings": [
+						{
+							"name": "0",
+							"description": "Ability Slot, eg. 0 syncs with RAGE meter. Don't use slots 1, 2, 3 or your going to have a bad time.",
+							"settings": [
+								{
+									"name": "name",
+									"example": "MP",
+									"description": "Name, can use \"name_en\", etc. If left blank, section name is used instead",
+									"default": "section name",
+									"type": "text"
+								},
+								{
+									"name": "start",
+									"example": "0.0",
+									"description": "Starting amount",
+									"type": "number"
+								},
+								{
+									"name": "maximum",
+									"example": "100.0",
+									"description": "Maximum amount",
+									"type": "number"
+								},
+								{
+									"name": "display",
+									"example": "0.0",
+									"description": "Starting display amount. If left blank, \"start\" is used",
+									"default": "\"start\"",
+									"type": "number"
+								},
+								{
+									"name": "rolling",
+									"example": "0.0",
+									"description": "Rolling animation speed",
+									"type": "number"
+								},
+								{
+									"name": "ontick",
+									"example": "0.0",
+									"description": "Gain every menu tick",
+									"type": "number"
+								},
+								{
+									"name": "onkill",
+									"example": "0.0",
+									"description": "Gain on a kill",
+									"type": "number"
+								},
+								{
+									"name": "onbossdeath",
+									"example": "0.0",
+									"description": "Gain when a boss dies",
+									"type": "number"
+								},
+								{
+									"name": "onhurt",
+									"example": "0.0",
+									"description": "Gain for every point of damage taken",
+									"type": "number"
+								},
+								{
+									"name": "ondamage",
+									"example": "0.0",
+									"description": "Gain for every point of damage dealt",
+									"type": "number"
+								},
+								{
+									"name": "onairblast",
+									"example": "0.0",
+									"description": "Gain when airblasted",
+									"type": "number"
+								}
+							],
+							"type": "section"
+						}
+					],
+					"type": "section"
+				},
+				{
+					"name": "spells",
+					"description": "",
+					"settings": [
+						{
+							"name": "0",
+							"description": "Sorted in number and ABC order",
+							"settings": [
+								{
+									"name": "name",
+									"example": "RAGE",
+									"description": "Name, can use \"name_en\", etc. If left blank, section name is used instead",
+									"default": "section name",
+									"type": "text"
+								},
+								{
+									"name": "delay",
+									"example": "10.0",
+									"description": "Initial cooldown",
+									"type": "number"
+								},
+								{
+									"name": "cooldown",
+									"example": "30.0",
+									"description": "Cooldown on use",
+									"type": "number"
+								},
+								{
+									"name": "global cooldown",
+									"example": "30.0",
+									"description": "Like 'cooldown', but applies to all spells",
+									"type": "number"
+								},
+								{
+									"name": "low",
+									"example": "8",
+									"description": "Lowest ability slot to activate. If left blank, \"high\" is used",
+									"default": "\"high\"",
+									"type": "slot to activate"
+								},
+								{
+									"name": "high",
+									"example": "8",
+									"description": "Highest ability slot to activate. If left blank, \"low\" is used",
+									"default": "\"low\"",
+									"type": "slot to activate"
+								},
+								{
+									"name": "flags",
+									"example": "1",
+									"description": "Casting flags",
+									"options": [
+										{
+											"value": 1,
+											"text": "Magic (Sapper effect prevents casting)"
+										},
+										{
+											"value": 2,
+											"text": "Mind (Stun effects DOESN'T prevent casting)"
+										},
+										{
+											"value": 4,
+											"text": "Summon (Requires a dead summonable player to cast)"
+										},
+										{
+											"value": 8,
+											"text": "Partner (Requires a teammate boss alive to cast)"
+										},
+										{
+											"value": 16,
+											"text": "Last Life (Requires a single life left to cast)"
+										},
+										{
+											"value": 32,
+											"text": "Grounded (Requires being on the ground to cast)"
+										},
+										{
+											"value": 64,
+											"text": "Priority (Will always appear when \"limit\" is on)"
+										}
+									],
+									"type": "flags"
+								},
+								{
+									"name": "cost",
+									"description": "Contains two different methods",
+									"settings": [
+										{
+											"name": "0",
+											"example": "100.0",
+											"description": "Cost of Mana 0",
+											"type": "number"
+										},
+										{
+											"name": "0",
+											"description": "",
+											"settings": [
+												{
+													"name": "cost",
+													"example": "100.0",
+													"description": "Cost of Mana 0",
+													"type": "number"
+												},
+												{
+													"name": "consume",
+													"example": "1",
+													"description": "Consumes mana cost",
+													"type": "number"
+												}
+											],
+											"type": "section"
+										}
+									],
+									"type": "section"
+								}
+							],
+							"type": "section"
+						}
+					],
+					"type": "section"
+				}
+			]
+		}
+	]
+}
