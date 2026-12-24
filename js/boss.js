@@ -83,7 +83,7 @@ export function readConfig(text, file = '') {
   if (root.c.some(n => /^ability\d+$/i.test(n.k)) || get(root.c, 'fversion') !== '2')
     throw new Error('This boss was made for an older Freak Fortress 2. It has to be ported to Rewrite before it can be edited here');
 
-  const boss = { file: file.replace(/^.*\//, '').replace(/\.cfg$/i, ''), props: {}, weapons: [], scripts: [], sounds: [], downloads: [], extras: [] };
+  const boss = { file: file.replace(/^.*\//, '').replace(/\.cfg(\.txt)?$/i, ''), props: {}, weapons: [], scripts: [], sounds: [], downloads: [], extras: [] };
   const bySlot = new Map(), always = [], slotSounds = new Map(), refs = new Map();
 
   const refer = (nodes, prefixes) => prefixes.forEach(p => slots(nodes, p).forEach(s => refs.set(s, (refs.get(s) ?? 0) + 1)));
