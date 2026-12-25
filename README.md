@@ -38,7 +38,14 @@ Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. T
 
 ## Issues and pull requests
 
-When an issue or pull request is about something you can see, such as the look of a page or how a model shows up, its text has a **Proof** section with screenshots, or a video when the change moves. Show the change itself. For a bug, show it before and after the fix. Use the example boss or TF2's own models in the pictures, not models made by others.
+When an issue or pull request is about something you can see, such as the look of a page or how a model shows up, end its text with a `## Proof` section:
+
+- An issue shows the problem. A pull request shows the same moment without and with the change, with a label on each. Something new only needs the new picture.
+- Use a screenshot when one moment shows it, and a short video for movement or timing. Record the real page, no mock-ups. Cropping is fine.
+- Use the example boss or TF2's own models, not models made by others. Leave out names and other personal details.
+- Upload the files with the text on GitHub. Do not commit them.
+
+Leave the section out when there is nothing to see.
 
 ## License
 
