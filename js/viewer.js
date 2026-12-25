@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { buildModel, findPosture } from './mdl.js';
+import { readAnimations, restMatrices, player, firstChoice } from './anim.js';
 import { readVtf } from './vtf.js';
 import { findFile, readVmt } from './files.js';
 
@@ -48,7 +49,7 @@ export function createViewer(host, onInfo) {
   stage.add(edge);
   scene.add(stage);
 
-  const options = { spin: false, wire: false, bones: false, height: false, skin: 0, hidden: new Set() };
+  const options = { spin: false, wire: false, bones: false, height: false, skin: 0, hidden: new Set(), anim: '', paused: false };
   let current = null, model = null, boneLines = null, dirty = true;
   const ruler = new THREE.Group();
   ruler.add(new THREE.LineSegments(
@@ -59,6 +60,7 @@ export function createViewer(host, onInfo) {
   function clear() {
     current?.traverse(o => { o.geometry?.dispose(); [].concat(o.material ?? []).forEach(m => { m.map?.dispose(); m.dispose(); }); });
     if (current) scene.remove(current);
+    model?.skeleton.dispose();
     current = model = boneLines = null;
   }
 
@@ -163,8 +165,9 @@ export function createViewer(host, onInfo) {
     try {
       if (!vvd || !vtx) throw new Error(`Also drop in ${[!vvd && '.vvd', !vtx && '.dx90.vtx'].filter(Boolean).join(' and ')} with the same name`);
       const data = buildModel(mdlBytes, vvd, vtx), group = new THREE.Group();
-      const { position, normal, uv } = data.vvd;
-      const shared = { position: new THREE.BufferAttribute(position, 3), normal: new THREE.BufferAttribute(normal, 3), uv: new THREE.BufferAttribute(uv, 2) };
+      const { position, normal, uv, bones, weights } = data.vvd;
+      const shared = { position: new THREE.BufferAttribute(position, 3), normal: new THREE.BufferAttribute(normal, 3), uv: new THREE.BufferAttribute(uv, 2), skinIndex: new THREE.BufferAttribute(bones, 4), skinWeight: new THREE.BufferAttribute(weights, 4) };
+      const rest = restMatrices(data.mdl.bones), joints = rest.map(() => new THREE.Bone()), skeleton = new THREE.Skeleton(joints, rest.map(m => m.clone().invert()));
       const meshes = data.meshes.map(m => {
         const g = new THREE.BufferGeometry();
         for (const k in shared) g.setAttribute(k, shared[k]);
@@ -172,33 +175,36 @@ export function createViewer(host, onInfo) {
         const index = m.index.slice();
         for (let n = 0; n < index.length; n += 3) [index[n + 1], index[n + 2]] = [index[n + 2], index[n + 1]];
         g.setIndex(new THREE.BufferAttribute(index, 1));
-        const mesh = new THREE.Mesh(g);
+        const mesh = new THREE.SkinnedMesh(g);
+        mesh.bindMode = THREE.DetachedBindMode; // the bones are in the space of the model, not of the scene
+        mesh.bind(skeleton, new THREE.Matrix4());
         mesh.userData = m;
         mesh.castShadow = mesh.receiveShadow = true;
         mesh.frustumCulled = false;
         return mesh;
       });
-      group.add(...meshes);
-      const points = data.mdl.bones.flatMap(b => (b.parent < 0 ? [] : [...b.pos, ...data.mdl.bones[b.parent].pos]));
-      boneLines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(points, 3)), new THREE.LineBasicMaterial({ color: 0xffd76b, depthTest: false }));
+      const body = new THREE.Group(); // turned upright for the resting pose
+      body.matrixAutoUpdate = false;
+      body.add(...meshes);
+      group.add(body);
+      const links = data.mdl.bones.flatMap((b, n) => (b.parent < 0 ? [] : [n, b.parent]));
+      boneLines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(links.length * 3, 3)), new THREE.LineBasicMaterial({ color: 0xffd76b, depthTest: false }));
       boneLines.renderOrder = 9;
-      group.add(boneLines);
+      boneLines.frustumCulled = false;
+      body.add(boneLines);
       group.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); // Source has Z up and faces +X
       const pose = findPosture(data.mdl.bones);
-      if (pose) {
-        const turn = new THREE.Matrix4().set(...pose.forward, 0, ...pose.left, 0, ...pose.up, 0, 0, 0, 0, 1);
-        group.children.forEach(c => c.applyMatrix4(turn));
-      }
+      const turn = new THREE.Matrix4();
+      if (pose) turn.set(...pose.forward, 0, ...pose.left, 0, ...pose.up, 0, 0, 0, 0, 1);
       current = group;
-      model = { data, meshes, path };
+      model = { data, meshes, path, body, turn, rest, joints, skeleton, links, time: 0, run: null, ...animations(path, mdlBytes, data.mdl) };
       scene.add(group);
       dress();
-      group.updateMatrixWorld(true);
-      const box = new THREE.Box3(), v = new THREE.Vector3();
-      for (const m of meshes) if (m.visible) for (const i of m.userData.index) box.expandByPoint(v.fromArray(position, i * 3).applyMatrix4(m.matrixWorld));
-      model.height = Math.round(box.max.y - box.min.y);
-      stage.position.y = Math.min(0, box.min.y);
-      if (!box.isEmpty()) frame(box);
+      animate('');
+      const first = firstChoice(model.anims);
+      if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches) animate(first.name);
+      const size = measure(); // while standing, when the model can
+      model.height = Math.round(size.max.y - size.min.y);
       report();
     } catch (e) {
       clear();
@@ -207,12 +213,56 @@ export function createViewer(host, onInfo) {
     }
   }
 
+  // The model's own animations, and those of the models it borrows from when they are among the files
+  function animations(path, bytes, mdl) {
+    const anims = [], borrowed = [], names = new Set();
+    const read = (file, data) => {
+      try {
+        for (const a of readAnimations(data, findFile(file.replace(/\.mdl$/i, '.ani')))) if (!names.has(a.name.toLowerCase())) { names.add(a.name.toLowerCase()); anims.push(a); }
+      } catch { /* a damaged file has no animations to show */ }
+    };
+    read(path, bytes);
+    for (const i of mdl.includes) { const data = findFile(i); if (data) read(i, data); else borrowed.push(i); }
+    return { anims, borrowed };
+  }
+
+  function pose(seconds) {
+    if (model.run) model.run(seconds, model.joints.map(j => j.matrixWorld));
+    else model.joints.forEach((j, n) => j.matrixWorld.copy(model.rest[n]));
+    model.skeleton.update();
+    const line = boneLines.geometry.attributes.position;
+    model.links.forEach((bone, n) => { const e = model.joints[bone].matrixWorld.elements; line.setXYZ(n, e[12], e[13], e[14]); });
+    line.needsUpdate = true;
+    dirty = true;
+  }
+  // The space the visible parts take up right now
+  function measure() {
+    current.updateMatrixWorld(true);
+    const box = new THREE.Box3(), v = new THREE.Vector3();
+    for (const m of model.meshes) if (m.visible) for (const i of new Set(m.userData.index)) box.expandByPoint(m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld));
+    return box;
+  }
+  // Starts an animation by name. Without a name, the model goes to its resting pose
+  function animate(name) {
+    const anim = model.anims.find(a => a.name === name);
+    options.anim = anim ? name : '';
+    model.run = anim ? player(anim, model.data.mdl.bones) : null;
+    model.time = 0;
+    // Only the resting pose can be lying down
+    model.body.matrix.copy(anim ? new THREE.Matrix4() : model.turn);
+    pose(0);
+    const box = measure();
+    if (box.isEmpty()) return;
+    stage.position.y = Math.min(0, box.min.y);
+    frame(box);
+  }
+
   function report() {
     const { mdl, meshes, mismatch } = model.data;
     onInfo({
       path: model.path, height: model.height, mismatch, missing: model.missing, version: mdl.version, bones: mdl.bones.length,
       triangles: meshes.filter(m => m.model === 0).reduce((n, m) => n + m.index.length / 3, 0),
-      materials: mdl.materials.length, skins: mdl.skins.length, includes: mdl.includes, sequences: mdl.sequences.length,
+      materials: mdl.materials.length, skins: mdl.skins.length, includes: mdl.includes, borrowed: model.borrowed, anims: model.anims.map(a => a.name), anim: options.anim,
       parts: mdl.bodyParts.map((p, n) => ({ n, name: p.name, hidden: options.hidden.has(n) })), skin: options.skin,
     });
   }
@@ -223,6 +273,7 @@ export function createViewer(host, onInfo) {
     ruler.visible = options.height;
     controls.autoRotate = options.spin;
     dirty = true;
+    if (key === 'anim' && model) { animate(value); report(); }
     if (['skin', 'wire', 'bones', 'part'].includes(key) && model) { dress(); report(); }
   }
   ruler.visible = false;
@@ -237,9 +288,13 @@ export function createViewer(host, onInfo) {
   });
   resize.observe(host);
   controls.addEventListener('change', () => { dirty = true; });
+  let last = 0;
   renderer.setAnimationLoop(() => {
     if (!host.clientWidth) return; // another tab of the editor is open
     controls.update();
+    const now = performance.now(), passed = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (model?.run && !options.paused) pose(model.time += passed);
     if (dirty) { dirty = false; renderer.render(scene, camera); }
   });
   return { show, set, options };

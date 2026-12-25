@@ -25,6 +25,7 @@ On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
 | `js/boss.js` | Turns a boss into a config and back, and checks it for mistakes |
 | `js/parts.js` | Turns the engine's list of parts into blocks |
 | `js/mdl.js`, `js/vtf.js`, `js/viewer.js` | Read and show TF2 models and textures |
+| `js/anim.js` | Reads and plays the animations inside a model |
 | `js/keyvalues.js`, `js/zip.js`, `js/formula.js`, `js/files.js` | Config text, zip files, health formulas and dropped files |
 | `data/parts.json` | A copy of `docs/parts.json` in the engine repository. Do not edit it here |
 | `data/block-looks.json` | The text and color of each block |

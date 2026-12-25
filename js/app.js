@@ -127,6 +127,8 @@ function drawModel() {
 function modelInfo(i) {
   const hint = $('view-hint'), info = $('model-info'), path = app.boss.props.model;
   $('skin').hidden = !(i?.skins > 1);
+  $('anim').hidden = $('pause').hidden = !i?.anims?.length;
+  if (i?.anims?.length) fill($('anim'), el('option', { value: '' }, 'Resting pose'), i.anims.map(a => el('option', { value: a, selected: a === i.anim }, a)));
   if (i?.skins > 1) fill($('skin'), [...Array(i.skins)].map((_, n) => el('option', { value: n, selected: n === i.skin }, `Skin ${n + 1}`)));
   hint.textContent = i?.error ? i.error : i ? '' : 'Drop a TF2 model here: the .mdl, .vvd and .dx90.vtx files with their materials, a folder or a zip';
   hint.className = i?.error ? 'error' : '';
@@ -136,7 +138,20 @@ function modelInfo(i) {
     i.parts.length > 1 && el('div.row', {}, 'Show ', i.parts.map(p => el('button', { ariaPressed: !p.hidden, onclick: () => viewer.set('part', p.n) }, p.name || `part ${p.n + 1}`))),
     i.mismatch && el('p.error', {}, 'The model files come from different versions of the model, so it may break in the game.'),
     i.missing.length > 0 && el('details', { open: i.missing.length < 4 }, el('summary', {}, `${i.missing.length} ${i.missing.length === 1 ? 'texture is' : 'textures are'} missing`), el('ul', {}, i.missing.map(m => el('li', {}, m)))),
-    el('p', {}, i.includes.length ? 'It borrows its animations from TF2, so it stands in its resting pose here.' : `It has ${i.sequences} animations of its own. The viewer shows the resting pose.`));
+    el('p', {}, animationNote(i)));
+}
+// Says which animations can't play here, and why
+function animationNote({ anims, borrowed }) {
+  const has = anims.length && `The viewer plays the ${anims.length === 1 ? 'animation' : `${anims.length} animations`} that came with the model.`;
+  const mine = borrowed.filter(f => !/^models\/(workshop\/)?player\/(animations\/)?\w+_animations\.mdl$/i.test(f));
+  if (mine.length) return [has, `Some of its animations are in ${mine.join(', ')}. Drop that in too, if it came with the model.`].filter(Boolean).join(' ');
+  if (borrowed.length) {
+    const name = /\/(scout|soldier|pyro|demo|heavy|engineer|medic|sniper|spy)_/i.exec(borrowed[0])?.[1].toLowerCase();
+    const whose = name ? `the ${name === 'demo' ? 'Demoman' : name[0].toUpperCase() + name.slice(1)}'s` : 'its';
+    return has ? `${has} It takes the others, such as ${whose} normal walking and attacking, from TF2 itself. Those are not in the download, so they only play in the game.`
+      : `This model can't move here. It uses ${whose} animations from TF2 itself, and those are not in the download. In the game it does move.`;
+  }
+  return has || 'This model has no animations, so it can only stand still.';
 }
 
 // ---------- Sounds screen ----------
@@ -235,7 +250,11 @@ async function take(found, event) {
   // Files that came with a config are already named in it
   if (opened && added.length) for (const p of [...files.keys()]) if (!added.includes(p)) removeFile(p);
   if (!opened && added.length) change(() => {
-    if (mdl.length) app.boss.props.model = mdl.sort((a, b) => files.get(b).length - files.get(a).length)[0];
+    if (mdl.length) {
+      // Files with only animations have no .vvd next to them
+      const shape = mdl.filter(p => findFile(`${p.slice(0, -4)}.vvd`)), size = p => files.get(p).length;
+      app.boss.props.model = (shape.length ? shape : mdl).sort((a, b) => size(b) - size(a))[0];
+    }
     if (event) for (const s of sounds) app.boss.sounds.push({ event, path: s.slice(6), note: event === 'sound_ability' ? '1' : '' });
   });
   draw();
@@ -283,6 +302,8 @@ async function start() {
   document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => go(b.dataset.tab); });
   document.querySelectorAll('[data-view]').forEach(b => { b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); viewer.set(b.dataset.view, on); }; });
   $('skin').onchange = e => viewer.set('skin', +e.target.value);
+  $('anim').onchange = e => viewer.set('anim', e.target.value);
+  $('pause').onclick = () => { const on = $('pause').getAttribute('aria-pressed') !== 'true'; $('pause').setAttribute('aria-pressed', on); viewer.set('paused', on); };
   $('form').onsubmit = e => e.preventDefault();
   $('add-model').onclick = pick;
   $('undo').onclick = () => step(undo, redo);

@@ -23,6 +23,7 @@ export function readMdl(u8) {
     const t = [...Array(12)].map((_, k) => f32(p + 96 + k * 4)); // model space to bone space
     m.bones.push({
       name: str(u8, p + i32(p)), parent: i32(p + 4),
+      toBone: t, basePos: [32, 36, 40].map(c => f32(p + c)), baseQuat: [44, 48, 52, 56].map(c => f32(p + c)),
       pos: [0, 1, 2].map(c => -(t[c] * t[3] + t[4 + c] * t[7] + t[8 + c] * t[11])),
     });
   }
@@ -68,6 +69,7 @@ export function readVvd(u8) {
   else ranges.push([0, i32(16)]);
   const count = ranges.reduce((n, r) => n + r[1], 0);
   const position = new Float32Array(count * 3), normal = new Float32Array(count * 3), uv = new Float32Array(count * 2);
+  const bones = new Uint8Array(count * 4), weights = new Float32Array(count * 4);
   let o = 0;
   for (const [first, amount] of ranges) for (let n = 0; n < amount; n++, o++) {
     const p = start + (first + n) * 48;
@@ -75,10 +77,12 @@ export function readVvd(u8) {
       position[o * 3 + c] = v.getFloat32(p + 16 + c * 4, true);
       normal[o * 3 + c] = v.getFloat32(p + 28 + c * 4, true);
     }
+    for (let c = 0; c < Math.min(3, u8[p + 15]); c++) { bones[o * 4 + c] = u8[p + 12 + c]; weights[o * 4 + c] = v.getFloat32(p + c * 4, true); }
+    if (!u8[p + 15]) weights[o * 4] = 1;
     uv[o * 2] = v.getFloat32(p + 40, true);
     uv[o * 2 + 1] = v.getFloat32(p + 44, true);
   }
-  return { checksum: i32(8), count, position, normal, uv };
+  return { checksum: i32(8), count, position, normal, uv, bones, weights };
 }
 
 // Returns triangles[bodyPart][model][mesh] = vertex numbers within that mesh, three per triangle

@@ -62,7 +62,7 @@ main > section { height: 100%; }
 #view-hint { position: absolute; top: 14px; left: 16px; right: 16px; margin: 0; padding: 10px 14px; background: #2b2622e6; border-radius: var(--r); max-width: 46ch; }
 #view-hint:empty { display: none; }
 .viewbar { position: relative; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px; background: var(--panel); }
-.viewbar select { width: auto; }
+.viewbar select { width: auto; max-width: 14rem; }
 .viewbar .main { margin-left: auto; }
 #model-info { position: relative; background: var(--panel); padding: 0 16px; max-height: 34%; overflow: auto; flex: none; }
 #model-info > * { margin-bottom: 12px; }
