@@ -7,7 +7,7 @@
   --ground: #2b2622; --panel: #38312b; --raised: #4a4038; --line: #5f5247; --well: #211d1a;
   --ink: #f1e6cf; --dim: #c3b49a; --tan: #e3cfa4; --orange: #c8602b; --red: #b8383b; --blu: #47708f;
   --trigger: #c98f1d; --aim: #a63a3a; --flow: #b9662a; --effects: #7a4a86; --damage: #8c5a35; --move: #3f7196;
-  --looks: #3e7f74; --minions: #6b7336; --mode: #6c625a; --chain: #a4456a; --always: #6c625a; --other: #6c625a;
+  --looks: #3e7f74; --minions: #6b7336; --when: #a87318; --buildings: #4f6478; --mode: #6c625a; --chain: #a4456a; --always: #6c625a; --other: #6c625a;
   --r: 3px;
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -103,7 +103,7 @@ legend { font-family: inherit; font-weight: 700; padding: 0; margin-bottom: 5px;
 .piece:hover:not(:disabled) { background: var(--c); filter: brightness(1.15); }
 .piece.new { background: none; border: 2px dashed var(--chain); }
 .trigger, .hat { --c: var(--trigger); } .aim { --c: var(--aim); } .flow { --c: var(--flow); } .effects { --c: var(--effects); } .damage { --c: var(--damage); }
-.move { --c: var(--move); } .looks { --c: var(--looks); } .minions { --c: var(--minions); } .mode, .other { --c: var(--mode); } .chain { --c: var(--chain); } .always { --c: var(--always); }
+.move { --c: var(--move); } .looks { --c: var(--looks); } .minions { --c: var(--minions); } .when { --c: var(--when); } .buildings { --c: var(--buildings); } .mode, .other { --c: var(--mode); } .chain { --c: var(--chain); } .always { --c: var(--always); }
 .piece.trigger, .hat:not(.chain, .always) { color: #2b2006; }
 #canvas { overflow: auto; padding: 22px 22px 120px; background: var(--ground) radial-gradient(#3d352e 1.5px, transparent 1.6px) 0 0 / 24px 24px; }
 .script { width: fit-content; max-width: 100%; margin-bottom: 30px; }

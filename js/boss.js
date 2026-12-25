@@ -6,11 +6,13 @@
 //   sounds: [{ event, path, note?, nodes? }], downloads: [nodes], extras: [nodes]
 // }
 // trigger is an ability slot number ("0" is the rage), "always" for parts that are always on, or "chain".
-// block = { id, part, name, values, mouths: { prefix: [blocks] }, branches: [[blocks]], items: [{ values, mouths }] }
+// block = { id, part, name, values, mouths: { key: [blocks] }, rows: { key: [[blocks]] }, items: [{ values, mouths }] }
+// The keys come from the connections of the part, see linksOf in parts.js. A row has one list for each option.
+// A chain can have a slot of its own (slot), when something refers to it by number.
 // Two blocks are not abilities: { sound: [paths] } and { run: script id }.
 
 import { parseKV, writeKV, find, get } from './keyvalues.js';
-import { parts, findPart, partById, mouthKeys } from './parts.js';
+import { parts, findPart, partById, linksOf, linked } from './parts.js';
 
 export const TRIGGERS = {
   '0': 'When the boss uses their rage',
@@ -50,26 +52,54 @@ export function emptyBoss() {
 
 export function newBlock(part) {
   const b = { id: newId(), part: part.id, name: part.name, values: {}, mouths: {} };
-  const skip = new Set(part.mouths.flatMap(m => [m + 'low', m + 'high']));
+  const skip = linked(part.links);
   for (const s of part.settings) {
     if (s.type === 'section' || skip.has(s.name) || (s.type === 'slot' && part.kind === 'action')) continue;
     if (s.example != null && s.example !== '') b.values[s.name] = String(s.example);
   }
-  if (part.pickOne) b.branches = [[], []];
-  else for (const m of part.mouths) b.mouths[m] = [];
+  addLinks(b, part);
   if (part.items) b.items = [newItem(part, 0)];
   return b;
 }
+function addLinks(b, part) {
+  for (const l of part.links) {
+    if (l.type === 'row' || l.type === 'list') (b.rows ??= {})[l.key] ??= [[], []];
+    else b.mouths[l.key] ??= [];
+  }
+}
+
+// How many options a row has, when another setting of the block says so
+export function rowCount(b, link) {
+  const v = link.count && b.values[link.count];
+  if (typeof v !== 'string' || !v.trim()) return undefined;
+  return Math.min(isNumber(v) ? Math.max(+v, 1) : v.split(';').length, 24);
+}
+export function rowOf(b, link) {
+  const row = b.rows[link.key], count = rowCount(b, link);
+  while (row.length < count) row.push([]);
+  return count ? row.slice(0, count) : row;
+}
+export const rowName = (b, link, n) => (typeof b.values[link.names] === 'string' && b.values[link.names].split(';')[n]?.trim()) || `option ${n + 1}`;
+
+// A boss that was saved with an earlier list of parts
+export function upgrade(boss) {
+  eachBlock(boss, b => {
+    if (b.branches) { b.rows = { '': b.branches }; delete b.branches; }
+    const part = b.part && partById(b.part);
+    if (part) { b.part = part.id; addLinks(b, part); }
+  });
+  return boss;
+}
 export function newItem(part, n) {
   const item = { key: String(n), values: {}, mouths: {} };
-  for (const m of part.items.mouths) item.mouths[m] = [];
+  for (const l of part.items.links) item.mouths[l.key] = [];
   for (const s of part.items.settings) if (!['slot to activate', 'section'].includes(s.type) && s.example != null) item.values[s.name] = String(s.example);
   item.values.name = `Spell ${n + 1}`;
   return item;
 }
 
 // Every list of blocks below a block
-export const lists = b => [...Object.values(b.mouths ?? {}), ...(b.branches ?? []), ...(b.items ?? []).flatMap(i => Object.values(i.mouths))];
+export const lists = b => [...Object.values(b.mouths ?? {}), ...Object.values(b.rows ?? {}).flat(), ...(b.items ?? []).flatMap(i => Object.values(i.mouths))];
 export function eachBlock(boss, fn) {
   const walk = (list, script) => list.forEach(b => { fn(b, script); lists(b).forEach(l => walk(l, script)); });
   boss.scripts.forEach(s => walk(s.blocks, s));
@@ -80,13 +110,17 @@ export function eachBlock(boss, fn) {
 export function readConfig(text, file = '') {
   const root = parseKV(text).find(n => n.c);
   if (!root) throw new Error('There is no boss in this file');
+  newPlugins(root);
   if (root.c.some(n => /^ability\d+$/i.test(n.k)) || get(root.c, 'fversion') !== '2')
     throw new Error('This boss was made for an older Freak Fortress 2. It has to be ported to Rewrite before it can be edited here');
 
   const boss = { file: file.replace(/^.*\//, '').replace(/\.cfg(\.txt)?$/i, ''), props: {}, weapons: [], scripts: [], sounds: [], downloads: [], extras: [] };
   const bySlot = new Map(), always = [], slotSounds = new Map(), refs = new Map();
 
-  const refer = (nodes, prefixes) => prefixes.forEach(p => slots(nodes, p).forEach(s => refs.set(s, (refs.get(s) ?? 0) + 1)));
+  const refer = (nodes, links) => links.forEach(l => slots(nodes, l).forEach(s => refs.set(s, (refs.get(s) ?? 0) + 1)));
+  // Parts that are not in the list still have "low" and "high" most of the time
+  const guess = nodes => linksOf(nodes.filter(x => !x.c).map(x => ({ name: x.k, type: /(^|_)(low|high)$/.test(x.k) ? 'slot to activate' : '' })));
+  let pinned = new Set(), pinAll = false;
   for (const n of root.c) {
     if (!n.c) { boss.props[n.k] = n.v; continue; }
     const type = sectionType(n.k);
@@ -100,8 +134,11 @@ export function readConfig(text, file = '') {
       } else boss.sounds.push(s.c ? { event: n.k, path: s.k, nodes: s.c } : { event: n.k, path: s.k, note: s.v });
     } else {
       const part = findPart(n.k, get(n.c, 'plugin_name'));
-      refer(n.c, part ? part.mouths : mouthKeys(n.c.filter(x => !x.c).map(x => ({ name: x.k, type: 'slot to activate' }))));
-      if (part?.items) (find(n.c, part.items.key)?.c ?? []).forEach(i => refer(i.c ?? [], part.items.mouths));
+      refer(n.c, part ? part.links : guess(n.c));
+      if (part?.items) (find(n.c, part.items.key)?.c ?? []).forEach(i => refer(i.c ?? [], part.items.links));
+      // Slot numbers in other places can't follow along, so those slots keep their number
+      if (part?.name === 'rage_change_setting' && /(^|[ _])(low|high|slots?)$/.test(get(n.c, 'setting', ''))) pinAll = true;
+      for (const m of find(n.c, 'manas')?.c ?? []) if (m.c && isNumber(get(m.c, 'full'))) pinned.add(get(m.c, 'full'));
       const slot = get(n.c, 'slot') ?? '0';
       if (part?.kind === 'passive') always.push([n, part]);
       else bySlot.set(slot, [...(bySlot.get(slot) ?? []), [n, part]]);
@@ -111,9 +148,11 @@ export function readConfig(text, file = '') {
 
   // A slot used from one place goes inside that block. A slot used from more places becomes a chain with a name
   const scriptOf = new Map();
+  const keep = slot => pinAll || pinned.has(slot);
   const script = (slot, trigger) => {
     const s = { id: newId(), trigger, blocks: [] };
     if (trigger === 'chain') s.name = `Chain ${slot}`;
+    if (trigger === 'chain' && keep(slot)) s.slot = +slot;
     scriptOf.set(slot, s);
     boss.scripts.push(s);
     s.blocks = content(slot);
@@ -121,11 +160,12 @@ export function readConfig(text, file = '') {
   };
   const content = slot => [
     ...(slotSounds.has(slot) ? [{ id: newId(), sound: slotSounds.get(slot) }] : []),
-    ...(bySlot.get(slot) ?? []).map(([n, part]) => block(n, part)),
+    // The writer below makes these to run a chain. They become a "Run" block again
+    ...(bySlot.get(slot) ?? []).flatMap(([n, part]) => (/^rage_(check|delay)_chain(_\d+)?$/.test(n.k) && part ? slots(n.c, part.links[0]).flatMap(connect) : [block(n, part)])),
   ];
   const connect = slot => {
     if (!bySlot.has(slot)) return [];
-    if (!scriptOf.has(slot) && refs.get(slot) === 1 && !(slot in TRIGGERS)) { scriptOf.set(slot, null); return content(slot); }
+    if (!scriptOf.has(slot) && refs.get(slot) === 1 && !(slot in TRIGGERS) && !keep(slot)) { scriptOf.set(slot, null); return content(slot); }
     const s = scriptOf.get(slot) ?? script(slot, slot in TRIGGERS ? slot : 'chain');
     return [{ id: newId(), run: s.id }];
   };
@@ -134,15 +174,18 @@ export function readConfig(text, file = '') {
     const hidden = new Set(['plugin_name']);
     if (part?.kind !== 'passive') hidden.add('slot');
     if (!part) b.plugin = get(n.c, 'plugin_name', '');
-    const prefixes = part ? part.mouths : mouthKeys(n.c.filter(x => !x.c).map(x => ({ name: x.k, type: 'slot to activate' })));
-    prefixes.forEach(m => { hidden.add(m + 'low'); hidden.add(m + 'high'); });
-    if (part?.pickOne) b.branches = slots(n.c, '').map(connect);
-    else for (const m of prefixes) b.mouths[m] = slots(n.c, m).flatMap(connect);
+    const links = part ? part.links : guess(n.c);
+    linked(links).forEach(k => hidden.add(k));
+    for (const l of links) {
+      if (l.type === 'row' || l.type === 'list') (b.rows ??= {})[l.key] = slots(n.c, l).map(connect);
+      else b.mouths[l.key] = slots(n.c, l).flatMap(connect);
+    }
+    if (!part) b.links = links;
     if (part?.items) {
       hidden.add(part.items.key);
       b.items = (find(n.c, part.items.key)?.c ?? []).filter(i => i.c).map(i => {
-        const item = { key: i.k, values: {}, mouths: {} }, own = new Set(part.items.mouths.flatMap(m => [m + 'low', m + 'high']));
-        for (const m of part.items.mouths) item.mouths[m] = slots(i.c, m).flatMap(connect);
+        const item = { key: i.k, values: {}, mouths: {} }, own = linked(part.items.links);
+        for (const l of part.items.links) item.mouths[l.key] = slots(i.c, l).flatMap(connect);
         for (const x of i.c) if (!own.has(x.k)) item.values[x.k] = x.c ?? x.v;
         return item;
       });
@@ -164,8 +207,23 @@ export function readConfig(text, file = '') {
   return boss;
 }
 
-function slots(nodes, prefix) {
-  let low = get(nodes, prefix + 'low', ''), high = get(nodes, prefix + 'high', '');
+// Puts abilities in the plugins where they are now, also those of a boss inside another boss
+function newPlugins(section) {
+  for (const n of section.c) if (n.c) {
+    const plugin = n.c.find(x => x.k === 'plugin_name');
+    if (plugin) plugin.v = findPart(n.k, plugin.v)?.plugin ?? plugin.v;
+    newPlugins(n);
+  }
+}
+
+function slots(nodes, link) {
+  let low = get(nodes, link.low, ''), high = link.high ? get(nodes, link.high, '') : '';
+  if (link.type === 'list') return low.split(';').map(s => s.trim()).filter(isNumber);
+  if (link.off && +low < 0) return [];
+  if (link.type === 'row' && !link.high && isNumber(low)) {
+    const count = rowCount({ values: Object.fromEntries(nodes.map(n => [n.k, n.v])) }, link) ?? 1;
+    return Array.from({ length: count }, (_, n) => String(+low + n));
+  }
   if (!isNumber(low)) low = high;
   if (!isNumber(high)) high = low;
   if (!isNumber(low)) return [];
@@ -176,9 +234,12 @@ function slots(nodes, prefix) {
 
 // ---------- Boss to config ----------
 
+const linksOfBlock = b => partById(b.part)?.links ?? b.links ?? Object.keys(b.mouths ?? {}).map(m => ({ key: m, low: m + 'low', high: m + 'high', type: 'range' }));
+
 export function writeConfig(boss, files = []) {
   const taken = new Set(), abilities = [], sounds = [], names = new Set(), summary = [];
   eachBlock(boss, b => { if (isNumber(b.values?.slot)) taken.add(+b.values.slot); });
+  for (const s of boss.scripts) if (s.slot != null) taken.add(s.slot);
   let last = FIRST_FREE_SLOT - 1;
   const free = (count = 1) => {
     let s = last + 1;
@@ -193,9 +254,10 @@ export function writeConfig(boss, files = []) {
   const own = list => list.filter(b => !b.run);
   const neighbours = new Map();
   const visit = list => list.forEach(b => {
-    const inner = lists(b);
-    if (!b.branches) for (const l of inner) {
+    const inner = lists(b), row = new Set(Object.values(b.rows ?? {}).flat());
+    for (const l of inner) {
       const r = runs(l);
+      if (row.has(l) || linksOfBlock(b).some(x => x.type === 'one' && b.mouths[x.key] === l)) continue;
       if (r.length === 1 && own(l).length) neighbours.set(r[0].run, [...(neighbours.get(r[0].run) ?? []), l]);
     }
     inner.forEach(visit);
@@ -204,7 +266,8 @@ export function writeConfig(boss, files = []) {
 
   const slotOf = new Map(), listSlot = new Map();
   for (const s of boss.scripts) if (s.trigger !== 'chain' && s.trigger !== 'always') slotOf.set(s.id, +s.trigger);
-  for (const s of boss.scripts) if (s.trigger === 'chain') {
+  for (const s of boss.scripts) if (s.slot != null) slotOf.set(s.id, s.slot);
+  for (const s of boss.scripts) if (s.trigger === 'chain' && s.slot == null) {
     const near = (neighbours.get(s.id) ?? []).slice(0, 2);
     const at = free(near.length + 1) + (near.length ? 1 : 0);
     slotOf.set(s.id, at);
@@ -219,22 +282,41 @@ export function writeConfig(boss, files = []) {
     return n;
   };
   const toNode = (k, v) => (Array.isArray(v) ? { k, c: v } : { k, v });
+  // "rage_check" with nothing to check runs the other slot at once. An older list of parts only has "rage_delay"
+  const relayPart = findPart('rage_check') ?? findPart('rage_delay');
   const relay = (slot, target) => abilities.push({
-    slot, node: { k: unique('rage_delay_chain'), c: [{ k: 'slot', v: String(slot) }, { k: 'delay', v: '0.0' }, { k: 'low', v: String(target) }, { blank: true }, { k: 'plugin_name', v: 'ff2r_basic_abilities' }] },
+    slot, node: { k: unique(`${relayPart.name}_chain`), c: [{ k: 'slot', v: String(slot) }, ...(relayPart.name === 'rage_delay' ? [{ k: 'delay', v: '0.0' }] : []), { k: 'low', v: String(target) }, { blank: true }, { k: 'plugin_name', v: relayPart.plugin }] },
   });
+  const inOrder = list => list.every((s, n) => !n || s === list[n - 1] + 1);
 
   // Writes a list of blocks and returns the first and last slot that run it
-  function connect(list, label) {
+  function connect(list, label, one = false) {
     const mine = own(list), chains = runs(list).filter(r => slotOf.has(r.run));
     if (!mine.length && !chains.length) return null;
-    if (!mine.length && chains.length === 1) return [slotOf.get(chains[0].run), slotOf.get(chains[0].run)];
+    const at = chains.map(r => slotOf.get(r.run));
+    if (!mine.length && (at.length === 1 || (!one && inOrder(at)))) return [at[0], at.at(-1)];
     const near = listSlot.has(list), slot = near ? listSlot.get(list) : free();
     summary.push([slot, label]);
     emit(mine, slot);
     chains.forEach((r, n) => { if (!near || n) relay(slot, slotOf.get(r.run)); });
     return near ? [slot, slotOf.get(chains[0].run)].sort((a, b) => a - b) : [slot, slot];
   }
-  const range = (prefix, r) => (!r ? [] : r[0] === r[1] ? [{ k: prefix + 'low', v: String(r[0]) }] : [{ k: prefix + 'low', v: String(r[0]) }, { k: prefix + 'high', v: String(r[1]) }]);
+  const range = (link, r) => (!r ? [] : r[0] === r[1] ? [{ k: link.low, v: String(r[0]) }] : [{ k: link.low, v: String(r[0]) }, { k: link.high, v: String(r[1]) }]);
+
+  // One slot for each option. An empty option keeps its place, and nothing happens for it
+  function connectRow(b, link, title) {
+    const row = rowOf(b, link), label = n => `${title}: ${rowName(b, link, n)}`;
+    if (!row.some(l => l.length)) return [];
+    const nothing = () => { const s = free(); summary.push([s, 'nothing']); return s; };
+    if (link.type === 'list') return [{ k: link.low, v: row.map((l, n) => (connect(l, label(n), true) ?? [nothing()])[0]).join(' ; ') }];
+    const chains = row.map(l => (l.length === 1 && l[0].run ? slotOf.get(l[0].run) : undefined));
+    let first = chains[0];
+    if (chains.includes(undefined) || !inOrder(chains)) {
+      first = free(row.length);
+      row.forEach((l, n) => { summary.push([first + n, l.length ? label(n) : `${label(n)}, nothing`]); emit(l, first + n); });
+    }
+    return [{ k: link.low, v: String(first) }, ...(link.high ? [{ k: link.high, v: String(first + row.length - 1) }] : [])];
+  }
 
   function emit(list, slot) {
     for (const b of list) {
@@ -245,23 +327,16 @@ export function writeConfig(boss, files = []) {
       abilities.push({ slot, node });
       if (part?.kind !== 'passive') c.push({ k: 'slot', v: String(slot) });
       for (const [k, v] of Object.entries(b.values)) c.push(toNode(k, v));
-      if (b.branches) {
-        // One slot for each branch, side by side
-        const used = b.branches.filter(l => l.length);
-        if (used.length) {
-          const first = free(used.length);
-          used.forEach((l, n) => { summary.push([first + n, `${title}: option ${n + 1}`]); emit(l, first + n); });
-          c.push(...range('', [first, first + used.length - 1]));
-          if (used.length === 1) c.push({ k: 'high', v: String(first) });
-        }
+      for (const l of linksOfBlock(b)) {
+        if (l.type === 'row' || l.type === 'list') { if (b.rows?.[l.key]) c.push(...connectRow(b, l, title)); }
+        else if (b.mouths[l.key]) c.push(...range(l, connect(b.mouths[l.key], `${title}${l.key ? ` (${l.key.replace(/_/g, ' ').trim()})` : ''}`, l.type === 'one')));
       }
-      for (const [m, l] of Object.entries(b.mouths)) c.push(...range(m, connect(l, `${title}${m ? ` (${m.replace(/_/g, ' ').trim()})` : ''}`)));
       if (b.items) c.push({
         k: part.items.key,
         c: b.items.map((item, n) => ({
           k: item.key ?? String(n),
           c: [...Object.entries(item.values).map(([k, v]) => toNode(k, v)),
-            ...Object.entries(item.mouths).flatMap(([m, l]) => range(m, connect(l, `${item.values.name ?? title}${m === 'nocast_' ? " can't be used" : ''}`)))],
+            ...part.items.links.flatMap(l => range(l, connect(item.mouths[l.key] ?? [], `${item.values.name ?? title}${l.key === 'nocast_' ? " can't be used" : ''}`)))],
         })),
       });
       c.push({ blank: true }, { k: 'plugin_name', v: part?.plugin ?? b.plugin ?? '' });
@@ -292,7 +367,8 @@ export function writeConfig(boss, files = []) {
 
 // Keeps what the config already had and adds the files that were dropped in
 export function downloadList(boss, files) {
-  const list = new Map(boss.downloads.map(n => [n.k.toLowerCase(), n]));
+  const list = new Map();
+  for (const n of boss.downloads) if (n.v || n.c || !list.has(n.k.toLowerCase())) list.set(n.k.toLowerCase(), n);
   const have = new Set(files.map(f => f.toLowerCase()));
   for (const f of files) {
     const [, base, ext] = /^(.*?)((?:\.dx90)?\.\w+)$/.exec(f) ?? [];
@@ -321,6 +397,7 @@ export function check(boss, files) {
   if (!boss.scripts.find(s => s.trigger === '0')?.blocks.length) warn('Nothing happens when the boss uses their rage.', 'abilities');
   const run = new Set();
   let afterDeath = false;
+  const once = new Map();
   eachBlock(boss, (b, script) => {
     if (b.run) run.add(b.run);
     if (b.sound && !b.sound.some(Boolean)) warn('A "Play a sound" block has no sound.', 'abilities');
@@ -328,11 +405,17 @@ export function check(boss, files) {
     const part = partById(b.part);
     if (!part) warn(`"${b.name}" is not in the list of known parts. It is exported unchanged.`, 'abilities');
     if (part?.name === 'rage_delay' && script.trigger === '5') afterDeath = true;
+    if (part?.single) once.set(part, (once.get(part) ?? 0) + 1);
+    for (const l of part?.links ?? []) if (b.rows?.[l.key]) {
+      const row = rowOf(b, l), empty = row.filter(x => !x.length).length;
+      if (empty && empty < row.length && l.type !== 'list') warn(`${title(part)}: ${empty === 1 ? 'one option is' : `${empty} options are`} empty, so nothing happens then.`, 'abilities');
+    }
     for (const s of part?.settings ?? []) {
       const v = b.values[s.name];
       if (s.type === 'number' && v && !/^-?\d*\.?\d+$/.test(v.trim())) bad(`${title(part)}: "${s.name}" should be a number, not "${v}".`, 'abilities');
     }
   });
+  for (const [part, n] of once) if (n > 1) bad(`"${title(part)}" is there ${n} times, but it only works once on a boss.`, 'abilities');
   if (afterDeath) warn('Waiting does not work after the boss dies: the wait stops with the boss.', 'abilities');
   for (const s of boss.scripts) if (s.trigger === 'chain' && !run.has(s.id)) warn(`The chain "${s.name}" is never run.`, 'abilities');
   const lost = allSounds(boss).filter(s => !have.has(soundFile(s).toLowerCase()));
@@ -367,7 +450,7 @@ export function writeBossMd(boss) {
   const walk = (list, how) => list.forEach(b => {
     rows.push([how, describe(b, boss)]);
     for (const [m, l] of Object.entries(b.mouths ?? {})) walk(l, `${how}, then`);
-    (b.branches ?? []).forEach((l, n) => walk(l, `${how}, option ${n + 1}`));
+    for (const link of b.rows ? linksOfBlock(b) : []) if (b.rows[link.key]) rowOf(b, link).forEach((l, n) => walk(l, `${how}, ${rowName(b, link, n)}`));
     (b.items ?? []).forEach(i => walk(i.mouths.cast_ ?? i.mouths[''] ?? [], i.values.name));
   });
   for (const s of boss.scripts) walk(s.blocks, s.trigger === 'chain' ? s.name : s.trigger === 'always' ? 'Always on' : TRIGGERS[s.trigger]);

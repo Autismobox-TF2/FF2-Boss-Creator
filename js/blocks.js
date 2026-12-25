@@ -1,7 +1,7 @@
 // The Abilities screen: the palette, the blocks and the settings of the selected block.
 import { $, el, fill, draggable } from './dom.js';
-import { parts, partById, mouthLabel } from './parts.js';
-import { TRIGGERS, newBlock, newItem, newId, lists, describe } from './boss.js';
+import { parts, partById, linked, mouthLabel } from './parts.js';
+import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowCount, describe } from './boss.js';
 import { parseKV, writeKV } from './keyvalues.js';
 
 let app, selected = null, search = '';
@@ -27,6 +27,12 @@ export function drawBlocks() {
 // ---------- Finding things ----------
 
 const passive = b => partById(b.part)?.kind === 'passive';
+// Some parts only work once on a boss
+function used(part) {
+  let n = 0;
+  if (part?.single) eachBlock(app.boss, b => { if (partById(b.part) === part) n++; });
+  return n > 0;
+}
 // A part that is always on belongs under "Always on". Everything else goes anywhere but there
 const fits = (b, list) => (list === app.boss.scripts.find(s => s.trigger === 'always')?.blocks) === passive(b);
 
@@ -174,6 +180,7 @@ function drawPalette() {
   for (const [cat, name] of Object.entries(parts.categories))
     groups.push([cat, name, parts.list.filter(p => p.category === cat && !p.hidden && match(p.title, p.name, p.description, name)).map(p => {
       const text = p.title.replace(/\{[^}]+\}/g, '…').replace(/\s+/g, ' ');
+      if (used(p)) return el(`button.piece.${cat}`, { type: 'button', disabled: true, title: 'The boss already has this, and it only works once' }, text);
       return paletteItem(cat, text, `${p.description}\n${p.name}`, () => newBlock(p));
     })]);
   fill($('blocks'), groups.filter(g => g[2].length).map(([cat, name, items]) => el('details', { open: search || drawPalette.open?.has(cat + name) || (!drawPalette.open && !['mode', 'minions'].includes(cat)), ontoggle: e => {
@@ -222,7 +229,7 @@ function drawBlock(b) {
   const mouths = [];
   const mouth = (label, list) => mouths.push(el('div.mouth', {}, label && el('div.say', {}, label), drawList(list, 'Drop blocks here')));
   for (const [m, l] of Object.entries(b.mouths)) mouth(part ? mouthLabel(part, m) : m || 'then', l);
-  (b.branches ?? []).forEach((l, n) => mouth(`option ${n + 1}`, l));
+  for (const l of part?.links ?? []) if (b.rows?.[l.key]) rowOf(b, l).forEach((list, n) => mouth((l.key && l.type === 'row' ? `${mouthLabel(part, l.key)}: ` : '') + rowName(b, l, n), list));
   (b.items ?? []).forEach(i => {
     for (const [m, l] of Object.entries(i.mouths)) {
       if (m === 'nocast_' && !l.length) continue;
@@ -252,6 +259,8 @@ function drawCanvas() {
 }
 
 // ---------- Settings of the selected block ----------
+
+const hasSingle = b => partById(b.part)?.single || lists(b).flat().some(hasSingle);
 
 function sectionEditor(label, help, value, put) {
   const t = el('textarea', { rows: 6, spellcheck: false, value: Array.isArray(value) ? writeKV(value) : value ?? '', placeholder: '"name"  "value"' });
@@ -284,16 +293,20 @@ function drawInspector() {
     return;
   }
   const { block: b, list, n } = at, part = partById(b.part), rows = [];
+  const act = (text, run, off) => el('button', { disabled: off, onclick: () => { app.change(run); drawBlocks(); } }, text);
   if (b.sound) {
     rows.push(el('p', {}, 'If you list more than one sound, the game picks one.'), b.sound.map((path, i) => el('label', {}, `Sound ${i + 1}`, app.soundInput(path, v => { app.change(() => { b.sound[i] = v; }, `${b.id}/${i}`); drawCanvas(); }))),
       el('button', { onclick: () => { app.change(() => b.sound.push('')); drawBlocks(); } }, 'Add another sound'));
   } else if (b.run) rows.push(el('p', {}, 'Runs all blocks of this chain.'));
   else {
     if (part) rows.push(el('p', {}, `${part.description}.`));
-    const known = new Set(part?.settings.map(s => s.name)), hidden = new Set([...(part?.mouths ?? []).flatMap(m => [m + 'low', m + 'high']), part?.items?.key]);
+    const known = new Set(part?.settings.map(s => s.name)), hidden = linked(part?.links ?? []).add(part?.items?.key);
     for (const s of part?.settings ?? []) if (!hidden.has(s.name) && !(s.type === 'slot' && part.kind === 'action')) rows.push(settingRow(b.values, s, b.id));
     for (const k of Object.keys(b.values)) if (!known.has(k)) rows.push(settingRow(b.values, { name: k, description: '', type: 'text' }, b.id));
-    if (b.branches) rows.push(el('button', { onclick: () => { app.change(() => b.branches.push([])); drawBlocks(); } }, 'Add an option'));
+    for (const l of part?.links ?? []) if (b.rows?.[l.key] && !rowCount(b, l)) {
+      const row = b.rows[l.key];
+      rows.push(el('div.row', {}, act('Add an option', () => row.push([])), act('Remove the last option', () => row.pop(), row.length < 2 || row.at(-1).length > 0)));
+    }
     if (b.items) {
       b.items.forEach((item, i) => rows.push(el('details.item', { open: b.items.length < 3 }, el('summary', {}, item.values.name || `Spell ${i + 1}`),
         part.items.settings.filter(s => s.type !== 'slot to activate').map(s => settingRow(item.values, s, `${b.id}/${i}`)),
@@ -301,9 +314,8 @@ function drawInspector() {
       rows.push(el('button', { onclick: () => { app.change(() => b.items.push(newItem(part, b.items.length))); drawBlocks(); } }, 'Add a spell'));
     }
   }
-  const act = (text, run, off) => el('button', { disabled: off, onclick: () => { app.change(run); drawBlocks(); } }, text);
   const swap = d => () => { list.splice(n, 1); list.splice(n + d, 0, b); };
   fill(box, el('h2', {}, describe(b, app.boss)),
-    el('div.row', {}, act('Up', swap(-1), !n), act('Down', swap(1), n === list.length - 1), act('Duplicate', () => { const c = copy(b); list.splice(n + 1, 0, c); selected = c.id; }), el('button', { onclick: () => remove(b.id) }, 'Delete')),
+    el('div.row', {}, act('Up', swap(-1), !n), act('Down', swap(1), n === list.length - 1), act('Duplicate', () => { const c = copy(b); list.splice(n + 1, 0, c); selected = c.id; }, hasSingle(b)), el('button', { onclick: () => remove(b.id) }, 'Delete')),
     rows, part && el('small.tech', {}, `${b.name}, from ${part.plugin}`));
 }

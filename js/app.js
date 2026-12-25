@@ -1,6 +1,6 @@
 import { $, el, fill, toast } from './dom.js';
 import { loadParts } from './parts.js';
-import { emptyBoss, readConfig, writeConfig, writeBossMd, check, slug, allSounds, soundFile } from './boss.js';
+import { emptyBoss, upgrade, readConfig, writeConfig, writeBossMd, check, slug, allSounds, soundFile } from './boss.js';
 import { files, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks } from './blocks.js';
 import { createViewer } from './viewer.js';
@@ -275,7 +275,7 @@ async function start() {
   await loadParts();
   await restoreFiles().catch(() => {});
   const examples = await fetch('examples/index.json').then(r => r.json()).catch(() => []);
-  try { app.boss = JSON.parse(localStorage.getItem(KEY)); } catch { /* start fresh */ }
+  try { app.boss = upgrade(JSON.parse(localStorage.getItem(KEY))); } catch { /* start fresh */ }
   if (!app.boss?.scripts) app.boss = examples[0] ? readConfig(await example(examples[0].file), examples[0].file) : emptyBoss();
 
   initBlocks(app);
