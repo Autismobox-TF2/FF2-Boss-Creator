@@ -36,6 +36,10 @@ A new ability part shows up as a block by itself once it is in the engine's list
 
 Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. Do not add models and sounds made by others to this repository.
 
+## Issues and pull requests
+
+When an issue or pull request is about something you can see, such as the look of a page or how a model shows up, its text has a **Proof** section with screenshots, or a video when the change moves. Show the change itself. For a bug, show it before and after the fix. Use the example boss or TF2's own models in the pictures, not models made by others.
+
 ## License
 
 AGPL-3.0, see `LICENSE`. [three.js](https://threejs.org) is under the MIT license. The fonts Cabin and Changa One are under the SIL Open Font License. Everything in `tf2/` comes from Team Fortress 2 and belongs to Valve. This project is not made by or connected to Valve.
