@@ -259,8 +259,8 @@ def slim_vtx(d):
     struct.pack_into("<i", o, 32, 36)
     o += bytes(8 * parts)
 
-    def table(at, count, size):
-        struct.pack_into("<ii", o, at, count, len(o) - at if count else 0)
+    def table(at, count, size, base=None):
+        struct.pack_into("<ii", o, at, count, len(o) - (at if base is None else base) if count else 0)
         first = len(o)
         o.extend(bytes(size * count))
         return first
@@ -297,9 +297,9 @@ def slim_vtx(d):
                 verts = table(group, len(used), 9)
                 for n, v in enumerate(used):
                     struct.pack_into("<H", o, verts + n * 9 + 4, v)
-                indices = table(group + 8, len(triangles), 2)
+                indices = table(group + 8, len(triangles), 2, group)
                 struct.pack_into(f"<{len(triangles)}H", o, indices, *[number[v] for v in triangles])
-                strip = table(group + 16, 1, 27)
+                strip = table(group + 16, 1, 27, group)
                 struct.pack_into("<iiii", o, strip, len(triangles), 0, len(used), 0)
                 o[strip + 18] = 1
     return bytes(o)
@@ -384,6 +384,23 @@ def weapons(folder):
     (OUT / "weapons.json").write_text("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in rows) + "\n]\n")
 
 
+def sounds(folder):
+    """Sounds in groups of about 200 KB, neighbours together. FOLDER/sounds has a small mp3 for every sound: NAME.wav.mp3"""
+    groups, size = [[]], 0
+    for file in sorted((folder / "sounds").rglob("*.mp3"), key=lambda p: p.as_posix()):
+        if not file.name.endswith((".wav.mp3", ".mp3.mp3")):
+            continue
+        if size > 200_000:
+            groups.append([])
+            size = 0
+        groups[-1].append((file.relative_to(folder / "sounds").as_posix()[:-4], file.read_bytes()))
+        size += file.stat().st_size
+    for n, group in enumerate(groups):
+        write(f"sounds/{n}.bin", group)
+    lists = [[path.removeprefix("sound/") for path, _ in group] for group in groups]
+    (OUT / "sounds.json").write_text("[\n" + ",\n".join(json.dumps(l, separators=(",", ":")) for l in lists) + "\n]\n")
+
+
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
     for c in CLASSES:
@@ -391,3 +408,6 @@ if __name__ == "__main__":
         write(f"animations/{c}.bin", [(path, pack_animations((folder / path).read_bytes()))])
         write(f"classes/{c}.bin", pack_model(folder, f"models/player/{c}.mdl", 512, r"zombie|invun|gib|gold|ice_"))
     weapons(folder)
+    sounds(folder)
+    sizes = {str(p.relative_to(OUT).with_suffix("")): p.stat().st_size for p in sorted(OUT.rglob("*.bin")) if p.parent.name != "sounds"}
+    (OUT / "index.json").write_text(json.dumps({"sizes": sizes}, indent=0, separators=(",", ":")) + "\n")

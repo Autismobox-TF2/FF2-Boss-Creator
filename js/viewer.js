@@ -5,14 +5,17 @@ import { buildModel, findPosture } from './mdl.js';
 import { readAnimations, restMatrices, player, firstChoice } from './anim.js';
 import { readVtf } from './vtf.js';
 import { findFile, readVmt } from './files.js';
+import { inTf2 } from './tf2.js';
 
+// Files of the person come before those of TF2
+const look = path => findFile(path) ?? inTf2(path);
 const SOLDIER_HEIGHT = 83; // Units. The height of every TF2 player for collisions
 
 export function createViewer(host, onInfo) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch {
     host.append(Object.assign(document.createElement('p'), { className: 'nogl', textContent: 'This browser cannot show 3D here.' }));
-    return { show() { onInfo(null); }, set() {} };
+    return { show() { onInfo(null); }, set() {}, hold() {} };
   }
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
   renderer.shadowMap.enabled = true;
@@ -50,7 +53,7 @@ export function createViewer(host, onInfo) {
   scene.add(stage);
 
   const options = { spin: false, wire: false, bones: false, height: false, skin: 0, hidden: new Set(), anim: '', paused: false };
-  let current = null, model = null, boneLines = null, dirty = true;
+  let current = null, model = null, boneLines = null, held = null, heldPath = '', dirty = true;
   const ruler = new THREE.Group();
   ruler.add(new THREE.LineSegments(
     new THREE.BufferGeometry().setFromPoints([[-34, 0], [-34, SOLDIER_HEIGHT], [-38, 0], [-30, 0], [-38, SOLDIER_HEIGHT], [34, SOLDIER_HEIGHT]].map(([x, y]) => new THREE.Vector3(x, y, 0))),
@@ -61,7 +64,8 @@ export function createViewer(host, onInfo) {
     current?.traverse(o => { o.geometry?.dispose(); [].concat(o.material ?? []).forEach(m => { m.map?.dispose(); m.dispose(); }); });
     if (current) scene.remove(current);
     model?.skeleton.dispose();
-    current = model = boneLines = null;
+    held?.skeleton.dispose();
+    current = model = boneLines = held = null;
   }
 
   function frame(box) {
@@ -112,7 +116,7 @@ export function createViewer(host, onInfo) {
     let vmt = null;
     const found = `materials/${paths[0]}/${name}.vmt`;
     for (const dir of paths) {
-      const data = findFile(`materials/${dir}/${name}.vmt`);
+      const data = look(`materials/${dir}/${name}.vmt`);
       if (data) { try { vmt = readVmt(data); } catch { vmt = {}; } break; }
     }
     const on = key => vmt?.[key] && vmt[key] !== '0';
@@ -120,10 +124,10 @@ export function createViewer(host, onInfo) {
     let map = null, broken = false;
     const wanted = vmt?.$basetexture ? [`materials/${vmt.$basetexture.replace(/\.vtf$/i, '')}.vtf`] : paths.map(d => `materials/${d}/${name}.vtf`);
     for (const w of wanted) {
-      const data = findFile(w);
+      const data = look(w);
       if (!data) continue;
       try {
-        const t = readVtf(data);
+        const t = data.w ? data : readVtf(data);
         map = new THREE.DataTexture(new Uint8Array(t.data.buffer), t.w, t.h, THREE.RGBAFormat);
         Object.assign(map, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
       } catch (e) { broken = true; missing.push(`${w.replace(/\/+/g, '/')} (${e.message})`); }
@@ -154,50 +158,53 @@ export function createViewer(host, onInfo) {
     dirty = true;
   }
 
+  // Reads a model and makes its meshes
+  function build(path) {
+    const bytes = look(path), stem = path.slice(0, -4), vvd = look(`${stem}.vvd`), vtx = look(`${stem}.dx90.vtx`) ?? look(`${stem}.vtx`);
+    if (!vvd || !vtx) throw new Error(`Also drop in ${[!vvd && '.vvd', !vtx && '.dx90.vtx'].filter(Boolean).join(' and ')} with the same name`);
+    const data = buildModel(bytes, vvd, vtx), { position, normal, uv, bones, weights } = data.vvd;
+    const shared = { position: new THREE.BufferAttribute(position, 3), normal: new THREE.BufferAttribute(normal, 3), uv: new THREE.BufferAttribute(uv, 2), skinIndex: new THREE.BufferAttribute(bones, 4), skinWeight: new THREE.BufferAttribute(weights, 4) };
+    const rest = restMatrices(data.mdl.bones), joints = rest.map(() => new THREE.Bone()), skeleton = new THREE.Skeleton(joints, rest.map(m => m.clone().invert()));
+    const meshes = data.meshes.map(m => {
+      const g = new THREE.BufferGeometry();
+      for (const k in shared) g.setAttribute(k, shared[k]);
+      // Source draws triangles clockwise
+      const index = m.index.slice();
+      for (let n = 0; n < index.length; n += 3) [index[n + 1], index[n + 2]] = [index[n + 2], index[n + 1]];
+      g.setIndex(new THREE.BufferAttribute(index, 1));
+      const mesh = new THREE.SkinnedMesh(g);
+      mesh.bindMode = THREE.DetachedBindMode; // the bones are in the space of the model, not of the scene
+      mesh.bind(skeleton, new THREE.Matrix4());
+      mesh.userData = m;
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      return mesh;
+    });
+    return { data, meshes, path, rest, joints, skeleton, bytes };
+  }
+
   function show(path) {
     clear();
     options.skin = 0;
     stage.position.y = 0;
     options.hidden.clear();
-    const mdlBytes = path && findFile(path);
-    if (!mdlBytes) { standIn(); onInfo(null); return; }
-    const stem = path.slice(0, -4), vvd = findFile(`${stem}.vvd`), vtx = findFile(`${stem}.dx90.vtx`) ?? findFile(`${stem}.vtx`);
+    if (!path || !look(path)) { standIn(); onInfo(null); return; }
     try {
-      if (!vvd || !vtx) throw new Error(`Also drop in ${[!vvd && '.vvd', !vtx && '.dx90.vtx'].filter(Boolean).join(' and ')} with the same name`);
-      const data = buildModel(mdlBytes, vvd, vtx), group = new THREE.Group();
-      const { position, normal, uv, bones, weights } = data.vvd;
-      const shared = { position: new THREE.BufferAttribute(position, 3), normal: new THREE.BufferAttribute(normal, 3), uv: new THREE.BufferAttribute(uv, 2), skinIndex: new THREE.BufferAttribute(bones, 4), skinWeight: new THREE.BufferAttribute(weights, 4) };
-      const rest = restMatrices(data.mdl.bones), joints = rest.map(() => new THREE.Bone()), skeleton = new THREE.Skeleton(joints, rest.map(m => m.clone().invert()));
-      const meshes = data.meshes.map(m => {
-        const g = new THREE.BufferGeometry();
-        for (const k in shared) g.setAttribute(k, shared[k]);
-        // Source draws triangles clockwise
-        const index = m.index.slice();
-        for (let n = 0; n < index.length; n += 3) [index[n + 1], index[n + 2]] = [index[n + 2], index[n + 1]];
-        g.setIndex(new THREE.BufferAttribute(index, 1));
-        const mesh = new THREE.SkinnedMesh(g);
-        mesh.bindMode = THREE.DetachedBindMode; // the bones are in the space of the model, not of the scene
-        mesh.bind(skeleton, new THREE.Matrix4());
-        mesh.userData = m;
-        mesh.castShadow = mesh.receiveShadow = true;
-        mesh.frustumCulled = false;
-        return mesh;
-      });
+      const made = build(path), { mdl } = made.data, group = new THREE.Group();
       const body = new THREE.Group(); // turned upright for the resting pose
       body.matrixAutoUpdate = false;
-      body.add(...meshes);
+      body.add(...made.meshes);
       group.add(body);
-      const links = data.mdl.bones.flatMap((b, n) => (b.parent < 0 ? [] : [n, b.parent]));
+      const links = mdl.bones.flatMap((b, n) => (b.parent < 0 ? [] : [n, b.parent]));
       boneLines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(links.length * 3, 3)), new THREE.LineBasicMaterial({ color: 0xffd76b, depthTest: false }));
       boneLines.renderOrder = 9;
       boneLines.frustumCulled = false;
       body.add(boneLines);
       group.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); // Source has Z up and faces +X
-      const pose = findPosture(data.mdl.bones);
-      const turn = new THREE.Matrix4();
-      if (pose) turn.set(...pose.forward, 0, ...pose.left, 0, ...pose.up, 0, 0, 0, 0, 1);
+      const posture = findPosture(mdl.bones), turn = new THREE.Matrix4();
+      if (posture) turn.set(...posture.forward, 0, ...posture.left, 0, ...posture.up, 0, 0, 0, 0, 1);
       current = group;
-      model = { data, meshes, path, body, turn, rest, joints, skeleton, links, time: 0, run: null, ...animations(path, mdlBytes, data.mdl) };
+      model = { ...made, body, turn, links, time: 0, run: null, ...animations(path, made.bytes, mdl) };
       scene.add(group);
       dress();
       animate('');
@@ -205,6 +212,7 @@ export function createViewer(host, onInfo) {
       if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches) animate(first.name);
       const size = measure(); // while standing, when the model can
       model.height = Math.round(size.max.y - size.min.y);
+      hold(heldPath);
       report();
     } catch (e) {
       clear();
@@ -213,16 +221,54 @@ export function createViewer(host, onInfo) {
     }
   }
 
+  // Puts a weapon in the hands. As in the game, its bones follow the bones of the body with the same name
+  function hold(path, slot) {
+    heldPath = path;
+    if (held) {
+      held.meshes.forEach(m => { m.removeFromParent(); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); });
+      held.skeleton.dispose();
+      held = null;
+      dirty = true;
+    }
+    if (!path || !model || !look(path)) return;
+    try {
+      const made = build(path), { mdl } = made.data, names = model.data.mdl.bones.map(b => b.name.toLowerCase());
+      const follow = mdl.bones.map(b => names.indexOf(b.name.toLowerCase()));
+      if (follow.every(n => n < 0)) return; // this model has no place for a weapon
+      const local = mdl.bones.map((b, n) => (b.parent < 0 ? made.rest[n].clone() : made.rest[b.parent].clone().invert().multiply(made.rest[n])));
+      for (const mesh of made.meshes) {
+        mesh.material = material(mdl, mdl.skins[0]?.[mesh.userData.material] ?? mesh.userData.material, []);
+        mesh.visible = mesh.userData.model === 0;
+      }
+      held = { ...made, follow, local };
+      model.body.add(...made.meshes);
+      carry();
+      // Standing or running with another kind of weapon looks wrong
+      const wanted = slot && options.anim.replace(/^(Stand|Run), \w+$/, `$1, ${slot}`);
+      if (wanted && wanted !== options.anim && model.anims.some(a => a.name === wanted)) { animate(wanted); report(); }
+    } catch { /* a weapon that can't be read is not shown */ }
+  }
+  function carry() {
+    held.data.mdl.bones.forEach((b, n) => {
+      const to = held.joints[n].matrixWorld;
+      if (held.follow[n] >= 0) to.copy(model.joints[held.follow[n]].matrixWorld);
+      else if (b.parent >= 0) to.multiplyMatrices(held.joints[b.parent].matrixWorld, held.local[n]);
+      else to.copy(held.local[n]);
+    });
+    held.skeleton.update();
+    dirty = true;
+  }
+
   // The model's own animations, and those of the models it borrows from when they are among the files
   function animations(path, bytes, mdl) {
     const anims = [], borrowed = [], names = new Set();
-    const read = (file, data) => {
+    const read = (file, data, tf2) => {
       try {
-        for (const a of readAnimations(data, findFile(file.replace(/\.mdl$/i, '.ani')))) if (!names.has(a.name.toLowerCase())) { names.add(a.name.toLowerCase()); anims.push(a); }
+        for (const a of readAnimations(data, look(file.replace(/\.mdl$/i, '.ani')))) if (!names.has(a.name.toLowerCase())) { names.add(a.name.toLowerCase()); anims.push({ ...a, tf2 }); }
       } catch { /* a damaged file has no animations to show */ }
     };
-    read(path, bytes);
-    for (const i of mdl.includes) { const data = findFile(i); if (data) read(i, data); else borrowed.push(i); }
+    read(path, bytes, false);
+    for (const i of mdl.includes) { const data = look(i); if (data) read(i, data, !findFile(i)); else borrowed.push(i); }
     return { anims, borrowed };
   }
 
@@ -230,6 +276,7 @@ export function createViewer(host, onInfo) {
     if (model.run) model.run(seconds, model.joints.map(j => j.matrixWorld));
     else model.joints.forEach((j, n) => j.matrixWorld.copy(model.rest[n]));
     model.skeleton.update();
+    if (held) carry();
     const line = boneLines.geometry.attributes.position;
     model.links.forEach((bone, n) => { const e = model.joints[bone].matrixWorld.elements; line.setXYZ(n, e[12], e[13], e[14]); });
     line.needsUpdate = true;
@@ -258,11 +305,12 @@ export function createViewer(host, onInfo) {
   }
 
   function report() {
-    const { mdl, meshes, mismatch } = model.data;
+    const { mdl, meshes, mismatch } = model.data, tf2 = !findFile(model.path);
     onInfo({
-      path: model.path, height: model.height, mismatch, missing: model.missing, version: mdl.version, bones: mdl.bones.length,
+      path: model.path, height: model.height, mismatch, missing: tf2 ? [] : model.missing, version: mdl.version, bones: mdl.bones.length,
       triangles: meshes.filter(m => m.model === 0).reduce((n, m) => n + m.index.length / 3, 0),
-      materials: mdl.materials.length, skins: mdl.skins.length, includes: mdl.includes, borrowed: model.borrowed, anims: model.anims.map(a => a.name), anim: options.anim,
+      materials: mdl.materials.length, skins: tf2 ? Math.min(2, mdl.skins.length) : mdl.skins.length, // of TF2 only RED and BLU are here
+      includes: mdl.includes, borrowed: model.borrowed, anims: model.anims.map(a => ({ name: a.name, tf2: a.tf2 })), anim: options.anim,
       parts: mdl.bodyParts.map((p, n) => ({ n, name: p.name, hidden: options.hidden.has(n) })), skin: options.skin,
     });
   }
@@ -297,5 +345,5 @@ export function createViewer(host, onInfo) {
     if (model?.run && !options.paused) pose(model.time += passed);
     if (dirty) { dirty = false; renderer.render(scene, camera); }
   });
-  return { show, set, options };
+  return { show, set, hold, options };
 }

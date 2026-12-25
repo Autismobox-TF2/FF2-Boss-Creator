@@ -26,14 +26,16 @@ On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
 | `js/parts.js` | Turns the engine's list of parts into blocks |
 | `js/mdl.js`, `js/vtf.js`, `js/viewer.js` | Read and show TF2 models and textures |
 | `js/anim.js` | Reads and plays the animations inside a model |
+| `js/tf2.js`, `tf2/` | TF2's own models, animations and sounds, each loaded only when someone picks it |
+| `tools/pack_tf2.py` | Makes the files in `tf2/` from the files of the game |
 | `js/keyvalues.js`, `js/zip.js`, `js/formula.js`, `js/files.js` | Config text, zip files, health formulas and dropped files |
 | `data/parts.json` | A copy of `docs/parts.json` in the engine repository. Do not edit it here |
 | `data/block-looks.json` | The text and color of each block |
 
 A new ability part shows up as a block by itself once it is in the engine's list. Add a line to `data/block-looks.json` to give it a nicer text.
 
-Do not add Valve's files, or models and sounds made by others, to this repository.
+Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. Do not add models and sounds made by others to this repository.
 
 ## License
 
-AGPL-3.0, see `LICENSE`. [three.js](https://threejs.org) is under the MIT license. The fonts Cabin and Changa One are under the SIL Open Font License. This project is not made by or connected to Valve.
+AGPL-3.0, see `LICENSE`. [three.js](https://threejs.org) is under the MIT license. The fonts Cabin and Changa One are under the SIL Open Font License. Everything in `tf2/` comes from Team Fortress 2 and belongs to Valve. This project is not made by or connected to Valve.

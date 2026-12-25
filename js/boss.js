@@ -386,12 +386,13 @@ export const slug = boss => (boss.file || boss.props.name || 'boss').toLowerCase
 
 // ---------- Checks ----------
 
-export function check(boss, files) {
+// known(path) says whether a file comes with TF2
+export function check(boss, files, known = () => false) {
   const out = [], bad = (text, tab) => out.push({ level: 'bad', text, tab }), warn = (text, tab) => out.push({ level: 'warn', text, tab });
   const have = new Set(files.map(f => f.toLowerCase())), p = boss.props;
   if (!p.name) bad('The boss has no name.', 'boss');
   if (!p.model) warn('No model is set, so the boss looks like a normal player.', 'boss');
-  else if (!have.has(p.model.toLowerCase())) warn(`The model ${p.model} is not among your files. That is fine if it comes with TF2.`, 'boss');
+  else if (!have.has(p.model.toLowerCase()) && !known(p.model)) warn(`The model ${p.model} is not among your files. That is fine if it comes with TF2.`, 'boss');
   if (!boss.weapons.length) bad('The boss has no weapon.', 'boss');
   if (!Object.keys(p).some(k => k.startsWith('description'))|| !Object.entries(p).some(([k, v]) => k.startsWith('description') && v)) warn('There is no description, so players will not know what the boss does.', 'boss');
   if (!boss.scripts.find(s => s.trigger === '0')?.blocks.length) warn('Nothing happens when the boss uses their rage.', 'abilities');
@@ -418,7 +419,7 @@ export function check(boss, files) {
   for (const [part, n] of once) if (n > 1) bad(`"${title(part)}" is there ${n} times, but it only works once on a boss.`, 'abilities');
   if (afterDeath) warn('Waiting does not work after the boss dies: the wait stops with the boss.', 'abilities');
   for (const s of boss.scripts) if (s.trigger === 'chain' && !run.has(s.id)) warn(`The chain "${s.name}" is never run.`, 'abilities');
-  const lost = allSounds(boss).filter(s => !have.has(soundFile(s).toLowerCase()));
+  const lost = allSounds(boss).filter(s => !have.has(soundFile(s).toLowerCase()) && !known(s));
   if (lost.length === 1) warn(`The sound ${lost[0]} is not among your files. That is fine if it comes with TF2.`, 'sounds');
   if (lost.length > 1) warn(`${lost.length} sounds are not among your files, such as ${lost[0]}. That is fine if they come with TF2.`, 'sounds');
   const upper = files.filter(f => /[A-Z ]/.test(f));

@@ -3,6 +3,7 @@ import { loadParts } from './parts.js';
 import { emptyBoss, upgrade, readConfig, writeConfig, writeBossMd, check, slug, allSounds, soundFile } from './boss.js';
 import { files, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks } from './blocks.js';
+import { hasTf2, loadIndex, loadPack, isLoaded, packsOf, pickedBefore, megabytes, CLASS_NAMES, classModel, classOfModel, classOfAnimations, loadWeapons, loadSounds, knowsSound, hearSound, comesWithTf2 } from './tf2.js';
 import { createViewer } from './viewer.js';
 import { evaluate } from './formula.js';
 import { writeKV, parseKV, get, find } from './keyvalues.js';
@@ -43,7 +44,7 @@ function load(boss) {
 function status() {
   $('undo').disabled = !undo.length;
   $('redo').disabled = !redo.length;
-  const bad = check(app.boss, [...files.keys()]).filter(c => c.level === 'bad').length;
+  const bad = check(app.boss, [...files.keys()], comesWithTf2).filter(c => c.level === 'bad').length;
   $('problems').hidden = !bad;
   $('problems').textContent = bad;
   if (tab === 'export') drawExport();
@@ -110,6 +111,7 @@ function drawWeapon(w, n) {
   }, key(k));
   const a = find(w.nodes, 'attributes'), error = el('small.error');
   return el('div.weapon', {},
+    hasTf2() && weaponPicker(w, n),
     el('div.pair', {},
       el('label', {}, el('b', {}, 'Weapon'), el('input', { id: `w${n}-name`, value: w.name, spellcheck: false, oninput: e => change(() => { w.name = e.target.value; }, key('name')) })),
       el('label', {}, el('b', {}, 'Item number'), el('input', { id: `w${n}-index`, value: get(w.nodes, 'index', ''), inputMode: 'numeric', oninput: e => put('index', e.target.value) }))),
@@ -121,37 +123,104 @@ function drawWeapon(w, n) {
       el('button', { type: 'button', onclick: () => { change(() => app.boss.weapons.splice(n, 1)); drawForm(); } }, 'Remove')));
 }
 
-function drawModel() {
-  viewer?.show(app.boss.props.model);
+// Fills in the weapon from the list of TF2, and shows it in the boss's hands
+function weaponPicker(w, n) {
+  const pick = el('select', { id: `w${n}-tf2`, ariaLabel: 'Weapon from TF2' }, el('option', { value: '' }, 'Choose a weapon from TF2'));
+  const show = el('button', { type: 'button', hidden: true });
+  loadWeapons().then(list => {
+    const now = () => list.find(x => String(x.index) === get(w.nodes, 'index', ''));
+    const groups = [['Melee', x => x.slot === 'melee'], ['Primary', x => x.slot === 'primary'], ['Secondary', x => x.slot === 'secondary'], ['Other', x => !['melee', 'primary', 'secondary'].includes(x.slot)]];
+    pick.append(...groups.map(([label, fits]) => el('optgroup', { label }, list.filter(fits).sort((a, b) => a.name.localeCompare(b.name)).map(x => el('option', { value: x.index, selected: x === now() }, `${x.name} (${x.index})`)))));
+    const packs = now()?.model ? packsOf(now().model) : [];
+    show.hidden = !app.boss.props.model || !packs.length || packs.every(isLoaded);
+    show.textContent = `Show it on the boss (${megabytes(...packs)})`;
+    show.onclick = async () => { if (await fetchPacks(packs)) { show.hidden = true; holdWeapon(n); } };
+    pick.onchange = async () => {
+      const x = list.find(i => String(i.index) === pick.value);
+      if (!x) return;
+      change(() => {
+        w.name = x.class;
+        const at = find(w.nodes, 'index');
+        if (at) at.v = String(x.index); else w.nodes.unshift({ k: 'index', v: String(x.index) });
+      });
+      drawForm();
+      if (x.model && await fetchPacks(packsOf(x.model))) { drawForm(); holdWeapon(n); }
+    };
+  });
+  return el('label', {}, el('b', {}, 'From TF2'), el('div.row', {}, pick, show));
+}
+// Without a number: the first weapon that is visible in the boss's hands
+async function holdWeapon(n) {
+  const w = n === undefined ? app.boss.weapons.find(x => /^(1|true)$/.test(get(x.nodes, 'show', ''))) : app.boss.weapons[n];
+  const x = hasTf2() && w ? (await loadWeapons()).find(i => String(i.index) === get(w.nodes, 'index', '')) : null;
+  viewer.hold(x?.model ?? '', n === undefined ? '' : x?.slot);
+}
+
+// Gets files of TF2 that someone asked for. Says so when that fails
+async function fetchPacks(names) {
+  try { await Promise.all(names.map(loadPack)); return true; } catch (e) { toast(`${e.message}.`); return false; }
+}
+async function wearClass(name) {
+  change(() => { Object.assign(app.boss.props, { model: classModel(name), class: name === 'demo' ? 'demoman' : name }); });
+  toast(`Loading the ${CLASS_NAMES[name]}…`);
+  if (await fetchPacks(packsOf(classModel(name)))) toast(`The boss looks and plays like the ${CLASS_NAMES[name]} now.`, 'Undo', () => step(undo, redo));
+  if (tab === 'boss') draw();
+}
+
+let drawn = 0;
+async function drawModel() {
+  const path = app.boss.props.model, turn = ++drawn;
+  viewer?.show(path);
+  // What someone picked before comes back by itself
+  const model = findFile(path ?? '') ? [] : packsOf(path), before = pickedBefore(model).filter(n => !isLoaded(n));
+  if (before.length && await fetchPacks(model) && turn === drawn) viewer.show(path);
+  if (!viewer || !hasTf2()) return;
+  const weapon = app.boss.weapons.find(x => /^(1|true)$/.test(get(x.nodes, 'show', '')));
+  if (!weapon) return holdWeapon();
+  const known = pickedBefore((await loadPicked(weapon)));
+  if (known.length) await fetchPacks(known);
+  if (turn === drawn) holdWeapon();
+}
+async function loadPicked(w) {
+  if (!localStorage.getItem('ff2-boss-creator-tf2')) return [];
+  const x = (await loadWeapons()).find(i => String(i.index) === get(w.nodes, 'index', ''));
+  return x?.model ? packsOf(x.model) : [];
 }
 function modelInfo(i) {
   const hint = $('view-hint'), info = $('model-info'), path = app.boss.props.model;
   $('skin').hidden = !(i?.skins > 1);
   $('anim').hidden = $('pause').hidden = !i?.anims?.length;
-  if (i?.anims?.length) fill($('anim'), el('option', { value: '' }, 'Resting pose'), i.anims.map(a => el('option', { value: a, selected: a === i.anim }, a)));
+  if (i?.anims?.length) fill($('anim'), el('option', { value: '' }, 'Resting pose'), [['From the model', false], ['From TF2', true]].map(([label, tf2]) => { const l = i.anims.filter(a => a.tf2 === tf2); return l.length > 0 && el('optgroup', { label }, l.map(a => el('option', { value: a.name, selected: a.name === i.anim }, a.name))); }));
   if (i?.skins > 1) fill($('skin'), [...Array(i.skins)].map((_, n) => el('option', { value: n, selected: n === i.skin }, `Skin ${n + 1}`)));
-  hint.textContent = i?.error ? i.error : i ? '' : 'Drop a TF2 model here: the .mdl, .vvd and .dx90.vtx files with their materials, a folder or a zip';
+  hint.textContent = i?.error ? i.error : i ? '' : 'Drop a TF2 model here: the .mdl, .vvd and .dx90.vtx files with their materials, a folder or a zip' + (hasTf2() ? '. Or pick a TF2 class below' : '');
   hint.className = i?.error ? 'error' : '';
-  if (!i || i.error) { fill(info, path && !i?.error ? el('p', {}, `This boss uses ${path}. Drop that file in to see it.`) : null); return; }
+  if (!i || i.error) {
+    const name = classOfModel(path), packs = packsOf(path);
+    if (name && packs.length && !i?.error) { hint.textContent = ''; fill(info, el('div.row', {}, `This boss uses the ${CLASS_NAMES[name]} model of TF2.`, el('button', { onclick: () => fetchPacks(packs).then(ok => ok && drawModel()) }, `Show it (${megabytes(...packs)})`))); return; }
+    fill(info, path && !i?.error ? el('p', {}, `This boss uses ${path}. Drop that file in to see it.`) : null);
+    return;
+  }
   fill(info,
     el('dl', {}, [['Height', `${i.height} units`], ['Triangles', i.triangles.toLocaleString('en')], ['Bones', i.bones], ['Materials', i.materials]].map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, b)))),
     i.parts.length > 1 && el('div.row', {}, 'Show ', i.parts.map(p => el('button', { ariaPressed: !p.hidden, onclick: () => viewer.set('part', p.n) }, p.name || `part ${p.n + 1}`))),
     i.mismatch && el('p.error', {}, 'The model files come from different versions of the model, so it may break in the game.'),
     i.missing.length > 0 && el('details', { open: i.missing.length < 4 }, el('summary', {}, `${i.missing.length} ${i.missing.length === 1 ? 'texture is' : 'textures are'} missing`), el('ul', {}, i.missing.map(m => el('li', {}, m)))),
-    el('p', {}, animationNote(i)));
+    animationNote(i));
 }
-// Says which animations can't play here, and why
-function animationNote({ anims, borrowed }) {
-  const has = anims.length && `The viewer plays the ${anims.length === 1 ? 'animation' : `${anims.length} animations`} that came with the model.`;
-  const mine = borrowed.filter(f => !/^models\/(workshop\/)?player\/(animations\/)?\w+_animations\.mdl$/i.test(f));
-  if (mine.length) return [has, `Some of its animations are in ${mine.join(', ')}. Drop that in too, if it came with the model.`].filter(Boolean).join(' ');
-  if (borrowed.length) {
-    const name = /\/(scout|soldier|pyro|demo|heavy|engineer|medic|sniper|spy)_/i.exec(borrowed[0])?.[1].toLowerCase();
-    const whose = name ? `the ${name === 'demo' ? 'Demoman' : name[0].toUpperCase() + name.slice(1)}'s` : 'its';
-    return has ? `${has} It takes the others, such as ${whose} normal walking and attacking, from TF2 itself. Those are not in the download, so they only play in the game.`
-      : `This model can't move here. It uses ${whose} animations from TF2 itself, and those are not in the download. In the game it does move.`;
-  }
-  return has || 'This model has no animations, so it can only stand still.';
+// Says which animations can't play here, and offers those of TF2
+function animationNote({ anims, borrowed, path }) {
+  const own = anims.filter(a => !a.tf2).length, tf2 = anims.length - own;
+  const notes = [own > 0 && `The viewer plays the ${own === 1 ? 'animation' : `${own} animations`} that came with the model.`, tf2 > 0 && `It ${own ? 'also ' : ''}plays ${tf2} of the most used animations of TF2. The game has them all.`];
+  const names = [...new Set(borrowed.map(classOfAnimations).filter(Boolean))], mine = borrowed.filter(f => !classOfAnimations(f) && !/\/\w+_(user|workshop)_animations\.mdl$/i.test(f)); // those are more of TF2's own
+  if (mine.length) notes.push(`Some of its animations are in ${mine.join(', ')}. Drop that in too, if it came with the model.`);
+  if (names.length) notes.push(`This model ${own ? 'also ' : ''}moves with the animations of ${names.map(c => `the ${CLASS_NAMES[c]}`).join(' and ')} from TF2.`);
+  if (!anims.length && !borrowed.length) notes.push('This model has no animations, so it can only stand still.');
+  const button = name => el('button', { onclick: async e => {
+    e.currentTarget.disabled = true;
+    await fetchPacks([`animations/${name}`]);
+    if (path === app.boss.props.model) drawModel();
+  } }, `Play the ${CLASS_NAMES[name]}’s animations (${megabytes(`animations/${name}`)})`);
+  return [el('p', {}, notes.filter(Boolean).join(' ')), hasTf2() && names.length > 0 && el('div.row', {}, names.map(button))];
 }
 
 // ---------- Sounds screen ----------
@@ -163,16 +232,44 @@ const EVENTS = {
 };
 const audio = new Audio();
 
+const canPlay = path => !!findFile(soundFile(path)) || knowsSound(path);
+async function playSound(path) {
+  try {
+    const own = findFile(soundFile(path)), data = own ?? await hearSound(path);
+    URL.revokeObjectURL(audio.src);
+    audio.src = URL.createObjectURL(new Blob([data], { type: own && /wav$/i.test(path) ? 'audio/wav' : 'audio/mpeg' }));
+    await audio.play();
+  } catch (e) { if (e.name !== 'AbortError') toast('This sound does not play here.'); }
+}
 function soundInput(value, put) {
   const list = el('datalist', { id: `sounds-${Math.random().toString(36).slice(2)}` }, [...files.keys()].filter(f => f.startsWith('sound/')).map(f => el('option', { value: f.slice(6) })));
-  const input = el('input', { value, placeholder: 'folder/sound.mp3', spellcheck: false, oninput: e => { put(e.target.value.trim().replace(/^sound\//, '')); play.disabled = !findFile(soundFile(e.target.value)); } });
+  const input = el('input', { value, placeholder: 'folder/sound.mp3', spellcheck: false, oninput: e => { put(e.target.value.trim().replace(/^sound\//, '')); play.disabled = !canPlay(e.target.value); } });
   input.setAttribute('list', list.id);
-  const play = el('button', { type: 'button', disabled: !findFile(soundFile(value)), title: 'Play', onclick: () => {
-    URL.revokeObjectURL(audio.src);
-    audio.src = URL.createObjectURL(new Blob([findFile(soundFile(input.value))], { type: /wav$/i.test(input.value) ? 'audio/wav' : 'audio/mpeg' }));
-    audio.play().catch(() => toast('Your browser cannot play this file.'));
-  } }, 'Play');
-  return el('span.sound', {}, input, play, list);
+  const play = el('button', { type: 'button', disabled: !canPlay(value), title: 'Play', onclick: () => playSound(input.value) }, 'Play');
+  if (hasTf2() && value && play.disabled) loadSounds().then(() => { play.disabled = !canPlay(input.value); });
+  const browse = hasTf2() && el('button', { type: 'button', title: 'Choose a sound from TF2', onclick: () => browseSounds(path => { input.value = path; put(path); play.disabled = false; status(); }) }, 'TF2');
+  return el('span.sound', {}, input, play, browse, list);
+}
+
+// The sounds of TF2, by who or what makes them
+async function browseSounds(choose) {
+  const all = await loadSounds(), d = $('dialog');
+  if (!all.length) { toast('The sounds of TF2 did not load. Try again later.'); return; }
+  const voices = ['scout', 'soldier', 'pyro', 'demoman', 'heavy', 'engineer', 'medic', 'sniper', 'spy'];
+  const groups = [['', 'Everything', () => true], ...voices.map(v => [v, v[0].toUpperCase() + v.slice(1), p => new RegExp(`^vo/(\\w+/)*${v}_`).test(p)]),
+    ['voices', 'Other voices', p => p.startsWith('vo/') && !voices.some(v => p.includes(`/${v}_`))], ['weapons', 'Weapons', p => p.startsWith('weapons/')], ['rest', 'Music, interface and the rest', p => !/^(vo|weapons)\//.test(p)]];
+  const search = el('input', { type: 'search', placeholder: 'Search, such as laugh or explode', ariaLabel: 'Search sounds' }), group = el('select', { ariaLabel: 'Kind of sound' }, groups.map(([v, t]) => el('option', { value: v }, t)));
+  const list = el('ul.sounds'), count = el('p');
+  const show = () => {
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean), fits = groups.find(g => g[0] === group.value)[2];
+    const found = all.filter(p => fits(p) && words.every(w => p.includes(w)));
+    count.textContent = `${found.length.toLocaleString('en')} ${found.length === 1 ? 'sound' : 'sounds'}${found.length > 100 ? ', the first 100 are shown' : ''}. TF2 has more: you can type the path of any other one.`;
+    fill(list, found.slice(0, 100).map(p => el('li', {}, el('button', { type: 'button', ariaLabel: `Play ${p}`, onclick: () => playSound(p) }, 'Play'), el('span', {}, p), el('button', { type: 'button', ariaLabel: `Use ${p}`, onclick: () => { audio.pause(); d.close(); choose(p); } }, 'Use'))));
+  };
+  search.oninput = group.onchange = show;
+  show();
+  fill(d, el('h2', {}, 'Sounds from TF2'), el('div.pair', {}, search, group), count, list, el('button', { onclick: () => { audio.pause(); d.close(); } }, 'Close'));
+  d.showModal();
 }
 
 function drawSounds() {
@@ -181,7 +278,7 @@ function drawSounds() {
   const size = n => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.ceil(n / 1e3)} KB`);
   const all = [...files].sort(([a], [b]) => a.localeCompare(b));
   fill($('sounds'),
-    el('div', {}, el('h2', {}, 'Sounds'), el('p', {}, 'Drop sound files onto a moment, or type the path of a sound that is in TF2. For sounds in an ability, use the “Play a sound” block.'),
+    el('div', {}, el('h2', {}, 'Sounds'), el('p', {}, 'Drop sound files onto a moment, or choose one from TF2. For sounds in an ability, use the “Play a sound” block.'),
       el('div.events', {}, [...events].map(event => {
         const mine = boss.sounds.filter(s => s.event === event);
         return el(`div.event${mine.length ? '.used' : ''}`, { dataset: { event } }, el('h3', {}, EVENTS[event] ?? event),
@@ -202,7 +299,7 @@ function drawSounds() {
 
 const exported = () => writeConfig(app.boss, [...files.keys()]);
 function drawExport() {
-  const problems = check(app.boss, [...files.keys()]), name = slug(app.boss);
+  const problems = check(app.boss, [...files.keys()], comesWithTf2), name = slug(app.boss);
   fill($('checks'), problems.length ? problems.map(c => el(`li.${c.level}`, {}, c.text, ' ', el('button', { onclick: () => go(c.tab) }, 'Show'))) : el('li.good', {}, 'No problems found. Test the boss on a server before you share it.'));
   if (document.activeElement !== $('file')) $('file').value = app.boss.file || name;
   $('listname').textContent = `"${name}" ""`;
@@ -292,6 +389,7 @@ function draw() {
 
 async function start() {
   await loadParts();
+  await loadIndex();
   await restoreFiles().catch(() => {});
   const examples = await fetch('examples/index.json').then(r => r.json()).catch(() => []);
   try { app.boss = upgrade(JSON.parse(localStorage.getItem(KEY))); } catch { /* start fresh */ }
@@ -304,6 +402,10 @@ async function start() {
   $('skin').onchange = e => viewer.set('skin', +e.target.value);
   $('anim').onchange = e => viewer.set('anim', e.target.value);
   $('pause').onclick = () => { const on = $('pause').getAttribute('aria-pressed') !== 'true'; $('pause').setAttribute('aria-pressed', on); viewer.set('paused', on); };
+  const looks = $('tf2-class');
+  looks.hidden = !hasTf2();
+  looks.append(...Object.entries(CLASS_NAMES).map(([c, name]) => el('option', { value: c }, `${name} (${megabytes(...packsOf(classModel(c)))})`)));
+  looks.onchange = () => { const c = looks.value; looks.value = ''; if (c) wearClass(c); };
   $('form').onsubmit = e => e.preventDefault();
   $('add-model').onclick = pick;
   $('undo').onclick = () => step(undo, redo);
