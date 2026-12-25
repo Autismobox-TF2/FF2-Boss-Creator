@@ -1,0 +1,413 @@
+#!/usr/bin/env python3
+"""Makes the small files in tf2/ out of the files of Team Fortress 2.
+
+A pack is a list of files, compressed together with zlib: one line of JSON, [[path, size], ...], and then the files.
+Models keep only their most detailed version, and textures become WebP pictures. The page reads both in js/tf2.js.
+
+Usage: python3 tools/pack_tf2.py FOLDER    FOLDER has the game's "models" and "materials" folders, unpacked from its .vpk files
+
+Needs Pillow. Everything in tf2/ belongs to Valve, see tf2/README.md.
+"""
+import io
+import json
+import re
+import struct
+import sys
+import zlib
+from pathlib import Path
+
+CLASSES = "scout soldier pyro demo heavy engineer medic sniper spy".split()
+OUT = Path(__file__).parent.parent / "tf2"
+
+# The name in the editor, and how the game calls it. The first pattern that fits wins
+ANIMATIONS = [
+    ("Stand, melee", "stand_melee"), ("Stand, primary", "stand_primary"), ("Stand, secondary", "stand_secondary"),
+    ("Run, melee", "run_melee"), ("Run, primary", "run_primary"), ("Run, secondary", "run_secondary"),
+    ("Attack, melee", "attack_?stand_melee(_[lr])?|melee_swing[0-9]?|attack_melee"),
+    ("Attack, primary", "attackstand_primary|primary_fire"), ("Attack, secondary", "attackstand_secondary|secondary_fire"),
+    ("In the air", "airwalk_melee"), ("Crouch", "crouch_melee"), ("Crouch and walk", "crouch_walk_melee"),
+    ("Stunned", "primary_stun_middle"), ("Lost the round", "stand_loser"), ("Dies", "dieviolent"), ("Laugh", "taunt_laugh"),
+    ("Taunt, primary", "taunt01"), ("Taunt, secondary", "taunt02|taunt05"), ("Taunt, melee", "taunt03"),
+]
+
+
+class Mdl:
+    def __init__(self, data):
+        self.d = data
+
+    def i(self, p):
+        return struct.unpack_from("<i", self.d, p)[0]
+
+    def h(self, p):
+        return struct.unpack_from("<h", self.d, p)[0]
+
+    def s(self, p):
+        return self.d[p:self.d.index(b"\0", p)]
+
+
+class Out:
+    """A new file, where names are added at the end and then pointed to"""
+    def __init__(self):
+        self.d, self.names = bytearray(), []
+
+    def add(self, data):
+        self.d += b"\0" * (-len(self.d) % 4)
+        self.d += data
+        return len(self.d) - len(data)
+
+    def set(self, p, value, kind="<i"):
+        struct.pack_into(kind, self.d, p, value)
+
+    def name(self, at, base, text):
+        self.names.append((at, base, bytes(text)))
+
+    def done(self):
+        where = {}
+        for at, base, text in self.names:
+            if text not in where:
+                where[text] = len(self.d)
+                self.d += text + b"\0"
+            self.set(at, where[text] - base)
+        self.set(76, len(self.d))
+        return bytes(self.d)
+
+
+def start(m, bones=True):
+    """Header and bones. Every other list starts empty"""
+    o = Out()
+    o.add(m.d[:408])
+    for p in range(156, 408, 4):
+        o.set(p, 0)
+    count, first = m.i(156), m.i(160)
+    at = o.add(m.d[first:first + 216 * count])
+    o.set(156, count)
+    o.set(160, at)
+    for n in range(count):
+        p, q = first + n * 216, at + n * 216
+        o.name(q, q, m.s(p + m.i(p)))
+        for gone in (164, 168, 172, 176):  # physics, procedural bones and surface
+            o.set(q + gone, 0)
+    return o
+
+
+def track_end(m, p, frames, bones):
+    """Where the numbers of one block of frames stop"""
+    end = p + 4
+    while True:
+        bone, flags, following = m.d[p], m.d[p + 1], m.h(p + 2)
+        if bone == 255 or bone >= bones:
+            return max(end, p + 4)
+        q = p + 4
+        for size, raw in ((6, flags & 2), (8, flags & 32)):
+            q += size if raw else 0
+        for curves in ((flags & 8) and not flags & 34, (flags & 4) and not flags & 1):
+            if curves:
+                for c in range(3):
+                    offset = m.h(q + c * 2)
+                    if offset:
+                        r, done = q + offset, 0
+                        while done < frames and m.d[r + 1]:
+                            done += m.d[r + 1]
+                            r += (m.d[r] + 1) * 2
+                        end = max(end, r)
+                q += 6
+        end = max(end, q + (6 if flags & 1 else 0))
+        if not following:
+            return end
+        p += following
+
+
+def pack_animations(data):
+    m = Mdl(data)
+    count, seqs, anims, bones = m.i(188), m.i(192), m.i(184), m.i(156)
+    name = [m.s(seqs + n * 212 + m.i(seqs + n * 212 + 4)).decode("latin1") for n in range(count)]
+    keep = []
+    for label, pattern in ANIMATIONS:
+        for one in pattern.split("|"):
+            hit = next((n for n in range(count) if re.fullmatch(one, name[n], re.I)), None)
+            if hit is not None:
+                keep.append((hit, label))
+                break
+        else:
+            print("  no", label)
+    numbers = [n for n, _ in keep]
+    for n in numbers:  # and the layers they use. Aiming straight ahead changes nothing
+        p = seqs + n * 212
+        for k in range(m.i(p + 148)):
+            layer = m.h(p + m.i(p + 152) + k * 24)
+            if layer not in numbers and "aimmatrix" not in name[layer].lower():
+                numbers.append(layer)
+    labels = dict(keep)
+
+    o = start(m)
+    new_seqs = o.add(b"".join(m.d[seqs + n * 212:seqs + n * 212 + 212] for n in numbers))
+    o.set(188, len(numbers))
+    o.set(192, new_seqs)
+    new_anims = o.add(bytes(100 * len(numbers)))
+    o.set(180, len(numbers))
+    o.set(184, new_anims)
+    for k, n in enumerate(numbers):
+        p, q = seqs + n * 212, new_seqs + k * 212
+        o.set(q, 0)
+        o.name(q + 4, q, labels.get(n, name[n]).encode())
+        o.name(q + 8, q, m.s(p + m.i(p + 8)))
+        if n not in labels:
+            o.set(q + 12, m.i(p + 12) | 1024)
+        wide, tall = max(1, m.i(p + 68)), max(1, m.i(p + 72))
+        x = wide - 1 if re.search("run|walk", name[n], re.I) else (wide - 1) // 2
+        anim = anims + 100 * m.h(p + m.i(p + 60) + ((tall - 1) // 2 * wide + x) * 2)
+        for gone in range(20, 32, 4):
+            o.set(q + gone, 0)
+        for field in (56, 68, 72):
+            o.set(q + field, 1)
+        for gone in (64, 144, 148, 160, 164, 168, 172, 176, 180):
+            o.set(q + gone, 0)
+        o.set(q + 60, o.add(struct.pack("<hh", k, 0)) - q)
+        o.set(q + 156, o.add(m.d[p + m.i(p + 156):p + m.i(p + 156) + 4 * bones]) - q)
+        layers = [bytearray(m.d[a:a + 24]) for a in (p + m.i(p + 152) + j * 24 for j in range(m.i(p + 148))) if m.h(a) in numbers]
+        for layer in layers:
+            struct.pack_into("<h", layer, 0, numbers.index(struct.unpack_from("<h", layer)[0]))
+        if layers:
+            o.set(q + 152, o.add(b"".join(map(bytes, layers))) - q)
+            o.set(q + 148, len(layers))
+
+        a, frames, length = new_anims + k * 100, m.i(anim + 16), m.i(anim + 84)
+        o.d[a:a + 100] = m.d[anim:anim + 100]
+        for gone in range(20, 100, 4):
+            o.set(a + gone, 0)
+        o.set(a, 0)
+        o.set(a + 4, 0)
+        if length:
+            table = anim + m.i(anim + 80)
+            sections = frames // length + 2
+            at = o.add(bytes(8 * sections))
+            o.set(a + 80, at - a)
+            o.set(a + 84, length)
+            for j in range(sections):
+                if m.i(table + j * 8):
+                    raise ValueError("frames in an .ani file")
+                b = anim + m.i(table + j * 8 + 4)
+                o.set(at + j * 8 + 4, o.add(m.d[b:track_end(m, b, length, bones)]) - a)
+        else:
+            b = anim + m.i(anim + 56)
+            o.set(a + 56, o.add(m.d[b:track_end(m, b, frames, bones)]) - a)
+    return o.done()
+
+
+def slim_mdl(m):
+    """Bones, materials, skins and meshes"""
+    o = start(m)
+    at = o.add(m.d[m.i(208):m.i(208) + 64 * m.i(204)])
+    o.set(204, m.i(204))
+    o.set(208, at)
+    materials = [m.s(m.i(208) + n * 64 + m.i(m.i(208) + n * 64)) for n in range(m.i(204))]
+    for n, text in enumerate(materials):
+        o.name(at + n * 64, at + n * 64, text)
+    paths = [m.s(m.i(m.i(216) + n * 4)) for n in range(m.i(212))]
+    at = o.add(bytes(4 * len(paths)))
+    o.set(212, len(paths))
+    o.set(216, at)
+    for n, text in enumerate(paths):
+        o.name(at + n * 4, 0, text)
+    refs, families = m.i(220), m.i(224)
+    o.set(228, o.add(m.d[m.i(228):m.i(228) + refs * families * 2]))
+    o.set(220, refs)
+    o.set(224, families)
+    includes = [m.s(p + m.i(p + 4)) for p in (m.i(340) + n * 8 for n in range(m.i(336)))]
+    at = o.add(bytes(8 * len(includes)))
+    o.set(336, len(includes))
+    o.set(340, at)
+    for n, text in enumerate(includes):
+        o.name(at + n * 8 + 4, at + n * 8, text)
+
+    first, count = m.i(236), m.i(232)
+    parts = o.add(m.d[first:first + 16 * count])
+    o.set(232, count)
+    o.set(236, parts)
+    for b in range(count):
+        p, q = first + b * 16, parts + b * 16
+        o.name(q, q, m.s(p + m.i(p)))
+        models = p + m.i(p + 12)
+        new = o.add(m.d[models:models + 148 * m.i(p + 4)])
+        o.set(q + 12, new - q)
+        for k in range(m.i(p + 4)):
+            r, t = models + k * 148, new + k * 148
+            meshes = r + m.i(r + 76)
+            o.set(t + 76, o.add(m.d[meshes:meshes + 116 * m.i(r + 72)]) - t)
+            for gone in (88, 92, 96, 100, 104, 108):
+                o.set(t + gone, 0)
+    return o.done()
+
+
+def slim_vvd(d):
+    """Only the vertices of the most detailed version"""
+    fixups, table, start_at = struct.unpack_from("<iii", d, 48)
+    count = struct.unpack_from("<i", d, 16)[0]
+    ranges = [struct.unpack_from("<iii", d, table + n * 12)[1:] for n in range(fixups)] or [(0, count)]
+    vertices = b"".join(d[start_at + a * 48:start_at + (a + n) * 48] for a, n in ranges)
+    n = len(vertices) // 48
+    return d[:12] + struct.pack("<i8i4i", 1, *[n] * 8, 0, 64, 64, 64 + len(vertices)) + vertices
+
+
+def slim_vtx(d):
+    """One plain list of triangles for every mesh"""
+    i = lambda p: struct.unpack_from("<i", d, p)[0]
+    u = lambda p: struct.unpack_from("<H", d, p)[0]
+    o = bytearray(d[:36])
+    parts = i(28)
+    struct.pack_into("<iii", o, 20, 1, 0, parts)
+    struct.pack_into("<i", o, 32, 36)
+    o += bytes(8 * parts)
+
+    def table(at, count, size, base=None):
+        struct.pack_into("<ii", o, at, count, len(o) - (at if base is None else base) if count else 0)
+        first = len(o)
+        o.extend(bytes(size * count))
+        return first
+
+    for b in range(parts):
+        p = i(32) + b * 8
+        models = table(36 + b * 8, i(p), 8)
+        for k in range(i(p)):
+            q = p + i(p + 4) + k * 8
+            if not i(q):
+                continue
+            lod = q + i(q + 4)
+            new_lod = table(models + k * 8, 1, 12)
+            meshes = table(new_lod, i(lod), 9)
+            for j in range(i(lod)):
+                mesh, triangles = lod + i(lod + 4) + j * 9, []
+                for g in range(i(mesh)):
+                    s = mesh + i(mesh + 4) + g * 25
+                    verts, indices = s + i(s + 4), s + i(s + 12)
+                    at = lambda n: u(verts + u(indices + n * 2) * 9 + 4)
+                    for t in range(i(s + 16)):
+                        strip = s + i(s + 20) + t * 27
+                        amount, first = i(strip), i(strip + 4)
+                        if d[strip + 18] & 2:
+                            for n in range(amount - 2):
+                                triangles += [at(first + n), at(first + n + 1 + (n & 1)), at(first + n + 2 - (n & 1))]
+                        else:
+                            triangles += [at(first + n) for n in range(amount)]
+                if not triangles:
+                    continue
+                used = sorted(set(triangles))
+                number = {v: n for n, v in enumerate(used)}
+                group = table(meshes + j * 9, 1, 25)
+                verts = table(group, len(used), 9)
+                for n, v in enumerate(used):
+                    struct.pack_into("<H", o, verts + n * 9 + 4, v)
+                indices = table(group + 8, len(triangles), 2, group)
+                struct.pack_into(f"<{len(triangles)}H", o, indices, *[number[v] for v in triangles])
+                strip = table(group + 16, 1, 27, group)
+                struct.pack_into("<iiii", o, strip, len(triangles), 0, len(used), 0)
+                o[strip + 18] = 1
+    return bytes(o)
+
+
+def picture(vtf, size, alpha=False):
+    """The largest version of a .vtf texture as WebP"""
+    if vtf[:4] == b"RIFF":  # already made smaller
+        return vtf
+    from PIL import Image
+    header, width, height = struct.unpack_from("<I", vtf, 12)[0], *struct.unpack_from("<HH", vtf, 16)
+    kind, mips = struct.unpack_from("<i", vtf, 52)[0], vtf[56]
+    codec = {13: b"DXT1", 14: b"DXT3", 15: b"DXT5", 20: b"DXT1"}.get(kind)
+    plain = {0: ("RGBA", "ABGR", 4), 12: ("RGBA", "BGRA", 4), 2: ("RGB", "RGB", 3), 3: ("RGB", "BGR", 3), 16: ("RGB", "BGRX", 4)}.get(kind)
+    length = lambda w, h: max(1, (w + 3) // 4) * max(1, (h + 3) // 4) * (8 if codec == b"DXT1" else 16) if codec else w * h * plain[2]
+    data = vtf[len(vtf) - length(width, height):]  # the largest comes last
+    if codec:
+        dds = struct.pack("<4sIIIIIII44xII4s20xI16x", b"DDS ", 124, 0x81007, height, width, len(data), 0, 1, 32, 4, codec, 0x1000)
+        image = Image.open(io.BytesIO(dds + data)).convert("RGBA")
+    else:
+        image = Image.frombytes(plain[0], (width, height), data, "raw", plain[1]).convert("RGBA")
+    image = image if alpha else image.convert("RGB")
+    image.thumbnail((size, size), Image.LANCZOS)
+    out = io.BytesIO()
+    image.save(out, "WEBP", quality=80, method=6)
+    return out.getvalue()
+
+
+def pack_model(folder, path, size, skip=r"(?!)"):
+    """A model with its textures, as [path, data] pairs"""
+    read = lambda p: next((f.read_bytes() for f in [folder / p.lower().replace("//", "/")] if f.exists()), None)
+    m, stem = Mdl(read(path)), path[:-4]
+    files = [(path, slim_mdl(m)), (f"{stem}.vvd", slim_vvd(read(f"{stem}.vvd"))), (f"{stem}.dx90.vtx", slim_vtx(read(f"{stem}.dx90.vtx")))]
+    names = [m.s(m.i(208) + n * 64 + m.i(m.i(208) + n * 64)).decode("latin1").replace("\\", "/") for n in range(m.i(204))]
+    paths = [m.s(m.i(m.i(216) + n * 4)).decode("latin1").replace("\\", "/") for n in range(m.i(212))] or [""]
+    done = {f for f, _ in files}
+    for name in names:
+        for where in paths:
+            f = f"materials/{where}/{name}.vmt".lower().replace("//", "/")
+            vmt = read(f)
+            if vmt is None:
+                continue
+            if f in done or re.search(skip, f):
+                break
+            text = vmt.decode("latin1")
+            pick = lambda key: (re.search(rf'^\s*"?\{key}"?\s+"?([^"\s]+)', text, re.I | re.M) or [None, None])[1]
+            keep = {k: pick(k) for k in ("$basetexture", "$alphatest", "$alphatestreference", "$translucent", "$additive", "$nocull", "$no_draw") if pick(k)}
+            if not pick("$basetexture") and pick("$iris"):
+                keep["$basetexture"] = pick("$iris")  # eyes
+            done.add(f)
+            files.append((f, ("VertexLitGeneric\n{\n" + "".join(f'"{k}" "{v}"\n' for k, v in keep.items()) + "}\n").encode()))
+            texture = re.sub(r"\.vtf$", "", "materials/" + keep.get("$basetexture", "").replace("\\", "/").lower()) + ".vtf"
+            vtf = read(texture)
+            if vtf and texture not in done:
+                done.add(texture)
+                files.append((texture.replace("//", "/"), picture(vtf, size, "$alphatest" in keep or "$translucent" in keep)))
+            break
+        else:
+            print("  no material", name)
+    return files
+
+
+def write(name, files):
+    out = OUT / name
+    out.parent.mkdir(parents=True, exist_ok=True)
+    head = json.dumps([[f, len(d)] for f, d in files], separators=(",", ":")).encode() + b"\n"
+    out.write_bytes(zlib.compress(head + b"".join(d for _, d in files), 9))
+    print(f"{out.stat().st_size / 1000:8.0f} KB  {name}")
+    return out.stat().st_size
+
+
+def weapons(folder):
+    """One pack for every weapon model, and a list of the weapons: [item number, name, class, slot, model]"""
+    models = {}
+    listed = json.loads((folder / "weapons.json").read_text())
+    for w in listed:
+        path = w["model"]
+        if path and path not in models:
+            models[path] = f"weapons/{Path(path).stem}.bin"
+            write(models[path], pack_model(folder, path, 256, "invun|zombie|gold|australium|festive"))
+    rows = [[w["index"], w["name"], w["cls"], w["slot"], w["model"]] for w in listed]
+    (OUT / "weapons.json").write_text("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in rows) + "\n]\n")
+
+
+def sounds(folder):
+    """Sounds in groups of about 200 KB, neighbours together. FOLDER/sounds has a small mp3 for every sound: NAME.wav.mp3"""
+    groups, size = [[]], 0
+    for file in sorted((folder / "sounds").rglob("*.mp3"), key=lambda p: p.as_posix()):
+        if not file.name.endswith((".wav.mp3", ".mp3.mp3")):
+            continue
+        if size > 200_000:
+            groups.append([])
+            size = 0
+        groups[-1].append((file.relative_to(folder / "sounds").as_posix()[:-4], file.read_bytes()))
+        size += file.stat().st_size
+    for n, group in enumerate(groups):
+        write(f"sounds/{n}.bin", group)
+    lists = [[path.removeprefix("sound/") for path, _ in group] for group in groups]
+    (OUT / "sounds.json").write_text("[\n" + ",\n".join(json.dumps(l, separators=(",", ":")) for l in lists) + "\n]\n")
+
+
+if __name__ == "__main__":
+    folder = Path(sys.argv[1])
+    for c in CLASSES:
+        path = f"models/player/{c}_animations.mdl"
+        write(f"animations/{c}.bin", [(path, pack_animations((folder / path).read_bytes()))])
+        write(f"classes/{c}.bin", pack_model(folder, f"models/player/{c}.mdl", 512, r"zombie|invun|gib|gold|ice_"))
+    weapons(folder)
+    sounds(folder)
+    sizes = {str(p.relative_to(OUT).with_suffix("")): p.stat().st_size for p in sorted(OUT.rglob("*.bin")) if p.parent.name != "sounds"}
+    (OUT / "index.json").write_text(json.dumps({"sizes": sizes}, indent=0, separators=(",", ":")) + "\n")

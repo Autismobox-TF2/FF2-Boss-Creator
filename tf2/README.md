@@ -1,0 +1,14 @@
+# Files from Team Fortress 2
+
+Everything in this folder comes from Team Fortress 2 and belongs to Valve. It is not covered by the license of this repository. The files are here so that people can see and hear their boss in the browser. They are made smaller than the originals and are not meant for use in the game, which has its own.
+
+The site works without this folder: delete it, and the choices that need it disappear.
+
+| Path | What it holds |
+| --- | --- |
+| `animations/` | The most used animations of each class, one file per class |
+| `classes/` | The nine class models |
+| `weapons/`, `weapons.json` | Models of the regular weapons, one file each, and the list of weapons |
+| `sounds/`, `sounds.json` | Sounds to listen to, in small groups, and the list of which sound is in which group |
+
+A `.bin` file is a zlib stream: one line of JSON with the path and size of every file, then the files one after another. `tools/pack_tf2.py` makes them from TF2's own files.
