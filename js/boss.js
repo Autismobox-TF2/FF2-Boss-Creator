@@ -61,6 +61,7 @@ export function newBlock(part) {
   const b = { id: newId(), part: part.id, name: part.name, values: {}, mouths: {} };
   const skip = linked(part.links);
   for (const s of part.settings) {
+    if (s.off) b.values[s.name] = s.off;
     if (s.type === 'section' || s.old || skip.has(s.name) || (s.type === 'slot' && part.kind === 'action')) continue;
     // Only the players that it is for
     if (s.type === 'boolean' && (s.start ?? s.example) === 'false' && part.places.some(p => p.kind === 'who' && p.names.includes(s.name)) && !(s.example === 'true')) continue;

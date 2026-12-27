@@ -156,3 +156,6 @@ plugin_name "ff2r_control_abilities". Always on, no slot needed. Works once per 
 - sound "": Sound loop for the boss's team. Replaces the default underwater sound
 - sound interval "4.75": Time between loops
 - replace "true": If to replace flare guns, jetpacks and bows with shotguns and sniper rifles
+- pyro secondary "1.0": Always write this line. It turns off something old that another ability does now
+- pyro melee "1.0": Always write this line. It turns off something old that another ability does now
+- minicrits "false": Always write this line. It turns off something old that another ability does now

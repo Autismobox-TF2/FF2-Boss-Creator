@@ -73,6 +73,8 @@ export function prepareSetting(s, own, titleOf) {
   if (over.n !== undefined) out.start = over.n;
   // Something that another card does better now. A boss that uses it still shows it
   if (over.old) out.rare = true;
+  // On in the game when a config leaves it out. A new boss turns it off
+  if (over.off) out.off = over.off;
   if (over.with) out.with = over.with;
   out.hidden = !!over.hide || s.type === 'slot';
   if (s.settings) out.settings = s.settings;
@@ -80,7 +82,7 @@ export function prepareSetting(s, own, titleOf) {
 }
 
 // If a setting is in the way. Some only still work for older bosses, and show when a boss uses them. Some only work with one of the target cards
-export const unused = (s, values, targets = []) => (s.old ? values[s.name] == null : s.rare || (s.with && !targets.includes(s.with)) ? values[s.name] == null || same(values[s.name], String(s.start ?? s.example ?? '')) : false);
+export const unused = (s, values, targets = []) => (s.off ? values[s.name] === s.off : s.old ? values[s.name] == null : s.rare || (s.with && !targets.includes(s.with)) ? values[s.name] == null || same(values[s.name], String(s.start ?? s.example ?? '')) : false);
 
 // The parts of a color become one box
 export function group(settings) {

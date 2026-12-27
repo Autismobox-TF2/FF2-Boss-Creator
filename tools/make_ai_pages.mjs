@@ -43,6 +43,8 @@ const detail = p => {
   const from = raw[p.id] ?? p, shown = Object.fromEntries(p.settings.map(s => [s.name, s]));
   return [`## ${p.name}`, `${one(from.description)}.`, `plugin_name "${p.plugin}". ${p.kind === 'passive' ? (from.settings.some(s => s.type === 'slot') ? 'Always on. Keep the slot below.' : 'Always on, no slot needed.') : 'Happens when its slot is activated.'}${p.single ? ' Works once per boss.' : ''}`,
     ...from.settings.filter(s => !s.old && !shown[s.name]?.rare).map(s => setting({ ...s, ...(({ start, options, blank, type }) => ({ start, options, blank, type }))(shown[s.name] ?? s) })),
+    // These are on when they are left out
+    ...from.settings.filter(s => shown[s.name]?.off).map(s => `- ${s.name} "${shown[s.name].off}": Always write this line. It turns off something old that another ability does now`),
     ...(p.sounds ?? []).map(s => `- Sound: a section "${s.name}" of the boss, like sound_begin. Optional`)].join('\n');
 };
 const list = [];
