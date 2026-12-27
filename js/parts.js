@@ -3,7 +3,7 @@
 
 import { iconOf } from './dom.js';
 import { prepareSetting, setConditions, shortTitle } from './settings.js';
-import { isOneEnemy, placesOf } from './targets.js';
+import { isOneEnemy, placesOf, rulesOf } from './targets.js';
 
 export const parts = { list: [], categories: {}, targets: {} };
 let looks, details = {};
@@ -28,7 +28,8 @@ export function setParts(data, look, about = {}, conditions = {}) {
   details = about.settings ?? {};
   setConditions(conditions);
   parts.categories = { ...looks.categories, other: 'Other' };
-  parts.targets = Object.fromEntries(Object.entries(looks.targets).map(([name, [title, icon, about]]) => [name, { name, title, icon, about: about ?? '', popup: about || looks.popup?.[`target:${name}`] }]));
+  const cards = (list, category) => Object.entries(list).map(([name, [title, icon, about]]) => [name, { name, title, icon, about: about ?? '', popup: about || looks.popup?.[`target:${name}`], category }]);
+  parts.targets = Object.fromEntries([...cards(looks.targets, 'aim'), ...cards(looks.rules, 'mana')]);
   parts.list = [...data.parts, NOTHING].map(prepare);
   Object.assign(iconOf, looks.icons);
 }
@@ -75,7 +76,9 @@ function prepare(p) {
   for (const s of p.settings) {
     const item = s.type === 'section' && s.settings?.find(x => x.name === '0' && x.type === 'section');
     const inner = item && linksOf(item.settings ?? []);
-    if (inner?.length) part.items = { key: s.name, settings: all(item.settings, details[`${p.name}/item`]), links: inner };
+    if (!inner?.length) continue;
+    const settings = all(item.settings, details[p.name]);
+    part.items = { key: s.name, settings, links: inner, places: rulesOf(settings, Object.fromEntries(Object.entries(looks.rules).map(([name, [, , , bit]]) => [name, bit]))) };
   }
   // A trigger can go inside another one, unless it needs the whole round or has a row of slots
   part.nests = p.kind === 'passive' && category === 'when' && !looks.alone.includes(p.name) && !part.items && links.every(l => ['range', 'one'].includes(l.type));

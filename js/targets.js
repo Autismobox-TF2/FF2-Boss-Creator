@@ -6,6 +6,7 @@
 // { key, kind, names: [the cards it accepts], one, none, label, more, old, sets }
 // kind "who" has a setting that is true or false for each card, "amount" has a value for each card, such as a speed,
 // "where" has one setting with the name of the card, and "map" has a setting with a value for each combination in "sets".
+// "rules" has cards for when a spell can be used, which are the bits of one number.
 // one means a single card, and none is what happens without a card. more has other settings that belong to a card.
 // old has settings of earlier versions that mean the same as a card: [setting, value, card].
 
@@ -45,6 +46,14 @@ export function placesOf(settings, looks = {}) {
   return out;
 }
 
+// The places of a spell in a list. rules has the number of each card, below 0 for a card that is there while its bit is off
+export function rulesOf(settings, rules = {}) {
+  const setting = settings.find(s => s.name === 'flags'), names = Object.keys(rules).filter(n => setting?.options?.some(o => +o.value === Math.abs(rules[n])));
+  return names.length ? [{ key: 'flags', kind: 'rules', setting, names, rules, owns: ['flags'] }] : [];
+}
+// FF2R reads the number at the start, so "0x0003" is 0
+const bitsIn = v => parseInt(v, 10) || 0;
+
 // The names of the cards that are in a place
 export function cardsIn(place, values) {
   if (place.kind === 'who') return whoOf(place.settings, values);
@@ -53,6 +62,7 @@ export function cardsIn(place, values) {
     const v = values[place.key] ?? place.setting.example;
     return (Object.entries(place.sets).find(([, x]) => same(x, v))?.[0] ?? '').split(', ').filter(Boolean);
   }
+  if (place.kind === 'rules') return place.names.filter(n => (place.rules[n] > 0) === !!(bitsIn(values.flags) & Math.abs(place.rules[n])));
   const now = values.where || place.old?.find(([k, v]) => (v === 'true' ? isOn(values[k]) : v === 'false' ? values[k] != null && !isOn(values[k]) : same(values[k], v)))?.[2] || place.setting.example;
   return now ? [now] : [];
 }
@@ -69,6 +79,8 @@ function become(place, values, names) {
   if (place.kind === 'who') return Object.fromEntries(place.settings.filter(s => names.includes(s.name) || values[s.name] != null || isOn(s.example)).map(s => [s.name, String(names.includes(s.name))]));
   if (place.kind === 'amount') return Object.fromEntries(place.settings.map(s => [s.name, !names.includes(s.name) ? null : values[s.name] || s.start || s.example || place.settings.find(x => x.name !== 'boss' && x.example)?.example || '1']));
   if (place.kind === 'where') return { where: names[0] ?? null, ...Object.fromEntries((place.old ?? []).map(([k]) => [k, null])) };
+  // Bits without a card stay as they are
+  if (place.kind === 'rules') return { flags: String(place.names.reduce((v, n) => ((place.rules[n] > 0) === names.includes(n) ? v | Math.abs(place.rules[n]) : v & ~Math.abs(place.rules[n])), bitsIn(values.flags))) };
   const set = place.sets[place.names.filter(n => names.includes(n)).join(', ')];
   return set == null ? null : { [place.key]: set };
 }

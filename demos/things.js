@@ -1,6 +1,6 @@
 // Things from TF2 and signs, for the animations of the cards. A thing has its foot at 0, 0. A weapon has the hand at 0, 0 and points
 // to the right. A sign has its middle at 0, 0.
-import { COLORS as C, blend, star, clamp } from './kit.js';
+import { COLORS as C, blend, star, clamp, land, shake } from './kit.js';
 
 // ---------- Buildings and props ----------
 
@@ -147,3 +147,19 @@ export function lines(b, widths = [1, 0.6], color = C.white, high = 0.1) { width
 
 // Jarate, drawn after its model in the game: a glass jar with a brass lid
 export function jar(b) { b.box(-0.14, -0.34, 0.28, 0.34, '#ece3c8', 0.06).box(-0.12, -0.23, 0.24, 0.21, '#e8bd3c', 0.05).box(-0.09, -0.21, 0.05, 0.15, '#f6dc7f', 0.02).box(-0.11, -0.41, 0.22, 0.09, '#8a6c2f', 0.02).box(-0.11, -0.41, 0.22, 0.04, '#a9873f', 0.02); }
+
+// ---------- Spells ----------
+
+// The box of a spell. At every moment in "no" the boss tries it and gets a red cross, and at "yes" it works and lights up
+export function spell(s, place, draw, t, { no = [], yes = 99, size = 0.62 } = {}) {
+  const tried = Math.min(...no.map(n => t - n).filter(v => v >= 0), 99), ready = t >= yes && t < yes + 0.8;
+  s.thing([place[0] + shake(tried, 0.35, 0.04), place[1], place[2]], b => {
+    boxes(b, [draw], ready ? 0 : -1, { size });
+    if (tried < 0.75) b.at(0, 0, cross, { size: size * 2.6 });
+  }, { front: 5, squash: land(t - yes) });
+}
+export function sapper(b, t = 0) {
+  b.box(-0.17, -0.13, 0.34, 0.26, C.metalDark, 0.04).box(-0.17, -0.13, 0.34, 0.19, C.metal, 0.04).circle(-0.05, -0.04, 0.065, C.white).line([[-0.05, -0.04], [-0.05 + Math.cos(t * 9) * 0.045, -0.04 - Math.abs(Math.sin(t * 9)) * 0.045]], 0.02, C.red).circle(0.1, -0.04, 0.03, t % 0.4 < 0.2 ? C.red : C.redDark);
+}
+export function padlock(b, color = C.gold) { b.line([[-0.08, -0.02], [-0.08, -0.14], [-0.04, -0.19], [0.04, -0.19], [0.08, -0.14], [0.08, -0.02]], 0.045, C.metalLight).box(-0.14, -0.04, 0.28, 0.22, color, 0.04).circle(0, 0.05, 0.03, C.black).line([[0, 0.05], [0, 0.11]], 0.025, C.black); }
+export function crown(b, color = C.gold) { b.shape([[-0.2, 0.12], [-0.22, -0.14], [-0.09, -0.02], [0, -0.19], [0.09, -0.02], [0.22, -0.14], [0.2, 0.12]], color, 0.02).circle(0, 0.05, 0.035, C.red); }

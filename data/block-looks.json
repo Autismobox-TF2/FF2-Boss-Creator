@@ -1,5 +1,5 @@
 {
-  "about": "How blocks look in the editor. A part that is not listed here still works: it gets a title made from its name. Text in {braces} is a setting shown on the block. \"links\" describes connections that the names of the settings do not explain, see linksOf in js/parts.js. In a title, {who} lists who a card is for and {each} lists the values per group. \"variants\" makes several cards out of one ability. \"is\" has the settings that make it that card (! means any other value), \"start\" what a new card starts with, and \"hide\" the settings that do nothing there. \"targets\" are the cards for who an ability hits and where, and \"places\" says how an ability takes them when the names of its settings don't, see js/targets.js. \"short\" is a title for in the list of cards, \"about_card\" the text above the settings, and \"popup\" the text in the pop-up of the card, for when the description of the ability doesn't say enough there. \"alone\" are triggers that can't go inside another one.",
+  "about": "How blocks look in the editor. A part that is not listed here still works: it gets a title made from its name. Text in {braces} is a setting shown on the block. \"links\" describes connections that the names of the settings do not explain, see linksOf in js/parts.js. In a title, {who} lists who a card is for and {each} lists the values per group. \"variants\" makes several cards out of one ability. \"is\" has the settings that make it that card (! means any other value), \"start\" what a new card starts with, and \"hide\" the settings that do nothing there. \"targets\" are the cards for who an ability hits and where, and \"places\" says how an ability takes them when the names of its settings don't, see js/targets.js. \"rules\" are the cards for when a spell can be used, with their number in the flags of the spell, below 0 for a card that means that the number is not there. \"short\" is a title for in the list of cards, \"about_card\" the text above the settings, and \"popup\" the text in the pop-up of the card, for when the description of the ability doesn't say enough there. \"alone\" are triggers that can't go inside another one.",
   "categories": {
     "trigger": "Triggers",
     "aim": "Aim and targets",
@@ -373,6 +373,15 @@
     "aimed enemy": ["The enemy under the crosshair", "semi-closed-eye"],
     "nearest enemy": ["The nearest enemy", "radar-sweep"],
     "random enemy": ["A random enemy", "perspective-dice-six-faces-random"]
+  },
+  "rules": {
+    "not sapped": ["Not while sapped", "robber", "The spell can't be used while a sapper is on the boss", 1],
+    "not stunned": ["Not while stunned", "knocked-out-stars", "The spell can't be used while the boss is stunned", -2],
+    "dead player": ["Needs a dead player", "raise-zombie", "For spells that bring someone back", 4],
+    "other boss": ["Needs another boss", "crown", "Another boss on the team has to be alive", 8],
+    "last life": ["Only on the last life", "broken-heart", "For bosses with several lives", 16],
+    "on ground": ["Only on the ground", "footprint", "The spell can't be used in midair", 32],
+    "always listed": ["Always in the menu", "padlock", "Stays when the menu only shows some of the spells", 64]
   },
   "places": {
     "rage_haywire": {"aim": {"label": "Aim at one of", "none": "Random directions", "sets": {"": "0", "enemies": "1", "enemies, allies": "2"}}},

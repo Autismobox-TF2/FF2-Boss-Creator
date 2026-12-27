@@ -1,6 +1,8 @@
 /* The animations of the cards, and the pop-up they are in */
 .demo { background: #212326; border-radius: var(--r); overflow: hidden; aspect-ratio: 480 / 256; }
 .demo canvas { display: block; width: 100%; height: 100%; }
+.demo.own { aspect-ratio: auto; }
+.demo.own > * { display: block; width: 100%; height: auto; max-height: 300px; object-fit: contain; }
 .tip { position: fixed; z-index: 45; width: min(340px, calc(100vw - 16px)); overflow: hidden; background: var(--cream); border-radius: var(--r); box-shadow: 0 3px 12px #0005; pointer-events: none; }
 .tip > :not(.demo) { margin: 8px 10px; }
 .tip .demo { border-radius: 0; }

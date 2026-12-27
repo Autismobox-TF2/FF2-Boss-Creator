@@ -359,6 +359,8 @@ export function sentry(b, { team = 'red', aim = 0, kick = 0 } = {}) {
 // Draws one moment. The people and things of a story fade in and out on the ground, and a loop has no seam
 export function drawDemo(c, demo, t) {
   t %= demo.seconds;
+  // A human-made one that draws everything by itself, on an empty canvas of 480 by 256
+  if (demo.paint) { c.clearRect(0, 0, WIDTH, HEIGHT); c.save(); demo.paint(c, t); c.restore(); return; }
   const s = new Scene(c, { tiles: [5, 3], unit: 78, ...demo });
   s.ground();
   demo.draw(s, t);
@@ -379,7 +381,7 @@ export function play(canvas, demo, { always = false } = {}) {
     const scale = Math.min(devicePixelRatio || 1, 2) * (canvas.clientWidth || WIDTH) / WIDTH, w = Math.round(WIDTH * scale), h = Math.round(HEIGHT * scale);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     c.setTransform(scale, 0, 0, scale, 0, 0);
-    drawDemo(c, demo, still.matches && !asked ? demo.still : Math.max(0, now - start) / 1000);
+    drawDemo(c, demo, still.matches && !asked ? demo.still ?? 0 : Math.max(0, now - start) / 1000);
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

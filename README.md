@@ -22,7 +22,7 @@ On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
 | --- | --- |
 | `js/app.js` | The page, undo, saving, and the Boss, Sounds and Export screens |
 | `js/blocks.js` | The Abilities screen |
-| `js/demos.js`, `demos/` | The small animations of the cards. They are placeholders made with AI, and the goal is to replace them with ones made by humans. `demos/README.md` says how to make one |
+| `js/demos.js`, `demos/` | The small animations of the cards. They are placeholders made with AI, and the goal is to replace them with ones made by humans, in any style. `demos/README.md` says how to add one |
 | `js/boss.js` | Turns a boss into a config and back, and checks it for mistakes |
 | `js/parts.js` | Turns the engine's list of parts into blocks |
 | `js/targets.js` | The cards inside a block that say who it hits and where |
@@ -42,7 +42,7 @@ On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
 | `tools/check_demos.mjs` | Checks that every card has an animation, and that it was looked at after the ability changed. Runs on every pull request |
 | `icons.svg` | All icons |
 
-A new ability shows up automatically once it is in the engine's list. Add a line to `data/block-looks.json` to give it a name and an icon, and make its animation, see `demos/README.md`. The pop-up of a card shows its description under the name. When that doesn't say enough, put a text in `popup`. A card does one thing: an ability that does more gets several cards under `variants`. Who it hits and where are target cards. The site finds the shared settings of the engine for those, and `places` is for abilities with settings of their own. The animation can be added here before the ability is in the engine.
+A new ability shows up automatically once it is in the engine's list. Add a line to `data/block-looks.json` to give it a name and an icon, and make its animation, see `demos/README.md`. The pop-up of a card shows its description under the name. When that doesn't say enough, put a text in `popup`. A card does one thing: an ability that does more gets several cards under `variants`. Who it hits and where are target cards. The site finds the shared settings of the engine for those, and `places` is for abilities with settings of their own. `rules` are the cards for when a spell can be used. The animation can be added here before the ability is in the engine.
 
 Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. Saxton Hale in `ff2r/` is the only model made by others here, see `ff2r/README.md`. Do not add more of those.
 
