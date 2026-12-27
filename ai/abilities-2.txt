@@ -7,7 +7,6 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-sta
 - rage_attributes: Gives players attributes for a while, see https://wiki.teamfortress.com/wiki/List_of_item_attributes. Most weapon attributes affect all their weapons
 - rage_charge: Adds or removes rage
 - rage_condition: Gives conditions, see https://wiki.teamfortress.com/wiki/Cheats#addcond. 22 ignites players and 25 makes them bleed. A duration of 0 removes the condition
-- rage_danmaku_condition: Gives conditions and a damage boost
 - rage_disguise: Disguises the boss as an enemy
 - rage_dodge_hitscan: Slows down time and lets the boss dodge attacks
 - rage_feign: The next hit fakes the boss's death and turns the boss invisible
@@ -18,11 +17,11 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-sta
 - rage_uber: Makes the boss invulnerable
 - special_class_damage: Changes how much damage each class deals to the boss
 - special_condition: Permanent conditions, or conditions toggled with a button for rage. Use other names for up to four, such as "special_condition_fast"
+- special_immune: Makes the boss immune to conditions
+- special_rage_gain: Passive rage gain that increases with fewer enemies left
 
 ## Conditions and health
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-status-2.txt
-- special_immune: Makes the boss immune to conditions
-- special_rage_gain: Passive rage gain that increases with fewer enemies left
 - special_rage_regen: Regenerates rage when the boss hasn't used any for a while
 - special_razorback_shield: A Razorback that absorbs damage until it breaks
 - special_water_weakness: Water hurts the boss
@@ -95,10 +94,10 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-loo
 - special_color: Default color of the boss. Overridden by "rage_color"
 - special_dissolve: Killed players dissolve
 - special_dropprop: Killed players drop a prop
+- special_footsteps: The boss's footsteps shake the ground. Custom footstep sounds go in "sound_footstep"
 
 ## Looks and text
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-looks-2.txt
-- special_footsteps: The boss's footsteps shake the ground. Custom footstep sounds go in "sound_footstep"
 - special_hud_text: Always shows a text to the boss
 - special_kill_icon: Changes the kill feed icon
 - special_noanims: Changes how a custom model is animated

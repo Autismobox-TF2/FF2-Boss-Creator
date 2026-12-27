@@ -3,11 +3,10 @@
 
 import { iconOf } from './dom.js';
 import { prepareSetting, setConditions, shortTitle } from './settings.js';
+import { isOneEnemy, placesOf, rulesOf } from './targets.js';
 
-export const parts = { list: [], categories: {} };
+export const parts = { list: [], categories: {}, targets: {} };
 let looks, details = {};
-
-const LIVE = 'https://raw.githubusercontent.com/Autismobox-TF2/Freak-Fortress-2-Rewrite/main/docs/parts.json';
 
 // FF2R ignores an ability that no plugin knows. This one says in the config that nothing is what should happen
 const NOTHING = { name: 'rage_nothing', plugin: 'ff2r_trigger_abilities', kind: 'action', description: 'Nothing happens', settings: [] };
@@ -15,11 +14,8 @@ const NOTHING = { name: 'rage_nothing', plugin: 'ff2r_trigger_abilities', kind: 
 export async function loadParts() {
   const json = url => fetch(url).then(r => (r.ok ? r.json() : Promise.reject(new Error(url))));
   const [look, about, conditions] = await Promise.all(['block-looks', 'setting-looks', 'conditions'].map(n => json(`data/${n}.json`)));
-  let data;
-  // The newest list comes from the engine repository. The copy in this site is the fallback
-  try { data = await fetch(LIVE, { signal: AbortSignal.timeout(2500) }).then(r => (r.ok ? r.json() : Promise.reject())); } catch { /* use the copy */ }
-  if (data?.format !== 1) data = await json('data/parts.json');
-  setParts(data, look, about, conditions);
+  // The list of the FF2 release that is out now. The engine's main can have abilities that no server has yet
+  setParts(await json('data/parts.json'), look, about, conditions);
 }
 
 export function setParts(data, look, about = {}, conditions = {}) {
@@ -27,7 +23,12 @@ export function setParts(data, look, about = {}, conditions = {}) {
   details = about.settings ?? {};
   setConditions(conditions);
   parts.categories = { ...looks.categories, other: 'Other' };
+  const cards = (list, category) => Object.entries(list).map(([name, [title, icon, about]]) => [name, { name, title, icon, about: about ?? '', popup: about || looks.popup?.[`target:${name}`], category }]);
+  parts.targets = Object.fromEntries([...cards(looks.targets, 'aim'), ...cards(looks.rules, 'mana')]);
   parts.list = [...data.parts, NOTHING].map(prepare);
+  // Not the cards that nothing accepts in this version of the engine
+  const known = new Set(parts.list.flatMap(p => [...p.places, ...(p.items?.places ?? [])].flatMap(x => x.names)));
+  for (const name of Object.keys(parts.targets)) if (!known.has(name)) delete parts.targets[name];
   Object.assign(iconOf, looks.icons);
 }
 
@@ -53,13 +54,15 @@ export const linked = links => new Set(links.flatMap(l => [l.low, l.high]).filte
 
 function prepare(p) {
   const [category, title, icon] = looks.parts[p.name] ?? [looks.plugins[p.plugin] ?? 'other', p.name.replace(/^(rage|special)_/, '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())];
+  // The engine's list has no example for these, and without one it can't tell what kind of value they are
+  p.settings.filter(s => isOneEnemy(s.name) && s.type === 'text').forEach(s => { s.type = p.settings.find(x => ['enemies', 'target'].includes(x.name))?.type ?? s.type; });
   const links = linksOf(p.settings, p.pick ? { low: { type: 'row', high: 'high' } } : looks.links[p.name]);
   const part = { ...p, id: `${p.plugin}/${p.name}`, category, title, icon: icon ?? category, links, hidden: looks.hidden.includes(`${p.plugin}/${p.name}`) };
   part.short = looks.short[p.name] ?? shortTitle(title);
   // What a description calls "cooldown" is called what its own box says
   const named = (list, own) => name => { const s = list.find(x => x.name === name), other = looks.parts[name]; return s ? `"${prepareSetting(s, own?.[name], () => undefined).label}"` : other && `"${looks.short[name] ?? shortTitle(other[1])}"`; };
   const all = (list, own) => list.map(s => prepareSetting(s, own?.[s.name], named(list, own)));
-  part.settings = all(p.settings, details[p.name]);
+  part.settings = all(p.settings, { ...details['*'], ...details[p.name] }); // * is for every ability
   // Slots are how it works in the config, and nothing to know here
   const about = looks.about_card ?? {};
   const says = p.description.split(/\. (?=[A-Z])/).filter(t => !/slot|Use other names|Overridden/i.test(t));
@@ -71,22 +74,29 @@ function prepare(p) {
   for (const s of p.settings) {
     const item = s.type === 'section' && s.settings?.find(x => x.name === '0' && x.type === 'section');
     const inner = item && linksOf(item.settings ?? []);
-    if (inner?.length) part.items = { key: s.name, settings: all(item.settings, details[`${p.name}/item`]), links: inner };
+    if (!inner?.length) continue;
+    const settings = all(item.settings, details[p.name]);
+    part.items = { key: s.name, settings, links: inner, places: rulesOf(settings, Object.fromEntries(Object.entries(looks.rules).map(([name, [, , , bit]]) => [name, bit]))) };
   }
   // A trigger can go inside another one, unless it needs the whole round or has a row of slots
   part.nests = p.kind === 'passive' && category === 'when' && !looks.alone.includes(p.name) && !part.items && links.every(l => ['range', 'one'].includes(l.type));
+  part.places = placesOf(part.settings, looks.places[p.name]);
+  // One ability can be several cards. "is" has the settings that make it that card, with ! for any other value
   const split = looks.variants[p.name];
-  if (split) part.variants = Object.entries(split).filter(([v]) => v !== 'by').map(([v, [t, sign, off]]) => ({
-    ...part, about: about[`${p.name}:${v}`] ?? part.about, popup: looks.popup?.[`${p.name}:${v}`] ?? (about[`${p.name}:${v}`] || part.popup), title: t, short: shortTitle(t), icon: sign, by: split.by, value: v,
-    settings: part.settings.map(s => ({ ...s, start: s.name === split.by ? v : s.start, hidden: s.hidden || s.name === split.by || off.includes(s.name) })),
-  }));
+  if (split) part.variants = Object.entries(split).map(([value, { title: t, icon: sign, hide = [], is, start = {} }]) => {
+    const settings = part.settings.map(s => ({ ...s, start: start[s.name] ?? (is[s.name]?.[0] === '!' ? undefined : is[s.name]) ?? s.start, hidden: s.hidden || hide.includes(s.name) || (s.name in is && is[s.name][0] !== '!') }));
+    return { ...part, about: about[`${p.name}:${value}`] ?? part.about, popup: looks.popup?.[`${p.name}:${value}`] ?? (about[`${p.name}:${value}`] || part.popup), title: t, short: looks.short[`${p.name}:${value}`] ?? shortTitle(t), icon: sign, value, is, settings, unlinked: links.filter(l => hide.includes(l.low)).map(l => l.key), places: placesOf(settings, looks.places[p.name]) };
+  });
   return part;
 }
 
-// The part of a block. One ability can be several cards, by the value of one setting
+// The card of a block. A boss can use an ability in a way that none of its cards do. Then the block has all settings of the ability
+const number = v => (/^-?\d*\.?\d+$/.test(v) ? String(+v) : v);
 export function partOf(b) {
   const part = partById(b.part);
-  return part?.variants?.find(v => v.value === b.values?.[v.by]) ?? part;
+  const usual = name => { const s = part.settings.find(x => x.name === name); return s?.start ?? s?.example ?? ''; };
+  const has = (name, want) => { const now = number(b.values?.[name] ?? usual(name)); return want[0] === '!' ? now !== want.slice(1) : now === want; };
+  return part?.variants?.find(v => Object.entries(v.is).every(([name, want]) => has(name, want))) ?? part;
 }
 
 export const mouthLabel = (part, key) => looks.mouths[`${part.name}:${key}`] ?? looks.mouths[key] ?? (key.replace(/_/g, ' ').trim() || 'then');

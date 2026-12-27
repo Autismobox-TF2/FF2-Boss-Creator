@@ -1,11 +1,14 @@
 // The Abilities screen: the palette, the blocks and the settings of the selected block.
 import { $, el, fill, icon, draggable, toast } from './dom.js';
 import { parts, partById, partOf, linked, mouthLabel } from './parts.js';
+import { group as grouped, settingRow, titleBits, shownValue, unused } from './settings.js';
+import { apply, cardsIn, putCard, settingsIn, takeCard } from './targets.js';
 import { demo, demoOf, tip } from './demos.js';
-import { group as grouped, settingRow, titleBits } from './settings.js';
-import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowCount, describe, needsTarget, hasTarget } from './boss.js';
+import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowCount, describe, needsTarget, withoutTarget, hasTarget, isHalf } from './boss.js';
 
 let app, selected = null, chosen = null, search = '', group = 'trigger';
+// The selected target card: { place, name } of the selected block. spot is an empty place that the next clicked target card goes to: { id, key }
+let picked = null, spot = null;
 const TRIGGER_ICONS = { 0: 'rage', '-1': 'life', 4: 'kill', 5: 'death', 6: 'stab', 7: 'market', 1: 'tick', 2: 'tick', 3: 'tick', always: 'always', chain: 'chain' };
 
 export function initBlocks(a) {
@@ -13,7 +16,7 @@ export function initBlocks(a) {
   addEventListener('keydown', e => {
     if ((e.key === 'Delete' || e.key === 'Backspace') && selected && !$('abilities').hidden && !e.target.closest('input,select,textarea,dialog')) {
       e.preventDefault();
-      askRemove(selected);
+      if (picked) removeTarget(); else askRemove(selected);
     }
   });
 }
@@ -23,7 +26,7 @@ export function showBlocks(ids) { select(ids[0]); }
 
 // The list that the next clicked card goes to, for people and assistants that don't drag
 function choose(list) {
-  selected = null;
+  selected = picked = spot = null;
   chosen = list;
   drawBlocks();
 }
@@ -46,7 +49,7 @@ const passive = b => partById(b.part)?.kind === 'passive';
 // Some parts only work once on a boss
 function used(part) {
   let n = 0;
-  if (part?.single) eachBlock(app.boss, b => { if (partById(b.part)?.id === part.id) n++; });
+  if (part?.single || isHalf(part)) eachBlock(app.boss, b => { if (partById(b.part)?.id === part.id && (part.single || partOf(b).value === part.value)) n++; });
   return n > 0;
 }
 // The triggers that a list is in, and if a card or anything in it is one of those
@@ -62,6 +65,7 @@ const hasOn = (b, on) => (b.on != null && on.includes(b.on)) || lists(b).flat().
 const alwaysOn = () => app.boss.scripts.find(s => s.trigger === 'always');
 // A part that is always on belongs under "Always on", or inside another trigger if it is one itself. Everything else goes anywhere but there
 function fits(b, list) {
+  if (b.target) return false;
   if (list === alwaysOn()?.blocks) return passive(b);
   // A trigger inside the same trigger would already run the first time
   if (hasOn(b, triggersOf(list))) return false;
@@ -69,8 +73,8 @@ function fits(b, list) {
   return !passive(b) || partById(b.part).nests;
 }
 // A new card that only works on a target goes to all enemies, where nothing picks a target
-function place(b) {
-  if (needsTarget(b) && !hasTarget(app.boss, b) && b.values.enemies != null) Object.assign(b.values, { target: 'false', enemies: 'true' });
+function settle(b) {
+  if (!b.sound && !b.run && b.on == null && needsTarget(b) && !hasTarget(app.boss, b)) withoutTarget(b);
 }
 
 function locate(id) {
@@ -105,11 +109,83 @@ function askRemove(id) {
   app.confirm(`Delete "${nameOf(at.block)}"?`, inside ? 'Everything connected to it is deleted too.' : '', 'Delete', () => remove(id));
 }
 
-function select(id) {
-  if (chosen) { chosen = null; drawCanvas(); }
+function select(id, card = null) {
+  if (chosen || spot) { chosen = spot = null; drawCanvas(); }
   selected = id;
-  document.querySelectorAll('#canvas .block').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  picked = card;
+  markSelected();
   drawInspector();
+}
+function markSelected() {
+  document.querySelectorAll('#canvas .block').forEach(b => b.classList.toggle('on', b.dataset.id === selected && !picked));
+  document.querySelectorAll('#canvas .target').forEach(t => t.classList.toggle('on', !!picked && t.closest('.block').dataset.id === selected && t.dataset.key === picked.key && t.dataset.name === picked.name));
+}
+
+// ---------- Target cards ----------
+
+// A spell in a list has places of its own. item is which spell
+const itemPlaces = (b, item) => (b.items?.[item] ? (partOf(b)?.items?.places ?? []).map(p => ({ ...p, key: `${item}/${p.key}`, item })) : []);
+const allPlaces = b => [...(partOf(b)?.places ?? []), ...(b.items ?? []).flatMap((_, n) => itemPlaces(b, n))];
+const placeOf = (b, key) => allPlaces(b).find(p => p.key === key);
+const valuesOf = (b, place) => (place.item == null ? b : b.items[place.item]).values;
+const settingsOf = (b, place) => (place.item == null ? partOf(b) : partOf(b).items).settings;
+// The names of target cards with what is set on them, such as "Every enemy, within 800 units"
+function targetText(b, place, name) {
+  const all = settingsOf(b, place), bits = [];
+  if (place.kind === 'amount') bits.push(`: ${shownValue(b.values, all.find(s => s.name === name))}`);
+  const far = settingsIn(place, name).find(k => /distance/.test(k));
+  if (far && parseFloat(b.values[far]) > 0) bits.push(`, within ${shownValue(b.values, all.find(s => s.name === far))} units`);
+  return [parts.targets[name].title, bits.length > 0 && el('b', {}, bits)];
+}
+function drawTarget(b, place, name) {
+  const { icon: sign, category } = parts.targets[name], open = e => { e.stopPropagation(); select(b.id, { key: place.key, name }); };
+  const node = el(`div.target.${category}`, { tabIndex: 0, role: 'button', dataset: { key: place.key, name }, onclick: open, onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) open(e); } }, icon(sign), el('span', {}, targetText(b, place, name)));
+  dragBlock(node, () => ({ target: name, from: { id: b.id, key: place.key } }), true);
+  return node;
+}
+const placeInfo = new WeakMap(); // the page's places -> { b, place }
+function drawPlaces(b, places = partOf(b)?.places ?? []) {
+  return places.map(place => {
+    const what = place.kind === 'rules' ? 'rule' : 'target', cards = cardsIn(place, valuesOf(b, place)), waits = spot?.id === b.id && spot.key === place.key;
+    const more = !place.one && cards.length < place.names.length, wait = e => { e.stopPropagation(); chooseSpot(waits ? null : { id: b.id, key: place.key }); };
+    const node = el(`div.place${waits ? '.chosen' : ''}`, {}, place.label && el('span.label', {}, place.label), cards.map(n => drawTarget(b, place, n)),
+      waits || !cards.length ? el('button.empty', { type: 'button', ariaPressed: waits, onclick: wait }, waits ? `Click a ${what} below` : place.none ?? `Drop a ${what} here`)
+        : more && el('button.plus', { type: 'button', title: `Add a ${what}`, ariaLabel: `Add a ${what}`, onclick: wait }, '+'));
+    placeInfo.set(node, { b, place });
+    return node;
+  });
+}
+// The place that the next clicked target card goes to
+function chooseSpot(at) {
+  selected = picked = chosen = null;
+  spot = at;
+  if (at) { group = parts.targets[placeOf(locate(at.id).block, at.key).names[0]].category; search = ''; }
+  drawBlocks();
+}
+// from is the place that a card is dragged out of
+function putTarget(b, place, name, from) {
+  const edits = putCard(place, valuesOf(b, place), name);
+  if (!edits) { toast(`This card can't go there.`); return; }
+  app.change(() => {
+    if (from && !(from.id === b.id && from.key === place.key)) { const old = locate(from.id).block, left = placeOf(old, from.key); apply(valuesOf(old, left), takeCard(left, valuesOf(old, left), name) ?? {}); }
+    apply(valuesOf(b, place), edits);
+  });
+  select(b.id, { key: place.key, name });
+  drawBlocks();
+}
+// A click on a target card in the palette
+function addTarget(name) {
+  const at = locate(spot?.id ?? selected), all = at ? allPlaces(at.block) : [];
+  const places = spot ? all.filter(p => p.key === spot.key) : picked ? all.filter(p => p.key === picked.key) : all, fit = places.filter(p => p.names.includes(name)), place = fit.find(p => !cardsIn(p, valuesOf(at.block, p)).includes(name)) ?? fit[0];
+  if (!place) { toast(places.length ? 'This card can\'t go there.' : 'Click the card of an ability first, or drag this onto one.'); return; }
+  putTarget(at.block, place, name);
+}
+function removeTarget(id = selected, card = picked) {
+  const b = locate(id)?.block, place = b && placeOf(b, card.key), edits = place && takeCard(place, valuesOf(b, place), card.name);
+  if (!edits) { toast('This ability always needs a place. Put another card here instead.'); return; }
+  app.change(() => apply(valuesOf(b, place), edits));
+  picked = null;
+  drawBlocks();
 }
 
 // ---------- Dragging ----------
@@ -122,7 +198,7 @@ function dragBlock(node, make, from) {
     start() {
       const b = make();
       node.classList.add('lifted');
-      const g = drawBlock(b);
+      const g = b.target ? el(`div.target.${parts.targets[b.target].category}`, {}, icon(parts.targets[b.target].icon), el('span', {}, parts.targets[b.target].title)) : drawBlock(b);
       g.dragged = b;
       dragBlock.now = b;
       return g;
@@ -134,7 +210,7 @@ function dragBlock(node, make, from) {
       clearAim();
       if (!e) return;
       const over = document.elementFromPoint(e.clientX, e.clientY);
-      if (t) {
+      if (b.target) { if (t) putTarget(t.b, t.place, b.target, b.from); else if (b.from && over?.closest('#palette')) removeTarget(b.from.id, { key: b.from.key, name: b.target }); } else if (t) {
         app.change(() => {
           let { list, n } = t;
           if (from) {
@@ -143,7 +219,7 @@ function dragBlock(node, make, from) {
             if (old.list === list && old.n < n) n--;
           }
           list.splice(n, 0, b);
-          if (!from) place(b);
+          if (!from) settle(b);
         });
         selected = b.id;
         drawBlocks();
@@ -155,6 +231,7 @@ function dragBlock(node, make, from) {
 
 function clearAim() {
   document.querySelector('.gap')?.remove();
+  document.querySelectorAll('.place.over').forEach(p => p.classList.remove('over'));
   $('palette').classList.remove('bin');
   target = null;
 }
@@ -169,6 +246,16 @@ function aim(e, b, lifted) {
   if (e.clientX < view.left + 40) canvas.scrollLeft -= 14;
   if (e.clientX > view.right - 40) canvas.scrollLeft += 14;
   let best = null;
+  if (b.target) {
+    for (const node of canvas.querySelectorAll('.place')) {
+      if (lifted && node.contains(lifted) || !placeInfo.get(node).place.names.includes(b.target)) continue;
+      const r = node.closest('.head, .say').getBoundingClientRect(), p = node.getBoundingClientRect();
+      const away = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)), score = away * 1000 + Math.abs(e.clientY - (p.top + p.bottom) / 2);
+      if (away < 60 && (!best || score < best.score)) best = { node, score };
+    }
+    if (best) { best.node.classList.add('over'); target = placeInfo.get(best.node); }
+    return;
+  }
   for (const node of canvas.querySelectorAll('.list')) {
     if (lifted?.contains(node) || !fits(b, listOf.get(node))) continue;
     const r = node.getBoundingClientRect(), dx = Math.max(r.left - 24 - e.clientX, 0, e.clientX - r.right - 40), dy = Math.max(r.top - 14 - e.clientY, 0, e.clientY - r.bottom - 26);
@@ -193,10 +280,10 @@ function add(b) {
     else if (passive(b)) always.blocks.push(b);
     else if (at && fits(b, at.list)) at.list.splice(at.n + 1, 0, b);
     else app.boss.scripts.find(s => s.trigger === '0').blocks.push(b);
-    place(b);
+    settle(b);
   });
   selected = b.id;
-  chosen = null;
+  picked = spot = chosen = null;
   drawBlocks();
   document.querySelector('#canvas .block.on')?.scrollIntoView({ block: 'nearest' });
 }
@@ -231,12 +318,16 @@ function newChain() {
 // [category, name, blocks] for everything that can be added
 function groups() {
   const match = (...t) => search.toLowerCase().split(/\s+/).every(w => t.join(' ').toLowerCase().includes(w)), { boss } = app;
+  // Target cards, and the rules of spells
+  const small = (cat, name) => Object.values(parts.targets).filter(t => t.category === cat && match(cat === 'aim' ? 'target' : 'rule', t.title, t.about, name)).map(t => paletteItem(cat, t.icon, t.title, t.popup, () => ({ target: t.name }), () => addTarget(t.name)));
   const all = Object.entries(parts.categories).map(([cat, name]) => [cat, name, [
+    cat === 'aim' && small(cat, name),
     cat === 'trigger' && ['0', '-1', '4', '5', '6', '7'].filter(t => match('trigger', TRIGGERS[t])).map(t => paletteItem('trigger', TRIGGER_ICONS[t], TRIGGERS[t], 'Can also go inside another trigger', () => ({ id: newId(), on: t, mouths: { '': [] } }), () => addTrigger(t))),
     cat === 'sounds' && match('play a sound') && paletteItem('sounds', 'sounds', 'Play a sound', 'Plays one of the sounds you list', () => ({ id: newId(), sound: [''] })),
     ...parts.list.filter(p => (p.category === 'when' ? 'trigger' : p.category) === cat && !p.hidden).flatMap(p => p.variants ?? [p]).filter(p => match(p.title, p.short, p.name, p.description, name)).map(p => (
-      paletteItem(p.category, p.icon, p.short, p.popup, () => newBlock(p), undefined, used(p) && (p.by ? 'The boss has one of these already, and can only have one' : 'The boss already has this. It only works once'))
+      paletteItem(p.category, p.icon, p.short, p.popup, () => newBlock(p), undefined, used(p) && (p.value ? 'The boss has one of these already, and can only have one' : 'The boss already has this. It only works once'))
     )).sort((a, b) => a.textContent.localeCompare(b.textContent)),
+    cat !== 'aim' && small(cat, name),
   ].flat().filter(Boolean)]);
   all.push(['chain', 'Chains', [
     ...boss.scripts.filter(s => s.trigger === 'chain' && match('run', s.name)).map(s => paletteItem('chain', 'chain', `Run ${s.name}`, 'Runs the blocks of this chain', () => ({ id: newId(), run: s.id }))),
@@ -271,20 +362,22 @@ function drawList(array, empty) {
 
 function drawBlock(b) {
   const part = partOf(b), pick = e => { e.stopPropagation(); if (selected !== b.id) select(b.id); };
-  const shell = (cat, sign, head, ...rest) => el(`div.block.${cat}${selected === b.id ? '.on' : ''}${rest.some(Boolean) ? '.has' : ''}`, { onclick: pick, dataset: { id: b.id } }, el('div.head', { tabIndex: 0, role: 'button', onkeydown: e => { if (e.target === e.currentTarget && e.key === 'Enter') select(b.id); } }, icon(sign), el('span', {}, head)), ...rest);
+  const shell = (cat, sign, head, ...rest) => el(`div.block.${cat}${selected === b.id ? '.on' : ''}${rest.some(Boolean) ? '.has' : ''}`, { onclick: pick, dataset: { id: b.id } }, el('div.head', { tabIndex: 0, role: 'button', onkeydown: e => { if (e.target === e.currentTarget && e.key === 'Enter') select(b.id); } }, icon(sign), el('span', {}, head), b.values && drawPlaces(b)), ...rest);
   if (b.sound) return shell('sounds', 'sounds', ['Play ', el('b', {}, b.sound.filter(Boolean).length > 1 ? `one of ${b.sound.length} sounds` : b.sound[0]?.replace(/^.*\//, '') || 'a sound')]);
   if (b.run) return shell('chain', 'chain', ['Run ', el('b.name', {}, app.boss.scripts.find(s => s.id === b.run)?.name ?? 'a chain that is gone')]);
   const lasts = b.lasts ? [', for ', el('b', {}, b.lasts), ' seconds'] : [];
-  const head = b.on != null ? [TRIGGERS[b.on], lasts] : part ? [titleBits(part, b.values).map(t => (t.value != null ? el('b', {}, t.value) : t)), lasts] : b.name;
+  const head = b.on != null ? [TRIGGERS[b.on], lasts] : part ? [titleBits(part, b.values, true).map(t => (t.value != null ? el('b', {}, t.value) : t)), lasts] : b.name;
   const mouths = [];
-  const mouth = (label, list) => mouths.push(el('div.mouth', {}, label && el('div.say', {}, label), drawList(list, 'Drop here')));
-  for (const [m, l] of Object.entries(b.mouths)) mouth(b.on != null ? '' : part ? mouthLabel(part, m) : m || 'then', l);
+  const mouth = (label, list, places = []) => mouths.push(el('div.mouth', {}, label && el('div.say', {}, label, drawPlaces(b, places)), drawList(list, 'Drop here')));
+  for (const [m, l] of Object.entries(b.mouths)) if (l.length || !part?.unlinked?.includes(m)) mouth(b.on != null ? '' : part ? mouthLabel(part, m) : m || 'then', l);
   for (const l of part?.links ?? []) if (b.rows?.[l.key]) rowOf(b, l).forEach((list, n) => mouth((l.key && l.type === 'row' ? `${mouthLabel(part, l.key)}: ` : '') + rowName(b, l, n), list));
-  (b.items ?? []).forEach(i => {
+  (b.items ?? []).forEach((i, n) => {
+    let rules = itemPlaces(b, n);
     for (const [m, l] of Object.entries(i.mouths)) {
       if (m === 'nocast_' && !l.length) continue;
       const cost = typeof i.values.cost === 'string' ? `, ${parseFloat(i.values.cost)}% rage` : '';
-      mouth(m === 'nocast_' ? `${i.values.name}: when it can't be used` : `${i.values.name ?? 'Spell'}${cost}`, l);
+      mouth(m === 'nocast_' ? `${i.values.name}: when it can't be used` : `${i.values.name ?? 'Spell'}${cost}`, l, m === 'nocast_' ? [] : rules);
+      if (m !== 'nocast_') rules = [];
     }
   });
   return shell(b.on != null ? 'trigger' : part?.category ?? 'other', b.on != null ? TRIGGER_ICONS[b.on] : part?.icon ?? 'other', head, mouths.length ? el('div.mouths', {}, mouths) : null);
@@ -319,6 +412,7 @@ function drawCanvas() {
           : s.blocks.length > 0 && el('button.fold', { ariaExpanded: !closed, title: closed ? 'Open' : 'Close', onclick: () => { folded[closed ? 'delete' : 'add'](s.id); drawCanvas(); } }, closed ? `${s.blocks.length} hidden` : '–')),
       !closed && drawList(s.blocks, always ? 'Drop movement and other passive abilities here' : 'Drop abilities here'));
   }));
+  markSelected();
   drawNotes();
   c.scrollTop = top;
   c.scrollLeft = left;
@@ -326,7 +420,7 @@ function drawCanvas() {
 
 // ---------- Settings of the selected block ----------
 
-const hasSingle = b => partById(b.part)?.single || lists(b).flat().some(hasSingle);
+const hasSingle = b => partById(b.part)?.single || isHalf(partOf(b)) || lists(b).flat().some(hasSingle);
 
 // The box for a setting. Typing in the same box counts as one step for Undo
 const row = (values, s, key) => settingRow(values, s, (edits, again, merge) => {
@@ -337,14 +431,6 @@ const row = (values, s, key) => settingRow(values, s, (edits, again, merge) => {
 
 // Text with web addresses as links
 const linkify = text => text.split(/(https:\/\/[^\s,]+)/).map((t, n) => (n % 2 ? el('a', { href: t, target: '_blank', rel: 'noopener' }, 'the list on the TF2 Wiki') : t));
-
-// The animation of the selected block. It is kept while its settings change, so that it doesn't start over
-let shownDemo = {};
-function demoBox(b) {
-  const card = demoOf(b);
-  if (shownDemo.id !== b.id || shownDemo.card !== card) shownDemo = { id: b.id, card, box: demo(card) };
-  return shownDemo.box;
-}
 
 let moreOpen = false;
 const nameOf = b => { const part = partOf(b); return part ? part.short : describe({ ...b, lasts: '' }, app.boss); };
@@ -358,12 +444,35 @@ function cardSounds(part) {
       app.soundAdder(path => { app.change(() => app.boss.sounds.push({ event, path, note: '' })); again(); }));
   });
 }
+// The animation of the selected block. It is kept while its settings change, so that it doesn't start over
+let shownDemo = {};
+function demoBox(b) {
+  const card = demoOf(b);
+  if (shownDemo.id !== b.id || shownDemo.card !== card) shownDemo = { id: b.id, card, box: demo(card) };
+  return shownDemo.box;
+}
+// The settings of a target card
+function drawTargetInspector(box, b, place) {
+  const { title, icon: sign, about } = parts.targets[picked.name], names = settingsIn(place, picked.name), card = picked, values = valuesOf(b, place);
+  // Several cards in one place share their max distance
+  const shared = cardsIn(place, values).filter(n => n !== card.name && settingsIn(place, n).some(k => names.includes(k))).map(n => parts.targets[n].title);
+  fill(box, el('h2', {}, icon(sign), title),
+    el('button.x', { title: 'Close', onclick: () => { selected = picked = null; drawBlocks(); } }, '×'),
+    demoBox({ id: `${b.id}/${place.key}/${card.name}`, target: card.name }),
+    el('div.acts', {}, el('button', { onclick: () => select(b.id) }, icon('return-arrow'), nameOf(b)), takeCard(place, values, card.name) && el('button.main', { onclick: () => removeTarget() }, icon('trash-can'), 'Delete')),
+    about && el('p', {}, `${about}.`),
+    names.map(k => settingsOf(b, place).find(s => s.name === k)).filter(Boolean).map(s => row(values, s, `${b.id}/${card.name}`)),
+    shared.length > 0 && names.length > 0 && el('p.hint', {}, `Also changes the distance of "${shared.join('" and "')}"`));
+}
 function drawInspector(force = false) {
   const box = $('inspector'), at = selected && locate(selected);
   if (!force && box.contains(document.activeElement) && document.activeElement.matches('input:not([type=checkbox]),textarea')) return; // being typed in
   box.hidden = !at;
   if (!at) return;
   const { block: b, list, n } = at, part = partOf(b), rows = [];
+  const place = picked && placeOf(b, picked.key);
+  if (picked && !(place && cardsIn(place, valuesOf(b, place)).includes(picked.name))) picked = null;
+  if (picked) return drawTargetInspector(box, b, place);
   const inside = b.on != null || (passive(b) && list !== alwaysOn()?.blocks);
   if (inside) rows.push(row(b, { name: 'lasts', type: 'number', label: 'How long this works after it starts', unit: 'seconds', blank: 'The rest of the round', hint: '' }, b.id));
   const act = (text, run, off, sign) => el('button', { disabled: off, onclick: () => { app.change(run); drawBlocks(); } }, sign && icon(sign), text);
@@ -373,10 +482,11 @@ function drawInspector(force = false) {
   } else if (!b.run && b.on == null) {
     if (part?.about) rows.unshift(el('p', {}, linkify(`${part.about}.`)));
     const known = new Set(part?.settings.map(s => s.name)), hidden = linked(part?.links ?? []).add(part?.items?.key);
-    const title = part?.title ?? '', who = ['{who}', '{each}'].some(t => title.includes(t));
-    const all = [...grouped((part?.settings ?? []).filter(s => !hidden.has(s.name) && !s.hidden)), ...Object.keys(b.values).filter(k => !known.has(k)).map(name => ({ name, label: name, type: 'text' }))];
+    const title = part?.title ?? '', targets = (part?.places ?? []).flatMap(p => cardsIn(p, b.values));
+    part?.places.forEach(p => p.owns.forEach(k => hidden.add(k)));
+    const all = [...grouped((part?.settings ?? []).filter(s => !hidden.has(s.name) && !s.hidden && !unused(s, b.values, targets))), ...Object.keys(b.values).filter(k => !known.has(k)).map(name => ({ name, label: name, type: 'text' }))];
     // The ones in the title come first, and long lists are folded in
-    const main = all.filter(s => title.includes(`{${s.name}}`) || (who && ['who', 'boss', 'target', 'enemies', 'allies'].includes(s.name))), rest = all.filter(s => !main.includes(s)), room = rest.length > 7 ? Math.max(0, 5 - main.length) : rest.length;
+    const main = all.filter(s => title.includes(`{${s.name}}`)), rest = all.filter(s => !main.includes(s)), room = rest.length > 7 ? Math.max(0, 5 - main.length) : rest.length;
     rows.push([...main, ...rest.slice(0, room)].map(s => row(b.values, s, b.id)));
     if (rest.length > room) rows.push(el('details.more', { open: moreOpen, ontoggle: e => { moreOpen = e.target.open; } }, el('summary', {}, `${rest.length - room} more settings`), el('div', {}, rest.slice(room).map(s => row(b.values, s, b.id)))));
     for (const l of part?.links ?? []) if (b.rows?.[l.key] && !rowCount(b, l)) {
@@ -386,7 +496,7 @@ function drawInspector(force = false) {
     rows.push(cardSounds(part));
     if (b.items) {
       b.items.forEach((item, i) => rows.push(el('details.item', { open: b.items.length < 3 }, el('summary', {}, item.values.name || `Spell ${i + 1}`),
-        grouped(part.items.settings.filter(s => s.type !== 'slot to activate' && !s.hidden)).map(s => row(item.values, s, `${b.id}/${i}`)),
+        grouped(part.items.settings.filter(s => s.type !== 'slot to activate' && !s.hidden && !part.items.places.some(p => p.owns.includes(s.name)))).map(s => row(item.values, s, `${b.id}/${i}`)),
         el('button', { onclick: () => { app.change(() => b.items.splice(i, 1)); drawBlocks(); } }, 'Remove this spell'))));
       rows.push(el('button', { onclick: () => { app.change(() => b.items.push(newItem(part, b.items.length))); drawBlocks(); } }, 'Add a spell'));
     }

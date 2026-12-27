@@ -22,9 +22,9 @@ Changes the gravity for a while.
 plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - boss "0.5": Gravity of the boss (1.0=Normal)
-- target "": Gravity of the target. Empty means: No change
-- enemies "": Gravity of enemies. Empty means: No change
-- allies "": Gravity of allies. Empty means: No change
+- target "": Gravity of the target
+- enemies "": Gravity of enemies
+- allies "": Gravity of allies
 - distance "500.0": Max distance of enemies and allies
 - duration "10.0": Duration
 
@@ -128,10 +128,10 @@ plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 Sets the movement speed. Scouts have 400, most classes 300. "* 0.5" halves the current speed, "+ 100" adds to it.
 plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- boss "520.0": Speed of the boss. Empty means: No change
-- target "": Speed of the target. Empty means: No change
-- enemies "150.0": Speed of enemies. Empty means: No change
-- allies "": Speed of allies. Empty means: No change
+- boss "520.0": Speed of the boss
+- target "": Speed of the target
+- enemies "": Speed of enemies
+- allies "": Speed of allies
 - distance "500.0": Max distance of enemies and allies
 - duration "10.0": Duration
 

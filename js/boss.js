@@ -15,7 +15,8 @@
 
 import { parseKV, writeKV, find, get } from './keyvalues.js';
 import { OLD, findPart, partById, partOf, linksOf, linked } from './parts.js';
-import { titleBits, whoOf } from './settings.js';
+import { titleBits } from './settings.js';
+import { apply, cardsIn, putCard, takeCard } from './targets.js';
 
 export const TRIGGERS = {
   '0': 'When the boss uses their rage',
@@ -60,7 +61,10 @@ export function newBlock(part) {
   const b = { id: newId(), part: part.id, name: part.name, values: {}, mouths: {} };
   const skip = linked(part.links);
   for (const s of part.settings) {
-    if (s.type === 'section' || skip.has(s.name) || (s.type === 'slot' && part.kind === 'action')) continue;
+    if (s.off) { b.values[s.name] = s.off; continue; }
+    if (s.type === 'section' || s.old || skip.has(s.name) || (s.type === 'slot' && part.kind === 'action')) continue;
+    // Only the players that it is for
+    if (s.type === 'boolean' && (s.start ?? s.example) === 'false' && part.places.some(p => p.kind === 'who' && p.names.includes(s.name)) && !(s.example === 'true')) continue;
     const v = s.start ?? s.example;
     if (v != null && v !== '') b.values[s.name] = String(v);
   }
@@ -323,6 +327,19 @@ const bareLinks = (part, links, nodes) => { const l = links.filter(x => neverBar
 
 const linksOfBlock = b => partById(b.part)?.links ?? b.links ?? Object.keys(b.mouths ?? {}).map(m => ({ key: m, low: m + 'low', high: m + 'high', type: 'range' }));
 
+// Two cards that are halves of one ability, which works once for each boss
+const HALVES = { special_damage_multi: ['players', 'buildings'] };
+export const isHalf = part => !!(part?.value && HALVES[part.name]);
+function joined(list) {
+  const out = [];
+  for (const b of list) {
+    const part = b.values && partOf(b), at = part?.value && HALVES[part.name] ? out.findIndex(x => x.part === b.part && partOf(x).value && partOf(x).value !== part.value) : -1;
+    if (at < 0) out.push(b);
+    else out[at] = { ...out[at], values: { ...out[at].values, [part.value]: b.values[part.value] } };
+  }
+  return out;
+}
+
 export function writeConfig(boss, files = []) {
   const taken = new Set(), abilities = [], sounds = [], names = new Set(), summary = [];
   eachBlock(boss, b => { if (isNumber(b.values?.slot)) taken.add(+b.values.slot); });
@@ -428,7 +445,7 @@ export function writeConfig(boss, files = []) {
   }
 
   function emit(list, slot, always = false) {
-    for (const b of list) {
+    for (const b of joined(list)) {
       if (b.sound) { b.sound.filter(Boolean).forEach(path => sounds.push({ event: 'sound_ability', path, note: String(slot) })); continue; }
       if (b.run) { if (slotOf.has(b.run)) relay(slot, slotOf.get(b.run)); continue; }
       if (b.on != null) {
@@ -510,11 +527,14 @@ export const slug = boss => (boss.file || boss.props.name || 'boss').toLowerCase
 // ---------- Checks ----------
 
 // Cards that only do something to the target, which another card has to pick first
-export function needsTarget(b) {
-  const part = b.part && partById(b.part);
-  if (!part || part.kind === 'passive') return false;
-  if (/^rage_(target_(swap|boss|sound|copy_weapons)|steal_conditions)$/.test(part.name)) return true;
-  return whoOf(part.settings, b.values).join() === 'target';
+const onTarget = b => (partById(b.part)?.kind === 'passive' ? [] : partOf(b)?.places ?? []).filter(p => cardsIn(p, b.values).join() === 'target');
+export const needsTarget = b => onTarget(b).length > 0;
+// Where nothing picks a target, a new card goes to all enemies, or to the one under the crosshair when it only takes one
+export function withoutTarget(b) {
+  for (const p of onTarget(b)) {
+    const other = ['enemies', 'aimed enemy'].find(n => p.names.includes(n) && !(p.one && n === 'enemies'));
+    if (other) { apply(b.values, putCard(p, b.values, other)); if (!p.one) apply(b.values, takeCard(p, b.values, 'target') ?? {}); }
+  }
 }
 // Settings that an ability doesn't have, such as a typing mistake. Some abilities take more names than the list has:
 // names of projectiles, numbered ones and other languages
@@ -546,6 +566,7 @@ const NEEDS = {
   rage_mana: (v, boss) => needsMenu(v, boss) || (flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet'),
   rage_menu_mode: needsMenu,
   special_projectile_model: noList('a projectile'),
+  special_condition: v => !v.always && !v.start && 'needs a condition',
   special_kill_icon: noList('an icon', 'icons'),
   special_danmaku_changes: noList('a weapon'),
   rage_class_damage: v => flat(v, ['scout', 'soldier', 'pyro', 'demoman', 'heavy', 'engineer', 'medic', 'sniper', 'spy'], 1) && 'changes nothing while everything is 1',
@@ -585,7 +606,7 @@ export function check(boss, files, known = () => false, counts = new Map()) {
   boss.weapons.forEach((w, n) => { const m = get(w.nodes, 'worldmodel'); if (m && gone(m)) warn(`The model of weapon ${n + 1} is not among your files.`, 'boss', { ids: [`w${n}-worldmodel`] }); });
   if (!Object.entries(p).some(([k, v]) => k.startsWith('description') && v)) warn('The boss has no description.', 'boss', { ids: ['f-description_en'] });
   if (!boss.scripts.find(s => s.trigger === '0')?.blocks.length) warn('Nothing happens when the boss uses their rage.', 'abilities', { script: '0' });
-  const run = new Set(), once = new Map(), inBlocks = new Map(), late = [], lost = [];
+  const run = new Set(), once = new Map(), inBlocks = new Map(), late = [], lost = [], nobody = [];
   eachBlock(boss, (b, script) => {
     const here = { blocks: [b.id] };
     if (b.run) run.add(b.run);
@@ -594,6 +615,7 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     if (b.part === undefined || b.sound || b.run) return;
     const part = partOf(b);
     if (needsTarget(b) && !hasTarget(boss, b)) lost.push(b.id);
+    if (part?.places.some(p => p.kind !== 'where' && !p.none && !cardsIn(p, b.values).length)) nobody.push(b.id);
     if (part && NEEDS[part.name]?.(b.values, boss)) warn(`"${title(part)}" ${NEEDS[part.name](b.values, boss)}.`, 'abilities', here);
     if (!part) {
       const known = findPart(b.name);
@@ -601,7 +623,9 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     }
     for (const k of strangeSettings(part, b.values)) warn(`"${title(part)}" has no setting called "${k}".`, 'abilities', here);
     if (part?.name === 'rage_delay' && script.trigger === '5') late.push(b.id);
-    if (part?.single) once.set(part, [...(once.get(part) ?? []), b.id]);
+    // Each half of one ability can be there once
+    const all = partById(b.part);
+    if (all?.single || HALVES[all?.name]) once.set(all.single ? all : part, [...(once.get(all.single ? all : part) ?? []), b.id]);
     for (const l of part?.links ?? []) if (b.rows?.[l.key]) {
       const row = rowOf(b, l), empty = row.filter(x => !x.length).length;
       if (empty && empty < row.length && l.type !== 'list') warn(`${title(part)}: ${empty === 1 ? 'one option does' : `${empty} options do`} nothing.`, 'abilities', here);
@@ -613,6 +637,7 @@ export function check(boss, files, known = () => false, counts = new Map()) {
   });
   for (const [part, blocks] of once) if (blocks.length > 1) bad(`"${title(part)}" is there ${blocks.length} times. It only works once.`, 'abilities', { blocks });
   if (lost.length) warn(`${lost.length === 1 ? 'One card affects' : `${lost.length} cards affect`} a target, but no target has been chosen.`, 'abilities', { blocks: lost });
+  if (nobody.length) warn(`${nobody.length === 1 ? 'One card has' : `${nobody.length} cards have`} no target, so nothing happens. Put a target card in it.`, 'abilities', { blocks: nobody });
   if (late.length) warn('"Wait" does not work after the boss dies.', 'abilities', { blocks: late });
   for (const s of boss.scripts) if (s.trigger === 'chain' && !run.has(s.id)) warn(`The chain "${s.name}" is never used.`, 'abilities', { script: s.id });
   const several = (list, tab, at) => list.length && warn(`${list.length === 1 ? 'One sound is' : `${list.length} sounds are`} not among your files.`, tab, at);

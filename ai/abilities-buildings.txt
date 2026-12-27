@@ -87,7 +87,7 @@ plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 - duration "0.0": Lifetime (0=Unlimited)
 - distance "1000.0": Max placement distance
 - interval "0.5": Time between giving conditions
-- enemies "30 ; 0.6": Conditions and durations for enemies
+- enemies "": Conditions and durations for enemies
 - enemy distance "800.0": Max distance of enemies
 - allies "16 ; 1.0": Conditions and durations for the boss and allies
 - ally distance "1200.0": Max distance of allies
