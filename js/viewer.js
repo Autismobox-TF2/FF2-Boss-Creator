@@ -1,32 +1,33 @@
-// The 3D model viewer. Shows the boss's model, or a stand-in when there is none.
+// The 3D model viewer. The boss stands on the control point of koth_badlands.
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { buildModel, findPosture } from './mdl.js';
 import { readAnimations, restMatrices, player, firstChoice } from './anim.js';
-import { readVtf } from './vtf.js';
-import { findFile, readVmt } from './files.js';
-import { inTf2 } from './tf2.js';
+import { findFile } from './files.js';
+import { loadPack } from './tf2.js';
+import { look, makeMaterial, aimEye } from './materials.js';
+import { loadStage } from './stage.js';
 
-// Files of the person come before those of TF2
-const look = path => findFile(path) ?? inTf2(path);
-const SOLDIER_HEIGHT = 83; // Units. The height of every TF2 player for collisions
+const CUTOUT = { wide: 60, tall: 90, below: 2 }; // the picture tf2/soldier.webp, in units
+const EMPTY = new THREE.Box3(new THREE.Vector3(-40, 0, -20), new THREE.Vector3(40, 84, 20));
 
-export function createViewer(host, onInfo) {
+export function createViewer(host, onInfo, onTime) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch {
     host.append(Object.assign(document.createElement('p'), { className: 'nogl', textContent: 'This browser cannot show 3D here.' }));
-    return { show() { onInfo(null); }, set() {}, hold() {} };
+    return { show() { onInfo(null); }, set() {}, hold() {}, seek() {} };
   }
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
   renderer.shadowMap.enabled = true;
   host.append(renderer.domElement);
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, 1, 4000);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, 2, 16000);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.maxPolarAngle = 1.75;
+  controls.enablePan = false;
 
-  scene.add(new THREE.HemisphereLight(0xfff3dd, 0x6a5140, 1.9));
-  const sun = new THREE.DirectionalLight(0xffe2b8, 2.6);
+  scene.add(new THREE.HemisphereLight(0xfff3dd, 0x7a6250, 2.7));
+  const sun = new THREE.DirectionalLight(0xffe2b8, 3);
   sun.position.set(-90, 190, 150);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -37,28 +38,38 @@ export function createViewer(host, onInfo) {
   rim.position.set(120, 90, -140);
   scene.add(sun, rim);
 
-  // A round wooden stage with a steel edge
-  const stage = new THREE.Group(), wood = color => new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
-  for (let n = 0; n < 9; n++) {
-    const x = (n - 4) * 11, len = 2 * Math.sqrt(52 ** 2 - Math.max(Math.abs(x) - 5, 0) ** 2) - 3;
-    const plank = new THREE.Mesh(new THREE.BoxGeometry(10.5, 3, len), wood([0x9a6b43, 0x8b5e3a, 0xa3754c][n % 3]));
-    plank.position.set(x, -1.6, 0);
-    plank.receiveShadow = true;
-    stage.add(plank);
-  }
-  const edge = new THREE.Mesh(new THREE.CylinderGeometry(58, 62, 7, 48), new THREE.MeshStandardMaterial({ color: 0x4d443b, roughness: 0.7, metalness: 0.3 }));
-  edge.position.y = -6.8;
-  edge.receiveShadow = true;
-  stage.add(edge);
-  scene.add(stage);
+  // The middle of koth_badlands, when the files of TF2 are here. The boss stands on the control point and only its shadow falls on it
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(160, 40).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.45, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+  ground.position.y = 0.4;
+  ground.receiveShadow = true;
+  scene.add(ground);
+  let place = null;
+  Promise.all([loadPack('eyes'), loadStage()]).then(([, map]) => {
+    place = new THREE.Group();
+    place.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
+    place.add(map);
+    scene.add(place);
+    dress(); // some models borrow the eyes of TF2
+    dirty = true;
+  }, () => { /* works without a background */ });
 
-  const options = { spin: false, wire: false, bones: false, height: false, skin: 0, hidden: new Set(), anim: '', paused: false };
-  let current = null, model = null, boneLines = null, held = null, heldPath = '', dirty = true;
-  const ruler = new THREE.Group();
-  ruler.add(new THREE.LineSegments(
-    new THREE.BufferGeometry().setFromPoints([[-34, 0], [-34, SOLDIER_HEIGHT], [-38, 0], [-30, 0], [-38, SOLDIER_HEIGHT], [34, SOLDIER_HEIGHT]].map(([x, y]) => new THREE.Vector3(x, y, 0))),
-    new THREE.LineBasicMaterial({ color: 0xffd76b })));
-  scene.add(ruler);
+  const options = { wire: false, bones: false, height: false, skin: 0, hidden: new Set(), anim: '', paused: false };
+  let current = null, model = null, boneLines = null, held = null, heldPath = '', kind = 'melee', dirty = true;
+  // A flat Soldier of the right size, to compare with
+  const cutout = new THREE.Mesh(new THREE.PlaneGeometry(CUTOUT.wide, CUTOUT.tall).translate(0, CUTOUT.tall / 2 - CUTOUT.below, 0), new THREE.MeshStandardMaterial({ alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1 }));
+  cutout.visible = false;
+  cutout.castShadow = true;
+  scene.add(cutout);
+  function putCutout() {
+    if (options.height && !cutout.material.map) new THREE.TextureLoader().load('tf2/soldier.webp', map => {
+      map.colorSpace = THREE.SRGBColorSpace;
+      Object.assign(cutout.material, { map, needsUpdate: true });
+      cutout.visible = options.height;
+      dirty = true;
+    });
+    cutout.visible = options.height && !!cutout.material.map;
+    cutout.position.set(-(model?.wide ?? 20) - CUTOUT.wide / 2 + 6, 0, -8);
+  }
 
   function clear() {
     current?.traverse(o => { o.geometry?.dispose(); [].concat(o.material ?? []).forEach(m => { m.map?.dispose(); m.dispose(); }); });
@@ -70,76 +81,12 @@ export function createViewer(host, onInfo) {
 
   function frame(box) {
     const size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
-    const away = Math.max(size.y * 1.05, size.x / Math.min(1.4, camera.aspect), 40) / (2 * Math.tan((camera.fov * Math.PI) / 360)) + size.z / 2;
+    const away = Math.max(size.y * 1.22, size.x / Math.min(1.4, camera.aspect), 40) / (2 * Math.tan((camera.fov * Math.PI) / 360)) + size.z / 2;
     controls.target.copy(mid);
     camera.position.set(mid.x + away * 0.3, mid.y + away * 0.14, mid.z + away * 1.02);
-    controls.minDistance = away * 0.15;
-    controls.maxDistance = away * 4;
+    controls.minDistance = Math.min(30, away * 0.3);
+    controls.maxDistance = Math.max(380, away * 1.5); // farther away, the map ends
     dirty = true;
-  }
-
-  // A plain dummy, so the page is never empty
-  function standIn() {
-    const g = new THREE.Group(), burlap = wood(0xc9a26a), dark = wood(0x7d5a36), red = wood(0xb8383b);
-    const add = (geo, mat, x, y, z, rz = 0) => {
-      const m = new THREE.Mesh(geo, mat);
-      m.position.set(x, y, z);
-      m.rotation.z = rz;
-      m.castShadow = m.receiveShadow = true;
-      g.add(m);
-    };
-    add(new THREE.CylinderGeometry(2.2, 2.2, 40, 12), dark, 0, 18, 0);
-    add(new THREE.CylinderGeometry(15, 17, 4, 28), dark, 0, 2, 0);
-    add(new THREE.CapsuleGeometry(11.5, 20, 8, 28), burlap, 0, 48, 0);
-    add(new THREE.CylinderGeometry(11.9, 11.9, 5, 28), red, 0, 44, 0);
-    add(new THREE.CylinderGeometry(2, 2, 60, 12), dark, 0, 58, 0, Math.PI / 2);
-    for (const s of [-1, 1]) {
-      add(new THREE.CapsuleGeometry(4.6, 15, 6, 16), burlap, s * 19, 58, 0, Math.PI / 2);
-      add(new THREE.SphereGeometry(5.6, 18, 14), burlap, s * 31, 58, 0);
-    }
-    add(new THREE.SphereGeometry(8.6, 26, 20), burlap, 0, 76, 0);
-    add(new THREE.TorusGeometry(7.4, 1, 8, 28).rotateX(Math.PI / 2), dark, 0, 68.6, 0);
-    for (const s of [-1, 1]) for (const r of [-1, 1]) {
-      const stitch = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.9, 0.9), wood(0x2e2622));
-      stitch.position.set(s * 3.3, 77.5, 7.9);
-      stitch.rotation.set(0, s * 0.36, (r * Math.PI) / 4);
-      g.add(stitch);
-    }
-    g.rotation.y = 0.2;
-    current = g;
-    scene.add(g);
-    frame(new THREE.Box3(new THREE.Vector3(-46, -10, -20), new THREE.Vector3(46, 88, 20)));
-  }
-
-  function material(mdl, index, missing) {
-    const name = mdl.materials[index], paths = mdl.materialPaths.length ? mdl.materialPaths : [''];
-    let vmt = null;
-    const found = `materials/${paths[0]}/${name}.vmt`;
-    for (const dir of paths) {
-      const data = look(`materials/${dir}/${name}.vmt`);
-      if (data) { try { vmt = readVmt(data); } catch { vmt = {}; } break; }
-    }
-    const on = key => vmt?.[key] && vmt[key] !== '0';
-    const m = new THREE.MeshStandardMaterial({ color: 0xb9b0a2, roughness: 0.82 });
-    let map = null, broken = false;
-    const wanted = vmt?.$basetexture ? [`materials/${vmt.$basetexture.replace(/\.vtf$/i, '')}.vtf`] : paths.map(d => `materials/${d}/${name}.vtf`);
-    for (const w of wanted) {
-      const data = look(w);
-      if (!data) continue;
-      try {
-        const t = data.w ? data : readVtf(data);
-        map = new THREE.DataTexture(new Uint8Array(t.data.buffer), t.w, t.h, THREE.RGBAFormat);
-        Object.assign(map, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
-      } catch (e) { broken = true; missing.push(`${w.replace(/\/+/g, '/')} (${e.message})`); }
-      break;
-    }
-    if (map) { m.map = map; m.color.set(0xffffff); } else if (!broken) missing.push((vmt ? wanted[0] : found).replace(/\/+/g, '/'));
-    if (on('$alphatest')) m.alphaTest = parseFloat(vmt.$alphatestreference) || 0.5;
-    else if (on('$translucent')) { m.transparent = true; m.depthWrite = false; }
-    else if (on('$additive')) { m.transparent = true; m.blending = THREE.AdditiveBlending; m.depthWrite = false; }
-    if (on('$nocull')) m.side = THREE.DoubleSide;
-    if (vmt?.$no_draw === '1') m.visible = false;
-    return m;
   }
 
   function dress() {
@@ -147,8 +94,10 @@ export function createViewer(host, onInfo) {
     const { mdl } = model.data, missing = [], made = new Map(), skin = mdl.skins[options.skin] ?? mdl.skins[0] ?? [];
     for (const mesh of model.meshes) {
       const index = skin[mesh.userData.material] ?? mesh.userData.material;
-      if (!made.has(index)) made.set(index, material(mdl, index, missing));
-      mesh.material = made.get(index);
+      let m = made.get(index);
+      if (!m || m.userData.eye) made.set(index, m = makeMaterial(mdl.materials[index], mdl.materialPaths, missing));
+      if (m.userData.eye && mesh.userData.eye) aimEye(m, mesh.userData.eye, model.rest);
+      mesh.material = m;
       mesh.material.wireframe = options.wire;
       const { part, model: alt } = mesh.userData;
       mesh.visible = alt === 0 && !options.hidden.has(part);
@@ -186,9 +135,8 @@ export function createViewer(host, onInfo) {
   function show(path) {
     clear();
     options.skin = 0;
-    stage.position.y = 0;
     options.hidden.clear();
-    if (!path || !look(path)) { standIn(); onInfo(null); return; }
+    if (!path || !look(path)) { frame(EMPTY); onInfo(null); return; }
     try {
       const made = build(path), { mdl } = made.data, group = new THREE.Group();
       const body = new THREE.Group(); // turned upright for the resting pose
@@ -208,45 +156,68 @@ export function createViewer(host, onInfo) {
       scene.add(group);
       dress();
       animate('');
-      const first = firstChoice(model.anims);
-      if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches) animate(first.name);
+      const first = model.anims.find(a => a.name === `Stand, ${kind}`) ?? firstChoice(model.anims);
+      if (first) animate(first.name);
       const size = measure(); // while standing, when the model can
       model.height = Math.round(size.max.y - size.min.y);
-      hold(heldPath);
+      model.wide = Math.min(60, Math.max(-size.min.x, 12));
+      if (!size.isEmpty()) frame(size);
+      putCutout();
+      hold(heldPath, kind);
       report();
     } catch (e) {
       clear();
-      standIn();
+      frame(EMPTY);
       onInfo({ error: e.message, path });
     }
   }
 
-  // Puts a weapon in the hands. As in the game, its bones follow the bones of the body with the same name
-  function hold(path, slot) {
+  // Puts a weapon in the hands. As in the game, its bones follow the bones of the body with the same name.
+  // The kind of weapon says which animations of TF2 belong to it, such as "melee" or "item1"
+  function hold(path, newKind) {
     heldPath = path;
+    kind = newKind || 'melee';
     if (held) {
       held.meshes.forEach(m => { m.removeFromParent(); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); });
       held.skeleton.dispose();
       held = null;
       dirty = true;
     }
-    if (!path || !model || !look(path)) return;
+    if (!model) return;
+    match();
+    if (!path || !look(path)) { report(); return; }
     try {
       const made = build(path), { mdl } = made.data, names = model.data.mdl.bones.map(b => b.name.toLowerCase());
       const follow = mdl.bones.map(b => names.indexOf(b.name.toLowerCase()));
       if (follow.every(n => n < 0)) return; // this model has no place for a weapon
       const local = mdl.bones.map((b, n) => (b.parent < 0 ? made.rest[n].clone() : made.rest[b.parent].clone().invert().multiply(made.rest[n])));
       for (const mesh of made.meshes) {
-        mesh.material = material(mdl, mdl.skins[0]?.[mesh.userData.material] ?? mesh.userData.material, []);
+        mesh.material = makeMaterial(mdl.materials[mdl.skins[0]?.[mesh.userData.material] ?? mesh.userData.material], mdl.materialPaths, []);
         mesh.visible = mesh.userData.model === 0;
       }
       held = { ...made, follow, local };
       model.body.add(...made.meshes);
       carry();
-      // Standing or running with another kind of weapon looks wrong
-      const wanted = slot && options.anim.replace(/^(Stand|Run), \w+$/, `$1, ${slot}`);
-      if (wanted && wanted !== options.anim && model.anims.some(a => a.name === wanted)) { animate(wanted); report(); }
     } catch { /* a weapon that can't be read is not shown */ }
+    report();
+  }
+  const inKind = (move, k) => model.anims.find(a => a.tf2 && a.name === `${move}, ${k}`);
+  // The same movement, but the one that belongs to this kind of weapon
+  function match() {
+    const [move, old] = options.anim.split(', ');
+    if (!old || old === kind || !model.anims.find(a => a.name === options.anim)?.tf2) return;
+    const to = [kind, kind.replace(/2$/, '')].flatMap(k => [inKind(move, k), inKind('Stand', k)]).find(Boolean) ?? inKind('Stand', 'melee');
+    if (to) animate(to.name);
+  }
+  // TF2 has the same movements for many kinds of weapons. Only those of the weapon in the boss's hands are listed
+  function choices() {
+    const base = kind.replace(/2$/, ''), slot = /^(primary|secondary)/.exec(kind)?.[0] ?? 'melee', fits = inKind('Stand', kind) ? kind : inKind('Stand', base) ? base : 'melee';
+    const list = model.anims.filter(a => {
+      const own = a.name.split(', ')[1];
+      return !a.tf2 || !own || own === fits || own === kind || (a.name.startsWith('Taunt') && own === slot);
+    }).map(a => ({ name: a.name, tf2: a.tf2, label: a.tf2 ? a.name.split(', ')[0] : a.name }));
+    const labels = new Set(), rank = a => (a.tf2 ? ['Stand', 'Run', 'Attack'].indexOf(a.label) + 1 || 9 : 0);
+    return { list: list.reverse().filter(a => !a.tf2 || (!labels.has(a.label) && labels.add(a.label))).reverse().sort((a, b) => rank(a) - rank(b)), unknown: !!heldPath && fits === 'melee' && !/^melee/.test(kind) && model.anims.some(a => a.tf2) };
   }
   function carry() {
     held.data.mdl.bones.forEach((b, n) => {
@@ -297,20 +268,18 @@ export function createViewer(host, onInfo) {
     model.time = 0;
     // Only the resting pose can be lying down
     model.body.matrix.copy(anim ? new THREE.Matrix4() : model.turn);
+    current.position.y = 0;
     pose(0);
-    const box = measure();
-    if (box.isEmpty()) return;
-    stage.position.y = Math.min(0, box.min.y);
-    frame(box);
+    if (!anim) current.position.y = Math.max(0, -measure().min.y); // some models are stored with their middle at zero
   }
 
   function report() {
-    const { mdl, meshes, mismatch } = model.data, tf2 = !findFile(model.path);
+    const { list, unknown } = choices(), { mdl, meshes, mismatch } = model.data, tf2 = !findFile(model.path);
     onInfo({
       path: model.path, height: model.height, mismatch, missing: tf2 ? [] : model.missing, version: mdl.version, bones: mdl.bones.length,
       triangles: meshes.filter(m => m.model === 0).reduce((n, m) => n + m.index.length / 3, 0),
       materials: mdl.materials.length, skins: tf2 ? Math.min(2, mdl.skins.length) : mdl.skins.length, // of TF2 only RED and BLU are here
-      includes: mdl.includes, borrowed: model.borrowed, anims: model.anims.map(a => ({ name: a.name, tf2: a.tf2 })), anim: options.anim,
+      includes: mdl.includes, borrowed: model.borrowed, anims: list, unknown, anim: options.anim,
       parts: mdl.bodyParts.map((p, n) => ({ n, name: p.name, hidden: options.hidden.has(n) })), skin: options.skin,
     });
   }
@@ -318,13 +287,13 @@ export function createViewer(host, onInfo) {
   function set(key, value) {
     if (key === 'part') options.hidden.has(value) ? options.hidden.delete(value) : options.hidden.add(value);
     else options[key] = value;
-    ruler.visible = options.height;
-    controls.autoRotate = options.spin;
+    putCutout();
     dirty = true;
     if (key === 'anim' && model) { animate(value); report(); }
     if (['skin', 'wire', 'bones', 'part'].includes(key) && model) { dress(); report(); }
   }
-  ruler.visible = false;
+  // Goes to a moment of the animation, from 0 to 1
+  function seek(part) { if (model?.run) pose(model.time = part * model.run.seconds); }
 
   const resize = new ResizeObserver(() => {
     const { clientWidth: w, clientHeight: h } = host;
@@ -342,8 +311,9 @@ export function createViewer(host, onInfo) {
     controls.update();
     const now = performance.now(), passed = Math.min(0.1, (now - last) / 1000);
     last = now;
-    if (model?.run && !options.paused) pose(model.time += passed);
+    if (model?.run && !options.paused) { pose(model.time = (model.time + passed) % model.run.seconds); onTime(model.time / model.run.seconds); }
+    if (place && camera.position.y < 8) { camera.position.y = 8; camera.lookAt(controls.target); dirty = true; }
     if (dirty) { dirty = false; renderer.render(scene, camera); }
   });
-  return { show, set, hold, options };
+  return { show, set, hold, seek, options };
 }

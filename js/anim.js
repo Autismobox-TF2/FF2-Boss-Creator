@@ -34,16 +34,18 @@ export function readAnimations(u8, ani) {
   for (let n = 0, p = r.i32(192); n < r.i32(188); n++, p += 212) {
     const name = r.str(p + r.i32(p + 4)), flags = r.i32(p + 12), wide = Math.max(1, r.i32(p + 68)), tall = Math.max(1, r.i32(p + 72));
     // A sequence can blend up to 3 x 3 directions. Running forward is on the right, the middle is standing still
-    const x = /run|walk|swim|move/i.test(name) ? wide - 1 : (wide - 1) >> 1, y = (tall - 1) >> 1, layers = [];
-    for (let k = 0, q = p + r.i32(p + 152); k < r.i32(p + 148); k++, q += 24) layers.push({ seq: r.i16(q), times: [8, 12, 16, 20].map(o => r.f32(q + o)) });
+    const x = /^(?!.*aimmatrix).*(run|walk|swim|move)/i.test(name) ? wide - 1 : (wide - 1) >> 1, y = (tall - 1) >> 1, layers = [];
+    for (let k = 0, q = p + r.i32(p + 152); k < r.i32(p + 148); k++, q += 24) layers.push({ seq: r.i16(q), times: [8, 12, 16, 20].map(o => r.f32(q + o) || 0) });
     const weights = r.i32(p + 156) ? bones.map((_, b) => r.f32(p + r.i32(p + 156) + b * 4)) : bones.map(() => 1);
     seqs.push({ name, activity: r.str(p + r.i32(p + 8)), flags, anim: anims[r.i16(p + r.i32(p + 60) + (y * wide + x) * 2)], layers, weights, seqs, bones });
   }
   const works = s => { try { return s.anim?.frames > 1 && moves(s); } catch { return false; } }; // false when frames are missing or damaged
   const stand = seqs.find(s => /ACT_MP_STAND_MELEE$/i.test(s.activity)) ?? seqs.find(s => !(s.flags & DELTA) && /^stand|^idle/i.test(s.name));
   const whole = seqs.filter(s => !(s.flags & DELTA)), shown = whole.filter(s => !(s.flags & HIDDEN) && works(s));
+  // Some weapons only have an attack of their own, and stand as the others
+  const under = s => { const act = s.activity.toLowerCase().replace('attack_', ''); return [act, act.replace(/(_alt|2)$/, '')].map(a => seqs.find(x => x.activity.toLowerCase() === a)).find(Boolean); };
   // Attacks only add to another animation, so they are shown on top of standing
-  const attacks = stand ? seqs.filter(s => s.flags & DELTA && /ATTACK_STAND/i.test(s.activity) && works(s)).map(s => ({ ...s, under: seqs.find(x => x.activity.toLowerCase() === s.activity.toLowerCase().replace('attack_', '')) ?? stand })) : [];
+  const attacks = stand ? seqs.filter(s => s.flags & DELTA && /ATTACK_STAND/i.test(s.activity) && works(s)).map(s => ({ ...s, under: under(s) ?? stand })) : [];
   return shown.length || attacks.length ? [...shown, ...attacks] : whole.filter(works);
 }
 
@@ -166,7 +168,7 @@ export function player(seq, bones) {
   const base = bones.map(b => ({ pos: new THREE.Vector3(...b.basePos), quat: new THREE.Quaternion(...b.baseQuat) }));
   const pose = startPose(start), one = new THREE.Vector3(1, 1, 1), local = new THREE.Matrix4();
   const length = s => Math.max(1, s.anim.frames - 1) / s.anim.fps;
-  return (seconds, matrices) => {
+  const run = (seconds, matrices) => {
     for (const p of pose) { p.pos.copy(p.basePos); p.quat.copy(p.baseQuat); }
     if (seq.under) play(seq.under, (seconds / length(seq.under)) % 1, pose);
     play(seq, (seconds / length(seq)) % 1, pose);
@@ -177,6 +179,8 @@ export function player(seq, bones) {
       else matrices[i].multiplyMatrices(matrices[bone.parent], local);
     });
   };
+  run.seconds = length(seq); // in seconds
+  return run;
 }
 
 // The animation to start with: standing, if there is one

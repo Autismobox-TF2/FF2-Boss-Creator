@@ -19,13 +19,11 @@ from pathlib import Path
 CLASSES = "scout soldier pyro demo heavy engineer medic sniper spy".split()
 OUT = Path(__file__).parent.parent / "tf2"
 
-# The name in the editor, and how the game calls it. The first pattern that fits wins
-ANIMATIONS = [
-    ("Stand, melee", "stand_melee"), ("Stand, primary", "stand_primary"), ("Stand, secondary", "stand_secondary"),
-    ("Run, melee", "run_melee"), ("Run, primary", "run_primary"), ("Run, secondary", "run_secondary"),
-    ("Attack, melee", "attack_?stand_melee(_[lr])?|melee_swing[0-9]?|attack_melee"),
-    ("Attack, primary", "attackstand_primary|primary_fire"), ("Attack, secondary", "attackstand_secondary|secondary_fire"),
-    ("In the air", "airwalk_melee"), ("Crouch", "crouch_melee"), ("Crouch and walk", "crouch_walk_melee"),
+# The game moves a class in another way for every kind of weapon. The first list is there for each of them, and the last word
+# of the name says which. weapons.json says what kind a weapon is
+KINDS = "melee melee_allclass primary secondary item1 item2 item4 building pda primary2 secondary2".split()
+MOVES = [("Stand", "stand"), ("Run", "run"), ("Attack", "attack_stand"), ("In the air", "airwalk"), ("Crouch", "crouch"), ("Crouch and walk", "crouchwalk")]
+OTHERS = [
     ("Stunned", "primary_stun_middle"), ("Lost the round", "stand_loser"), ("Dies", "dieviolent"), ("Laugh", "taunt_laugh"),
     ("Taunt, primary", "taunt01"), ("Taunt, secondary", "taunt02|taunt05"), ("Taunt, melee", "taunt03"),
 ]
@@ -121,8 +119,16 @@ def pack_animations(data):
     m = Mdl(data)
     count, seqs, anims, bones = m.i(188), m.i(192), m.i(184), m.i(156)
     name = [m.s(seqs + n * 212 + m.i(seqs + n * 212 + 4)).decode("latin1") for n in range(count)]
+    acts = [m.s(seqs + n * 212 + m.i(seqs + n * 212 + 8)).decode("latin1").lower() for n in range(count)]
     keep = []
-    for label, pattern in ANIMATIONS:
+    for kind in KINDS:
+        for label, act in MOVES:
+            # Two weapons of the Soldier only attack in another way
+            also = f"act_mp_{act}_primary_alt" if kind == "primary2" else None
+            hit = next((n for n in range(count) if acts[n] in (f"act_mp_{act}_{kind}", also)), None)
+            if hit is not None:
+                keep.append((hit, f"{label}, {kind}"))
+    for label, pattern in OTHERS:
         for one in pattern.split("|"):
             hit = next((n for n in range(count) if re.fullmatch(one, name[n], re.I)), None)
             if hit is not None:
@@ -131,11 +137,11 @@ def pack_animations(data):
         else:
             print("  no", label)
     numbers = [n for n, _ in keep]
-    for n in numbers:  # and the layers they use. Aiming straight ahead changes nothing
+    for n in numbers:  # and the layers they use
         p = seqs + n * 212
         for k in range(m.i(p + 148)):
             layer = m.h(p + m.i(p + 152) + k * 24)
-            if layer not in numbers and "aimmatrix" not in name[layer].lower():
+            if layer not in numbers:
                 numbers.append(layer)
     labels = dict(keep)
 
@@ -154,7 +160,7 @@ def pack_animations(data):
         if n not in labels:
             o.set(q + 12, m.i(p + 12) | 1024)
         wide, tall = max(1, m.i(p + 68)), max(1, m.i(p + 72))
-        x = wide - 1 if re.search("run|walk", name[n], re.I) else (wide - 1) // 2
+        x = wide - 1 if re.search("^(?!.*aimmatrix).*(run|walk)", name[n], re.I) else (wide - 1) // 2
         anim = anims + 100 * m.h(p + m.i(p + 60) + ((tall - 1) // 2 * wide + x) * 2)
         for gone in range(20, 32, 4):
             o.set(q + gone, 0)
@@ -234,8 +240,15 @@ def slim_mdl(m):
             r, t = models + k * 148, new + k * 148
             meshes = r + m.i(r + 76)
             o.set(t + 76, o.add(m.d[meshes:meshes + 116 * m.i(r + 72)]) - t)
+            eyes = r + m.i(r + 104)
             for gone in (88, 92, 96, 100, 104, 108):
                 o.set(t + gone, 0)
+            if m.i(r + 100):
+                at = o.add(m.d[eyes:eyes + 172 * m.i(r + 100)])
+                o.set(t + 100, m.i(r + 100))
+                o.set(t + 104, at - t)
+                for e in range(m.i(r + 100)):
+                    o.name(at + e * 172, at + e * 172, b"")
     return o.done()
 
 
@@ -347,15 +360,17 @@ def pack_model(folder, path, size, skip=r"(?!)"):
             text = vmt.decode("latin1")
             pick = lambda key: (re.search(rf'^\s*"?\{key}"?\s+"?([^"\s]+)', text, re.I | re.M) or [None, None])[1]
             keep = {k: pick(k) for k in ("$basetexture", "$alphatest", "$alphatestreference", "$translucent", "$additive", "$nocull", "$no_draw") if pick(k)}
-            if not pick("$basetexture") and pick("$iris"):
-                keep["$basetexture"] = pick("$iris")  # eyes
+            eye = pick("$iris")
+            if eye:
+                keep = {k: v for k, v in (("$iris", eye), ("$ambientoccltexture", pick("$ambientoccltexture"))) if v}
             done.add(f)
-            files.append((f, ("VertexLitGeneric\n{\n" + "".join(f'"{k}" "{v}"\n' for k, v in keep.items()) + "}\n").encode()))
-            texture = re.sub(r"\.vtf$", "", "materials/" + keep.get("$basetexture", "").replace("\\", "/").lower()) + ".vtf"
-            vtf = read(texture)
-            if vtf and texture not in done:
-                done.add(texture)
-                files.append((texture.replace("//", "/"), picture(vtf, size, "$alphatest" in keep or "$translucent" in keep)))
+            files.append((f, (("EyeRefract" if eye else "VertexLitGeneric") + "\n{\n" + "".join(f'"{k}" "{v}"\n' for k, v in keep.items()) + "}\n").encode()))
+            for used in [v for k, v in keep.items() if v and k in ("$basetexture", "$iris", "$ambientoccltexture")] or [""]:
+                texture = (re.sub(r"\.vtf$", "", "materials/" + used.replace("\\", "/").lower()) + ".vtf").replace("//", "/")
+                vtf = read(texture)
+                if vtf and texture not in done:
+                    done.add(texture)
+                    files.append((texture, picture(vtf, size, "$alphatest" in keep or "$translucent" in keep)))
             break
         else:
             print("  no material", name)
@@ -372,7 +387,7 @@ def write(name, files):
 
 
 def weapons(folder):
-    """One pack for every weapon model, and a list of the weapons: [item number, name, class, slot, model]"""
+    """One pack for every weapon model, and a list of the weapons: [item number, name, class, slot, model, kind]"""
     models = {}
     listed = json.loads((folder / "weapons.json").read_text())
     for w in listed:
@@ -380,7 +395,7 @@ def weapons(folder):
         if path and path not in models:
             models[path] = f"weapons/{Path(path).stem}.bin"
             write(models[path], pack_model(folder, path, 256, "invun|zombie|gold|australium|festive"))
-    rows = [[w["index"], w["name"], w["cls"], w["slot"], w["model"]] for w in listed]
+    rows = [[w["index"], w["name"], w["cls"], w["slot"], w["model"], w["set"]] for w in listed]
     (OUT / "weapons.json").write_text("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in rows) + "\n]\n")
 
 
@@ -407,6 +422,8 @@ if __name__ == "__main__":
         path = f"models/player/{c}_animations.mdl"
         write(f"animations/{c}.bin", [(path, pack_animations((folder / path).read_bytes()))])
         write(f"classes/{c}.bin", pack_model(folder, f"models/player/{c}.mdl", 512, r"zombie|invun|gib|gold|ice_"))
+    eyes = [f"materials/models/player/shared/eye-{e}.vtf" for e in ("iris-blue", "iris-brown", "iris-green", "extra")]
+    write("eyes.bin", [(e, picture((folder / e).read_bytes(), 128)) for e in eyes])  # used by models that borrow them
     weapons(folder)
     sounds(folder)
     sizes = {str(p.relative_to(OUT).with_suffix("")): p.stat().st_size for p in sorted(OUT.rglob("*.bin")) if p.parent.name != "sounds"}

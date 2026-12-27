@@ -35,8 +35,12 @@ export function readMdl(u8) {
   for (let b = 0, p = i32(236); b < i32(232); b++, p += 16) {
     const part = { name: str(u8, p + i32(p)), models: [] };
     for (let k = 0, q = p + i32(p + 12); k < i32(p + 4); k++, q += 148) {
-      const model = { name: str(u8.subarray(q, q + 64), 0), firstVertex: i32(q + 84) / 48, meshes: [] };
-      for (let j = 0, r = q + i32(q + 76); j < i32(q + 72); j++, r += 116) model.meshes.push({ material: i32(r), firstVertex: i32(r + 12) });
+      const model = { name: str(u8.subarray(q, q + 64), 0), firstVertex: i32(q + 84) / 48, meshes: [], eyes: [] };
+      for (let j = 0, r = q + i32(q + 76); j < i32(q + 72); j++, r += 116) model.meshes.push({ material: i32(r), firstVertex: i32(r + 12), eye: i32(r + 24) === 1 ? i32(r + 28) : -1 });
+      for (let j = 0, r = q + i32(q + 104); j < i32(q + 100); j++, r += 172) {
+        const f3 = o => [0, 4, 8].map(c => f32(r + o + c));
+        model.eyes.push({ bone: i32(r + 4), center: f3(8), offset: f32(r + 20), up: f3(28), forward: f3(40), scale: f32(r + 60) });
+      }
       part.models.push(model);
     }
     m.bodyParts.push(part);
@@ -128,7 +132,7 @@ function build(mdlBytes, vvdBytes, vtxBytes) {
       index[n] = base + tris[n];
       if (index[n] >= vvd.count) throw new Error('The model files do not belong together');
     }
-    meshes.push({ part: b, model: k, material: mesh.material, index });
+    meshes.push({ part: b, model: k, material: mesh.material, index, eye: model.eyes[mesh.eye] });
   })));
   return { mdl, vvd, meshes, mismatch: mdl.checksum !== vvd.checksum || mdl.checksum !== vtx.checksum };
 }

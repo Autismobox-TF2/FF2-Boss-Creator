@@ -10,5 +10,8 @@ The site works without this folder: delete it, and the choices that need it disa
 | `classes/` | The nine class models |
 | `weapons/`, `weapons.json` | Models of the regular weapons, one file each, and the list of weapons |
 | `sounds/`, `sounds.json` | Sounds to listen to, in small groups, and the list of which sound is in which group |
+| `map/badlands.bin` | The middle of koth_badlands, behind the model |
+| `eyes.bin` | Eye textures that many models share |
+| `soldier.webp` | The Soldier that shows player height |
 
-A `.bin` file is a zlib stream: one line of JSON with the path and size of every file, then the files one after another. `tools/pack_tf2.py` makes them from TF2's own files.
+A `.bin` file is a zlib stream: one line of JSON with the path and size of every file, then the files one after another. `tools/pack_tf2.py` and `tools/pack_map.py` make them from TF2's own files.

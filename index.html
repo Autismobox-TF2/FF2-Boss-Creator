@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>FF2 Boss Creator</title>
-<meta name="claude:search" content="An editor for making Freak Fortress 2 Rewrite bosses for Team Fortress 2. A person fills in the boss's name and stats, drops in a TF2 model to look at it in 3D, snaps ability blocks together as in Scratch, adds sounds, and exports a folder for a game server. Brown and tan TF2 menu look.">
+<meta name="claude:search" content="An editor for making Freak Fortress 2 Rewrite bosses for Team Fortress 2. A person fills in the boss's name and stats, looks at its model in 3D on a control point, drags abilities together, adds sounds, and exports a folder for a game server. Cream, red and blue TF2 colors.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Make bosses for Freak Fortress 2 Rewrite in your browser. Nothing you add leaves your computer.">
 <link rel="icon" href="icon.svg">
@@ -16,7 +16,7 @@
   <nav role="tablist" aria-label="Steps">
     <button role="tab" id="tab-boss" data-tab="boss">Boss</button>
     <button role="tab" id="tab-abilities" data-tab="abilities">Abilities</button>
-    <button role="tab" id="tab-sounds" data-tab="sounds">Sounds and files</button>
+    <button role="tab" id="tab-sounds" data-tab="sounds">Sounds</button>
     <button role="tab" id="tab-export" data-tab="export">Export <b id="problems" hidden></b></button>
   </nav>
   <div class="tools">
@@ -26,56 +26,51 @@
     <button id="open">Open</button>
   </div>
 </header>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#c8602b"/><path d="M20 4a16 16 0 0 1 15.4 11.6L25 18.4A5.5 5.5 0 0 0 20 14.5zM35.9 19A16 16 0 0 1 24 35.5L21.6 25.3A5.5 5.5 0 0 0 25.5 20.5zM20 36A16 16 0 0 1 4.3 23L14.7 20.7A5.5 5.5 0 0 0 18.4 25.3zM4.2 19A16 16 0 0 1 16.5 4.4L18.7 14.7A5.5 5.5 0 0 0 14.6 18z" fill="#f3e6c8"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#ef9849"/><path d="M20 4a16 16 0 0 1 15.4 11.6L25 18.4A5.5 5.5 0 0 0 20 14.5zM35.9 19A16 16 0 0 1 24 35.5L21.6 25.3A5.5 5.5 0 0 0 25.5 20.5zM20 36A16 16 0 0 1 4.3 23L14.7 20.7A5.5 5.5 0 0 0 18.4 25.3zM4.2 19A16 16 0 0 1 16.5 4.4L18.7 14.7A5.5 5.5 0 0 0 14.6 18z" fill="#f5e7de"/></symbol></svg>
 
 <main>
   <section id="boss" role="tabpanel" aria-labelledby="tab-boss">
     <div class="stage">
       <div id="view"></div>
       <p id="view-hint"></p>
-      <div class="viewbar">
-        <button data-view="spin" aria-pressed="false">Turn</button>
-        <button data-view="height" aria-pressed="false" title="The height of a normal TF2 player">Player height</button>
-        <button data-view="bones" aria-pressed="false">Bones</button>
-        <button data-view="wire" aria-pressed="false">Wireframe</button>
-        <select id="anim" aria-label="Animation" hidden></select>
-        <button id="pause" aria-pressed="false" hidden>Pause</button>
-        <select id="skin" aria-label="Skin" hidden></select>
-        <select id="tf2-class" aria-label="Use a class of TF2 as the model" hidden><option value="">Use a TF2 class</option></select>
-        <button id="add-model" class="main">Choose files</button>
+      <div class="playbar">
+        <label id="anim-box" hidden>Animation <select id="anim"></select></label>
+        <div id="time-box" hidden><button id="play" type="button" aria-label="Pause"></button><input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="Moment in the animation"></div>
+        <label id="skin-box" hidden>Skin <select id="skin"></select></label>
       </div>
-      <div id="model-info"></div>
     </div>
     <form id="form" autocomplete="off"></form>
   </section>
 
   <section id="abilities" role="tabpanel" aria-labelledby="tab-abilities" hidden>
-    <aside id="palette"><input id="find" type="search" placeholder="Search blocks" aria-label="Search blocks"><div id="blocks"></div></aside>
+    <aside id="palette"></aside>
     <div id="canvas" tabindex="-1"></div>
-    <aside id="inspector"></aside>
+    <aside id="inspector" hidden></aside>
   </section>
 
   <section id="sounds" role="tabpanel" aria-labelledby="tab-sounds" hidden></section>
 
   <section id="export" role="tabpanel" aria-labelledby="tab-export" hidden>
     <div>
-      <h2>Ready for the server?</h2>
+      <h2>Export</h2>
       <ul id="checks"></ul>
       <label>Name of the folder and config <input id="file" spellcheck="false"></label>
-      <div class="row"><button id="zip" class="main">Download boss (.zip)</button><button id="copy">Copy config</button></div>
-      <p id="saved" role="status"></p>
-      <h3>On the server</h3>
-      <ol>
-        <li>Put the folders from the zip into the server's <code>tf</code> folder.</li>
-        <li>Add <code id="listname"></code> to a pack in <code>addons/sourcemod/data/freak_fortress_2/characters.cfg</code>.</li>
-        <li>Put the models, materials and sounds on your FastDL too, so players can download them.</li>
-      </ol>
+      <div class="row"><button id="zip" class="main">Download boss</button><button id="copy">Copy config</button><span id="saved" role="status"></span></div>
+      <details class="part">
+        <summary>Installing it on a server</summary>
+        <ol>
+          <li>Put the folders from the zip into the server's <code>tf</code> folder.</li>
+          <li>Add <code id="listname"></code> to a pack in <code>addons/sourcemod/data/freak_fortress_2/characters.cfg</code>.</li>
+          <li>Put the models, materials and sounds on your FastDL too, so players can download them.</li>
+        </ol>
+      </details>
     </div>
-    <div><h2 id="cfgname"></h2><pre id="config" tabindex="0"></pre></div>
   </section>
 </main>
 
-<div id="drop" hidden><p>Drop it anywhere<br><small>Models, materials, sounds, whole folders, a zip, or a boss config</small></p></div>
+<details id="files"><summary id="files-bar"></summary><div id="files-list"></div></details>
+
+<div id="drop" hidden><p>Drop it anywhere</p></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dialog"></dialog>
 <input id="picker" type="file" multiple hidden>

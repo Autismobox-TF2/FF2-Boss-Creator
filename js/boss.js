@@ -43,7 +43,7 @@ function sectionType(name) {
 
 export function emptyBoss() {
   return {
-    file: '', props: { name: '', class: 'heavy', model: '', health_formula: '(((760.8 + n) * (n - 1)) ^ 1.0341) + 2046', ragedamage: '1900', maxspeed: '340', sound_block_vo: '1', fversion: '2', triple: '0', crits: '0', knockback: '0', healing: '0', description_en: '' },
+    file: '', props: { name: '', class: 'heavy', model: '', health_formula: '(((760.8 + n) * (n - 1)) ^ 1.0341) + 2046', ragedamage: '1900', maxspeed: '340', sound_block_vo: '1', fversion: '2', triple: '1', crits: '0', knockback: '0', healing: '0', description_en: '' },
     weapons: [{ name: 'tf_weapon_fists', nodes: [{ k: 'index', v: '5' }, { k: 'show', v: 'true' }, { k: 'attributes', v: '2 ; 3.1' }] }],
     scripts: [{ id: newId(), trigger: '0', blocks: [] }, { id: newId(), trigger: 'always', blocks: [] }],
     sounds: [], downloads: [], extras: [],
@@ -386,45 +386,47 @@ export const slug = boss => (boss.file || boss.props.name || 'boss').toLowerCase
 
 // ---------- Checks ----------
 
-// known(path) says whether a file comes with TF2
+// known(path) says whether a file comes with TF2.
+// at says what to point at: { ids } on the page, { blocks }, { sounds } or { files }
 export function check(boss, files, known = () => false) {
-  const out = [], bad = (text, tab) => out.push({ level: 'bad', text, tab }), warn = (text, tab) => out.push({ level: 'warn', text, tab });
-  const have = new Set(files.map(f => f.toLowerCase())), p = boss.props;
-  if (!p.name) bad('The boss has no name.', 'boss');
-  if (!p.model) warn('No model is set, so the boss looks like a normal player.', 'boss');
-  else if (!have.has(p.model.toLowerCase()) && !known(p.model)) warn(`The model ${p.model} is not among your files. That is fine if it comes with TF2.`, 'boss');
-  if (!boss.weapons.length) bad('The boss has no weapon.', 'boss');
-  if (!Object.keys(p).some(k => k.startsWith('description'))|| !Object.entries(p).some(([k, v]) => k.startsWith('description') && v)) warn('There is no description, so players will not know what the boss does.', 'boss');
-  if (!boss.scripts.find(s => s.trigger === '0')?.blocks.length) warn('Nothing happens when the boss uses their rage.', 'abilities');
-  const run = new Set();
-  let afterDeath = false;
-  const once = new Map();
+  const out = [], bad = (text, tab, at) => out.push({ level: 'bad', text, tab, at }), warn = (text, tab, at) => out.push({ level: 'warn', text, tab, at });
+  const have = new Set(files.map(f => f.toLowerCase())), p = boss.props, gone = f => !have.has(f.toLowerCase()) && !known(f);
+  if (!p.name) bad('The boss has no name.', 'boss', { ids: ['f-name'] });
+  if (p.model && gone(p.model)) warn('The model is not among your files. Fine if it comes with TF2.', 'boss', { ids: ['f-model'] });
+  if (!boss.weapons.length) bad('The boss has no weapon.', 'boss', { ids: ['add-weapon'] });
+  boss.weapons.forEach((w, n) => { const m = get(w.nodes, 'worldmodel'); if (m && gone(m)) warn(`The model of weapon ${n + 1} is not among your files.`, 'boss', { ids: [`w${n}-worldmodel`] }); });
+  if (!Object.entries(p).some(([k, v]) => k.startsWith('description') && v)) warn('The boss has no description.', 'boss', { ids: ['f-description_en'] });
+  if (!boss.scripts.find(s => s.trigger === '0')?.blocks.length) warn('Nothing happens when the boss uses their rage.', 'abilities', { script: '0' });
+  const run = new Set(), once = new Map(), inBlocks = new Map(), late = [];
   eachBlock(boss, (b, script) => {
+    const here = { blocks: [b.id] };
     if (b.run) run.add(b.run);
-    if (b.sound && !b.sound.some(Boolean)) warn('A "Play a sound" block has no sound.', 'abilities');
+    if (b.sound && !b.sound.some(Boolean)) warn('A "Play a sound" block has no sound.', 'abilities', here);
+    for (const s of b.sound ?? []) if (s && gone(soundFile(s))) inBlocks.set(s, [...(inBlocks.get(s) ?? []), b.id]);
     if (b.part === undefined || b.sound || b.run) return;
     const part = partById(b.part);
-    if (!part) warn(`"${b.name}" is not in the list of known parts. It is exported unchanged.`, 'abilities');
-    if (part?.name === 'rage_delay' && script.trigger === '5') afterDeath = true;
-    if (part?.single) once.set(part, (once.get(part) ?? 0) + 1);
+    if (!part) warn(`"${b.name}" is an unknown ability. It is exported unchanged.`, 'abilities', here);
+    if (part?.name === 'rage_delay' && script.trigger === '5') late.push(b.id);
+    if (part?.single) once.set(part, [...(once.get(part) ?? []), b.id]);
     for (const l of part?.links ?? []) if (b.rows?.[l.key]) {
       const row = rowOf(b, l), empty = row.filter(x => !x.length).length;
-      if (empty && empty < row.length && l.type !== 'list') warn(`${title(part)}: ${empty === 1 ? 'one option is' : `${empty} options are`} empty, so nothing happens then.`, 'abilities');
+      if (empty && empty < row.length && l.type !== 'list') warn(`${title(part)}: ${empty === 1 ? 'one option does' : `${empty} options do`} nothing.`, 'abilities', here);
     }
     for (const s of part?.settings ?? []) {
       const v = b.values[s.name];
-      if (s.type === 'number' && v && !/^-?\d*\.?\d+$/.test(v.trim())) bad(`${title(part)}: "${s.name}" should be a number, not "${v}".`, 'abilities');
+      if (s.type === 'number' && typeof v === 'string' && v && !/^-?\d*\.?\d+$/.test(v.trim())) bad(`${title(part)}: "${s.name}" should be a number.`, 'abilities', here);
     }
   });
-  for (const [part, n] of once) if (n > 1) bad(`"${title(part)}" is there ${n} times, but it only works once on a boss.`, 'abilities');
-  if (afterDeath) warn('Waiting does not work after the boss dies: the wait stops with the boss.', 'abilities');
-  for (const s of boss.scripts) if (s.trigger === 'chain' && !run.has(s.id)) warn(`The chain "${s.name}" is never run.`, 'abilities');
-  const lost = allSounds(boss).filter(s => !have.has(soundFile(s).toLowerCase()) && !known(s));
-  if (lost.length === 1) warn(`The sound ${lost[0]} is not among your files. That is fine if it comes with TF2.`, 'sounds');
-  if (lost.length > 1) warn(`${lost.length} sounds are not among your files, such as ${lost[0]}. That is fine if they come with TF2.`, 'sounds');
+  for (const [part, blocks] of once) if (blocks.length > 1) bad(`"${title(part)}" is there ${blocks.length} times. It only works once.`, 'abilities', { blocks });
+  if (late.length) warn('"Wait" does not work after the boss dies.', 'abilities', { blocks: late });
+  for (const s of boss.scripts) if (s.trigger === 'chain' && !run.has(s.id)) warn(`The chain "${s.name}" is never used.`, 'abilities', { script: s.id });
+  const several = (list, tab, at) => list.length && warn(`${list.length === 1 ? 'One sound is' : `${list.length} sounds are`} not among your files. Fine if ${list.length === 1 ? 'it comes' : 'they come'} with TF2.`, tab, at);
+  const lost = [...new Set(boss.sounds.map(s => s.path).filter(s => s && gone(soundFile(s))))];
+  several(lost, 'sounds', { sounds: lost });
+  several([...inBlocks.keys()], 'abilities', { blocks: [...inBlocks.values()].flat() });
   const upper = files.filter(f => /[A-Z ]/.test(f));
-  if (upper.length) warn(`${upper.length} file ${upper.length === 1 ? 'name has' : 'names have'} capital letters or spaces, such as ${upper[0]}. These often go missing on Linux servers.`, 'sounds');
-  for (const f of files) if (/\.mdl$/i.test(f)) for (const e of ['.vvd', '.dx90.vtx']) if (!have.has(f.slice(0, -4).toLowerCase() + e)) bad(`${f} needs its ${e} file next to it.`, 'boss');
+  if (upper.length) warn(`${upper.length} file ${upper.length === 1 ? 'name has' : 'names have'} capital letters or spaces. Linux servers often can't find those.`, '', { files: upper });
+  for (const f of files) if (/\.mdl$/i.test(f)) for (const e of ['.vvd', '.dx90.vtx']) if (!have.has(f.slice(0, -4).toLowerCase() + e)) bad(`${f.replace(/^.*\//, '')} needs its ${e} file.`, '', { files: [f] });
   return out;
 }
 export function describe(b, boss) {

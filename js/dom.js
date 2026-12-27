@@ -18,6 +18,17 @@ export function el(tag, props = {}, ...children) {
 }
 export const fill = (e, ...children) => e.replaceChildren(...children.flat(9).filter(c => c != null && c !== false));
 
+// A picture from icons.svg. Some have a shorter name, see "icons" in block-looks.json
+export function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  use.setAttribute('href', `icons.svg#${iconOf[name] ?? name}`);
+  svg.append(use);
+  return svg;
+}
+export const iconOf = {};
+
 let timer;
 export function toast(text, action, run) {
   const t = $('toast');

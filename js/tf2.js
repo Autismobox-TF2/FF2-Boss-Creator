@@ -1,19 +1,17 @@
-// TF2's own animations, models and sounds, from the folder tf2/. A file is only fetched when someone picks something that needs it.
+// TF2's own animations, models and sounds, from the folder tf2/. A file is only fetched when the boss uses it.
 // Without that folder, everything here says there is nothing, and the rest of the site works as usual.
 
 const shelf = new Map(); // path as the game knows it -> bytes, or { w, h, data } for a picture
 const packs = new Map(); // name -> promise
-const REMEMBER = 'ff2-boss-creator-tf2';
 let index = null, sounds = null;
 const tidy = path => path.toLowerCase().replace(/\\/g, '/').replace(/\/+/g, '/');
 const get = path => fetch(`tf2/${path}`).then(r => { if (!r.ok) throw new Error('This file from TF2 did not load. Try again later'); return r; });
 
 export const CLASS_NAMES = { scout: 'Scout', soldier: 'Soldier', pyro: 'Pyro', demo: 'Demoman', heavy: 'Heavy', engineer: 'Engineer', medic: 'Medic', sniper: 'Sniper', spy: 'Spy' };
 
-// The list of what there is and how big. A few hundred bytes
+// The list of what there is
 export async function loadIndex() { index = await get('index.json').then(r => r.json()).catch(() => null); }
 export const hasTf2 = () => !!index;
-export const megabytes = (...names) => `${Math.max(0.1, names.reduce((n, x) => n + (index?.sizes[x] ?? 0), 0) / 1e6).toFixed(1)} MB`;
 export const inTf2 = path => shelf.get(tidy(path));
 
 async function picture(bytes) {
@@ -31,15 +29,10 @@ async function open(name) {
   for (const [path, bytes] of found) shelf.set(tidy(path), /\.vtf$/i.test(path) ? await picture(bytes) : bytes);
 }
 
-const remembered = () => { try { return JSON.parse(localStorage.getItem(REMEMBER)) ?? []; } catch { return []; } };
 export const isLoaded = name => packs.get(name)?.done === true;
-// Fetches a pack once. The browser remembers which ones someone picked, so a reload shows the same boss
 export function loadPack(name) {
   if (!packs.has(name)) {
-    const p = open(name).then(() => {
-      p.done = true;
-      if (!name.startsWith('sounds/')) try { localStorage.setItem(REMEMBER, JSON.stringify([...new Set([...remembered(), name])].slice(-40))); } catch { /* works without remembering */ }
-    }, e => { packs.delete(name); throw e; });
+    const p = open(name).then(() => { p.done = true; }, e => { packs.delete(name); throw e; });
     packs.set(name, p);
   }
   return packs.get(name);
@@ -63,12 +56,9 @@ export function packsOf(path) {
   const pack = weaponPack(tidy(path ?? ''));
   return /\/weapons\//.test(path ?? '') && index.sizes[pack] ? [pack] : [];
 }
-// The packs that someone picked on an earlier visit
-export const pickedBefore = names => { const r = remembered(); return names.filter(n => r.includes(n)); };
-
 let weapons;
-// [{ index, name, class, slot, model }]
-export const loadWeapons = () => (weapons ??= !index ? Promise.resolve([]) : get('weapons.json').then(r => r.json()).then(l => l.map(([index, name, cls, slot, model]) => ({ index, name, class: cls, slot, model })), () => { weapons = undefined; return []; }));
+// [{ index, name, class, slot, model, kind }]. The kind says which animations go with it. It can differ per class
+export const loadWeapons = () => (weapons ??= !index ? Promise.resolve([]) : get('weapons.json').then(r => r.json()).then(l => l.map(([index, name, cls, slot, model, kind]) => ({ index, name, class: cls, slot, model, kind })), () => { weapons = undefined; return []; }));
 
 let soundList;
 export const loadSounds = () => (soundList ??= !index ? Promise.resolve([]) : get('sounds.json').then(r => r.json()).then(groups => {

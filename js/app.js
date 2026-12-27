@@ -1,9 +1,9 @@
-import { $, el, fill, toast } from './dom.js';
+import { $, el, fill, icon, toast } from './dom.js';
 import { loadParts } from './parts.js';
 import { emptyBoss, upgrade, readConfig, writeConfig, writeBossMd, check, slug, allSounds, soundFile } from './boss.js';
 import { files, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
-import { initBlocks, drawBlocks } from './blocks.js';
-import { hasTf2, loadIndex, loadPack, isLoaded, packsOf, pickedBefore, megabytes, CLASS_NAMES, classModel, classOfModel, classOfAnimations, loadWeapons, loadSounds, knowsSound, hearSound, comesWithTf2 } from './tf2.js';
+import { initBlocks, drawBlocks, showBlocks } from './blocks.js';
+import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classModel, classOfModel, classOfAnimations, loadWeapons, loadSounds, knowsSound, hearSound, comesWithTf2 } from './tf2.js';
 import { createViewer } from './viewer.js';
 import { evaluate } from './formula.js';
 import { writeKV, parseKV, get, find } from './keyvalues.js';
@@ -45,6 +45,7 @@ function status() {
   $('undo').disabled = !undo.length;
   $('redo').disabled = !redo.length;
   const bad = check(app.boss, [...files.keys()], comesWithTf2).filter(c => c.level === 'bad').length;
+  drawFiles();
   $('problems').hidden = !bad;
   $('problems').textContent = bad;
   if (tab === 'export') drawExport();
@@ -60,47 +61,62 @@ function replaceBoss(boss, message) {
 // ---------- Boss screen ----------
 
 const CLASSES = ['scout', 'soldier', 'pyro', 'demoman', 'heavy', 'engineer', 'medic', 'sniper', 'spy'];
-const CHOICES = {
-  triple: ['Extra damage against players', 'The boss’s hits do more damage than the weapon normally would'],
-  crits: ['Random critical hits', 'The boss can deal random crits'],
-  sound_block_vo: ['Mute the class’s own voice', 'So the boss does not shout as a normal Soldier or Heavy'],
-};
+const capital = t => t[0].toUpperCase() + t.slice(1);
+const open = new Map(); // which parts of the form are folded in
+const part = (name, ...inside) => el('details.part', { open: open.get(name) ?? true, ontoggle: e => open.set(name, e.target.open) }, el('summary', {}, name), el('div', {}, inside));
+const flip = (id, label, on, put, hint) => el('label.switch', { title: hint }, el('input', { type: 'checkbox', role: 'switch', id, checked: on, onchange: e => put(e.target.checked) }), el('span', {}, label));
+const truthy = v => /^(1|true)$/i.test(v ?? '');
 
 function drawForm() {
   const p = app.boss.props;
   const put = (k, v) => { change(() => { p[k] = v; }, k); };
-  const text = (k, label, help, extra = {}) => el('label', {}, el('b', {}, label), help && el('small', {}, help), el('input', { id: `f-${k}`, value: p[k] ?? '', spellcheck: false, oninput: e => { put(k, e.target.value); extra.after?.(); }, ...extra.props }));
-  const formula = (k, label, unit) => {
-    const out = el('output');
+  const text = (k, label, props = {}, after) => el('label', {}, label, el('input', { id: `f-${k}`, value: p[k] ?? '', spellcheck: false, ...props, oninput: e => { put(k, e.target.value); after?.(); } }));
+  // A number or a formula, with what it comes to for three numbers of enemies
+  const formula = (k, label, usual, unit, example) => {
+    const out = el('output.three');
     const show = () => {
-      try { out.textContent = p[k] ? [8, 16, 24].map(n => `${Math.round(evaluate(p[k], n)).toLocaleString('en')} with ${n} enemies`).join(', ') : 'The normal amount of FF2R'; out.className = ''; } catch (e) { out.textContent = e.message; out.className = 'error'; }
+      try { fill(out, [8, 16, 24].map(n => el('span', {}, `${n} enemies: `, el('b', {}, `${Math.round(evaluate(p[k] || usual, n)).toLocaleString('en')} ${unit}`)))); } catch (e) { fill(out, el('span.error', {}, e.message)); }
     };
     show();
-    const l = text(k, label, unit, { after: show });
-    l.append(out);
-    return l;
+    const input = text(k, label, { placeholder: usual }, show);
+    input.append(out);
+    return [input, el('p', {}, 'Use ', el('code', {}, 'n'), ' to calculate with player numbers. For example, ', el('code', {}, `${example} * n`), ` means the ${label.toLowerCase()} goes up by ${example} for each player.`)];
   };
   const extraKeys = Object.keys(p).filter(k => /^(name|description)_/.test(k) && k !== 'description_en');
 
   fill($('form'),
-    el('h2', {}, 'Boss'),
-    text('name', 'Name', '', { props: { className: 'big', placeholder: 'Name your boss' } }),
-    el('fieldset.classes', {}, el('legend', {}, 'Class'), CLASSES.map(c => el('label', {}, el('input', { type: 'radio', name: 'class', id: `class-${c}`, value: c, checked: p.class === c, onchange: () => put('class', c) }), el('span', {}, c[0].toUpperCase() + c.slice(1))))),
-    el('label', {}, el('b', {}, 'Description'), el('small', {}, 'Players see this when they pick or meet the boss'),
-      el('textarea', { id: 'f-description_en', rows: 5, value: (p.description_en ?? '').replace(/\\n/g, '\n'), oninput: e => put('description_en', e.target.value.replace(/\n/g, '\\n')) })),
-    extraKeys.map(k => text(k, k)),
-    el('h2', {}, 'Fight'),
-    formula('health_formula', 'Health', 'n is the number of enemy players'),
-    formula('ragedamage', 'Damage taken for a full rage meter', 'A number, or a formula with n'),
-    el('div.pair', {}, text('maxspeed', 'Speed', 'A Scout has 400, a Heavy 230'), text('lives', 'Lives', 'Empty means one'), text('ragemax', 'Highest rage', 'Empty means 100%')),
-    Object.entries(CHOICES).map(([k, [label, help]]) => el('label.check', {}, el('input', { type: 'checkbox', id: `f-${k}`, checked: p[k] === '1' || p[k] === 'true', onchange: e => put(k, e.target.checked ? '1' : '0') }), el('span', {}, el('b', {}, label), el('small', {}, help)))),
-    el('label', {}, el('b', {}, 'Rocket and sticky jumping'), el('select', { id: 'f-knockback', onchange: e => put('knockback', e.target.value) }, ['Off', 'On, without hurting itself', 'On, and it hurts itself'].map((t, n) => el('option', { value: n, selected: String(n) === p.knockback }, t)))),
-    el('h2', {}, 'Weapons'),
-    app.boss.weapons.map((w, n) => drawWeapon(w, n)),
-    el('button', { type: 'button', onclick: () => { change(() => app.boss.weapons.push({ name: 'tf_weapon_shovel', nodes: [{ k: 'index', v: '6' }, { k: 'show', v: 'true' }, { k: 'attributes', v: '2 ; 3.1' }] })); drawForm(); } }, 'Add a weapon'),
-    el('h2', {}, 'Model file'),
-    text('model', 'Path', 'Filled in when you drop a model', { after: drawModel }),
+    part('Boss',
+      text('name', 'Name', { className: 'big', placeholder: 'Name your boss' }),
+      el('fieldset.classes', {}, el('legend', {}, 'Class'), CLASSES.map(c => el('label', {}, el('input', { type: 'radio', name: 'class', id: `class-${c}`, value: c, checked: p.class === c, onchange: () => { put('class', c); drawModel(); } }), el('span', {}, capital(c))))),
+      el('label', {}, 'Description', el('textarea', { id: 'f-description_en', rows: 5, value: (p.description_en ?? '').replace(/\\n/g, '\n'), oninput: e => put('description_en', e.target.value.replace(/\n/g, '\\n')) })),
+      extraKeys.map(k => text(k, k))),
+    part('Health and rage',
+      formula('health_formula', 'Health', '(((760.8 + n) * (n - 1)) ^ 1.0341) + 2046', 'hp', 750),
+      formula('ragedamage', 'Damage for a full rage meter', '1900', 'damage', 100),
+      el('div.pair', {}, text('lives', 'Lives', { placeholder: '1', inputMode: 'numeric' }), text('ragemax', 'Highest rage', { placeholder: '100%', inputMode: 'numeric' }))),
+    part('Movement and damage',
+      el('div.pair', {}, text('maxspeed', 'Speed', { placeholder: '340', inputMode: 'numeric', title: 'A Scout has 400, a Heavy 230' }),
+        el('label', {}, 'Rocket and sticky jumping', el('select', { id: 'f-knockback', onchange: e => put('knockback', e.target.value) }, ['Off', 'On, without self-damage', 'On, with self-damage'].map((t, n) => el('option', { value: n, selected: String(n) === (p.knockback || '0') }, t))))),
+      flip('f-triple', 'Do normal damage with weapons', !truthy(p.triple), v => put('triple', v ? '0' : '1'), 'Off means triple damage against players, for hits of up to 160 damage'),
+      flip('f-crits', 'Random critical hits', truthy(p.crits), v => put('crits', v ? '1' : '0')),
+      flip('f-sound_block_vo', 'Mute the normal voice lines of the class', truthy(p.sound_block_vo), v => put('sound_block_vo', v ? '1' : '0'), 'The sounds you add still play')),
+    part('Weapons',
+      app.boss.weapons.map((w, n) => drawWeapon(w, n)),
+      el('button', { type: 'button', id: 'add-weapon', onclick: () => { change(() => app.boss.weapons.push({ name: 'tf_weapon_shovel', nodes: [{ k: 'index', v: '6' }, { k: 'show', v: 'true' }, { k: 'attributes', v: '2 ; 3.1' }] })); drawForm(); drawModel(); } }, 'Add a weapon')),
+    part('Model', drawLooks(text)),
   );
+  modelInfo(info);
+}
+
+function drawLooks(text) {
+  const look = (key, label, picture) => el('button.look', { type: 'button', ariaPressed: viewer.options[key], onclick: e => { const on = !viewer.options[key]; e.currentTarget.setAttribute('aria-pressed', on); viewer.set(key, on); } }, picture, label);
+  const classes = el('select', { id: 'tf2-class', onchange: () => { const c = classes.value; classes.value = ''; if (c) wearClass(c); } }, el('option', { value: '' }, 'Choose a class'), Object.entries(CLASS_NAMES).map(([c, name]) => el('option', { value: c }, name)));
+  return [
+    el('label', {}, 'Model file', el('div.row', {}, text('model', '', { placeholder: 'The normal model of the class' }, drawModel).lastChild, el('button', { type: 'button', onclick: () => pick() }, 'Choose files'))),
+    hasTf2() && el('label', {}, 'Replace model with TF2 class', classes),
+    el('div.views', {}, hasTf2() && look('height', 'Player height', el('img', { src: 'tf2/soldier.webp', alt: '' })), look('bones', 'Bones', icon('skeleton')), look('wire', 'Wireframe', icon('spider-web'))),
+    el('div', { id: 'model-info' }),
+  ];
 }
 
 function drawWeapon(w, n) {
@@ -109,33 +125,32 @@ function drawWeapon(w, n) {
     const at = find(w.nodes, k);
     if (at) { delete at.c; delete at.v; Array.isArray(v) ? (at.c = v) : (at.v = v); } else w.nodes.push(Array.isArray(v) ? { k, c: v } : { k, v });
   }, key(k));
-  const a = find(w.nodes, 'attributes'), error = el('small.error');
-  return el('div.weapon', {},
-    hasTf2() && weaponPicker(w, n),
+  const a = find(w.nodes, 'attributes'), error = el('span.error'), name = el('summary', {}, w.name);
+  if (hasTf2()) loadWeapons().then(list => { const x = weaponOf(w, list); if (x) name.textContent = x.name; });
+  return el('details.weapon', { open: open.get(key('')) ?? n === 0, ontoggle: e => open.set(key(''), e.target.open), dataset: { weapon: n } }, name, el('div', {},
+    hasTf2() && weaponPicker(w),
     el('div.pair', {},
-      el('label', {}, el('b', {}, 'Weapon'), el('input', { id: `w${n}-name`, value: w.name, spellcheck: false, oninput: e => change(() => { w.name = e.target.value; }, key('name')) })),
-      el('label', {}, el('b', {}, 'Item number'), el('input', { id: `w${n}-index`, value: get(w.nodes, 'index', ''), inputMode: 'numeric', oninput: e => put('index', e.target.value) }))),
-    el('label', {}, el('b', {}, 'Attributes'), el('small', {}, 'Number ; value, such as “2 ; 3.1” for 3.1 times the damage'), el('textarea', { id: `w${n}-attributes`, rows: a?.c ? 5 : 2, spellcheck: false, value: a?.c ? writeKV(a.c) : a?.v ?? '', onchange: e => {
+      el('label', {}, 'Item number', el('input', { id: `w${n}-index`, value: get(w.nodes, 'index', ''), inputMode: 'numeric', oninput: e => { put('index', e.target.value); holdWeapon(); } })),
+      el('label', {}, 'Weapon class', el('input', { id: `w${n}-name`, value: w.name, spellcheck: false, oninput: e => { change(() => { w.name = e.target.value; }, key('name')); holdWeapon(); } }))),
+    el('label', {}, 'Custom model', el('div.row', {}, el('input', { id: `w${n}-worldmodel`, value: get(w.nodes, 'worldmodel', ''), placeholder: 'The normal model of the weapon', spellcheck: false, oninput: e => { put('worldmodel', e.target.value); holdWeapon(); } }),
+      el('button', { type: 'button', onclick: () => pick(n) }, 'Choose files'))),
+    el('label', { title: 'Attribute number ; value. 2 ; 3.1 means 3.1 times the damage' }, 'Attributes', el('textarea', { id: `w${n}-attributes`, rows: a?.c ? 5 : 2, spellcheck: false, placeholder: '2 ; 3.1', value: a?.c ? writeKV(a.c) : a?.v ?? '', onchange: e => {
       const t = e.target.value.trim();
       try { put('attributes', /"/.test(t) ? parseKV(t) : t); error.textContent = ''; } catch (x) { error.textContent = x.message; }
     } }), error),
-    el('div.row', {}, el('label.check', {}, el('input', { type: 'checkbox', id: `w${n}-show`, checked: /^(1|true)$/.test(get(w.nodes, 'show', '')), onchange: e => put('show', String(e.target.checked)) }), el('span', {}, 'Visible in the boss’s hands')),
-      el('button', { type: 'button', onclick: () => { change(() => app.boss.weapons.splice(n, 1)); drawForm(); } }, 'Remove')));
+    flip(`w${n}-show`, 'Visible in the boss’s hands', truthy(get(w.nodes, 'show', '')), v => { put('show', String(v)); holdWeapon(); }),
+    el('button', { type: 'button', onclick: () => { change(() => app.boss.weapons.splice(n, 1)); drawForm(); holdWeapon(); } }, 'Remove weapon')));
 }
 
-// Fills in the weapon from the list of TF2, and shows it in the boss's hands
-function weaponPicker(w, n) {
-  const pick = el('select', { id: `w${n}-tf2`, ariaLabel: 'Weapon from TF2' }, el('option', { value: '' }, 'Choose a weapon from TF2'));
-  const show = el('button', { type: 'button', hidden: true });
+const weaponOf = (w, list) => list.find(i => String(i.index) === get(w.nodes, 'index', ''));
+// Fills in the weapon from the list of TF2
+function weaponPicker(w) {
+  const pick = el('select', {}, el('option', { value: '' }, 'Choose a weapon'));
   loadWeapons().then(list => {
-    const now = () => list.find(x => String(x.index) === get(w.nodes, 'index', ''));
+    const now = weaponOf(w, list);
     const groups = [['Melee', x => x.slot === 'melee'], ['Primary', x => x.slot === 'primary'], ['Secondary', x => x.slot === 'secondary'], ['Other', x => !['melee', 'primary', 'secondary'].includes(x.slot)]];
-    pick.append(...groups.map(([label, fits]) => el('optgroup', { label }, list.filter(fits).sort((a, b) => a.name.localeCompare(b.name)).map(x => el('option', { value: x.index, selected: x === now() }, `${x.name} (${x.index})`)))));
-    const packs = now()?.model ? packsOf(now().model) : [];
-    show.hidden = !app.boss.props.model || !packs.length || packs.every(isLoaded);
-    show.textContent = `Show it on the boss (${megabytes(...packs)})`;
-    show.onclick = async () => { if (await fetchPacks(packs)) { show.hidden = true; holdWeapon(n); } };
-    pick.onchange = async () => {
+    pick.append(...groups.map(([label, fits]) => el('optgroup', { label }, list.filter(fits).sort((a, b) => a.name.localeCompare(b.name)).map(x => el('option', { value: x.index, selected: x === now }, x.name)))));
+    pick.onchange = () => {
       const x = list.find(i => String(i.index) === pick.value);
       if (!x) return;
       change(() => {
@@ -144,83 +159,67 @@ function weaponPicker(w, n) {
         if (at) at.v = String(x.index); else w.nodes.unshift({ k: 'index', v: String(x.index) });
       });
       drawForm();
-      if (x.model && await fetchPacks(packsOf(x.model))) { drawForm(); holdWeapon(n); }
+      holdWeapon();
     };
   });
-  return el('label', {}, el('b', {}, 'From TF2'), el('div.row', {}, pick, show));
+  return el('label', {}, 'Weapon', pick);
 }
-// Without a number: the first weapon that is visible in the boss's hands
-async function holdWeapon(n) {
-  const w = n === undefined ? app.boss.weapons.find(x => /^(1|true)$/.test(get(x.nodes, 'show', ''))) : app.boss.weapons[n];
-  const x = hasTf2() && w ? (await loadWeapons()).find(i => String(i.index) === get(w.nodes, 'index', '')) : null;
-  viewer.hold(x?.model ?? '', n === undefined ? '' : x?.slot);
+// Shows the first weapon that is visible in the boss's hands
+let holding = 0;
+async function holdWeapon() {
+  const turn = ++holding, w = app.boss.weapons.find(x => truthy(get(x.nodes, 'show', '')));
+  const x = w && hasTf2() ? weaponOf(w, await loadWeapons()) : null, custom = w && get(w.nodes, 'worldmodel', '');
+  const path = custom && findFile(custom) ? custom : x?.model ?? '', cls = app.boss.props.class;
+  if (!findFile(path)) await fetchPacks(packsOf(path));
+  if (turn === holding) viewer.hold(path, typeof x?.kind === 'object' ? x.kind[cls] ?? x.kind[''] : x?.kind);
 }
 
-// Gets files of TF2 that someone asked for. Says so when that fails
+// Gets files of TF2 that the boss uses. Says so when that fails
 async function fetchPacks(names) {
   try { await Promise.all(names.map(loadPack)); return true; } catch (e) { toast(`${e.message}.`); return false; }
 }
-async function wearClass(name) {
-  change(() => { Object.assign(app.boss.props, { model: classModel(name), class: name === 'demo' ? 'demoman' : name }); });
-  toast(`Loading the ${CLASS_NAMES[name]}…`);
-  if (await fetchPacks(packsOf(classModel(name)))) toast(`The boss looks and plays like the ${CLASS_NAMES[name]} now.`, 'Undo', () => step(undo, redo));
-  if (tab === 'boss') draw();
+function wearClass(name) {
+  ask(`Replace the model with the ${CLASS_NAMES[name]}?`, ['Replace', '', () => {
+    change(() => { Object.assign(app.boss.props, { model: classModel(name), class: name === 'demo' ? 'demoman' : name }); });
+    draw();
+    toast(`The boss is a ${CLASS_NAMES[name]} now.`, 'Undo', () => step(undo, redo));
+  }]);
 }
 
-let drawn = 0;
+// Without a model of its own, the boss looks like a normal player of its class
+let drawn = 0, shown = '', info = null, version = 0;
 async function drawModel() {
-  const path = app.boss.props.model, turn = ++drawn;
-  viewer?.show(path);
-  // What someone picked before comes back by itself
-  const model = findFile(path ?? '') ? [] : packsOf(path), before = pickedBefore(model).filter(n => !isLoaded(n));
-  if (before.length && await fetchPacks(model) && turn === drawn) viewer.show(path);
-  if (!viewer || !hasTf2()) return;
-  const weapon = app.boss.weapons.find(x => /^(1|true)$/.test(get(x.nodes, 'show', '')));
-  if (!weapon) return holdWeapon();
-  const known = pickedBefore((await loadPicked(weapon)));
-  if (known.length) await fetchPacks(known);
+  const { model, class: cls } = app.boss.props, path = model || (hasTf2() ? classModel(cls === 'demoman' ? 'demo' : cls) : ''), now = `${path}|${version}`;
+  if (now === shown) { modelInfo(info); return; }
+  shown = now;
+  const turn = ++drawn;
+  if (!findFile(path)) await fetchPacks(packsOf(path));
+  if (turn !== drawn) return;
+  viewer.show(path);
+  // Most models move with the animations of a class of TF2
+  const more = hasTf2() ? [...new Set((info?.borrowed ?? []).map(classOfAnimations).filter(Boolean))] : [];
+  if (more.length && await fetchPacks(more.map(c => `animations/${c}`)) && turn === drawn) viewer.show(path);
   if (turn === drawn) holdWeapon();
 }
-async function loadPicked(w) {
-  if (!localStorage.getItem('ff2-boss-creator-tf2')) return [];
-  const x = (await loadWeapons()).find(i => String(i.index) === get(w.nodes, 'index', ''));
-  return x?.model ? packsOf(x.model) : [];
-}
 function modelInfo(i) {
-  const hint = $('view-hint'), info = $('model-info'), path = app.boss.props.model;
-  $('skin').hidden = !(i?.skins > 1);
-  $('anim').hidden = $('pause').hidden = !i?.anims?.length;
-  if (i?.anims?.length) fill($('anim'), el('option', { value: '' }, 'Resting pose'), [['From the model', false], ['From TF2', true]].map(([label, tf2]) => { const l = i.anims.filter(a => a.tf2 === tf2); return l.length > 0 && el('optgroup', { label }, l.map(a => el('option', { value: a.name, selected: a.name === i.anim }, a.name))); }));
-  if (i?.skins > 1) fill($('skin'), [...Array(i.skins)].map((_, n) => el('option', { value: n, selected: n === i.skin }, `Skin ${n + 1}`)));
-  hint.textContent = i?.error ? i.error : i ? '' : 'Drop a TF2 model here: the .mdl, .vvd and .dx90.vtx files with their materials, a folder or a zip' + (hasTf2() ? '. Or pick a TF2 class below' : '');
+  info = i;
+  const hint = $('view-hint'), box = $('model-info'), path = app.boss.props.model;
+  $('skin-box').hidden = !(i?.skins > 1);
+  $('anim-box').hidden = $('time-box').hidden = !i?.anims?.length;
+  if (i?.anims?.length) fill($('anim'), el('option', { value: '' }, 'Resting pose'), [['From the model', false], ['From TF2', true]].map(([label, tf2]) => { const l = i.anims.filter(a => a.tf2 === tf2).map(a => el('option', { value: a.name, selected: a.name === i.anim }, a.label)); return l.length > 0 && (i.anims.some(a => a.tf2 !== tf2) ? el('optgroup', { label }, l) : l); }));
+  if (i?.skins > 1) fill($('skin'), [...Array(i.skins)].map((_, n) => el('option', { value: n, selected: n === i.skin }, i.skins === 2 ? ['RED', 'BLU'][n] : `Skin ${n + 1}`)));
+  $('time').disabled = !i?.anim;
+  hint.textContent = i?.error ?? (i?.unknown ? `The ${capital(app.boss.props.class)} has no animations for this weapon in TF2.` : !i && path && !findFile(path) && !packsOf(path).length ? 'Drop in the files of this model to see it.' : '');
   hint.className = i?.error ? 'error' : '';
-  if (!i || i.error) {
-    const name = classOfModel(path), packs = packsOf(path);
-    if (name && packs.length && !i?.error) { hint.textContent = ''; fill(info, el('div.row', {}, `This boss uses the ${CLASS_NAMES[name]} model of TF2.`, el('button', { onclick: () => fetchPacks(packs).then(ok => ok && drawModel()) }, `Show it (${megabytes(...packs)})`))); return; }
-    fill(info, path && !i?.error ? el('p', {}, `This boss uses ${path}. Drop that file in to see it.`) : null);
-    return;
-  }
-  fill(info,
-    el('dl', {}, [['Height', `${i.height} units`], ['Triangles', i.triangles.toLocaleString('en')], ['Bones', i.bones], ['Materials', i.materials]].map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, b)))),
-    i.parts.length > 1 && el('div.row', {}, 'Show ', i.parts.map(p => el('button', { ariaPressed: !p.hidden, onclick: () => viewer.set('part', p.n) }, p.name || `part ${p.n + 1}`))),
-    i.mismatch && el('p.error', {}, 'The model files come from different versions of the model, so it may break in the game.'),
-    i.missing.length > 0 && el('details', { open: i.missing.length < 4 }, el('summary', {}, `${i.missing.length} ${i.missing.length === 1 ? 'texture is' : 'textures are'} missing`), el('ul', {}, i.missing.map(m => el('li', {}, m)))),
-    animationNote(i));
-}
-// Says which animations can't play here, and offers those of TF2
-function animationNote({ anims, borrowed, path }) {
-  const own = anims.filter(a => !a.tf2).length, tf2 = anims.length - own;
-  const notes = [own > 0 && `The viewer plays the ${own === 1 ? 'animation' : `${own} animations`} that came with the model.`, tf2 > 0 && `It ${own ? 'also ' : ''}plays ${tf2} of the most used animations of TF2. The game has them all.`];
-  const names = [...new Set(borrowed.map(classOfAnimations).filter(Boolean))], mine = borrowed.filter(f => !classOfAnimations(f) && !/\/\w+_(user|workshop)_animations\.mdl$/i.test(f)); // those are more of TF2's own
-  if (mine.length) notes.push(`Some of its animations are in ${mine.join(', ')}. Drop that in too, if it came with the model.`);
-  if (names.length) notes.push(`This model ${own ? 'also ' : ''}moves with the animations of ${names.map(c => `the ${CLASS_NAMES[c]}`).join(' and ')} from TF2.`);
-  if (!anims.length && !borrowed.length) notes.push('This model has no animations, so it can only stand still.');
-  const button = name => el('button', { onclick: async e => {
-    e.currentTarget.disabled = true;
-    await fetchPacks([`animations/${name}`]);
-    if (path === app.boss.props.model) drawModel();
-  } }, `Play the ${CLASS_NAMES[name]}’s animations (${megabytes(`animations/${name}`)})`);
-  return [el('p', {}, notes.filter(Boolean).join(' ')), hasTf2() && names.length > 0 && el('div.row', {}, names.map(button))];
+  if (!box) return;
+  if (!i || i.error) { fill(box); return; }
+  const other = i.borrowed.filter(f => !classOfAnimations(f) && !/\/\w+_(user|workshop)_animations\.mdl$/i.test(f)); // those are more of TF2's own
+  fill(box,
+    i.parts.length > 1 && el('div.row', {}, 'Parts', i.parts.map(p => el('button', { type: 'button', ariaPressed: !p.hidden, onclick: () => viewer.set('part', p.n) }, p.name || `part ${p.n + 1}`))),
+    i.mismatch && el('p.error', {}, 'The files come from different versions of the model. It may break in the game.'),
+    i.missing.length > 0 && el('details', {}, el('summary', {}, `${i.missing.length} missing ${i.missing.length === 1 ? 'texture' : 'textures'}`), el('ul', {}, i.missing.map(m => el('li', {}, m)))),
+    other.length > 0 && el('details', {}, el('summary', {}, 'Missing animations'), el('ul', {}, other.map(m => el('li', {}, m)))),
+    el('dl', {}, [['Height', `${i.height} units`], ['Triangles', i.triangles.toLocaleString('en')], ['Bones', i.bones], ['Materials', i.materials]].map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, b)))));
 }
 
 // ---------- Sounds screen ----------
@@ -247,7 +246,7 @@ function soundInput(value, put) {
   input.setAttribute('list', list.id);
   const play = el('button', { type: 'button', disabled: !canPlay(value), title: 'Play', onclick: () => playSound(input.value) }, 'Play');
   if (hasTf2() && value && play.disabled) loadSounds().then(() => { play.disabled = !canPlay(input.value); });
-  const browse = hasTf2() && el('button', { type: 'button', title: 'Choose a sound from TF2', onclick: () => browseSounds(path => { input.value = path; put(path); play.disabled = false; status(); }) }, 'TF2');
+  const browse = hasTf2() && el('button', { type: 'button', title: 'Choose a sound from TF2', onclick: () => browseSounds(path => { input.value = path; put(path); play.disabled = false; status(); }) }, 'From TF2');
   return el('span.sound', {}, input, play, browse, list);
 }
 
@@ -263,7 +262,7 @@ async function browseSounds(choose) {
   const show = () => {
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean), fits = groups.find(g => g[0] === group.value)[2];
     const found = all.filter(p => fits(p) && words.every(w => p.includes(w)));
-    count.textContent = `${found.length.toLocaleString('en')} ${found.length === 1 ? 'sound' : 'sounds'}${found.length > 100 ? ', the first 100 are shown' : ''}. TF2 has more: you can type the path of any other one.`;
+    count.textContent = `${found.length.toLocaleString('en')} ${found.length === 1 ? 'sound' : 'sounds'}${found.length > 100 ? '. The first 100 are shown' : ''}`;
     fill(list, found.slice(0, 100).map(p => el('li', {}, el('button', { type: 'button', ariaLabel: `Play ${p}`, onclick: () => playSound(p) }, 'Play'), el('span', {}, p), el('button', { type: 'button', ariaLabel: `Use ${p}`, onclick: () => { audio.pause(); d.close(); choose(p); } }, 'Use'))));
   };
   search.oninput = group.onchange = show;
@@ -274,25 +273,28 @@ async function browseSounds(choose) {
 
 function drawSounds() {
   const { boss } = app, events = new Set([...Object.keys(EVENTS), ...boss.sounds.map(s => s.event)]);
-  const used = new Set(allSounds(boss).map(s => soundFile(s).toLowerCase()));
-  const size = n => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.ceil(n / 1e3)} KB`);
+  fill($('sounds'), el('div.events', {}, [...events].map(event => {
+    const mine = boss.sounds.filter(s => s.event === event), index = s => boss.sounds.indexOf(s);
+    const note = (s, label, input) => el('label.note', {}, label, input);
+    const box = (s, key) => el('input', { value: s.note, inputMode: 'numeric', oninput: e => change(() => { s.note = e.target.value; }, `${key}${index(s)}`) });
+    return el('div.event', { dataset: { event } }, el('h3', {}, EVENTS[event] ?? event), el('div', {},
+      mine.map(s => el('div.line', { dataset: { sound: s.path } }, soundInput(s.path, v => change(() => { s.path = v; }, `sound${index(s)}`)),
+        s.nodes ? el('span.note', {}, [get(s.nodes, 'name'), get(s.nodes, 'artist'), get(s.nodes, 'time') && `${get(s.nodes, 'time')} seconds`].filter(Boolean).join(', '))
+          : event === 'sound_bgm' ? note(s, 'Seconds', box(s, 'time'))
+          : event === 'sound_kill' ? note(s, 'Only', el('select', { onchange: e => change(() => { s.note = e.target.value; }) }, ['', ...CLASSES, 'sentry'].map(c => el('option', { value: c, selected: c === s.note }, c ? capital(c) : 'Any class'))))
+          : event === 'sound_ability' ? note(s, 'Slot', box(s, 'slot')) : null,
+        el('button.x', { title: 'Remove', onclick: () => { audio.pause(); change(() => boss.sounds.splice(index(s), 1)); drawSounds(); } }, '×'))),
+      el('button.add', { onclick: () => { change(() => boss.sounds.push({ event, path: '', note: event === 'sound_ability' ? '1' : '' })); drawSounds(); [...document.querySelectorAll(`[data-event="${event}"] .sound input`)].at(-1)?.focus(); } }, 'Add')));
+  })));
+}
+
+// Everything that was dropped in, behind a bar at the bottom of the screen
+function drawFiles() {
+  const used = new Set(allSounds(app.boss).map(s => soundFile(s).toLowerCase())), size = n => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.ceil(n / 1e3)} KB`);
   const all = [...files].sort(([a], [b]) => a.localeCompare(b));
-  fill($('sounds'),
-    el('div', {}, el('h2', {}, 'Sounds'), el('p', {}, 'Drop sound files onto a moment, or choose one from TF2. For sounds in an ability, use the “Play a sound” block.'),
-      el('div.events', {}, [...events].map(event => {
-        const mine = boss.sounds.filter(s => s.event === event);
-        return el(`div.event${mine.length ? '.used' : ''}`, { dataset: { event } }, el('h3', {}, EVENTS[event] ?? event),
-          mine.map(s => el('div.line', {}, soundInput(s.path, v => change(() => { s.path = v; }, `sound${boss.sounds.indexOf(s)}`)),
-            s.nodes ? el('small', {}, [get(s.nodes, 'name'), get(s.nodes, 'artist'), get(s.nodes, 'time') && `${get(s.nodes, 'time')} seconds`].filter(Boolean).join(', '))
-              : event === 'sound_bgm' ? el('label.note', {}, 'Seconds', el('input', { value: s.note, inputMode: 'numeric', oninput: e => change(() => { s.note = e.target.value; }, 'note') }))
-              : event === 'sound_kill' ? el('label.note', {}, 'Only', el('select', { onchange: e => change(() => { s.note = e.target.value; }) }, ['', ...CLASSES, 'sentry'].map(c => el('option', { value: c, selected: c === s.note }, c || 'any class'))))
-              : event === 'sound_ability' ? el('label.note', {}, 'Slot', el('input', { value: s.note, inputMode: 'numeric', oninput: e => change(() => { s.note = e.target.value; }, 'note') })) : null,
-            el('button', { title: 'Remove', onclick: () => { change(() => boss.sounds.splice(boss.sounds.indexOf(s), 1)); drawSounds(); } }, '×'))),
-          el('button.add', { onclick: () => { change(() => boss.sounds.push({ event, path: '', note: event === 'sound_ability' ? '1' : '' })); drawSounds(); document.querySelector(`[data-event="${event}"] .line:last-of-type input`)?.focus(); } }, 'Add'));
-      }))),
-    el('div.filebox', {}, el('h2', {}, 'Files'), el('p', {}, all.length ? `${all.length} files, ${size(all.reduce((n, [, d]) => n + d.length, 0))}. They stay in this browser.` : 'No files yet. Drop models, materials and sounds anywhere on this page. They stay in this browser.'),
-      el('button', { onclick: pick }, 'Choose files'),
-      el('ul', {}, all.map(([path, data]) => el('li', {}, el('span', {}, path), el('small', {}, size(data.length), /^sound\//.test(path) && !used.has(path.toLowerCase()) ? ', not used' : ''), el('button', { title: `Remove ${path}`, onclick: () => { removeFile(path); draw(); status(); } }, '×'))))));
+  fill($('files-bar'), icon('file'), all.length ? `${all.length} ${all.length === 1 ? 'file' : 'files'}` : 'Files');
+  fill($('files-list'), el('div.row', {}, el('button', { onclick: () => pick() }, 'Choose files'), all.length ? '' : 'Models, materials, sounds, whole folders and zips. They stay in this browser.'),
+    el('ul', {}, all.map(([path, data]) => el('li', { dataset: { file: path } }, el('span', {}, path), /^sound\//.test(path) && !used.has(path.toLowerCase()) ? 'Not used' : '', el('span', {}, size(data.length)), el('button.x', { title: `Remove ${path}`, onclick: () => { removeFile(path); version++; draw(); status(); } }, '×')))));
 }
 
 // ---------- Export screen ----------
@@ -300,11 +302,25 @@ function drawSounds() {
 const exported = () => writeConfig(app.boss, [...files.keys()]);
 function drawExport() {
   const problems = check(app.boss, [...files.keys()], comesWithTf2), name = slug(app.boss);
-  fill($('checks'), problems.length ? problems.map(c => el(`li.${c.level}`, {}, c.text, ' ', el('button', { onclick: () => go(c.tab) }, 'Show'))) : el('li.good', {}, 'No problems found. Test the boss on a server before you share it.'));
+  fill($('checks'), problems.length ? problems.map(c => el(`li.${c.level}`, {}, el('span', {}, c.text), el('button', { onclick: () => reveal(c) }, 'Show'))) : el('li.good', {}, 'No problems found. Test the boss on a server before you share it.'));
   if (document.activeElement !== $('file')) $('file').value = app.boss.file || name;
   $('listname').textContent = `"${name}" ""`;
-  $('cfgname').textContent = `${name}.cfg`;
-  $('config').textContent = exported();
+}
+// Goes to what a check is about, and marks it until the next click
+function reveal({ tab: where, at }) {
+  if (where) go(where);
+  if (at.files) $('files').open = true;
+  const all = (attribute, names) => [...document.querySelectorAll(`[data-${attribute}]`)].filter(e => names.includes(e.dataset[attribute]));
+  const found = at.ids ? at.ids.map($) : at.blocks ? (showBlocks(at.blocks), all('id', at.blocks)) : at.script ? [...all('trigger', [at.script]), ...all('script', [at.script])] : at.sounds ? all('sound', at.sounds) : all('file', at.files);
+  for (const e of found.filter(Boolean)) {
+    for (let d = e.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+    e.classList.add('marked');
+  }
+  const first = found.find(Boolean);
+  if (!first) return;
+  first.scrollIntoView({ block: 'center' });
+  (first.matches('input,textarea,button') ? first : first.querySelector('input,button,[tabindex]') ?? first).focus({ preventScroll: true });
+  setTimeout(() => addEventListener('pointerdown', () => document.querySelectorAll('.marked').forEach(e => e.classList.remove('marked')), { once: true }));
 }
 
 async function save(name, blob) {
@@ -324,8 +340,8 @@ async function download() {
   $('zip').disabled = true;
   try {
     await save(`${name}.zip`, await writeZip(enc.map(f => ({ ...f, path: `${name}/${f.path}` }))));
-    $('saved').textContent = `${name}.zip has ${enc.length} files.`;
-  } catch (e) { $('saved').textContent = `The download did not start: ${e.message ?? e}. You can copy the config instead.`; }
+    $('saved').textContent = `${name}.zip, ${enc.length} files`;
+  } catch (e) { $('saved').textContent = `The download did not start: ${e.message ?? e}. Copy the config instead.`; }
   $('zip').disabled = false;
 }
 
@@ -339,18 +355,20 @@ function openConfig(text, name, more = '') {
   } catch (e) { toast(`${name}: ${e.message}.${more}`); return false; }
 }
 
-async function take(found, event) {
+async function take(found, { event, weapon } = {}) {
   toast('Reading files…');
   const { added, config, skipped } = await addFiles(found, slug(app.boss));
-  const opened = config && openConfig(config.text, config.name, added.length ? ' Its files were added to the boss you have open.' : '');
+  const opened = config && openConfig(config.text, config.name, added.length ? ' Its files were added to the open boss.' : '');
   const mdl = added.filter(p => /\.mdl$/i.test(p)), sounds = added.filter(p => p.startsWith('sound/'));
   // Files that came with a config are already named in it
   if (opened && added.length) for (const p of [...files.keys()]) if (!added.includes(p)) removeFile(p);
+  if (added.length) version++;
   if (!opened && added.length) change(() => {
     if (mdl.length) {
       // Files with only animations have no .vvd next to them
       const shape = mdl.filter(p => findFile(`${p.slice(0, -4)}.vvd`)), size = p => files.get(p).length;
-      app.boss.props.model = (shape.length ? shape : mdl).sort((a, b) => size(b) - size(a))[0];
+      const model = (shape.length ? shape : mdl).sort((a, b) => size(b) - size(a))[0], w = app.boss.weapons[weapon];
+      if (w) for (const [k, v] of [['worldmodel', model], ['show', 'true']]) { const at = find(w.nodes, k); if (at) at.v = v; else w.nodes.push({ k, v }); } else app.boss.props.model = model;
     }
     if (event) for (const s of sounds) app.boss.sounds.push({ event, path: s.slice(6), note: event === 'sound_ability' ? '1' : '' });
   });
@@ -361,11 +379,13 @@ async function take(found, event) {
     skipped.length ? ` Skipped ${skipped.slice(0, 2).join(', ')}${skipped.length > 2 ? ` and ${skipped.length - 2} more` : ''}.` : '',
   ].join(''));
 }
-function pick() { $('picker').click(); }
+let pickFor;
+// For the boss, or for one of its weapons
+function pick(weapon) { pickFor = weapon; $('picker').click(); }
 
 function ask(title, ...buttons) {
   const d = $('dialog');
-  fill(d, el('h2', {}, title), buttons.map(([text, help, run]) => el('button.choice', { onclick: () => { d.close(); run(); } }, el('b', {}, text), el('small', {}, help))), el('button', { onclick: () => d.close() }, 'Cancel'));
+  fill(d, el('h2', {}, title), buttons.map(([text, help, run]) => el('button.choice', { onclick: () => { d.close(); run(); } }, el('b', {}, text), help)), el('button', { onclick: () => d.close() }, 'Cancel'));
   d.showModal();
 }
 const example = file => fetch(`examples/${file}`).then(r => (r.ok ? r.text() : Promise.reject(new Error('The example did not load'))));
@@ -381,10 +401,11 @@ function go(name) {
   draw();
 }
 function draw() {
-  if (tab === 'boss') { drawForm(); drawModel(); }
+  if (tab === 'boss') { drawForm(); drawModel(); holdWeapon(); }
   if (tab === 'abilities') drawBlocks();
   if (tab === 'sounds') drawSounds();
   if (tab === 'export') drawExport();
+  drawFiles();
 }
 
 async function start() {
@@ -396,41 +417,38 @@ async function start() {
   if (!app.boss?.scripts) app.boss = examples[0] ? readConfig(await example(examples[0].file), examples[0].file) : emptyBoss();
 
   initBlocks(app);
-  viewer = createViewer($('view'), modelInfo);
+  viewer = createViewer($('view'), modelInfo, t => { $('time').value = t; });
   document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => go(b.dataset.tab); });
-  document.querySelectorAll('[data-view]').forEach(b => { b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); viewer.set(b.dataset.view, on); }; });
   $('skin').onchange = e => viewer.set('skin', +e.target.value);
   $('anim').onchange = e => viewer.set('anim', e.target.value);
-  $('pause').onclick = () => { const on = $('pause').getAttribute('aria-pressed') !== 'true'; $('pause').setAttribute('aria-pressed', on); viewer.set('paused', on); };
-  const looks = $('tf2-class');
-  looks.hidden = !hasTf2();
-  looks.append(...Object.entries(CLASS_NAMES).map(([c, name]) => el('option', { value: c }, `${name} (${megabytes(...packsOf(classModel(c)))})`)));
-  looks.onchange = () => { const c = looks.value; looks.value = ''; if (c) wearClass(c); };
+  const play = on => { viewer.set('paused', !on); fill($('play'), icon(on ? 'pause-button' : 'play-button')); $('play').setAttribute('aria-label', on ? 'Pause' : 'Play'); };
+  play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  $('play').onclick = () => play(viewer.options.paused);
+  $('time').oninput = () => { play(false); viewer.seek(+$('time').value); };
   $('form').onsubmit = e => e.preventDefault();
-  $('add-model').onclick = pick;
   $('undo').onclick = () => step(undo, redo);
   $('redo').onclick = () => step(redo, undo);
-  $('new').onclick = () => ask('Start a new boss', ['Empty boss', 'Removes the files you added too', () => { clearFiles(); replaceBoss(emptyBoss(), 'Started a new boss.'); }]);
-  $('open').onclick = () => ask('Open a boss', ['From your computer', 'A .cfg file made for Rewrite, or a .zip with the whole boss', pick],
+  $('new').onclick = () => ask('Start a new boss?', ['Start', 'Your files are removed too', () => { clearFiles(); version++; replaceBoss(emptyBoss(), 'Started a new boss.'); }]);
+  $('open').onclick = () => ask('Open a boss', ['From your computer', 'A Rewrite config or a zip', () => pick()],
     ...examples.map(x => [x.name, x.about, async () => openConfig(await example(x.file), x.file)]));
   $('zip').onclick = download;
-  $('copy').onclick = () => navigator.clipboard.writeText(exported()).then(() => toast('Copied the config.'), () => toast('Your browser refused to copy. Select the text instead.'));
+  $('copy').onclick = () => navigator.clipboard.writeText(exported()).then(() => toast('Copied the config.'), () => toast('Your browser refused to copy.'));
   $('file').oninput = e => change(() => { app.boss.file = e.target.value; }, 'file');
-  $('picker').onchange = async e => { const list = [...e.target.files].map(f => [f.name, f]); e.target.value = ''; await take(list).catch(fail); };
+  $('picker').onchange = async e => { const list = [...e.target.files].map(f => [f.name, f]); e.target.value = ''; await take(list, { weapon: pickFor }).catch(fail); };
 
   const fail = e => toast(e.message);
   let depth = 0;
   const hasFiles = e => [...(e.dataTransfer?.types ?? [])].includes('Files');
-  addEventListener('dragenter', e => { if (hasFiles(e)) { depth++; if (tab !== 'sounds') $('drop').hidden = false; } });
+  addEventListener('dragenter', e => { if (hasFiles(e)) { depth++; if (tab === 'export' || tab === 'abilities') $('drop').hidden = false; } });
   addEventListener('dragleave', e => { if (hasFiles(e) && --depth <= 0) { depth = 0; $('drop').hidden = true; } });
-  addEventListener('dragover', e => { if (hasFiles(e)) { e.preventDefault(); document.querySelectorAll('.event').forEach(x => x.classList.toggle('over', x.contains(e.target))); } });
+  addEventListener('dragover', e => { if (hasFiles(e)) { e.preventDefault(); document.querySelectorAll('.event, .weapon, .stage').forEach(x => x.classList.toggle('over', x.contains(e.target))); } });
   addEventListener('drop', async e => {
     if (!hasFiles(e)) return;
     e.preventDefault();
     depth = 0;
     $('drop').hidden = true;
-    const event = e.target.closest?.('[data-event]')?.dataset.event;
-    try { await take(await collect(e.dataTransfer), event); } catch (x) { fail(x); }
+    const event = e.target.closest?.('[data-event]')?.dataset.event, weapon = e.target.closest?.('[data-weapon]')?.dataset.weapon;
+    try { await take(await collect(e.dataTransfer), { event, weapon }); } catch (x) { fail(x); }
   });
   addEventListener('keydown', e => {
     if (!(e.ctrlKey || e.metaKey) || e.target.closest('dialog')) return;
