@@ -1,6 +1,6 @@
 # FF2 Boss Creator
 
-A website for making bosses for [Freak Fortress 2 Rewrite](https://github.com/Autismobox-TF2/Freak-Fortress-2-Rewrite). Fill in the boss's name and stats, drop in a TF2 model and look at it in 3D, drag abilities together, add sounds, and download a folder for your server.
+A website for making bosses for [Freak Fortress 2 Rewrite](https://github.com/Autismobox-TF2/Freak-Fortress-2-Rewrite). Fill in the boss's name and stats, drop in a TF2 model, or a .fbx, .obj, .glb or other 3D model, and look at it in 3D, drag abilities together, add sounds, and download a folder for your server.
 
 Everything happens in the browser. Files you add are kept on your own computer and are never uploaded.
 
@@ -25,6 +25,8 @@ On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
 | `js/boss.js` | Turns a boss into a config and back, and checks it for mistakes |
 | `js/parts.js` | Turns the engine's list of parts into blocks |
 | `js/mdl.js`, `js/vtf.js`, `js/materials.js`, `js/viewer.js` | Read and show TF2 models and textures |
+| `js/convert/` | Turns models from other programs into models of TF2: `read.js` opens them, `fit.js` gives them the skeleton of a class, `write.js` makes the files and `dialog.js` is the window |
+| `js/settings.js` | How each setting of an ability looks |
 | `js/stage.js` | The piece of koth_badlands behind the model |
 | `js/anim.js` | Reads and plays the animations inside a model |
 | `js/tf2.js`, `tf2/` | TF2's own models, animations and sounds, each loaded only when someone picks it |
@@ -32,6 +34,7 @@ On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
 | `js/keyvalues.js`, `js/zip.js`, `js/formula.js`, `js/files.js` | Config text, zip files, health formulas and dropped files |
 | `data/parts.json` | A copy of `docs/parts.json` in the engine repository. Do not edit it here |
 | `data/block-looks.json` | The category, name and icon of each ability |
+| `data/setting-looks.json`, `data/conditions.json` | Names, units and choices of settings where the engine's list isn't clear enough, and TF2's conditions |
 | `icons.svg` | All icons |
 
 A new ability shows up automatically once it is in the engine's list. Add a line to `data/block-looks.json` to give it a name and an icon.
@@ -51,4 +54,4 @@ Leave the section out when there is nothing to see.
 
 ## License
 
-AGPL-3.0, see `LICENSE`. [three.js](https://threejs.org) is under the MIT license. The fonts Cabin and Changa One are under the SIL Open Font License. The icons are from [game-icons.net](https://game-icons.net), made by Lorc, Delapouite and others, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Everything in `tf2/` comes from Team Fortress 2 and belongs to Valve. This project is not made by or connected to Valve.
+AGPL-3.0, see `LICENSE`. [three.js](https://threejs.org) with its model readers, [fflate](https://github.com/101arrowz/fflate) and [meshoptimizer](https://github.com/zeux/meshoptimizer) are under the MIT license. The fonts Cabin and Changa One are under the SIL Open Font License. The icons are from [game-icons.net](https://game-icons.net), made by Lorc, Delapouite and others, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Everything in `tf2/` comes from Team Fortress 2 and belongs to Valve. This project is not made by or connected to Valve.

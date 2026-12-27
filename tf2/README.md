@@ -8,6 +8,7 @@ The site works without this folder: delete it, and the choices that need it disa
 | --- | --- |
 | `animations/` | The most used animations of each class, one file per class |
 | `classes/` | The nine class models |
+| `skeletons/` | The class models without their shape, one file per class, and the skeleton of a weapon. A model that someone drops in gets one of these |
 | `weapons/`, `weapons.json` | Models of the regular weapons, one file each, and the list of weapons |
 | `sounds/`, `sounds.json` | Sounds to listen to, in small groups, and the list of which sound is in which group |
 | `map/badlands.bin` | The middle of koth_badlands, behind the model |

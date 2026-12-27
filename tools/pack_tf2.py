@@ -377,6 +377,59 @@ def pack_model(folder, path, size, skip=r"(?!)"):
     return files
 
 
+def skeleton(m):
+    """Everything of a class model but its shape: bones, hitboxes, attachments and moves.
+    A model that a person drops in gets these from js/convert, so this one has to work in the game. All of it stays where it
+    is in the file. Only the shape in the middle is cut out, and what points past the cut is moved along"""
+    i = m.i
+    poses = i(304) + 20 * i(300)
+    cut, end = -(-poses // 16) * 16, i(340)  # the list of included models comes right after the shape
+    gone = (end - cut) // 16 * 16
+    d = bytearray(m.d[:cut] + m.d[cut + gone:])
+
+    def fix(field, base):
+        """field holds a place in the file, counted from base"""
+        rel = i(field)
+        if not rel:
+            return
+        target = base + rel
+        if cut <= target < cut + gone:
+            raise ValueError(f"{field} points into the shape")
+        new = lambda p: p - gone if p >= cut else p
+        struct.pack_into("<i", d, new(field), new(target) - new(base))
+
+    def rows(count, first, size, fields):
+        for p in (first + n * size for n in range(count)):
+            for field in fields:
+                fix(p + field, p)
+
+    each = lambda count, first, size: [first + n * size for n in range(count)]
+    rows(i(156), i(160), 216, (0, 168, 176))
+    for p in each(i(172), i(176), 12):
+        rows(i(p + 4), p + i(p + 8), 68, (32,))
+        fix(p, p)
+        fix(p + 8, p)
+    rows(i(180), i(184), 100, (4, 24, 56, 64, 76, 80))
+    for p in each(i(188), i(192), 212):
+        rows(i(p + 24), p + i(p + 28), 80, (76,))
+        for field in (4, 8, 28, 60, 64, 152, 156, 160, 168, 172):
+            fix(p + field, p)
+    rows(i(240), i(244), 92, (0,))
+    rows(i(284), i(288), 16, (0, 12))
+    rows(i(300), i(304), 20, (0,))
+    rows(i(336), i(340), 8, (0, 4))
+    more = i(400)
+    fix(more + 4, 0)
+    fix(more + 16, more)
+    for field in (308, 312, 340, 348, 364, 400):
+        fix(field, 0)
+    put = lambda p, v: struct.pack_into("<i", d, p, v)
+    for p in (204, 208, 212, 216, 220, 224, 228, 232, 236, 260, 264, 268, 272, 276, 280, 384, 388, more + 20, more + 24, more + 28):
+        put(p, 0)  # materials, shapes, faces and the second name
+    put(76, len(d))
+    return bytes(d)
+
+
 def write(name, files):
     out = OUT / name
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -421,7 +474,10 @@ if __name__ == "__main__":
     for c in CLASSES:
         path = f"models/player/{c}_animations.mdl"
         write(f"animations/{c}.bin", [(path, pack_animations((folder / path).read_bytes()))])
+        write(f"skeletons/{c}.bin", [(f"skeletons/{c}.mdl", skeleton(Mdl((folder / f"models/player/{c}.mdl").read_bytes()))), (f"skeletons/{c}.phy", (folder / f"models/player/{c}.phy").read_bytes())])
         write(f"classes/{c}.bin", pack_model(folder, f"models/player/{c}.mdl", 512, r"zombie|invun|gib|gold|ice_"))
+    # One bone and no moves, for weapons and other things
+    write("skeletons/thing.bin", [("skeletons/thing.mdl", skeleton(Mdl((folder / "models/weapons/c_models/c_frying_pan/c_frying_pan.mdl").read_bytes())))])
     eyes = [f"materials/models/player/shared/eye-{e}.vtf" for e in ("iris-blue", "iris-brown", "iris-green", "extra")]
     write("eyes.bin", [(e, picture((folder / e).read_bytes(), 128)) for e in eyes])  # used by models that borrow them
     weapons(folder)

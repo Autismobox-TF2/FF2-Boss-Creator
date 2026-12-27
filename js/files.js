@@ -4,8 +4,10 @@ import { readMdl } from './mdl.js';
 import { parseKV } from './keyvalues.js';
 
 export const files = new Map(); // path as the game knows it -> Uint8Array
+export const trial = new Map(); // the same, for a model that is being made and not kept yet
 export const findFile = path => {
   const want = path.toLowerCase().replace(/\\/g, '/').replace(/\/+/g, '/');
+  if (trial.has(want)) return trial.get(want);
   for (const [p, data] of files) if (p.toLowerCase() === want) return data;
 };
 const base = p => p.replace(/^.*\//, '');
@@ -30,7 +32,6 @@ const save = run => db('readwrite', run).catch(() => { /* private windows may re
 export function removeFile(path) { files.delete(path); save(s => s.delete(path)); }
 export function clearFiles() { files.clear(); save(s => s.clear()); }
 
-// Reads dropped files, folders and zips. Returns { added: [paths], config: { name, text } | null, skipped: [names] }
 export async function collect(transfer) {
   const found = [], entries = [...(transfer.items ?? [])].map(i => i.webkitGetAsEntry?.()).filter(Boolean);
   const walk = async (entry, dir) => {
@@ -49,14 +50,21 @@ export async function collect(transfer) {
   return found;
 }
 
-export async function addFiles(found, slug) {
+// Opens zips. Returns { list: [[path, bytes]], skipped: [names] }
+export async function unpack(found) {
   const list = [], skipped = [];
   for (const [path, file] of found) {
     if (/\.zip$/i.test(path)) list.push(...(await readZip(await file.arrayBuffer())).map(f => [f.path, f.data]));
     else if (/\.(rar|7z)$/i.test(path)) skipped.push(`${path} (unpack it first, only .zip opens here)`);
+    else if (/\.(blend|max|ma|mb|c4d)$/i.test(path)) skipped.push(`${path} (export it as .fbx first)`);
     else list.push([path, new Uint8Array(await file.arrayBuffer())]);
   }
-  const added = [];
+  return { list, skipped };
+}
+
+// Returns { added: [paths], config: { name, text } | null, skipped: [names] }
+export function addFiles(list, slug) {
+  const added = [], skipped = [];
   let config = null;
   const put = (path, data) => { files.set(path, data); added.push(path); };
   const loose = [];

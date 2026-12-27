@@ -183,7 +183,7 @@ export function readConfig(text, file = '') {
     return [{ id: newId(), run: s.id }];
   };
   const block = (n, part) => {
-    const b = { id: newId(), part: part?.id ?? null, name: n.k, values: {}, mouths: {} };
+    const b = { id: newId(), part: part?.id ?? null, name: n.k, values: {}, mouths: {}, ...bareLinks(part, part?.links ?? [], n.c) };
     const hidden = new Set(['plugin_name']);
     if (part?.kind !== 'passive') hidden.add('slot');
     if (!part) b.plugin = get(n.c, 'plugin_name', '');
@@ -197,7 +197,7 @@ export function readConfig(text, file = '') {
     if (part?.items) {
       hidden.add(part.items.key);
       b.items = (find(n.c, part.items.key)?.c ?? []).filter(i => i.c).map(i => {
-        const item = { key: i.k, values: {}, mouths: {} }, own = linked(part.items.links);
+        const item = { key: i.k, values: {}, mouths: {}, ...bareLinks(part, part.items.links, i.c) }, own = linked(part.items.links);
         for (const l of part.items.links) item.mouths[l.key] = slots(i.c, l).flatMap(connect);
         for (const x of i.c) if (!own.has(x.k)) item.values[x.k] = x.c ?? x.v;
         return item;
@@ -281,6 +281,12 @@ function slots(nodes, link) {
 
 // ---------- Boss to config ----------
 
+// FF2R starts slot 0 (the whole rage), 10 or 20 when these have no slot to start. So with nothing connected they get a slot
+// without abilities. A config that leaves the slot out on purpose keeps it that way ("bare")
+const NEVER_BARE = new Set(['rage_sequence:slots', 'rage_choice:', 'rage_dice:', 'rage_random_slot:', 'rage_hold_button:', 'rage_power:', 'special_power:', 'special_interval:', 'special_menu_manager:', 'special_spell_menu:', 'rage_ability_management:cast_']);
+const neverBare = (part, link) => NEVER_BARE.has(`${part?.name}:${link.key}`);
+const bareLinks = (part, links, nodes) => { const l = links.filter(x => neverBare(part, x) && !find(nodes, x.low) && !find(nodes, x.high ?? '')).map(x => x.key); return l.length ? { bare: l } : {}; };
+
 const linksOfBlock = b => partById(b.part)?.links ?? b.links ?? Object.keys(b.mouths ?? {}).map(m => ({ key: m, low: m + 'low', high: m + 'high', type: 'range' }));
 
 export function writeConfig(boss, files = []) {
@@ -348,13 +354,17 @@ export function writeConfig(boss, files = []) {
     chains.forEach((r, n) => { if (!near || n) relay(slot, slotOf.get(r.run)); });
     return near ? [slot, slotOf.get(chains[0].run)].sort((a, b) => a - b) : [slot, slot];
   }
+  const nothing = () => { const s = free(); summary.push([s, 'nothing']); return s; };
+  const needsSlot = (part, link, bare) => neverBare(part, link) && !bare?.includes(link.key);
   const range = (link, r) => (!r ? [] : r[0] === r[1] ? [{ k: link.low, v: String(r[0]) }] : [{ k: link.low, v: String(r[0]) }, { k: link.high, v: String(r[1]) }]);
 
   // One slot for each option. An empty option keeps its place, and nothing happens for it
   function connectRow(b, link, title) {
     const row = rowOf(b, link), label = n => `${title}: ${rowName(b, link, n)}`;
-    if (!row.some(l => l.length)) return [];
-    const nothing = () => { const s = free(); summary.push([s, 'nothing']); return s; };
+    if (!row.some(l => l.length)) {
+      if (!needsSlot(partById(b.part), link, b.bare)) return [];
+      if (!row.length) return [{ k: link.low, v: String(nothing()) }];
+    }
     if (link.type === 'list') return [{ k: link.low, v: row.map((l, n) => (connect(l, label(n), true) ?? [nothing()])[0]).join(' ; ') }];
     const chains = row.map(l => (l.length === 1 && l[0].run ? slotOf.get(l[0].run) : undefined));
     let first = chains[0];
@@ -401,7 +411,7 @@ export function writeConfig(boss, files = []) {
       for (const l of linksOfBlock(b)) {
         if (l.type === 'row' || l.type === 'list') { if (b.rows?.[l.key]) c.push(...connectRow(b, l, title)); }
         else if (b.mouths[l.key]) {
-          const r = connect(b.mouths[l.key], `${title}${l.key ? ` (${l.key.replace(/_/g, ' ').trim()})` : ''}`, l.type === 'one' && !inside);
+          const r = connect(b.mouths[l.key], `${title}${l.key ? ` (${l.key.replace(/_/g, ' ').trim()})` : ''}`, l.type === 'one' && !inside) ?? (needsSlot(part, l, b.bare) ? Array(2).fill(nothing()) : null);
           if (!r || !inside || button) { c.push(...range(l, r)); continue; }
           const between = free();
           summary.push([between, `${title}, only once it is turned on`]);
@@ -415,7 +425,7 @@ export function writeConfig(boss, files = []) {
         c: b.items.map((item, n) => ({
           k: item.key ?? String(n),
           c: [...Object.entries(item.values).map(([k, v]) => toNode(k, v)),
-            ...part.items.links.flatMap(l => range(l, connect(item.mouths[l.key] ?? [], `${item.values.name ?? title}${l.key === 'nocast_' ? " can't be used" : ''}`)))],
+            ...part.items.links.flatMap(l => range(l, connect(item.mouths[l.key] ?? [], `${item.values.name ?? title}${l.key === 'nocast_' ? " can't be used" : ''}`) ?? (needsSlot(part, l, item.bare) ? Array(2).fill(nothing()) : null)))],
         })),
       });
       c.push({ blank: true }, { k: 'plugin_name', v: part?.plugin ?? b.plugin ?? '' });

@@ -1,7 +1,8 @@
 import { $, el, fill, icon, toast } from './dom.js';
 import { loadParts } from './parts.js';
 import { emptyBoss, upgrade, readConfig, writeConfig, writeBossMd, check, slug, allSounds, soundFile } from './boss.js';
-import { files, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
+import { SOURCES, PICTURES } from './convert/kinds.js';
+import { files, unpack, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks, showBlocks } from './blocks.js';
 import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classModel, classOfModel, classOfAnimations, loadWeapons, loadSounds, knowsSound, hearSound, comesWithTf2 } from './tf2.js';
 import { createViewer } from './viewer.js';
@@ -113,6 +114,7 @@ function drawLooks(text) {
   const classes = el('select', { id: 'tf2-class', onchange: () => { const c = classes.value; classes.value = ''; if (c) wearClass(c); } }, el('option', { value: '' }, 'Choose a class'), Object.entries(CLASS_NAMES).map(([c, name]) => el('option', { value: c }, name)));
   return [
     el('label', {}, 'Model file', el('div.row', {}, text('model', '', { placeholder: 'The normal model of the class' }, drawModel).lastChild, el('button', { type: 'button', onclick: () => pick() }, 'Choose files'))),
+    hasTf2() && el('p', {}, 'You can also drop in .fbx, .obj, .glb and other 3D models.'),
     hasTf2() && el('label', {}, 'Replace model with TF2 class', classes),
     el('div.views', {}, hasTf2() && look('height', 'Player height', el('img', { src: 'tf2/soldier.webp', alt: '' })), look('bones', 'Bones', icon('skeleton')), look('wire', 'Wireframe', icon('spider-web'))),
     el('div', { id: 'model-info' }),
@@ -357,18 +359,26 @@ function openConfig(text, name, more = '') {
 
 async function take(found, { event, weapon } = {}) {
   toast('Reading files…');
-  const { added, config, skipped } = await addFiles(found, slug(app.boss));
+  let { list, skipped } = await unpack(found);
+  const made = await convert(list, weapon);
+  if (made) {
+    if (!made.files.length) { $('toast').hidden = true; return; }
+    list = [...list.filter(([p]) => !made.used(p)), ...made.files];
+  }
+  const { added, config, ...more } = addFiles(list, slug(app.boss));
+  skipped = [...skipped, ...more.skipped];
   const opened = config && openConfig(config.text, config.name, added.length ? ' Its files were added to the open boss.' : '');
   const mdl = added.filter(p => /\.mdl$/i.test(p)), sounds = added.filter(p => p.startsWith('sound/'));
   // Files that came with a config are already named in it
   if (opened && added.length) for (const p of [...files.keys()]) if (!added.includes(p)) removeFile(p);
   if (added.length) version++;
   if (!opened && added.length) change(() => {
-    if (mdl.length) {
+    if (made) made.put();
+    else if (mdl.length) {
       // Files with only animations have no .vvd next to them
       const shape = mdl.filter(p => findFile(`${p.slice(0, -4)}.vvd`)), size = p => files.get(p).length;
       const model = (shape.length ? shape : mdl).sort((a, b) => size(b) - size(a))[0], w = app.boss.weapons[weapon];
-      if (w) for (const [k, v] of [['worldmodel', model], ['show', 'true']]) { const at = find(w.nodes, k); if (at) at.v = v; else w.nodes.push({ k, v }); } else app.boss.props.model = model;
+      if (w) setWeaponModel(w, model); else app.boss.props.model = model;
     }
     if (event) for (const s of sounds) app.boss.sounds.push({ event, path: s.slice(6), note: event === 'sound_ability' ? '1' : '' });
   });
@@ -379,6 +389,27 @@ async function take(found, { event, weapon } = {}) {
     skipped.length ? ` Skipped ${skipped.slice(0, 2).join(', ')}${skipped.length > 2 ? ` and ${skipped.length - 2} more` : ''}.` : '',
   ].join(''));
 }
+// Models from other programs become models of TF2. Returns null when there are none
+async function convert(list, weapon) {
+  if (!list.some(([p]) => SOURCES.test(p)) || list.some(([p]) => /\.mdl$/i.test(p))) return null;
+  if (!hasTf2()) throw new Error('This copy of the site can only open .mdl models, because the files of TF2 are not here');
+  const { convertModel } = await import('./convert/dialog.js'), sources = list.filter(([p]) => SOURCES.test(p)), all = await loadWeapons(), made = [];
+  const uses = app.boss.weapons.map((w, n) => ({ n, name: weaponOf(w, all)?.name ?? w.name, kind: weaponOf(w, all)?.kind }));
+  for (const source of sources) {
+    const m = await convertModel(source, list.filter(x => x !== source), { weapon, weapons: uses, cls: app.boss.props.class === 'demoman' ? 'demo' : app.boss.props.class, slug: slug(app.boss) });
+    if (m) made.push(m);
+  }
+  return {
+    files: made.flatMap(m => m.files),
+    used: p => SOURCES.test(p) || PICTURES.test(p) || /\.(mtl|bin)$/i.test(p),
+    put: () => made.forEach(m => {
+      if (m.use === 'boss') Object.assign(app.boss.props, { model: m.path, class: m.cls === 'demo' ? 'demoman' : m.cls });
+      else if (m.use !== 'thing') setWeaponModel(app.boss.weapons[m.use], m.path);
+    }),
+  };
+}
+function setWeaponModel(w, model) { for (const [k, v] of [['worldmodel', model], ['show', 'true']]) { const at = find(w.nodes, k); if (at) at.v = v; else w.nodes.push({ k, v }); } }
+
 let pickFor;
 // For the boss, or for one of its weapons
 function pick(weapon) { pickFor = weapon; $('picker').click(); }

@@ -254,6 +254,11 @@ ol li { margin-bottom: 8px; }
 dialog { background: var(--cream); color: inherit; border: 0; border-top: 6px solid var(--red); border-radius: var(--r); padding: 20px; width: min(460px, calc(100vw - 32px)); }
 dialog::backdrop { background: #34302d99; }
 dialog h2 { margin-bottom: 12px; }
+dialog.wide { width: min(860px, calc(100vw - 32px)); }
+.convert { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-bottom: 16px; }
+.convert > div:last-child { display: grid; align-content: start; gap: 12px; }
+.preview { position: relative; height: 420px; max-height: 60vh; background: var(--khaki); overflow: hidden; }
+.preview canvas { position: absolute; inset: 0; cursor: grab; }
 .choice { display: block; width: 100%; text-align: left; margin-bottom: 8px; padding: 10px 14px; background: var(--tan); }
 .choice b { display: block; }
 .fatal { padding: 40px; }
