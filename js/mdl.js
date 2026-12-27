@@ -45,6 +45,17 @@ export function readMdl(u8) {
     }
     m.bodyParts.push(part);
   }
+  // The game lets a boss look straight ahead from the attachment "eyes". The direction kept with an eye itself is often wrong
+  const turn = (t, d) => [0, 4, 8].map(r => t[r] * d[0] + t[r + 1] * d[1] + t[r + 2] * d[2]), back = (t, d) => [0, 1, 2].map(c => t[c] * d[0] + t[4 + c] * d[1] + t[8 + c] * d[2]);
+  for (let n = 0, p = i32(244); n < i32(240); n++, p += 92) {
+    const bone = m.bones[i32(p + 8)];
+    if (!bone || str(u8, p + i32(p)).toLowerCase() !== 'eyes') continue;
+    const ahead = back(bone.toBone, [12, 28, 44].map(o => f32(p + o)));
+    for (const eye of m.bodyParts.flatMap(b => b.models.flatMap(x => x.eyes))) if (m.bones[eye.bone]) {
+      eye.forward = turn(m.bones[eye.bone].toBone, ahead);
+      if (Math.abs(eye.forward.reduce((s, x, c) => s + x * eye.up[c], 0)) > 0.95) eye.up = [eye.forward[2], eye.forward[0], eye.forward[1]];
+    }
+  }
   for (let n = 0, p = i32(340); n < i32(336); n++, p += 8) m.includes.push(str(u8, p + i32(p + 4)));
   return m;
 }

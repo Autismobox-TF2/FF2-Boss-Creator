@@ -21,21 +21,33 @@ export function findVmt(name, paths) {
 }
 export const isOn = (vmt, key) => !!vmt?.[key] && vmt[key] !== '0';
 
-// Eyes have no texture of their own. The game draws an iris on a white ball, pointing where the eye looks
+// Eyes draw an iris on the ball, pointing where the eye looks. The shader "Eyes" lays it over a texture of the ball. "EyeRefract"
+// has the white of the eye in the same texture, so it only uses the middle half of it. Follows Valve's eye_refract_ps2x.fxc
 function eye(vmt) {
-  const iris = look(`materials/${vmt.$iris}.vtf`), shade = vmt.$ambientoccltexture && look(`materials/${vmt.$ambientoccltexture}.vtf`);
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
-  m.userData.eye = { right: { value: new THREE.Vector4() }, up: { value: new THREE.Vector4() }, iris: { value: iris ? texture(iris) : null }, shade: { value: shade ? texture(shade) : null } };
-  if (iris) for (const k of ['iris', 'shade']) if (m.userData.eye[k].value) m.userData.eye[k].value.wrapS = m.userData.eye[k].value.wrapT = THREE.ClampToEdgeWrapping;
-  m.onBeforeCompile = s => {
-    const e = m.userData.eye;
-    Object.assign(s.uniforms, { eyeRight: e.right, eyeUp: e.up, eyeIris: e.iris, eyeShade: e.shade });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vEye; varying vec2 vShade; uniform vec4 eyeRight; uniform vec4 eyeUp;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvEye = vec2(dot(eyeRight, vec4(position, 1.0)), dot(eyeUp, vec4(position, 1.0))); vShade = uv;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vEye; varying vec2 vShade; uniform sampler2D eyeIris; uniform sampler2D eyeShade;')
-      .replace('#include <map_fragment>', `${iris ? 'diffuseColor.rgb = texture2D(eyeIris, vEye).rgb;' : ''}${shade ? ' diffuseColor.rgb *= texture2D(eyeShade, vShade).rgb;' : ''}`);
+  const load = name => { const data = name && look(`materials/${name.replace(/\.vtf$/i, '')}.vtf`); return { value: data ? texture(data) : null }; };
+  const refract = vmt.shader.startsWith('eyerefract'), number = (v, or) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : or);
+  const dark = (vmt.$ambientocclcolor ?? '').match(/[\d.]+/g)?.map(Number) ?? [0.33];
+  const e = {
+    right: { value: new THREE.Vector4() }, up: { value: new THREE.Vector4() }, iris: load(vmt.$iris), ball: load(!refract && vmt.$basetexture), shade: load(refract && vmt.$ambientoccltexture),
+    dark: { value: new THREE.Vector3(...(dark.length < 3 ? Array(3).fill(dark[0]) : dark)) }, wide: { value: Math.min(1, Math.max(0, number(vmt.$dilation, 0.5))) * 2.5 - 1.25 },
   };
-  m.customProgramCacheKey = () => `eye${!!iris}${!!shade}`;
+  for (const k of ['iris', 'ball', 'shade']) if (e[k].value) e[k].value.wrapS = e[k].value.wrapT = THREE.ClampToEdgeWrapping;
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
+  m.userData.eye = e;
+  const iris = refract ? `
+    vec2 at = vEye * 0.5 - 0.25;
+    at *= mix(1.0, clamp(length(at) / 0.2, 0.0, 1.0), eyeWide); // the size of the pupil
+    diffuseColor.rgb = texture2D(eyeIris, at + 0.5).rgb;` : `
+    vec4 iris = texture2D(eyeIris, vEye);
+    diffuseColor.rgb = mix(diffuseColor.rgb, iris.rgb, iris.a);`;
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, { eyeRight: e.right, eyeUp: e.up, eyeIris: e.iris, eyeBall: e.ball, eyeShade: e.shade, eyeDark: e.dark, eyeWide: e.wide });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vEye; varying vec2 vBall; uniform vec4 eyeRight; uniform vec4 eyeUp;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvEye = vec2(dot(eyeRight, vec4(position, 1.0)), dot(eyeUp, vec4(position, 1.0))); vBall = uv;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vEye; varying vec2 vBall; uniform sampler2D eyeIris; uniform sampler2D eyeBall; uniform sampler2D eyeShade; uniform vec3 eyeDark; uniform float eyeWide;')
+      .replace('#include <map_fragment>', `${e.ball.value ? 'diffuseColor.rgb = texture2D(eyeBall, vBall).rgb;' : ''}${e.iris.value ? iris : ''}${e.shade.value ? '\n    diffuseColor.rgb *= mix(eyeDark, vec3(1.0), texture2D(eyeShade, vBall).rgb);' : ''}`);
+  };
+  m.customProgramCacheKey = () => `eye${refract}${!!e.iris.value}${!!e.ball.value}${!!e.shade.value}`;
   return m;
 }
 
