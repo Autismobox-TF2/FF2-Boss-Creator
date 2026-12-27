@@ -211,10 +211,17 @@ special_water_weakness
 special_weighdown
 target:aimed enemy
 target:allies
+target:always listed
 target:boss
+target:dead player
 target:enemies
+target:last life
 target:look
 target:nearest enemy
+target:not sapped
+target:not stunned
+target:on ground
+target:other boss
 target:random enemy
 target:target
 trigger:-1

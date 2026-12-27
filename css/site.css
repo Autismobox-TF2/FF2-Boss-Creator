@@ -198,6 +198,8 @@ dd { margin: 0; font-weight: 700; }
 .mouth:not(:first-child)::before { left: 11px; width: 13px; }
 .mouth:not(:last-child)::after { content: ""; position: absolute; left: 11px; top: 19px; bottom: -31px; width: 2px; background: var(--grey); }
 .say { background: var(--tan); border-radius: 14px; padding: 4px 12px; margin-top: 5px; max-width: 170px; position: relative; }
+/* A spell with its rules */
+.say:has(.place) { display: flex; flex-direction: column; gap: 6px; max-width: 250px; padding: 7px 9px; border-radius: var(--r); }
 .mouth:not(:has(.say)) > .list { margin-left: 0; }
 .empty { min-height: 40px; background: none; }
 .list > .empty::before { left: -14px; top: 17px; } /* counted from inside its border */
