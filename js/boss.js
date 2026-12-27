@@ -506,7 +506,11 @@ export function emptySlots(text) {
 
 // What some abilities can't do without. They do nothing until it is there
 const flat = (values, names, none) => names.every(n => !values[n] || +values[n] === none);
+const noList = (what, ...names) => v => !Object.entries(v).some(([k, x]) => Array.isArray(x) && x.length && (!names.length || names.includes(k))) && `changes nothing without ${what}`;
 const NEEDS = {
+  special_projectile_model: noList('a projectile'),
+  special_kill_icon: noList('an icon', 'icons'),
+  special_danmaku_changes: noList('a weapon'),
   rage_class_damage: v => flat(v, ['scout', 'soldier', 'pyro', 'demoman', 'heavy', 'engineer', 'medic', 'sniper', 'spy'], 1) && 'changes nothing while everything is 1',
   rage_mana: v => flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet',
   rage_quake_machine: v => !v.model && 'needs a model',
