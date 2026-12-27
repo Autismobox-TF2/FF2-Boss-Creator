@@ -582,7 +582,7 @@ function aboutSite() {
   return el('div', { id: 'about' }, el('h2', {}, 'About this site'),
     el('p', {}, 'The code of this site and the animations of the cards were made with AI (Claude). Three.js, fflate and meshoptimizer, which it uses, were not.'),
     el('p', {}, 'The abilities come from ', link('https://github.com/Autismobox-TF2/Freak-Fortress-2-Rewrite', 'Freak Fortress 2: Overtime'), ', which is based on ', link('https://github.com/Batfoxkid/Freak-Fortress-2-Rewrite', 'Freak Fortress 2 Rewrite'), ' by Batfoxkid and others.'),
-    el('p', {}, 'The other models, animations, weapons, sounds and the map come from Team Fortress 2. They belong to Valve, and some weapons to the community members who made them for the Steam Workshop. This site is not made by or connected to Valve.'),
+    el('p', {}, 'The other models, the weapons, sounds, animations and map come from Team Fortress 2 and were made by Valve. Community members made some of the weapons for the Steam Workshop. This site is not made by or connected to Valve.'),
     el('p', {}, 'Saxton Hale: model by Maxxy, voice by Druoxtheshredder. His config also credits vasya and Lizard of Oz.'),
     el('p', {}, 'Icons by Lorc, Delapouite and others, from ', link('https://game-icons.net', 'game-icons.net'), ', under ', link('https://creativecommons.org/licenses/by/3.0/', 'CC BY 3.0'), '.'),
     el('p', {}, link(repo, 'Source code'), ', under the AGPL-3.0. Something wrong, or is something here yours? ', link(`${repo}/issues`, 'Open an issue'), '.'));
