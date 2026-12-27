@@ -125,3 +125,17 @@ export function drop(b, color = C.iceDark) { b.circle(0, 0.05, 0.1, color).shape
 export function key(b, down = 0, color = C.white) { b.box(-0.2, -0.14 + down * 0.07, 0.4, 0.34 - down * 0.07, C.metalDark, 0.06).box(-0.2, -0.18 + down * 0.1, 0.4, 0.3, color, 0.06).box(-0.12, -0.12 + down * 0.1, 0.24, 0.17, blend(color, '#000000', 0.12), 0.04); }
 // A mouse of which a button goes down: -1 is left and 1 is right
 export function mouse(b, button = 0, down = 0) { b.box(-0.17, -0.24, 0.34, 0.5, C.metalLight, 0.16).box(-0.155, -0.22, 0.145, 0.19, button < 0 && down ? C.fire : C.white, 0.09).box(0.01, -0.22, 0.145, 0.19, button > 0 && down ? C.fire : C.white, 0.09); }
+
+// ---------- What someone has or can choose ----------
+
+// The same thing, but pointing to the left
+export const leftward = draw => b => b.at(0, 0, draw, { wide: -1, high: 1 });
+export function cross(b, color = C.red) { b.line([[-0.15, -0.15], [0.15, 0.15]], 0.08, color).line([[0.15, -0.15], [-0.15, 0.15]], 0.08, color); }
+// A row of boxes with something in each, such as weapon slots or spells. An empty one is null. "chosen" lights up
+export function boxes(b, list, chosen = -1, { size = 0.5 } = {}) {
+  list.forEach((draw, i) => {
+    const x = (i - (list.length - 1) / 2) * size * 1.12, on = i === chosen;
+    b.box(x - size / 2, -size / 2, size, size, on ? C.fire : C.metalDark, 0.06).box(x - size / 2 + 0.035, -size / 2 + 0.035, size - 0.07, size - 0.07, on ? '#5a3a22' : C.black, 0.04);
+    if (draw) b.at(x, 0, draw, { size: size * 1.3 });
+  });
+}
