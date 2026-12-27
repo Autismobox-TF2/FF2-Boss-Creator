@@ -502,7 +502,7 @@ function offerTools() {
   })?.catch?.(() => { /* only a help */ });
   const list = l => l.join('\n') || 'No warnings';
   try {
-    tool('open_boss', 'Opens a Freak Fortress 2 Rewrite boss config on this page, in place of the open boss. Returns the warnings. llms.txt on this site explains the format', { config: { type: 'string', description: 'The whole config file' } }, x => list(open(x.config)), false);
+    tool('open_boss', 'Opens a Freak Fortress 2: Overtime boss config on this page, in place of the open boss. Returns the warnings. llms.txt on this site explains the format', { config: { type: 'string', description: 'The whole config file' } }, x => list(open(x.config)), false);
     tool('get_boss', 'Returns the config of the open boss', {}, () => exported(), true);
     tool('get_warnings', 'Returns what is wrong with the open boss', {}, () => list(texts()), true);
   } catch { /* only a help */ }
@@ -568,7 +568,7 @@ async function start() {
   $('new').onclick = () => confirm('Start a new boss?', 'It starts with the abilities of Saxton Hale. Your files are removed.', 'Start', async () => { const boss = await fresh().catch(emptyBoss); clearFiles(); version++; replaceBoss(boss, 'Started a new boss.'); });
   $('hello-go').onclick = () => go('guide');
   $('hello-close').onclick = () => { $('hello').hidden = true; try { localStorage.setItem(GUIDED, '1'); } catch { /* shown again next time */ } };
-  $('open').onclick = () => ask('Open a boss', ['From your computer', 'A Rewrite config or a zip', () => pick()], ['Paste a config', 'Such as one from an AI assistant', pasteConfig],
+  $('open').onclick = () => ask('Open a boss', ['From your computer', 'An Overtime config or a zip', () => pick()], ['Paste a config', 'Such as one from an AI assistant', pasteConfig],
     ...examples.map(x => [x.name, x.about, async () => openConfig(await example(x.file), x.file)]));
   $('zip').onclick = download;
   $('copy').onclick = () => navigator.clipboard.writeText(exported()).then(() => toast('Copied the config.'), () => toast('Your browser refused to copy.'));

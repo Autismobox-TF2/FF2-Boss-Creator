@@ -1,6 +1,6 @@
 # FF2 Boss Creator
 
-> A website for making bosses for Freak Fortress 2 Rewrite (FF2R), a Team Fortress 2 mode where everyone fights one player who is the boss. This file tells AI assistants how to make a boss for someone. A boss is one text file, its config.
+> A website for making bosses for Freak Fortress 2: Overtime (called FF2R here, like its API), a Team Fortress 2 mode where everyone fights one player who is the boss. This file tells AI assistants how to make a boss for someone. A boss is one text file, its config.
 
 ## What to do
 
