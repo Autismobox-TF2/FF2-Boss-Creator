@@ -404,7 +404,7 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     if (!on || e.ctrlKey || e.metaKey || e.altKey || !(locked() || document.activeElement === canvas)) return;
     const k = e.code.replace(/^Key/, '').toLowerCase();
     if ('wasd'.includes(k) && k.length === 1) keys.add(k);
-    else if (k === 'r' && !e.repeat) { live(); reload(); } else if (k === 'f' && !e.repeat) inspect(); else return;
+    else if (k === 'r' && !e.repeat) { live(); reload(); } else if (k === 'f' && !e.repeat) inspect(); else if (k === 'escape' && locked()) document.exitPointerLock(); else return;
     e.preventDefault();
   });
   addEventListener('keyup', e => keys.delete(e.code.replace(/^Key/, '').toLowerCase()));
