@@ -62,12 +62,17 @@ export function packsOf(path) {
   if (rewrite.model && tidy(path ?? '') === rewrite.model) return ['ff2r/saxton_hale'];
   if (!index) return [];
   if (name) return [`classes/${name}`, `animations/${name}`];
-  const pack = weaponPack(tidy(path ?? ''));
+  const hands = /c_models\/c_(\w+)_arms\.mdl$|c_engineer_(gunslinger)\.mdl$/.exec(tidy(path ?? '')), pack = hands ? `hands/${hands[1] ?? hands[2]}` : weaponPack(tidy(path ?? ''));
   return /\/weapons\//.test(path ?? '') && index.sizes[pack] ? [pack] : [];
 }
 let weapons;
 // [{ index, name, class, slot, model, kind }]. The kind says which animations go with it. It can differ per class
 export const loadWeapons = () => (weapons ??= !index ? Promise.resolve([]) : get('weapons.json').then(r => r.json()).then(l => l.map(([index, name, cls, slot, model, kind]) => ({ index, name, class: cls, slot, model, kind })), () => { weapons = undefined; return []; }));
+
+let firstPerson;
+// How weapons look in first person, from tf2/first-person.json
+export const loadFirstPerson = () => (firstPerson ??= get('first-person.json').then(r => r.json()).catch(e => { firstPerson = undefined; throw e; }));
+export const handsModel = cls => `models/weapons/c_models/${cls === 'gunslinger' ? 'c_engineer_gunslinger' : `c_${cls}_arms`}.mdl`;
 
 let soundList;
 export const loadSounds = () => (soundList ??= !index ? Promise.resolve([]) : get('sounds.json').then(r => r.json()).then(groups => {
