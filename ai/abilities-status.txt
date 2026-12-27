@@ -26,23 +26,12 @@ Gives conditions, see https://wiki.teamfortress.com/wiki/Cheats#addcond. 22 igni
 plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - boss "33 ; 5.0": Conditions and durations for the boss
-- target "50 ; 2.0": Conditions and durations for the target
-- enemies "30 ; 8.0": Conditions and durations for enemies
-- allies "16 ; 8.0": Conditions and durations for allies
+- target "": Conditions and durations for the target
+- enemies "": Conditions and durations for enemies
+- allies "": Conditions and durations for allies
 - distance "800.0": Max distance of enemies and allies
 - chance "100.0": Chance per condition and player, in percent
 - remove "false": If to remove the conditions instead. Ignores the durations
-
-## rage_danmaku_condition
-Gives conditions and a damage boost.
-plugin_name "ff2r_status_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- damage "1.5": Damage multiplier
-- duration "15.0": Damage multiplier duration
-- scare "400.0": Victim reaction range
-- conditions (section): Conditions for the boss
-  - 28 "15.0": Index and Duration
-- Sound: a section "sound_danmaku_reaction" of the boss, like sound_begin. Optional
 
 ## rage_disguise
 Disguises the boss as an enemy.
@@ -153,7 +142,7 @@ plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per b
 ## special_condition
 Permanent conditions, or conditions toggled with a button for rage. Use other names for up to four, such as "special_condition_fast".
 plugin_name "ff2r_status_abilities". Always on, no slot needed.
-- start "5 ; 3.0": Conditions and durations on spawn
+- start "": Conditions and durations on spawn
 - always "": Conditions without durations. Only while toggled on if "button" is set. 17 is a shield charge, which only speeds up Demomen
 - button "0": Toggle button (0=None, 11=M2, 13=Reload, 25=M3)
 - hold "true": If the button has to be held. Pressing again turns it off if false
@@ -167,3 +156,16 @@ plugin_name "ff2r_status_abilities". Always on, no slot needed.
 - high "": Highest slot to activate when turned on. Uses "low" if left blank
 - end_low "": Lowest slot to activate when turned off. Uses "end_high" if left blank
 - end_high "": Highest slot to activate when turned off. Uses "end_low" if left blank
+
+## special_immune
+Makes the boss immune to conditions.
+plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
+- conditions "22 ; 25": 15=Stun, 22=Fire, 24=Jarate, 25=Bleeding, 27=Mad Milk
+- while "": Condition the boss needs for this to work, such as 4 for cloaked. Always works if left blank
+- outline "true": If players can see the boss's outline. Always off if false
+
+## special_rage_gain
+Passive rage gain that increases with fewer enemies left.
+plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
+- amount "2.0": Rage per second with one enemy left
+- players "5": Enemies left to start gaining rage

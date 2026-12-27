@@ -27,7 +27,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-tri
 - special_timer: Repeatedly activates slots during the round. Use other names for up to four, such as "special_timer_slow"
 - special_water: Repeatedly activates slots while the boss is in water
 
-## Aim
+## Aim and targets
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-aim.txt
 - rage_target_aim: Targets the enemy under the crosshair
 - rage_target_near: Targets the nearest enemy
@@ -58,6 +58,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-dam
 - rage_chain: Lightning that chains between enemies near each other
 - rage_class_damage: Changes the boss's damage against each class until used again
 - rage_damage: Damages players
+- rage_danmaku_condition: Gives conditions and a damage boost
 - rage_debris: The boss throws up a stream of debris that hurts players
 - rage_explosive_dance: Explosions around the boss
 - rage_light_cross: Beams of light to the left, right and top of the boss
@@ -117,7 +118,6 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-con
 - rage_scramble: Randomly interrupts the controls of players
 - rage_shuffle: Shuffles the positions of players
 - rage_slow_time: Slows down the whole game
-- rage_stun: Stuns nearby enemies
 - rage_swallow: The boss inhales enemies, swallows them, and spits them out
 - rage_taunt: Makes players taunt
 - rage_time_stop: Freezes enemies, projectiles and buildings in time. Use "rage_overlay" for a visual effect

@@ -2,13 +2,6 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-## special_footsteps
-The boss's footsteps shake the ground. Custom footstep sounds go in "sound_footstep".
-plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
-- distance "500.0": Shake radius
-- strength "15.0": Shake strength near the boss. 0 means no shake
-- level "75": Sound range (75=Normal, 90=Far, 150=Everywhere)
-
 ## special_hud_text
 Always shows a text to the boss.
 plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.

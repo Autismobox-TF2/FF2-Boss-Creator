@@ -23,9 +23,7 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - distance "2000.0": Max distance
 - width "20.0": Beam width
 - height "0.0": Height above the eyes. Below 0 goes lower
-- freeze "false": If the boss can't move during the beam
 - turn "true": If the beam follows the boss's aim. Keeps its first direction if false
-- uber "false": If the boss is invulnerable during the beam
 - color "255 ; 125 ; 80 ; 255": Red ; Green ; Blue ; Alpha
 - particle "": Particle effect before the beam starts
 - Sound: a section "sound_beam_charge" of the boss, like sound_begin. Optional
@@ -111,6 +109,14 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - heal "0.0": Fraction of the damage the boss heals
 - repeat "0": Extra times to repeat the damage. Hits everyone in range at that moment
 - interval "0.5": Time between repeats
+
+## rage_danmaku_condition
+Gives conditions and a damage boost.
+plugin_name "ff2r_status_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- damage "1.5": Damage multiplier
+- duration "15.0": Damage multiplier duration
+- Sound: a section "sound_danmaku_reaction" of the boss, like sound_begin. Optional
 
 ## rage_debris
 The boss throws up a stream of debris that hurts players.

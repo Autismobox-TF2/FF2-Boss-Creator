@@ -1,8 +1,8 @@
 {
-  "about": "How blocks look in the editor. A part that is not listed here still works: it gets a title made from its name. Text in {braces} is a setting shown on the block. \"links\" describes connections that the names of the settings do not explain, see linksOf in js/parts.js. In a title, {who} lists who a card is for and {each} lists the values per group. \"variants\" makes several cards out of one ability, by the value of one setting, and leaves out the settings that do nothing there. \"short\" is a title for in the list of cards, and \"about_card\" the text above the settings. \"alone\" are triggers that can't go inside another one.",
+  "about": "How blocks look in the editor. A part that is not listed here still works: it gets a title made from its name. Text in {braces} is a setting shown on the block. \"links\" describes connections that the names of the settings do not explain, see linksOf in js/parts.js. In a title, {who} lists who a card is for and {each} lists the values per group. \"variants\" makes several cards out of one ability. \"is\" has the settings that make it that card (! means any other value), \"start\" what a new card starts with, and \"hide\" the settings that do nothing there. \"targets\" are the cards for who an ability hits and where, and \"places\" says how an ability takes them when the names of its settings don't, see js/targets.js. \"rules\" are the cards for when a spell can be used, with their number in the flags of the spell, below 0 for a card that means that the number is not there. \"short\" is a title for in the list of cards, \"about_card\" the text above the settings, and \"popup\" the text in the pop-up of the card, for when the description of the ability doesn't say enough there. \"alone\" are triggers that can't go inside another one.",
   "categories": {
     "trigger": "Triggers",
-    "aim": "Aim",
+    "aim": "Aim and targets",
     "flow": "Timing and choices",
     "damage": "Attacks",
     "mana": "Spells and mana",
@@ -59,7 +59,7 @@
     "rage_class_damage": ["damage", "Change damage against each class", "bullseye"],
     "special_burning_damage": ["damage", "More damage to burning players", "burning-dot"],
     "rage_spell": ["damage", "Cast the spell {spell}", "spell-book"],
-    "special_damage_multi": ["damage", "Deal {players} times the damage to players", "crossed-swords"],
+    "special_damage_multi": ["damage", "Multiply damage by {players} against players and {buildings} against buildings", "crossed-swords"],
     "rage_sentry_buster": ["damage", "Explode like a Sentry Buster", "mine-explosion"],
     "rage_sentry": ["buildings", "Place a level {level} Sentry gun", "sentry-gun"],
     "rage_sentry_boost": ["buildings", "Boost the boss's Sentry guns", "upgrade"],
@@ -88,7 +88,7 @@
     "rage_friendly_fire": ["control", "Friendly fire for {duration} seconds", "backstab"],
     "rage_prop": ["looks", "Put the model {model} on {who}", "cardboard-box"],
     "special_water_arena": ["control", "Flood the whole map", "big-wave"],
-    "rage_daze": ["control", "Stun {who} for exactly {duration} seconds", "knocked-out-stars"],
+    "rage_daze": ["control", "Stun {who} for {duration} seconds", "knocked-out-stars"],
     "rage_cloneattack": ["minions", "Bring back {amount} dead players as minions", "minions"],
     "rage_explosive_dance": ["damage", "{count} rounds of explosions around the boss", "carpet-bombing"],
     "rage_instant_teleport": ["move", "Teleport to a random player", "teleport"],
@@ -186,7 +186,7 @@
     "rage_feign": ["status", "Fake death", "dead-head"],
     "rage_meters": ["status", "Randomize the meters of {who}", "speedometer"],
     "rage_steal_conditions": ["status", "Steal conditions from the target", "robber"],
-    "rage_danmaku_condition": ["status", "{damage} times the damage for {duration} seconds", "aura"],
+    "rage_danmaku_condition": ["damage", "Multiply damage by {damage} for {duration} seconds", "aura"],
     "special_start": ["when", "When the round starts, after {delay} seconds", "play-button"],
     "special_button": ["when", "When the boss presses {button}, every {cooldown} seconds", "click"],
     "rage_button_uses": ["flow", "Give {uses} uses to {ability}", "ammo-box"],
@@ -205,6 +205,7 @@
     "rage_target_class": ["flow", "Depending on the target's class", "three-friends"],
     "rage_check": ["flow", "Only if a condition is met", "divert"],
     "rage_sequence": ["flow", "Something else each time, in order", "cycle"],
+    "rage_repeat": ["flow", "Repeat {count} times, every {interval} seconds", "cycle"],
     "rage_delay": ["flow", "Wait {delay} seconds", "sands-of-time"],
     "rage_choice": ["flow", "Do what the boss chose with {button}", "choice"],
     "rage_hold_button": ["flow", "Depending on how long {button} is held", "click"],
@@ -240,6 +241,7 @@
   },
   "mouths": {
     "rage_delay:": "then",
+    "rage_repeat:": "do",
     "special_interval:": "do",
     "rage_target_aim:": "found someone",
     "rage_target_aim:miss_": "found nobody",
@@ -274,7 +276,7 @@
     "rage_sequence": {"slots": {"type": "list"}},
     "rage_target_class": {"scout": {"type": "one"}, "soldier": {"type": "one"}, "pyro": {"type": "one"}, "demoman": {"type": "one"}, "heavy": {"type": "one"}, "engineer": {"type": "one"}, "medic": {"type": "one"}, "sniper": {"type": "one"}, "spy": {"type": "one"}}
   },
-  "hidden": ["ff2r_trigger_abilities/rage_random_slot", "ff2r_default_abilities/rage_overlay", "ff2r_default_abilities/rage_cloneattack", "ff2r_default_abilities/rage_new_weapon", "ff2r_menu_abilities/special_menu_manager", "ff2r_trigger_abilities/special_interval"],
+  "hidden": ["ff2r_trigger_abilities/rage_random_slot", "ff2r_default_abilities/rage_overlay", "ff2r_default_abilities/rage_cloneattack", "ff2r_default_abilities/rage_new_weapon", "ff2r_menu_abilities/special_menu_manager", "ff2r_trigger_abilities/special_interval", "ff2r_default_abilities/rage_stun"],
   "icons": {
     "when": "alarm-clock",
     "aim": "crosshair",
@@ -312,7 +314,93 @@
     "revive": "raise-zombie"
   },
   "variants": {
-    "special_mobility": {"by": "options", "1": ["Super Jump with {button} every {cooldown} seconds", "jump-across", ["stun", "flags", "slowdown", "sound", "particle", "targets"]], "2": ["Teleport with {button} every {cooldown} seconds", "teleport", ["upward", "forward", "emergency"]]}
+    "special_mobility": {
+      "1": {"title": "Super Jump with {button} every {cooldown} seconds", "icon": "jump-across", "hide": ["stun", "flags", "slowdown", "sound", "particle", "targets"], "is": {"options": "1"}},
+      "2": {"title": "Teleport with {button} every {cooldown} seconds", "icon": "teleport", "hide": ["upward", "forward", "emergency"], "is": {"options": "2"}}
+    },
+    "rage_projectiles": {
+      "eyes": {"title": "Shoot projectiles ({count})", "icon": "bullets", "hide": ["where", "where distance", "radius", "height"], "is": {"from": "eyes"}},
+      "sky": {"title": "Drop projectiles from the sky ({count})", "icon": "falling-bomb", "hide": ["pitch", "auto aim", "spread"], "is": {"from": "sky"}, "start": {"count": "20", "interval": "0.1"}},
+      "ground": {"title": "Projectiles from the ground ({count})", "icon": "bullets", "hide": ["pitch", "auto aim", "spread", "height"], "is": {"from": "ground"}, "start": {"count": "20", "interval": "0.1"}}
+    },
+    "special_damage_multi": {
+      "players": {"title": "Multiply damage against players by {players}", "icon": "crossed-swords", "is": {"buildings": "1"}},
+      "buildings": {"title": "Multiply damage against buildings by {buildings}", "icon": "sentry-gun", "is": {"players": "1"}}
+    },
+    "rage_sentry_boost": {
+      "ammo": {"title": "Refill the boss's Sentry guns", "icon": "ammo-box", "is": {"ammo": "true", "level": "0"}},
+      "level": {"title": "Upgrade the boss's Sentry guns to level {level}", "icon": "upgrade", "is": {"ammo": "false"}, "start": {"level": "3"}}
+    },
+    "rage_stunsg": {
+      "disable": {"title": "Disable buildings within {distance} units for {duration} seconds", "icon": "power-button", "hide": [], "is": {"health": "1", "ammo": "1", "rocket": "1"}},
+      "damage": {"title": "Damage buildings within {distance} units", "icon": "broken-axe", "hide": ["add", "max", "solo", "particle"], "is": {"duration": "0", "solo": "0", "add": "0", "ammo": "1", "rocket": "1"}},
+      "drain": {"title": "Take ammo from buildings within {distance} units", "icon": "ammo-box", "hide": ["max", "particle"], "is": {"duration": "0", "solo": "0", "add": "0", "health": "1"}}
+    },
+    "special_condition": {
+      "always": {"title": "Conditions for the whole round: {always}", "icon": "aura", "hide": ["start", "hold", "minimum", "cost", "drain", "drain from", "drain to", "cooldown", "low", "end_low"], "is": {"button": "0", "start": ""}},
+      "button": {"title": "Conditions while holding {button}: {always}", "icon": "click", "hide": ["start"], "is": {"button": "!0", "start": ""}, "start": {"button": "11"}}
+    },
+    "rage_minions": {
+      "dead": {"title": "Bring back {amount} dead players as minions", "icon": "minions", "hide": ["killed within"], "is": {"killed": "false", "sentry": "false"}},
+      "killed": {"title": "Turn the killed player into a minion", "icon": "raise-zombie", "hide": ["amount"], "is": {"killed": "true", "sentry": "false"}},
+      "sentry": {"title": "Turn Sentry guns into minions", "icon": "sentry-gun", "hide": ["killed within"], "is": {"sentry": "true"}}
+    },
+    "rage_picture": {
+      "show": {"title": "Show a picture to {who} for {duration} seconds", "icon": "photo-camera", "is": {"killed": "false"}},
+      "killed": {"title": "Show a picture to killed players for {duration} seconds", "icon": "photo-camera", "hide": ["boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy", "random enemy", "distance"], "is": {"killed": "true"}}
+    },
+    "rage_sentry": {
+      "place": {"title": "Place a level {level} Sentry gun", "icon": "sentry-gun", "is": {"speed": "0"}},
+      "throw": {"title": "Throw a level {level} Sentry gun", "icon": "sentry-gun", "hide": ["where", "where distance", "distance"], "is": {"speed": "!0"}, "start": {"speed": "800"}}
+    },
+    "rage_trap": {
+      "place": {"title": "Place a trap", "icon": "circular-saw", "hide": ["minimum speed"], "is": {"throw": "0"}},
+      "throw": {"title": "Throw a trap", "icon": "circular-saw", "hide": ["where", "where distance"], "is": {"throw": "!0"}, "start": {"throw": "1000"}}
+    },
+    "rage_matrix_attack": {
+      "dash": {"title": "Attacks dash to enemies for {duration} seconds", "icon": "run", "is": {"timescale": "1"}}
+    },
+    "rage_dodge_hitscan": {
+      "dodge": {"title": "Dodge bullets for {duration} seconds", "icon": "dodging", "is": {"timescale": "1"}}
+    }
+  },
+  "targets": {
+    "look": ["Where the boss looks", "crosshair", "The spot on the map under the crosshair"],
+    "boss": ["The boss", "crown"],
+    "target": ["The target", "bullseye", "The player that an earlier card is about, such as who got hit or killed"],
+    "enemies": ["All enemies", "three-friends"],
+    "allies": ["All allies", "minions", "Doesn't count the boss"],
+    "aimed enemy": ["The enemy under the crosshair", "semi-closed-eye"],
+    "nearest enemy": ["The nearest enemy", "radar-sweep"],
+    "random enemy": ["A random enemy", "perspective-dice-six-faces-random"]
+  },
+  "rules": {
+    "not sapped": ["Not while sapped", "robber", "The spell can't be used while a sapper is on the boss", 1],
+    "not stunned": ["Not while stunned", "knocked-out-stars", "The spell can't be used while the boss is stunned", -2],
+    "dead player": ["Needs a dead player", "raise-zombie", "For spells that bring someone back", 4],
+    "other boss": ["Needs another boss", "crown", "Another boss on the team has to be alive", 8],
+    "last life": ["Only on the last life", "broken-heart", "For bosses with several lives", 16],
+    "on ground": ["Only on the ground", "footprint", "The spell can't be used in midair", 32],
+    "always listed": ["Always in the menu", "padlock", "Stays when the menu only shows some of the spells", 64]
+  },
+  "places": {
+    "rage_haywire": {"aim": {"label": "Aim at one of", "none": "Random directions", "sets": {"": "0", "enemies": "1", "enemies, allies": "2"}}},
+    "rage_chain": {"target": {"label": "Starts at", "one": true, "sets": {"nearest enemy": "false", "target": "true"}}},
+    "special_mobility": {"targets": {"label": "To one of", "sets": {"allies": "1", "enemies": "2", "enemies, allies": "3"}}},
+    "rage_strike": {"where": {"distance": ["distance"], "old": [["enemies", "true", "enemies"], ["target", "true", "target"], ["aim", "false", "boss"]]}},
+    "rage_parasite": {"where": {"label": "Starts at", "old": [["place", "0", "look"], ["place", "1", "boss"], ["place", "2", "random enemy"], ["place", "3", "nearest enemy"]]}},
+    "rage_teleport_aim": {"where": {"label": "To", "names": ["look", "target", "allies", "aimed enemy", "nearest enemy", "random enemy"]}},
+    "rage_sentry": {"where": {"none": "In front of the boss"}},
+    "rage_dice": {"who": {"none": "The boss"}},
+    "rage_command": {"who": {"none": "Once, for nobody"}},
+    "rage_totem": {"who": {"more": {"enemies": ["enemy distance"], "allies": ["ally distance"]}}},
+    "rage_damage": {"who": {"more": {"*": ["distance", "angle"]}}},
+    "rage_pull": {"who": {"more": {"*": ["distance", "angle"]}}},
+    "rage_target_swap": {"who": {"one": true}},
+    "rage_target_boss": {"who": {"one": true}},
+    "rage_target_sound": {"who": {"one": true}},
+    "rage_steal_conditions": {"who": {"one": true}},
+    "rage_target_copy_weapons": {"who": {"one": true}}
   },
   "alone": ["special_start", "special_countdown", "special_power", "special_sentry"],
   "short": {
@@ -323,7 +411,14 @@
     "rage_give_weapon": "Give players a weapon",
     "rage_new_weapon": "Give the boss a weapon",
     "rage_charge": "Add rage",
-    "special_damage_multi": "Deal more or less damage to players",
+    "special_damage_multi:players": "Multiply damage against players",
+    "special_damage_multi:buildings": "Multiply damage against buildings",
+    "special_condition:always": "Conditions for the whole round",
+    "special_condition:button": "Conditions with a button",
+    "rage_minions:dead": "Bring back dead players as minions",
+    "rage_sentry:throw": "Throw a Sentry gun",
+    "rage_repeat": "Repeat",
+    "rage_sentry_boost:level": "Upgrade the boss's Sentry guns",
     "rage_block_weapon": "Block a weapon of players",
     "rage_prop": "Put a model on players",
     "rage_button_uses": "Give uses to a limited button",
@@ -336,10 +431,12 @@
     "special_flight": "Hold a button to fly",
     "rage_text": "Show a text",
     "special_hud_text": "Always show a text",
-    "rage_sentry": "Place a Sentry gun",
+    "rage_sentry:place": "Place a Sentry gun",
     "rage_sentry_level": "Downgrade Sentry guns",
-    "rage_danmaku_condition": "More damage and conditions",
-    "rage_projectiles": "Shoot projectiles",
+    "rage_danmaku_condition": "Multiply damage for a while",
+    "rage_projectiles:eyes": "Shoot projectiles",
+    "rage_projectiles:sky": "Drop projectiles from the sky",
+    "rage_projectiles:ground": "Projectiles from the ground",
     "rage_lives": "Give the boss extra lives",
     "rage_command": "Run a console command",
     "special_button": "When the boss presses a button",
@@ -348,6 +445,69 @@
     "special_players_left": "When few enemies are left",
     "rage_gaze": "When an enemy looks at the boss",
     "rage_next_hit": "On the boss's next hits"
+  },
+  "popup": {
+    "rage_block_weapon": "Players can't use one of their weapons for a while",
+    "special_damage_multi:players": "Changes the damage the boss deals to players",
+    "special_damage_multi:buildings": "Changes the damage the boss deals to buildings",
+    "rage_sentry_boost:ammo": "The boss's Sentry guns get all their ammo back",
+    "rage_sentry_boost:level": "The boss's Sentry guns get a higher level",
+    "rage_condition": "Gives players an effect of the game for a while, such as fire, crits or speed",
+    "rage_attributes": "Changes how players and their weapons work for a while, such as more damage",
+    "special_condition:always": "An effect of the game that the boss always has, such as crits",
+    "special_condition:button": "An effect of the game that a button turns on, for rage",
+    "rage_hold_button": "Holding the button longer starts other cards",
+    "rage_choice": "A button goes through the list, and the rage starts what is chosen",
+    "rage_mana": "Changes how much mana the boss has. For bosses with the card Spell menu with mana",
+    "rage_menu_mode": "The menu shows another list of spells. For bosses with the card Spell menu with mana",
+    "special_swing": "Starts at every attack, also when it misses. Can cost rage",
+    "special_jar": "The player who gets hit becomes the target. The boss needs a jar, such as Jarate",
+    "special_sentry": "For a boss with the card Place a Sentry gun",
+    "rage_projectiles:eyes": "Shoots projectiles where the boss looks",
+    "rage_projectiles:sky": "Projectiles fall down around the boss",
+    "rage_projectiles:ground": "Projectiles shoot up out of the ground around the boss",
+    "rage_sentry:place": "Places a Sentry gun in front of the boss",
+    "rage_sentry:throw": "The Sentry gun gets built where it lands",
+    "rage_stunsg:damage": "Buildings lose a part of their health",
+    "rage_stunsg:drain": "Buildings lose a part of their ammo and metal",
+    "rage_stunsg:disable": "Buildings stop working for a while",
+    "rage_minions:dead": "Dead players come back and fight for the boss",
+    "rage_minions:killed": "The last player the boss killed comes back where they died, and fights for the boss",
+    "rage_minions:sentry": "A dead player comes back as a minion at each of the boss's upgraded Sentry guns",
+    "rage_picture:show": "Shows a picture on the screen of players",
+    "rage_picture:killed": "Shows a picture on the screen of every player the boss kills",
+    "rage_slam": "The boss rises and slams down",
+    "rage_action_sounds": "Turns the sounds on for a while",
+    "rage_ability_management": "A list of spells. Each one costs rage and starts its own cards",
+    "special_wall_jump": "Jump against a wall to jump off it",
+    "special_scale": "How big the boss is all round",
+    "special_water_weakness": "The boss loses health while in water",
+    "rage_reverse": "Forward becomes back, and left becomes right",
+    "rage_charge": "Adds rage at once, or removes it",
+    "rage_target_near": "The next cards work on the nearest enemy",
+    "rage_target_aim": "The next cards work on the enemy under the crosshair",
+    "rage_target_class": "Every class of the target can start other cards",
+    "rage_check": "The next cards only start if the boss and the target meet the requirements",
+    "rage_sequence": "Every use starts the next cards in the list",
+    "rage_delay": "The next cards start after a while",
+    "rage_repeat": "Starts the next cards several times",
+    "rage_power": "More power starts other cards. Uses the boss's power",
+    "rage_dice": "A random one of the numbers starts its cards",
+    "special_start": "Also works for a boss who joins later",
+    "special_button": "Can have a cooldown and cost rage",
+    "special_hit": "The hurt enemy becomes the target",
+    "special_kill_streak": "Counts kills that are close together",
+    "special_round_end": "Works even if the boss is dead",
+    "special_countdown": "Everyone sees the clock",
+    "special_players_left": "Starts when enough enemies are dead",
+    "special_hazard": "Such as falling in a pit",
+    "special_timer": "Starts again and again during the round",
+    "special_water": "Starts again and again until the boss gets out",
+    "target:boss": "Works on the boss",
+    "target:enemies": "Works on everyone on the other team",
+    "target:aimed enemy": "Works on the enemy the boss aims at",
+    "target:nearest enemy": "Works on the enemy closest to the boss",
+    "target:random enemy": "Works on one enemy, someone else each time"
   },
   "about_card": {
     "special_announcer": "Speaks when robots arrive or die, about the bomb and Sentry Busters, and when the round ends. Use Play a sound for one line of your choice",

@@ -108,9 +108,9 @@ Changes the size. Players can get stuck when growing in a tight space.
 plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - boss "1.5": Size of the boss
-- target "": Size of the target. Empty means: No change
-- enemies "0.5": Size of enemies. Empty means: No change
-- allies "": Size of allies. Empty means: No change
+- target "": Size of the target
+- enemies "": Size of enemies
+- allies "": Size of allies
 - distance "500.0": Max distance of enemies and allies
 - duration "10.0": Duration
 
@@ -189,3 +189,10 @@ plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per 
 - model "models/freak_fortress_2/demopan/giant_shako.mdl": Model. A path that ends in .mdl
 - remove ragdolls "true": Remove ragdoll
 - duration "120.0": Prop lifetime
+
+## special_footsteps
+The boss's footsteps shake the ground. Custom footstep sounds go in "sound_footstep".
+plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
+- distance "500.0": Shake radius
+- strength "15.0": Shake strength near the boss. 0 means no shake
+- level "75": Sound range (75=Normal, 90=Far, 150=Everywhere)

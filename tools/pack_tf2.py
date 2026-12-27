@@ -362,7 +362,8 @@ def pack_model(folder, path, size, skip=r"(?!)"):
             keep = {k: pick(k) for k in ("$basetexture", "$alphatest", "$alphatestreference", "$translucent", "$additive", "$nocull", "$no_draw") if pick(k)}
             eye = pick("$iris")
             if eye:
-                keep = {k: v for k, v in (("$iris", eye), ("$ambientoccltexture", pick("$ambientoccltexture"))) if v}
+                color = re.search(r'^\s*"?\$ambientocclcolor"?\s+"(\[[^"]*\])"', text, re.I | re.M)
+                keep = {k: v for k, v in (("$iris", eye), ("$ambientoccltexture", pick("$ambientoccltexture")), ("$ambientocclcolor", color and color[1]), ("$dilation", pick("$dilation"))) if v}
             done.add(f)
             files.append((f, (("EyeRefract" if eye else "VertexLitGeneric") + "\n{\n" + "".join(f'"{k}" "{v}"\n' for k, v in keep.items()) + "}\n").encode()))
             for used in [v for k, v in keep.items() if v and k in ("$basetexture", "$iris", "$ambientoccltexture")] or [""]:

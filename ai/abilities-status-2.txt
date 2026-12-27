@@ -2,19 +2,6 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-## special_immune
-Makes the boss immune to conditions.
-plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
-- conditions "22 ; 25": 15=Stun, 22=Fire, 24=Jarate, 25=Bleeding, 27=Mad Milk
-- while "": Condition the boss needs for this to work, such as 4 for cloaked. Always works if left blank
-- outline "true": If players can see the boss's outline. Always off if false
-
-## special_rage_gain
-Passive rage gain that increases with fewer enemies left.
-plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
-- amount "2.0": Rage per second with one enemy left
-- players "5": Enemies left to start gaining rage
-
 ## special_rage_regen
 Regenerates rage when the boss hasn't used any for a while.
 plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.

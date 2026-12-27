@@ -61,10 +61,10 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - flags "98": Stun flags. Add up: 1 Slows movement, 2 Bonk stun, with stars, 4 Limits movement, 8 Cheer sound, 32 No sound or effect, 64 Third person view and no weapon, 128 Ghost effect, 256 Stun sound
 - uber "false": If it works on ÜberCharged players
 - particle "yikes_fx": Particle effect above their heads
-- target "true": If to stun the target
-- enemies "false": If to stun enemies
+- target "false": If to stun the target
+- enemies "true": If to stun enemies
 - allies "false": If to stun allies
-- distance "": Max distance of enemies and allies. Empty means: No max range
+- distance "800": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_dizzy
 Makes the view of players sway.
@@ -139,7 +139,7 @@ Stops players from moving, aiming and attacking.
 plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - duration "2.0": Hold duration
-- boss "true": If to hold the boss
+- boss "false": If to hold the boss
 - target "true": If to hold the target
 - enemies "false": If to hold enemies
 - allies "false": If to hold allies

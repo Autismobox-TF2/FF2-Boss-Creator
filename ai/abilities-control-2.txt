@@ -33,24 +33,6 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - Sound: a section "sound_slow_time" of the boss, like sound_begin. Optional
 - Sound: a section "sound_slow_time_end" of the boss, like sound_begin. Optional
 
-## rage_stun
-Stuns nearby enemies.
-plugin_name "ff2r_default_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- delay "0.1": Ability delay
-- duration "2.25": Base stun duration
-- distance "800.0": Stun radius
-- flags "97": Stun flags. Add up: 1 Slows movement, 2 Bonk stun, with stars, 4 Limits movement, 8 Cheer sound, 32 No sound or effect, 64 Third person view and no weapon, 128 Ghost effect, 256 Stun sound
-- slowdown "0.34": Stun slowdown
-- sound "false": Stun sound
-- particle "yikes_fx": Stun particle effect
-- uber "0": Penerate Uber (1 = Uber, 2 = Quick-Fix, 3 = Both)
-- friendly "": Friendly fire (Auto detects if removed). Empty means: Follows the server's friendly fire
-- basejumper "false": Removes base jumper effect
-- add "0.75": Duration added per player hit
-- max "6.0": Max stun duration
-- solo "2.5": Stun duration on single hit
-
 ## rage_swallow
 The boss inhales enemies, swallows them, and spits them out.
 plugin_name "ff2r_control_abilities". Happens when its slot is activated.
@@ -109,9 +91,6 @@ plugin_name "ff2r_control_abilities". Always on, no slot needed. Works once per 
 - particle "": Particle effect on them
 - hit duration "0.0": Particle effect duration on enemies who survive
 - gib "true": If they gib
-- minimum "1.0": Minimum random damage multiplier of each hit
-- maximum "1.0": Maximum random damage multiplier of each hit
-- crit chance "0.0": Crit chance in percent
 - Sound: a section "sound_late_kill" of the boss, like sound_begin. Optional
 
 ## special_water_arena
@@ -123,7 +102,7 @@ plugin_name "ff2r_control_abilities". Always on, no slot needed. Works once per 
 - pyro secondary "1.75": Damage multiplier of Pyro secondaries. Fire doesn't work underwater
 - pyro melee "1.5": Damage multiplier of Pyro melee weapons
 - minicrits "true": If Soldier rocket launchers mini-crit
-- no minicrits "237 ; 441": Item indexes of launchers that don't mini-crit
 - replace "true": If to replace flare guns, jetpacks and bows with shotguns and sniper rifles
-- sandvich "300": Sandvich healing
-- chocolate "100": Dalokohs Bar healing. Can overheal by 50
+- pyro secondary "1.0": Always write this line. It turns off something old that another ability does now
+- pyro melee "1.0": Always write this line. It turns off something old that another ability does now
+- minicrits "false": Always write this line. It turns off something old that another ability does now
