@@ -351,3 +351,6 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
   #inspector + .down { left: 0; width: auto; }
 }
 @media (prefers-reduced-motion: no-preference) { button { transition: background .12s; } }
+/* The arrow on a target card, which opens a list of the other ones */
+.target .swap { width: 20px; min-width: 0; height: 20px; margin: 0 -4px 0 0; padding: 0; border: 0; background: transparent; color: transparent; cursor: pointer; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--umber) 50%), linear-gradient(-45deg, transparent 50%, var(--umber) 50%); background-size: 6px 6px; background-position: 4px 8px, 10px 8px; background-repeat: no-repeat; }
+.target .swap option { color: var(--ink); background: var(--cream); }

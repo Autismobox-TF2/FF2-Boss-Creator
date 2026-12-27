@@ -140,7 +140,7 @@ An ability is a section named after it, with its settings and its "plugin_name".
 
 Abilities with "low" and "high" activate every slot from low to high. That is how things follow each other: rage_delay waits first, rage_target_aim looks for a target first, special_button waits for a button, special_timer goes again and again. Other names that end in low and high are for other outcomes, such as "miss_low" when nobody was found. Always fill in both, and only point to slots that have abilities.
 
-Abilities that are always on start with "special_" and need no slot, unless their page lists one.
+Abilities that are always on start with "special_" and need no slot, unless their page lists one. To keep an ability that starts with "rage_" on for the whole round, give it a slot and a "duration" of 9999, and point the low and high of a "special_start" to that slot.
 
 To use an ability twice, add a suffix to the second one: "rage_stun" and "rage_stun_2".
 

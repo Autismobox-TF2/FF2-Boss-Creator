@@ -37,7 +37,6 @@ plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 Disguises the boss as an enemy.
 plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- delay "0.0": Time to disguise
 - duration "10.0": Duration. 0 lasts until the disguise is lost
 - class "random": Class name. "random" copies the class of a random enemy, "target" copies the target. One of: random Same as a random enemy, target Same as the target
 
@@ -89,6 +88,17 @@ plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - allies "false": If to affect allies
 - distance "": Max distance of enemies and allies. Empty means: No max range
 
+## rage_scale
+Changes the size. Players can get stuck when growing in a tight space.
+plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- boss "1.5": Size of the boss
+- target "": Size of the target
+- enemies "": Size of enemies
+- allies "": Size of allies
+- distance "500.0": Max distance of enemies and allies
+- duration "10.0": Duration
+
 ## rage_shield
 A shield that reduces or blocks damage.
 plugin_name "ff2r_status_abilities". Happens when its slot is activated.
@@ -117,7 +127,6 @@ Steals conditions from the target, such as Mannpower powerups.
 plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - conditions "90 ; 91 ; 92 ; 93 ; 94 ; 95 ; 96 ; 97 ; 103 ; 109 ; 110 ; 111": Conditions to steal
-- extra "65": Conditions to steal along with the others. Not stolen on their own
 - duration "20.0": Duration on the boss
 
 ## rage_uber
@@ -163,9 +172,3 @@ plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per b
 - conditions "22 ; 25": 15=Stun, 22=Fire, 24=Jarate, 25=Bleeding, 27=Mad Milk
 - while "": Condition the boss needs for this to work, such as 4 for cloaked. Always works if left blank
 - outline "true": If players can see the boss's outline. Always off if false
-
-## special_rage_gain
-Passive rage gain that increases with fewer enemies left.
-plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
-- amount "2.0": Rage per second with one enemy left
-- players "5": Enemies left to start gaining rage
