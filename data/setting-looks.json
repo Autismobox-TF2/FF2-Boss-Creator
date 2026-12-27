@@ -97,7 +97,7 @@
     "rage_switch_team": {"duration": "Duration. 0 lasts the rest of the round", "back": "Return everyone who switched instead"},
     "rage_target_boss": {"minion": "The round can end while the new boss is alive"},
     "special_minion_master": {"stun on death": {"t": "Stun duration when the boss dies", "u": "seconds"}, "boss refund": "Rage back for killing a boss minion"},
-    "special_respawn": {"needs teammate": "Only come back while a teammate is alive", "place": {"t": "Where they come back", "y": "choice"}, "text": "Text for the dead player", "model": {"t": "Model where they died. No model if left blank", "n": ""}},
+    "special_respawn": {"needs teammate": {"t": "Only come back while a teammate is alive", "n": "false"}, "place": {"t": "Where they come back", "y": "choice"}, "text": "Text for the dead player", "model": {"t": "Model where they died. No model if left blank", "n": ""}},
     "special_revive_markers": {"duration": "How long a marker stays. 0 means no limit", "limit": "Most markers per player each round. 0 means no limit"},
     "rage_danmaku_condition": {"damage": "Damage multiplier", "duration": "Duration of the damage boost", "scare": "Distance at which players react"},
     "rage_danmaku_resupply": {"difficulty": "Difficulty to add", "section": "List of weapons to pick from", "reequip": "Time before new weapons come again"},

@@ -192,7 +192,7 @@ export function settingRow(values, s, change, files) {
   const box = (...inside) => el('label', { title: names }, el('span', {}, s.label), ...inside, hint), set = (...inside) => el('fieldset', { title: names }, el('legend', {}, s.label), ...inside, hint);
   if (s.type === 'who') return set(el('div.chips', {}, s.members.map(m => el('label', {}, el('input', { type: 'checkbox', checked: whoOf(s.members, values).includes(m.name), onchange: e => { const on = whoOf(s.members, values); change(Object.fromEntries(s.members.map(x => [x.name, String(x === m ? e.target.checked : on.includes(x.name))]))); } }), el('span', {}, capital(m.name))))));
   if (s.type === 'section' || Array.isArray(v)) return box(sectionEditor(v, x => put(x)));
-  if (s.type === 'boolean') return el('label.switch', { title: names }, el('input', { type: 'checkbox', role: 'switch', checked: /^(true|1|yes|on)$/i.test(v ?? s.example ?? ''), onchange: e => put(String(e.target.checked)) }), el('span', {}, s.label, hint));
+  if (s.type === 'boolean') return el('label.switch', { title: names }, el('input', { type: 'checkbox', role: 'switch', checked: /^(true|1|yes|on)$/i.test(v ?? s.default?.replace(/"/g, '') ?? s.example ?? ''), onchange: e => put(String(e.target.checked)) }), el('span', {}, s.label, hint));
   if (s.type === 'color') {
     const parts = s.members ? s.members.map(m => values[m.name] ?? '255') : v ? v.split(';').map(x => x.trim()) : null;
     return set(colorEditor(parts, (now, again) => change(s.members ? Object.fromEntries(s.members.map((m, n) => [m.name, now[n]])) : { [s.name]: now && now.join(' ; ') }, again, s.name), s.blank ?? (s.members || s.example ? '' : 'None')));
