@@ -1,11 +1,11 @@
 # FF2 Boss Creator
 
-> A website for making bosses for Freak Fortress 2 Rewrite (FF2R), a Team Fortress 2 mode where everyone fights one player who is the boss. This file tells AI assistants how to make a boss for someone. A boss is one text file, its config.
+> A website for making bosses for Freak Fortress 2: Overtime (FF2OT), a Team Fortress 2 mode where everyone fights one player who is the boss. This file tells AI assistants how to make a boss for someone. A boss is one text file, its config.
 
 ## What to do
 
 1. Ask what the boss should be like, or use what the person said.
-2. Pick abilities from the list: {abilities}. It has one line per ability, and links to pages with every setting. Read the page of each ability you use. Don't invent abilities, settings or plugin names. FF2R ignores what it doesn't know.
+2. Pick abilities from the list: {abilities}. It has one line per ability, and links to pages with every setting. Read the page of each ability you use. Don't invent abilities, settings or plugin names. FF2OT ignores what it doesn't know.
 3. Write the config.
 4. Give it to the person in one of these ways:
    - As text in a code block. They open {site}, press Open, then "Paste a config". This always works.
@@ -77,7 +77,7 @@ A section per moment, with "path" "value" pairs. Paths leave out "sound/". The g
 - sound_bgm: music. Value is the length in seconds
 
 - catch_phrase: plays instead of the voice lines of the class. Value ""
-- catch_replace: plays instead of one kind of voice line. Value is a part of the line's name, such as "_pains" when hurt, "_medic0" for a Medic call or "_battlecry"
+- catch_replace: plays instead of one kind of voice line. Needs two rows per sound: "1" "path" and "vo1" with a part of the line's name, then "2" and "vo2". Names are "_pains" when hurt, "_paincr" when dying, "_medic0" for a Medic call and "_battlecry"
 
 Only use sounds that come with TF2, or files the person has. Lists of what TF2 has: {sounds}
 
@@ -94,7 +94,7 @@ Only use sounds that come with TF2, or files the person has. Lists of what TF2 h
 
 Everything works with clicks, without dragging.
 
-- New starts a boss with a jump, a weigh-down and a stun rage. Open has "Paste a config", which is the fastest way in
+- New starts with the whole Saxton Hale or with an empty boss. Open has "Paste a config", which is the fastest way in
 - Abilities: click a trigger, or an empty place that says "Drop here", then click a card at the bottom. The card goes there. Click a card in the tree for its settings
 - Warnings are listed at the top of Abilities, and all of them in Export
 - Export has "Download boss", "Copy config" and "Copy link"
