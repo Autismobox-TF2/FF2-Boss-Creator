@@ -43,10 +43,12 @@ export function readAnimations(u8, ani) {
   const stand = seqs.find(s => /ACT_MP_STAND_MELEE$/i.test(s.activity)) ?? seqs.find(s => !(s.flags & DELTA) && /^stand|^idle/i.test(s.name));
   const whole = seqs.filter(s => !(s.flags & DELTA)), shown = whole.filter(s => !(s.flags & HIDDEN) && works(s));
   // Some weapons only have an attack of their own, and stand as the others
-  const under = s => { const act = s.activity.toLowerCase().replace('attack_', ''); return [act, act.replace(/(_alt|2)$/, '')].map(a => seqs.find(x => x.activity.toLowerCase() === a)).find(Boolean); };
+  const under = s => { if (!/attack_/i.test(s.activity)) return; const act = s.activity.toLowerCase().replace('attack_', ''); return [act, act.replace(/(_alt|2)$/, '')].map(a => seqs.find(x => x.activity.toLowerCase() === a)).find(Boolean); };
   // Attacks only add to another animation, so they are shown on top of standing
-  const attacks = stand ? seqs.filter(s => s.flags & DELTA && /ATTACK_STAND/i.test(s.activity) && works(s)).map(s => ({ ...s, under: under(s) ?? stand })) : [];
-  return shown.length || attacks.length ? [...shown, ...attacks] : whole.filter(works);
+  const attacks = stand ? seqs.filter(s => s.flags & DELTA && /ATTACK_STAND/i.test(s.activity) && works(s)) : [];
+  // The same goes for one that leaves bones alone. Those would stay in the resting pose, which is lying down in many models
+  const on = s => (s !== stand && (s.flags & DELTA || s.weights.some(w => !(w > 0))) ? { ...s, under: under(s) ?? stand } : s);
+  return shown.length || attacks.length ? [...shown, ...attacks].map(on) : whole.filter(works);
 }
 
 function moves(s) {

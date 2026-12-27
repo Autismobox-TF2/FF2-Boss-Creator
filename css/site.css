@@ -159,7 +159,7 @@ dd { margin: 0; font-weight: 700; }
 
 /* A tree: from left to right, with a line from everything to what it starts */
 #abilities { grid-template: auto minmax(0, 1fr) 216px / minmax(0, 1fr) auto; }
-#palette { grid-area: 3 / 1 / 4 / -1; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+#palette { position: relative; grid-area: 3 / 1 / 4 / -1; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
 #notes { grid-area: 1 / 1; }
 #canvas { grid-area: 2 / 1; }
 #inspector { grid-area: 1 / 2 / 3 / 3; }
@@ -167,6 +167,19 @@ dd { margin: 0; font-weight: 700; }
 .tab { flex: none; gap: 7px; padding: 4px 10px 4px 4px; border-radius: var(--r) var(--r) 0 0; }
 .tab[aria-pressed=true] { background: var(--tan); color: var(--ink); font-weight: 700; }
 .shelf { flex: 1; min-height: 0; padding: 10px 12px; display: flex; gap: 12px; overflow: auto; }
+/* Buttons where a list goes on */
+button.more { background: var(--umber); color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; z-index: 4; }
+button.more:hover:not(:disabled) { background: var(--ink); color: #fff; }
+button.more[hidden] { display: none; }
+.more .icon { width: 14px; height: 14px; }
+.more.down .icon { transform: rotate(90deg); }
+.more.left .icon { transform: rotate(180deg); }
+#palette > .down { position: absolute; bottom: 10px; left: 12px; width: 170px; }
+#inspector + .down { grid-area: 1 / 2 / 3 / 3; align-self: end; border-radius: 0; }
+.tab-row { display: flex; background: var(--khaki); flex: none; }
+.tab-row .tabs { flex: 1; min-width: 0; }
+.tab-row .more { width: 36px; flex: none; padding: 0; border-radius: 0; }
+#inspector, .shelf, .tabs { scrollbar-color: var(--umber) var(--khaki); }
 #find { width: 170px; flex: none; align-self: start; position: sticky; top: 0; margin: 0; }
 .pieces { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
 .piece { width: auto; margin: 0; }
@@ -318,6 +331,7 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
   nav button { flex: none; }
   #boss { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   #inspector { position: fixed; right: 0; top: 96px; bottom: 36px; z-index: 40; box-shadow: -4px 0 16px #0005; }
+  #inspector + .down { position: fixed; right: 0; bottom: 36px; width: 320px; z-index: 41; }
 }
 @media (max-width: 680px) {
   body { overflow: auto; }
@@ -334,5 +348,6 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
   #abilities { height: calc(100vh - 130px); height: calc(100dvh - 130px); grid-template: auto minmax(0, 1fr) 40% / minmax(0, 1fr); }
   #canvas { padding: 12px 12px 80px; }
   #inspector { left: 0; width: auto; top: 30%; }
+  #inspector + .down { left: 0; width: auto; }
 }
 @media (prefers-reduced-motion: no-preference) { button { transition: background .12s; } }
