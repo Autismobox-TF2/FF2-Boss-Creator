@@ -142,7 +142,7 @@ dd { margin: 0; font-weight: 700; }
 .layouts { display: flex; align-items: center; gap: 6px; margin-bottom: 18px; }
 .script { margin-bottom: 26px; }
 .hat { position: relative; z-index: 2; width: fit-content; max-width: 100%; display: flex; align-items: center; gap: 9px; font: var(--text)/1.2 var(--head); padding: 8px 12px; background: var(--c); color: var(--on); border-radius: var(--r); }
-.hat input { width: 200px; padding: 2px 8px; }
+.hat input { width: 200px; max-width: 100%; padding: 2px 8px; }
 .hat button { color: inherit; background: none; padding: 0 6px; }
 .list { position: relative; min-height: 34px; }
 .empty { display: block; padding: 7px 12px; color: var(--umber); border: 2px dashed var(--khaki); border-radius: var(--r); }
@@ -213,6 +213,7 @@ dd { margin: 0; font-weight: 700; }
 [data-layout=tree] .pieces { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
 [data-layout=tree] .piece { width: auto; margin: 0; }
 [data-layout=tree] .script { display: flex; align-items: start; width: max-content; }
+[data-layout=tree] .hat input { width: 130px; }
 [data-layout=tree] .hat { max-width: 210px; min-height: 40px; }
 [data-layout=tree] .script > .list, [data-layout=tree] .mouth > .list { margin-left: 24px; padding-left: 0; }
 [data-layout=tree] .list { display: flex; flex-direction: column; gap: 8px; }

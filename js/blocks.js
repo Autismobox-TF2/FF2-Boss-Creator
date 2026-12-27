@@ -238,7 +238,7 @@ function field(b, setting) {
 
 const shown = (b, setting) => {
   const v = b.values[setting.name], option = setting.options?.find(o => String(o.value) === v);
-  return Array.isArray(v) ? 'a list' : BUTTONS[option?.text] ?? option?.text ?? (v || setting.default || '…').replace(/^(-?\d+)\.0$/, '$1');
+  return Array.isArray(v) ? 'a list' : BUTTONS[option?.text] ?? option?.text ?? (v || setting.default || (setting.name === 'distance' ? 'any distance' : '…')).replace(/^(-?\d+)\.0$/, '$1');
 };
 function drawBlock(b) {
   const part = partById(b.part), pick = e => { e.stopPropagation(); if (selected !== b.id) select(b.id); };
