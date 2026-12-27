@@ -1,0 +1,36 @@
+# Abilities: Triggers, part 2 of 2
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## special_start
+Activates slots when the round starts or the boss joins later. Use other names for more than one, such as "special_start_late".
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed.
+- delay "0.0": Delay after the start
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## special_swing
+Activates slots when the boss attacks. Can cost rage.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- weapon slot "2": Weapon slot (0=Primary, 1=Secondary, 2=Melee, -1=All)
+- cost "0.0": Rage cost per attack. The weapon doesn't work without enough rage
+- cooldown "0.0": Cooldown for the slots. Attacks still cost rage during this
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## special_timer
+Repeatedly activates slots during the round. Use other names for up to four, such as "special_timer_slow".
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed.
+- interval "10.0": Time between activations
+- max interval "": Max time with random intervals. "interval" is the minimum. Not random if left blank
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## special_water
+Repeatedly activates slots while the boss is in water.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- interval "1.0": Time between activations
+- depth "1": Minimum depth (1=Feet, 2=Half, 3=Under water)
+- damage "0.0": Damage to the boss each time
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank

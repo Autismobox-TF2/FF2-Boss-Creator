@@ -1,0 +1,181 @@
+# Abilities: Movement, part 1 of 2
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## rage_danmaku_teleport
+Gives the boss teleport charges.
+plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- charges "2": Teleports charges on ability
+- add "true": Add charges instead of overriding
+- button "11": Button type (11=M2, 13=Reload, 25=M3)
+- distance "9999.9": Maximum distance
+- oldparticle "ghost_smoke": Particle at old position
+- newparticle "ghost_smoke": Particle at new position
+- preserve "true": Preserve momentum
+- emptyclip "false": Empty current weapon's clip
+- delay "1.0": Attack delay
+- Sound: a section "sound_danmaku_teleport" of the boss, like sound_begin. Optional
+
+## rage_gravity
+Changes the gravity for a while.
+plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- boss "0.5": Gravity of the boss (1.0=Normal)
+- target "": Gravity of the target. Empty means: No change
+- enemies "": Gravity of enemies. Empty means: No change
+- allies "": Gravity of allies. Empty means: No change
+- distance "500.0": Max distance of enemies and allies
+- duration "10.0": Duration
+
+## rage_instant_teleport
+Teleports to a random player.
+plugin_name "ff2r_default_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- friendly "false": If to prefer teleporting to allies
+- stun "2.0": Self stun time
+- slowdown "0.0": Stun slowdown
+- flags "97": Stun flags. Add up: 1 Slows movement, 2 Bonk stun, with stars, 4 Limits movement, 8 Cheer sound, 32 No sound or effect, 64 Third person view and no weapon, 128 Ghost effect, 256 Stun sound
+- sound "false": Stun sound
+- particle "": Stun particle effect
+
+## rage_lunge
+Dashes in the direction the boss looks. Use "rage_touch" in the same slot to hurt players.
+plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- speed "1100.0": Dash speed
+- duration "1.0": Max duration
+- up "45.0": Max upward angle (0-90)
+- down "45.0": Max downward angle (0-90)
+- upward "": Fixed upward speed. The dash ignores the vertical aim when set
+- steer "false": If the boss can steer during the dash
+- land "true": If it ends when the boss lands on the ground or in water
+- conditions "28 ; 83": Conditions during the dash
+- low "": Lowest slot to activate when it ends. Uses "high" if left blank
+- high "": Highest slot to activate when it ends. Uses "low" if left blank
+- Sound: a section "sound_lunge" of the boss, like sound_begin. Optional
+
+## rage_matrix_attack
+Slows down time. Attacks dash to an enemy and hit them.
+plugin_name "ff2r_default_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- timescale "0.1": Server timescale
+- duration "6.0": Ability duration (Timescale taken into account)
+- initial "0.5": Initial delay between strikes (Timescale taken into account)
+- delay "2.0": Delay between strikes (Timescale taken into account)
+- speed "2012.0": Strike push force
+- distance "1500.0": Max strike distance
+- damage "850.0": Strike damage
+- particle "scout_dodge_blue": Particle effect on the boss. Uses the dodge trail of the boss's team if removed. Empty means: The dodge trail of the team
+- Sound: a section "sound_time_speedup" of the boss, like sound_begin. Optional
+- Sound: a section "sound_time_speeddown" of the boss, like sound_begin. Optional
+
+## rage_noclip
+Lets the boss fly through walls. Returns to the last free spot if stuck.
+plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "10.0": Duration
+- speed "2.0": Flying speed (sv_noclipspeed). TF2 uses 5
+- acceleration "10.0": Acceleration (sv_noclipaccelerate). TF2 uses 5
+
+## rage_place
+Saves positions and teleports the boss back to them. All positions start at the boss's spawn.
+plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- action "go": Action. "mark" saves the boss's position, "go" teleports there, "next" selects the next one. One of: go Teleport to the place, mark Save this place, next Select the next place
+- places "1": Amount of positions (Max 10)
+- keep speed "false": If the boss keeps moving after "go"
+
+## rage_sky_dive
+The boss drops from the sky as a steerable bomb, then returns.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- height "5000.0": Starting height. Ignores ceilings
+- duration "10.0": Max duration
+- speed "600.0": Starting speed
+- end speed "950.0": Final speed
+- angle "60.0": Max steering angle from straight down (0-90)
+- button "11": Detonate button (11=M2, 13=Reload, 25=M3)
+- arm "1.0": Delay between the button and the explosion
+- airblast "true": If an airblast detonates it
+- safe "1.0": Invulnerability duration after returning
+- outline "true": If the boss sees enemies through walls
+- decoy "": Decoy model left where the boss was
+- decoy push "100.0": Decoy knockback
+- decoy radius "100.0": Decoy knockback radius
+- text "Look to steer, ALT-FIRE to hit": Text shown to the boss. Can use "text_en", etc
+- low "10": Lowest slot to activate on impact, such as with "rage_strike". Uses "high" if left blank
+- high "10": Highest slot to activate on impact. Uses "low" if left blank
+- end_low "": Lowest slot to activate when the boss returns. Uses "end_high" if left blank
+- end_high "": Highest slot to activate when the boss returns. Uses "end_low" if left blank
+- Sound: a section "sound_dive_arm" of the boss, like sound_begin. Optional
+
+## rage_slam
+The boss rises and slams down. Use "rage_strike" in the landing slot to hurt players.
+plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- freeze "0.1": Freeze duration before rising
+- upward "800.0": Rising speed
+- delay "1.1": Total time before the boss drops
+- gravity "10.0": Gravity while dropping. 1.0 is normal
+- conditions "28": Conditions until the boss lands
+- thirdperson "true": If the boss is in third person until landing
+- low "11": Lowest slot to activate on landing. Uses "high" if left blank
+- high "11": Highest slot to activate on landing. Uses "low" if left blank
+- Sound: a section "sound_slam" of the boss, like sound_begin. Optional
+
+## rage_speed
+Sets the movement speed. Scouts have 400, most classes 300. "* 0.5" halves the current speed, "+ 100" adds to it.
+plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- boss "520.0": Speed of the boss. Empty means: No change
+- target "": Speed of the target. Empty means: No change
+- enemies "150.0": Speed of enemies. Empty means: No change
+- allies "": Speed of allies. Empty means: No change
+- distance "500.0": Max distance of enemies and allies
+- duration "10.0": Duration
+
+## rage_target_swap
+Swaps the positions of the boss and the target.
+plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+
+## rage_teleport_aim
+Teleports the boss to where it looks.
+plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- distance "9999.9": Max distance
+- preserve "false": If the boss keeps its speed
+- oldparticle "": Particle effect at the old position
+- newparticle "": Particle effect at the new position
+- emptyclip "false": If the boss has to reload after
+- delay "0.0": Attack delay after teleporting
+- Sound: a section "sound_teleport_aim" of the boss, like sound_begin. Optional
+
+## special_anchor
+Crouching gives the boss knockback resistance.
+plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
+- basic "0.5": Crouch time before gaining knockback resistance
+- full "3.5": Crouch time before gaining stun & airblast resistance
+- speed "175.0": Movement speed while crouching (Capped at 173 HU/s by default TF2)
+
+## special_bhop
+Hold jump to bunny hop without losing speed.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
+- keep "1.0": Fraction of the speed kept per jump
+- add "0.0": Speed added per jump
+- maximum "0.0": Max speed. 0 means no limit
+
+## special_climb
+Hold a button in midair to cling to walls. Look up or down and walk to climb. Jump to leap off.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
+- button "11": Cling button (11=M2, 13=Reload, 25=M3)
+- distance "45.0": Max distance to the wall from the boss's center
+- speed "400.0": Climbing speed
+- look "25.0": Minimum up or down angle to climb, in degrees
+- turn "45.0": Max angle the boss can look away from the wall, in degrees. 180 means no limit
+- jump "550.0": Leap speed
+- jump angle "25.0": Upward leap angle in degrees
+- airblast "0.75": Time without climbing after an airblast. 0 ignores airblasts
+- attack "true": If the boss can attack while clinging
+- Sound: a section "sound_climb" of the boss, like sound_begin. Optional

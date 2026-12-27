@@ -1,0 +1,170 @@
+# Abilities: Attacks, part 1 of 3
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## rage_attack
+The boss attacks automatically.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "8.0": Duration
+- alternate "true": If every second attack uses the other fist
+
+## rage_beam
+A piercing beam from the boss's eyes.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- delay "1.0": Delay before it starts
+- duration "0.0": Duration. 0 hits once, -1 stops the beam of another slot
+- interval "0.1": Time between hits
+- damage "20.0": Damage per hit close to the boss
+- far damage "": Damage per hit at the end of the beam. Same as "damage" if left blank
+- buildings "20.0": Damage per hit to buildings close to the boss
+- far buildings "": Damage per hit to buildings at the end of the beam. Same as "buildings" if left blank
+- distance "2000.0": Max distance
+- width "20.0": Beam width
+- height "0.0": Height above the eyes. Below 0 goes lower
+- freeze "false": If the boss can't move during the beam
+- turn "true": If the beam follows the boss's aim. Keeps its first direction if false
+- uber "false": If the boss is invulnerable during the beam
+- color "255 ; 125 ; 80 ; 255": Red ; Green ; Blue ; Alpha
+- particle "": Particle effect before the beam starts
+- Sound: a section "sound_beam_charge" of the boss, like sound_begin. Optional
+- Sound: a section "sound_beam_start" of the boss, like sound_begin. Optional
+- Sound: a section "sound_beam_end" of the boss, like sound_begin. Optional
+
+## rage_blink_ball
+A slow piercing ball the boss can teleport to.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot. Teleports if there is already a ball
+- button "25": Teleport button (11=Alt-fire, 13=Reload, 25=Special attack, -1=None)
+- damage "130.0": Damage. Hits each enemy once
+- speed "850.0": Speed
+- radius "30.0": Size
+- model "models/props_halloween/halloween_gift.mdl": Model. A path that ends in .mdl
+- color "255 ; 255 ; 255 ; 255": Model color
+- particle "ghost_smoke": Particle effect on arrival
+- low "": Lowest slot to activate after teleporting. Uses "high" if left blank
+- high "": Highest slot to activate after teleporting. Uses "low" if left blank
+- text "SPECIAL ATTACK: teleport to the ball": Text while a ball is active. Can use "text_en", etc
+- Sound: a section "sound_blink_ball" of the boss, like sound_begin. Optional
+- Sound: a section "sound_blink" of the boss, like sound_begin. Optional
+
+## rage_bombs
+The boss throws bombs in all directions.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "8.0": Duration
+- interval "0.32": Time between throws
+- minimum "3": Minimum bombs per throw
+- maximum "5": Maximum bombs per throw
+- damage "55.0": Bomb damage
+- fuse "0.0": Time before a bomb explodes. 0 uses TF2's default of about 2.15 seconds
+- speed "500.0": Max horizontal speed
+- model "": Bomb model, such as "models/props_lakeside_event/bomb_temp.mdl"
+
+## rage_chain
+Lightning that chains between enemies near each other.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- damage "100.0": Damage to the first enemy
+- multiply "0.66": Damage multiplier of consecutive jumps
+- distance "1000.0": Max distance of each jump, including the first
+- players "0": Most enemies it can hit. 0 means no limit
+- sight "false": If walls block the lightning
+- target "false": If it starts at the boss's target. Does nothing without a target
+- type "1024": Damage types added together. See "rage_damage"
+- color "255 ; 100 ; 255 ; 255": Lightning color
+- miss_low "": Lowest slot to activate if nobody was hit. Uses "miss_high" if left blank
+- miss_high "": Highest slot to activate if nobody was hit. Uses "miss_low" if left blank
+- Sound: a section "sound_chain" of the boss, like sound_begin. Optional
+
+## rage_class_damage
+Changes the boss's damage against each class until used again.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "0.0": Duration. 0.0 lasts the rest of the round
+- scout "1.0": Damage multiplier against Scouts. No change if left blank
+- sniper "1.0": Damage multiplier against Snipers. No change if left blank
+- soldier "1.0": Damage multiplier against Soldiers. No change if left blank
+- demoman "1.0": Damage multiplier against Demomen. No change if left blank
+- medic "1.0": Damage multiplier against Medics. No change if left blank
+- heavy "1.0": Damage multiplier against Heavies. No change if left blank
+- pyro "1.0": Damage multiplier against Pyros. No change if left blank
+- spy "1.0": Damage multiplier against Spies. No change if left blank
+- engineer "1.0": Damage multiplier against Engineers. No change if left blank
+
+## rage_damage
+Damages players.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- target "": Damage to the target
+- enemies "25.0": Damage to enemies
+- max health "0.0": Extra damage based on the victim's max health (1.0=All of it)
+- distance "500.0": Max distance of enemies
+- share "1.0": Fraction of enemies in range that get hurt, picked at random. 0.5 is half of them. Always at least one
+- angle "0.0": Max angle from the boss's crosshair, in degrees. Needs line of sight. 0 hits all around the boss
+- combo "0.0": Added to the damage multiplier each time this hits anyone
+- combo time "2.0": Combo duration. Each hit extends it by this much
+- falloff "0.0": Fraction of the damage lost at max distance
+- minimum "0.0": Minimum damage after "falloff"
+- type "0": Damage types added together. Add up: 8 Fire, 64 Explosion, 256 Electric, 1048576 Critical hit
+- heal "0.0": Fraction of the damage the boss heals
+- repeat "0": Extra times to repeat the damage. Hits everyone in range at that moment
+- interval "0.5": Time between repeats
+
+## rage_debris
+The boss throws up a stream of debris that hurts players.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- end "false": If this only stops the current debris
+- duration "5.0": Duration. 0.0 lasts until "end" is used
+- interval "0.1": Time between throws
+- damage "40.0": Damage of each piece
+- reach "30.0": Hit radius
+- lifetime "3.5": Lifetime of each piece
+- minimum speed "400.0": Minimum speed
+- maximum speed "1500.0": Maximum speed
+- minimum pitch "-75.0": Highest angle in degrees. -90.0 is straight up
+- maximum pitch "-15.0": Lowest angle in degrees
+- spread "65.0": Horizontal spread in degrees. 180.0 is all around
+- height "30.0": Height above the boss's feet
+- hold "false": If the boss can't walk or jump during this
+- colors "false": If each piece has a random color
+- model "models/gibs/hgibs.mdl": Model. Needs physics. A path that ends in .mdl
+- Sound: a section "sound_debris" of the boss, like sound_begin. Optional
+
+## rage_explosive_dance
+Explosions around the boss.
+plugin_name "ff2r_default_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- initial "0.15": Initial delay before explosions
+- delay "0.12": Delay between ticks
+- count "35": Amount of ticks
+- taunt "true": Force taunt on first explosion
+- amount "5": Amount of explosions per a tick
+- damage "180.0": Explosion damage force
+- distance "350.0": Max spawn distance from the boss
+- magnitude "280": Explosion magnitude
+- radius "200": Explosion radius
+
+## rage_light_cross
+Beams of light to the left, right and top of the boss.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "3.0": Duration
+- side "700.0": Max length of the side beams
+- up "1250.0": Length of the upward beam
+- width "100.0": Beam width
+- color "255 ; 186 ; 1 ; 255": Color
+
+## rage_lightning_orb
+A ball of lightning in front of or on the boss.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "3.0": Duration
+- speed "0.0": Flying speed in the direction the boss looks. 0 stays in place
+- harmless "false": If it deals no damage
+- follow "false": If it stays on the boss. Flies after the boss if "speed" is set
+- damage "": Damage per hit. Replaces the default damage. Empty means: TF2's own damage
+- pull "0.0": Pull speed next to the orb. Lower further away
+- radius "600.0": Pull radius

@@ -1,4 +1,4 @@
-# Abilities: Triggers
+# Abilities: Triggers, part 1 of 2
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
@@ -47,7 +47,7 @@ plugin_name "ff2r_trigger_abilities". Always on, no slot needed.
 - water "false": If it works in water
 - low "10": Lowest slot to activate. Uses "high" if left blank
 - high "10": Highest slot to activate. Uses "low" if left blank
-- text "": Text shown to the boss. Red when unavailable. Can use "text_en", etc.
+- text "": Text shown to the boss. Red when unavailable. Can use "text_en", etc
 - y "0.62": Vertical position of all button texts. Only read from the first button
 - limited "false": If it needs uses from "rage_button_uses". Hides the text when out of uses
 
@@ -55,9 +55,9 @@ plugin_name "ff2r_trigger_abilities". Always on, no slot needed.
 A countdown for everyone that activates slots at the end.
 plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
 - time "180": Time in seconds
-- text "%s": Text with the timer. Can use "text_en", etc.
+- text "%s": Text with the timer. Can use "text_en", etc
 - y "0.25": Vertical position (0.0-1.0)
-- win "": Who wins at the end. "boss", "enemies" or "draw". Nobody if left blank
+- win "": Who wins at the end. "boss", "enemies" or "draw". Nobody if left blank. One of:  Nobody, the round goes on, boss The boss, enemies The players, draw Draw
 - low "": Lowest slot to activate at the end. Uses "high" if left blank
 - high "": Highest slot to activate at the end. Uses "low" if left blank
 
@@ -120,7 +120,7 @@ plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per 
 - full "0.85": Fraction of dead enemies needed for 1.0 power
 - levels "0.0 ; 0.5 ; 1.0": Power needed for each level (Max 16 levels)
 - low "10": Slot of the first level, also used at the start. Each next level uses the next slot
-- text "Power: %d%": Text with the power. Can use "text_en", etc.
+- text "Power: %d%": Text with the power. Can use "text_en", etc
 - y "0.02": Vertical position (0.0-1.0)
 
 ## special_round_end
@@ -155,38 +155,5 @@ plugin_name "ff2r_building_abilities". Always on, no slot needed. Works once per
 ## special_stabbed
 Activates slots when a Spy backstabs the boss. The Spy becomes the target.
 plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
-- low "10": Lowest slot to activate. Uses "high" if left blank
-- high "10": Highest slot to activate. Uses "low" if left blank
-
-## special_start
-Activates slots when the round starts or the boss joins later. Use other names for more than one, such as "special_start_late".
-plugin_name "ff2r_trigger_abilities". Always on, no slot needed.
-- delay "0.0": Delay after the start
-- low "10": Lowest slot to activate. Uses "high" if left blank
-- high "10": Highest slot to activate. Uses "low" if left blank
-
-## special_swing
-Activates slots when the boss attacks. Can cost rage.
-plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
-- weapon slot "2": Weapon slot (0=Primary, 1=Secondary, 2=Melee, -1=All)
-- cost "0.0": Rage cost per attack. The weapon doesn't work without enough rage
-- cooldown "0.0": Cooldown for the slots. Attacks still cost rage during this
-- low "10": Lowest slot to activate. Uses "high" if left blank
-- high "10": Highest slot to activate. Uses "low" if left blank
-
-## special_timer
-Repeatedly activates slots during the round. Use other names for up to four, such as "special_timer_slow".
-plugin_name "ff2r_trigger_abilities". Always on, no slot needed.
-- interval "10.0": Time between activations
-- max interval "": Max time with random intervals. "interval" is the minimum. Not random if left blank
-- low "10": Lowest slot to activate. Uses "high" if left blank
-- high "10": Highest slot to activate. Uses "low" if left blank
-
-## special_water
-Repeatedly activates slots while the boss is in water.
-plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
-- interval "1.0": Time between activations
-- depth "1": Minimum depth (1=Feet, 2=Half, 3=Under water)
-- damage "0.0": Damage to the boss each time
 - low "10": Lowest slot to activate. Uses "high" if left blank
 - high "10": Highest slot to activate. Uses "low" if left blank

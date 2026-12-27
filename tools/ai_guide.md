@@ -9,7 +9,7 @@
 3. Write the config.
 4. Give it to the person in one of these ways:
    - As text in a code block. They open {site}, press Open, then "Paste a config". This always works.
-   - As a link that opens the boss: {site}#config= followed by the config, percent-encoded like encodeURIComponent does. If you can run code, use {site}#config64= followed by the config as base64url, plain or compressed with zlib. Only give a link that was made by code or that is short.
+   - As a link that opens the boss: {site}#config= followed by the config, percent-encoded like encodeURIComponent does. If you can run code, use {site}#config64= followed by the config as base64url, plain or compressed with zlib. Only give a link that was made by code or that is short. The page first asks if it should open the boss, and the person has to press Open.
    - If you control their browser, see "In a browser" below.
 5. Tell them to look at the warnings in the Abilities and Export tabs, and to test the boss on a server.
 
@@ -19,7 +19,7 @@ Pairs of "name" "value" and sections in braces, everything in double quotes. Wri
 
 {example}
 
-What this boss does: the rage (slot 0) looks for the enemy under the crosshair. If there is one, slot 10 freezes them. At the same time, rage_delay waits 3 seconds and then slot 11 stuns everyone nearby.
+What this boss does: the rage (slot 0) looks for the enemy under the crosshair. If there is one, slot 10 freezes them. At the same time, rage_delay waits 3 seconds and then slot 11 stuns everyone nearby. It is only here to show the format, so make your own boss from what the person asked for.
 
 ### The boss itself
 
@@ -29,9 +29,10 @@ What this boss does: the rage (slot 0) looks for the enemy under the crosshair. 
 - health_formula: n is the number of enemies. + - * / ^ and brackets work
 - ragedamage: damage the boss has to take for a full rage meter. Can be a formula
 - maxspeed: a Scout has 400, a Heavy 230. 340 is usual
-- lives: usually 1
+- lives: leave it out for 1 life
 - sound_block_vo: 1 mutes the normal voice lines of the class
 - fversion: always 2
+- healing: 0 means nobody can heal the boss, 1 only the boss, 2 only others, 3 both
 - triple: 1 does extra damage against players. crits: 1 allows random crits. knockback: 0 is no rocket jumping, 1 is without self-damage, 2 is with self-damage
 
 ### Weapons
@@ -53,7 +54,7 @@ An ability is a section named after it, with its settings and its "plugin_name".
 - 1, 2 and 3: five times a second, only for abilities that say so, such as special_mobility
 - 10 and higher: yours. Nothing happens until another ability activates the slot
 
-Abilities with "low" and "high" activate every slot from low to high. That is how things follow each other: rage_delay waits first, rage_target_aim looks for a target first, special_button waits for a button, special_timer goes again and again. Other names that end in low and high are for other outcomes, such as "miss_low" when nobody was found. Always fill in both, and give them slots that have abilities.
+Abilities with "low" and "high" activate every slot from low to high. That is how things follow each other: rage_delay waits first, rage_target_aim looks for a target first, special_button waits for a button, special_timer goes again and again. Other names that end in low and high are for other outcomes, such as "miss_low" when nobody was found. Always fill in both, and only point to slots that have abilities.
 
 Abilities that are always on start with "special_" and need no slot, unless their page lists one.
 
@@ -72,6 +73,7 @@ A section per moment, with "path" "value" pairs. Paths leave out "sound/". The g
 - sound_begin, sound_win, sound_death, sound_lastman, sound_kspree, sound_lifeloss, sound_stabbed, sound_marketed, sound_hit, sound_full_rage: value ""
 - sound_kill: value "" or a class, for a kill of that class
 - sound_ability: value is the slot. "0" plays with the rage, "1" with the jump
+- Some abilities have a sound section of their own, such as sound_freeze. Their pages say so. Value ""
 - sound_bgm: music. Value is the length in seconds
 
 Only use sounds from these lists, or files the person has. These all come with TF2:
@@ -81,6 +83,7 @@ Only use sounds from these lists, or files the person has. These all come with T
 ### Common mistakes
 
 - An ability that isn't on the list, or a wrong plugin_name
+- A setting that the ability doesn't have. The site warns about that
 - "low" pointing to a slot without abilities, or a slot of 10 or higher that nothing activates
 - "target" "true" without an ability that picks a target
 - No weapon. Every boss needs at least one
@@ -95,4 +98,4 @@ Everything works with clicks, without dragging.
 - Warnings are listed at the top of Abilities, and all of them in Export
 - Export has "Download boss", "Copy config" and "Copy link"
 
-With scripts, `bossCreator.open(text)` opens a config, `bossCreator.config()` returns the current one, and `bossCreator.warnings()` returns the warnings as a list of texts. In browsers with WebMCP, the same three are there as tools.
+With scripts, `bossCreator.open(text)` opens a config, `bossCreator.config()` returns the current one, and `bossCreator.warnings()` returns the warnings as a list of texts. `open` doesn't ask first and also returns the warnings. After a link, the boss is only open once Open is pressed. In browsers with WebMCP, the same three are there as tools.

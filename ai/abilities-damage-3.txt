@@ -1,6 +1,45 @@
-# Abilities: Attacks, part 2 of 2
+# Abilities: Attacks, part 3 of 3
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## rage_spell
+Casts a Halloween spell.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- spell "fireball": Spell (fireball, bats, orb, meteor, monoculus, skeletons, pumpkins, teleport), "random", or a projectile classname. Picks one at random from a list, such as "fireball ; bats"
+- speed "1100.0": Speed
+- crit "0.05": Crit chance (0.0 to 1.0). Doesn't work with "tf_projectile_rocket", use "rage_projectiles" for that
+- count "1": Number of spells
+- interval "0.2": Time between spells
+- spread "0.0": Spread in degrees
+
+## rage_strike
+A delayed beam from the sky that damages an area.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- aim "true": If it hits where the boss looks. Hits where the boss stands if false
+- target "false": If it hits the target's position instead
+- enemies "false": If every enemy gets their own beam
+- distance "": Max distance of enemies. Empty means: No max range
+- share "1.0": Fraction of enemies in range that get a beam, picked at random (0.0 to 1.0). Always at least one
+- count "1": Number of strikes. Follows players if "target" or "enemies" is on
+- interval "0.5": Time between repeats
+- delay "6.0": Delay before the hit. Beams close in as a warning
+- damage "800.0": Damage at the center
+- radius "500.0": Damage radius
+- falloff "1.0": Damage falloff at the edge (0.0=None, 1.0=No damage at the edge)
+- push "1000.0": Knockback away from the center. Below 0 pulls players in
+- color "0 ; 255 ; 255 ; 255": Red, green, blue and alpha of the beams
+- beams "true": If to show the beams and the ring
+- particle "asplode_hoodoo": Particle effect on hit
+- particle2 "": Second particle effect on hit
+- curve "1.0": Damage falloff curve. Above 1.0 drops faster near the center
+- buildings "0.0": Damage multiplier against enemy buildings (0.0=None)
+- airborne "true": If players in midair get hit
+- shake "false": If the ground shakes
+- hammer "false": If a giant Helltower hammer drops on the spot. Looks best with a delay of 1.3
+- Sound: a section "sound_strike_warning" of the boss, like sound_begin. Optional
+- Sound: a section "sound_strike" of the boss, like sound_begin. Optional
 
 ## rage_touch
 Hurts players the boss walks into.
@@ -16,13 +55,13 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - particle "": Particle effect on hurt players
 - front "true": If it only hurts players in front of the boss
 - through "true": If the boss can walk through players during this
-Sound section: "sound_touch"
+- Sound: a section "sound_touch" of the boss, like sound_begin. Optional
 
 ## rage_trap
 A trap that hurts enemies who touch it, such as a saw blade.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- model "models/props_forest/sawblade_moving.mdl": Model
+- model "models/props_forest/sawblade_moving.mdl": Model. A path that ends in .mdl
 - scale "1.0": Size
 - animation "idle": Animation while active
 - height "90.0": Distance from the wall or ground
@@ -35,8 +74,8 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - interval "0.5": Time before the same enemy can get hurt again
 - bleed "0.0": Bleed duration
 - reach "15.0": Touch radius
-Sound section: "sound_trap"
-Sound section: "sound_trap_hit"
+- Sound: a section "sound_trap" of the boss, like sound_begin. Optional
+- Sound: a section "sound_trap_hit" of the boss, like sound_begin. Optional
 
 ## special_black_hole
 The boss's rockets leave a black hole that pulls enemies in.

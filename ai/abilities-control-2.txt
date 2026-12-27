@@ -1,0 +1,129 @@
+# Abilities: Control players, part 2 of 2
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## rage_scramble
+Randomly interrupts the controls of players.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "8.0": Duration
+- chance "0.5": Chance to lose control (0.0 to 1.0)
+- target "false": If to affect the target
+- enemies "true": If to affect enemies
+- allies "false": If to affect allies
+- distance "800.0": Max distance of enemies and allies
+
+## rage_shuffle
+Shuffles the positions of players.
+plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- keep speed "true": If players take over the speed of the player they swap with
+- particle "": Particle effect on shuffled players
+- boss "false": If to shuffle the boss
+- enemies "true": If to shuffle enemies
+- allies "false": If to shuffle allies
+- distance "": Max distance of enemies and allies. Empty means: No max range
+
+## rage_slow_time
+Slows down the whole game.
+plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- timescale "0.5": Game speed
+- duration "1.5": Duration in real time
+- Sound: a section "sound_slow_time" of the boss, like sound_begin. Optional
+- Sound: a section "sound_slow_time_end" of the boss, like sound_begin. Optional
+
+## rage_stun
+Stuns nearby enemies.
+plugin_name "ff2r_default_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- delay "0.1": Ability delay
+- duration "2.25": Base stun duration
+- distance "800.0": Stun radius
+- flags "97": Stun flags. Add up: 1 Slows movement, 2 Bonk stun, with stars, 4 Limits movement, 8 Cheer sound, 32 No sound or effect, 64 Third person view and no weapon, 128 Ghost effect, 256 Stun sound
+- slowdown "0.34": Stun slowdown
+- sound "false": Stun sound
+- particle "yikes_fx": Stun particle effect
+- uber "0": Penerate Uber (1 = Uber, 2 = Quick-Fix, 3 = Both)
+- friendly "": Friendly fire (Auto detects if removed). Empty means: Follows the server's friendly fire
+- basejumper "false": Removes base jumper effect
+- add "0.75": Duration added per player hit
+- max "6.0": Max stun duration
+- solo "2.5": Stun duration on single hit
+
+## rage_swallow
+The boss inhales enemies, swallows them, and spits them out.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "5.0": Duration. 0 lasts until "end" is used
+- end "false": If this only ends the current swallow
+- radius "1000.0": Pull radius
+- pull "750.0": Pull speed next to the boss, added ten times per second. Lower further away
+- speed "1500.0": Max pull speed
+- reach "48.0": Distance to swallow enemies
+- damage "7.0": Damage per second inside, dealt when spat out
+- max damage "120.0": Max damage
+- throw "900.0": Spit speed in the direction they look
+- safe "5.0": Duration of map damage protection after being spat out. Pits teleport them back
+- overlay "": Overlay while inside
+- sound interval "5.0": Time between sounds
+- Sound: a section "sound_swallow" of the boss, like sound_begin. Optional
+
+## rage_taunt
+Makes players taunt.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- through uber "false": If invulnerable players also taunt
+- thriller "false": If to force the Thriller taunt
+- repeat "0": Extra times to repeat the taunt. Affects everyone in range at that moment
+- interval "3.0": Time between repeats
+- boss "false": If the boss taunts
+- target "false": If the target taunts
+- enemies "true": If enemies taunt
+- allies "false": If allies taunt
+- distance "": Max distance of enemies and allies. No max range if left blank
+
+## rage_time_stop
+Freezes enemies, projectiles and buildings in time. Use "rage_overlay" for a visual effect.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "4.0": Duration
+- distance "0.0": Max distance (0=Everywhere)
+- enemies "true": If to stop enemies
+- allies "false": If to stop allies
+- projectiles "true": If to stop projectiles, including new ones
+- buildings "true": If to stop buildings
+- conditions "": Players with any of these conditions are immune
+- damage "later": Damage to stopped players. "later" deals it all at the end, "none" blocks it, "normal" changes nothing. One of: later All at once at the end, none Blocked, normal Normal
+- max damage "0.0": Max damage dealt at the end (0=No limit)
+- turn "false": If projectiles turn to where the boss looks at the end and switch to the boss's side
+- low "10": Lowest slot to activate at the end. Uses "high" if left blank
+- high "10": Highest slot to activate at the end. Uses "low" if left blank
+- Sound: a section "sound_time_stop" of the boss, like sound_begin. Optional
+- Sound: a section "sound_time_start" of the boss, like sound_begin. Optional
+
+## special_late_kill
+Enemies the boss kills freeze for a moment before dying.
+plugin_name "ff2r_control_abilities". Always on, no slot needed. Works once per boss.
+- delay "3.0": Delay before they die
+- particle "": Particle effect on them
+- hit duration "0.0": Particle effect duration on enemies who survive
+- gib "true": If they gib
+- minimum "1.0": Minimum random damage multiplier of each hit
+- maximum "1.0": Maximum random damage multiplier of each hit
+- crit chance "0.0": Crit chance in percent
+- Sound: a section "sound_late_kill" of the boss, like sound_begin. Optional
+
+## special_water_arena
+The whole map is underwater.
+plugin_name "ff2r_control_abilities". Always on, no slot needed. Works once per boss.
+- overlay "effects/water_warp": Overlay for everyone
+- sound "": Sound loop for the boss's team. Replaces the default underwater sound
+- sound interval "4.75": Time between loops
+- pyro secondary "1.75": Damage multiplier of Pyro secondaries. Fire doesn't work underwater
+- pyro melee "1.5": Damage multiplier of Pyro melee weapons
+- minicrits "true": If Soldier rocket launchers mini-crit
+- no minicrits "237 ; 441": Item indexes of launchers that don't mini-crit
+- replace "true": If to replace flare guns, jetpacks and bows with shotguns and sniper rifles
+- sandvich "300": Sandvich healing
+- chocolate "100": Dalokohs Bar healing. Can overheal by 50

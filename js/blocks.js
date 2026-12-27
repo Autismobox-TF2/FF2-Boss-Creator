@@ -287,7 +287,7 @@ function drawNotes() {
   const all = app.checks().filter(c => c.tab === 'abilities'), box = $('notes');
   box.hidden = !all.length;
   if (all.length) fill(box, el('details', { open: notesOpen, ontoggle: e => { notesOpen = e.target.open; } }, el('summary', {}, icon('hazard-sign'), all.length === 1 ? 'One warning' : `${all.length} warnings`),
-    el('ul', {}, all.map(c => el('li', {}, el('span', {}, c.text), el('button', { onclick: () => app.reveal(c) }, 'Show'))))));
+    el('ul', {}, all.map(c => el('li', {}, el('span', {}, c.text), Object.keys(c.at).length > 0 && el('button', { onclick: () => app.reveal(c) }, 'Show'))))));
   const marked = new Set(all.flatMap(c => c.at.blocks ?? []));
   document.querySelectorAll('#canvas .block').forEach(b => { if (marked.has(b.dataset.id)) b.querySelector('.head').append(el('span.mark', { title: all.filter(c => c.at.blocks?.includes(b.dataset.id)).map(c => c.text).join('\n') }, icon('hazard-sign'))); });
 }

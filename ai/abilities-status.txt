@@ -1,4 +1,4 @@
-# Abilities: Conditions and health
+# Abilities: Conditions and health, part 1 of 2
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
@@ -12,7 +12,7 @@ plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - target "false": If to change the target
 - enemies "false": If to change enemies
 - allies "false": If to change allies
-- distance "": Max distance of enemies and allies
+- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_charge
 Adds or removes rage.
@@ -42,7 +42,7 @@ plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - scare "400.0": Victim reaction range
 - conditions (section): Conditions for the boss
   - 28 "15.0": Index and Duration
-Sound section: "sound_danmaku_reaction"
+- Sound: a section "sound_danmaku_reaction" of the boss, like sound_begin. Optional
 
 ## rage_disguise
 Disguises the boss as an enemy.
@@ -50,7 +50,7 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - delay "0.0": Time to disguise
 - duration "10.0": Duration. 0 lasts until the disguise is lost
-- class "random": Class name. "random" copies the class of a random enemy, "target" copies the target
+- class "random": Class name. "random" copies the class of a random enemy, "target" copies the target. One of: random Same as a random enemy, target Same as the target
 
 ## rage_dodge_hitscan
 Slows down time and lets the boss dodge attacks.
@@ -60,8 +60,8 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - timescale "0.5": Server timescale
 - speed "520.0": Movement speed (Capped at 520 HU/s by default TF2)
 - particle "scout_dodge_blue": Particle effect on the boss. Also turns the boss invisible. Neither if left blank
-Sound section: "sound_time_speedup"
-Sound section: "sound_time_speeddown"
+- Sound: a section "sound_time_speedup" of the boss, like sound_begin. Optional
+- Sound: a section "sound_time_speeddown" of the boss, like sound_begin. Optional
 
 ## rage_feign
 The next hit fakes the boss's death and turns the boss invisible.
@@ -81,7 +81,7 @@ plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - target "false": If to heal the target
 - enemies "false": If to heal enemies
 - allies "false": If to heal allies
-- distance "": Max distance of enemies and allies
+- distance "": Max distance of enemies and allies. Empty means: No max range
 - repeat "0": Extra times to repeat the heal. Heals everyone in range at that moment. -1 stops active repeats
 - interval "1.0": Time between repeats
 
@@ -90,15 +90,15 @@ Randomizes player meters, such as cloak and ÜberCharge.
 plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - uber "0.0 ; 100.0": Minimum and maximum ÜberCharge of Medics in percent. No change if left blank
-- cloak "0.0 ; 100.0": Cloak of Spies
-- charge "0.0 ; 100.0": Shield charge of Demomen
-- hype "0.0 ; 100.0": Boost and hype of Scouts
-- rage "0.0 ; 100.0": Banner of Soldiers and Mmmph of Pyros
+- cloak "0.0 ; 100.0": Cloak of Spies. Empty means: No change
+- charge "0.0 ; 100.0": Shield charge of Demomen. Empty means: No change
+- hype "0.0 ; 100.0": Boost and hype of Scouts. Empty means: No change
+- rage "0.0 ; 100.0": Banner of Soldiers and Mmmph of Pyros. Empty means: No change
 - boss "false": If to affect the boss
 - target "false": If to affect the target
 - enemies "true": If to affect enemies
 - allies "false": If to affect allies
-- distance "": Max distance of enemies and allies
+- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_shield
 A shield that reduces or blocks damage.
@@ -117,11 +117,11 @@ plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - boss "true": If the boss gets it
 - target "false": If the target gets it
 - allies "false": If allies get it
-- distance "": Max distance of allies
+- distance "": Max distance of allies. Empty means: No max range
 - low "": Lowest slot to activate when it ends. Uses "high" if left blank
 - high "": Highest slot to activate when it ends. Uses "low" if left blank
-Sound section: "sound_shield_block"
-Sound section: "sound_shield_break"
+- Sound: a section "sound_shield_block" of the boss, like sound_begin. Optional
+- Sound: a section "sound_shield_break" of the boss, like sound_begin. Optional
 
 ## rage_steal_conditions
 Steals conditions from the target, such as Mannpower powerups.
@@ -141,14 +141,14 @@ plugin_name "ff2r_default_abilities". Happens when its slot is activated.
 Changes how much damage each class deals to the boss.
 plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
 - scout "": Damage multipliers for primary ; secondary ; melee ; sentry. Uses 1.0 if left blank
-- soldier "": Same for the other classes. Doesn't affect backstabs
-- pyro "": Same for Pyros
-- demoman "": Same for Demomen
-- heavy "": Same for Heavies
-- engineer "1.0 ; 1.0 ; 1.0 ; 0.5": Same for Engineers
-- medic "": Same for Medics
-- sniper "": Same for Snipers
-- spy "": Same for Spies
+- soldier "": Same for the other classes. Doesn't affect backstabs. Empty means: No change
+- pyro "": Same for Pyros. Empty means: No change
+- demoman "": Same for Demomen. Empty means: No change
+- heavy "": Same for Heavies. Empty means: No change
+- engineer "1.0 ; 1.0 ; 1.0 ; 0.5": Same for Engineers. Empty means: No change
+- medic "": Same for Medics. Empty means: No change
+- sniper "": Same for Snipers. Empty means: No change
+- spy "": Same for Spies. Empty means: No change
 
 ## special_condition
 Permanent conditions, or conditions toggled with a button for rage. Use other names for up to four, such as "special_condition_fast".
@@ -167,43 +167,3 @@ plugin_name "ff2r_status_abilities". Always on, no slot needed.
 - high "": Highest slot to activate when turned on. Uses "low" if left blank
 - end_low "": Lowest slot to activate when turned off. Uses "end_high" if left blank
 - end_high "": Highest slot to activate when turned off. Uses "end_low" if left blank
-
-## special_immune
-Makes the boss immune to conditions.
-plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
-- conditions "22 ; 25": 15=Stun, 22=Fire, 24=Jarate, 25=Bleeding, 27=Mad Milk
-- while "": Condition the boss needs for this to work, such as 4 for cloaked. Always works if left blank
-- outline "true": If players can see the boss's outline. Always off if false
-
-## special_rage_gain
-Passive rage gain that increases with fewer enemies left.
-plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
-- amount "2.0": Rage per second with one enemy left
-- players "5": Enemies left to start gaining rage
-
-## special_rage_regen
-Regenerates rage when the boss hasn't used any for a while.
-plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
-- delay "3.0": Delay after using rage
-- amount "20.0": Rage per second
-- ground "false": If the boss has to be on the ground
-- health "0.0": Health fraction below which "delay" is shorter, such as 0.5 for half
-- faster "2.0": Divides the delay at low health. 2.0 halves it
-- low "": Lowest slot to activate at low health. Uses "high" if left blank
-- high "": Highest slot to activate at low health. Uses "low" if left blank
-Sound section: "sound_rage_regen"
-
-## special_razorback_shield
-A Razorback that absorbs damage until it breaks.
-plugin_name "ff2r_weapon_abilities". Always on, no slot needed.
-- secondary "false": Use secondary weapon slot instead of primary
-- durability "2250": Damage that can be absorbed before breaking
-
-## special_water_weakness
-Water hurts the boss.
-plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
-- damage "50.0": Damage per hit
-- interval "0.5": Time between hits
-- overlay "": Overlay while in water, such as "effects/tvscreen_noise002a"
-- sound interval "15.0": Time between sounds
-Sound section: "sound_water_weakness"

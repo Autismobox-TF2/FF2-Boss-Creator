@@ -1,0 +1,43 @@
+# Abilities: Conditions and health, part 2 of 2
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## special_immune
+Makes the boss immune to conditions.
+plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
+- conditions "22 ; 25": 15=Stun, 22=Fire, 24=Jarate, 25=Bleeding, 27=Mad Milk
+- while "": Condition the boss needs for this to work, such as 4 for cloaked. Always works if left blank
+- outline "true": If players can see the boss's outline. Always off if false
+
+## special_rage_gain
+Passive rage gain that increases with fewer enemies left.
+plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
+- amount "2.0": Rage per second with one enemy left
+- players "5": Enemies left to start gaining rage
+
+## special_rage_regen
+Regenerates rage when the boss hasn't used any for a while.
+plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
+- delay "3.0": Delay after using rage
+- amount "20.0": Rage per second
+- ground "false": If the boss has to be on the ground
+- health "0.0": Health fraction below which "delay" is shorter, such as 0.5 for half
+- faster "2.0": Divides the delay at low health. 2.0 halves it
+- low "": Lowest slot to activate at low health. Uses "high" if left blank
+- high "": Highest slot to activate at low health. Uses "low" if left blank
+- Sound: a section "sound_rage_regen" of the boss, like sound_begin. Optional
+
+## special_razorback_shield
+A Razorback that absorbs damage until it breaks.
+plugin_name "ff2r_weapon_abilities". Always on, no slot needed.
+- secondary "false": Use secondary weapon slot instead of primary
+- durability "2250": Damage that can be absorbed before breaking
+
+## special_water_weakness
+Water hurts the boss.
+plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
+- damage "50.0": Damage per hit
+- interval "0.5": Time between hits
+- overlay "": Overlay while in water, such as "effects/tvscreen_noise002a"
+- sound interval "15.0": Time between sounds
+- Sound: a section "sound_water_weakness" of the boss, like sound_begin. Optional
