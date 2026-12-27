@@ -1,0 +1,78 @@
+# Sounds of TF2, weapons, part 3 of 3
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+weapons/sniper_railgun_single_crit.wav
+weapons/sniper_railgun_single_crit_02.wav
+weapons/sniper_railgun_world_reload.wav
+weapons/sniper_rifle_classic_shoot.wav
+weapons/sniper_rifle_classic_shoot_crit.wav
+weapons/sniper_shoot.wav
+weapons/sniper_shoot_crit.wav
+weapons/sniper_shoot_large.wav
+weapons/sniper_sydneysleeper_shoot.wav
+weapons/sniper_sydneysleeper_shoot_crit.wav
+weapons/sniper_worldreload.wav
+weapons/spy_assassin_knife_bckstb.wav
+weapons/spy_assassin_knife_draw.wav
+weapons/spy_assassin_knife_impact_01 to 02.wav
+weapons/spy_tape_01 to 05.wav
+weapons/sticky_jumper_explode1.wav
+weapons/sticky_jumper_shoot.wav
+weapons/stickybomblauncher_boltback.wav
+weapons/stickybomblauncher_boltforward.wav
+weapons/stickybomblauncher_charge_up.wav
+weapons/stickybomblauncher_det.wav
+weapons/stickybomblauncher_shoot.wav
+weapons/stickybomblauncher_shoot_crit.wav
+weapons/stickybomblauncher_worldreload.wav
+weapons/syringegun_reload_air1 to 2.wav
+weapons/syringegun_reload_glass2.wav
+weapons/syringegun_shoot.wav
+weapons/syringegun_shoot_crit.wav
+weapons/syringegun_worldreload.wav
+weapons/tacky_grenadier_explode1 to 3.wav
+weapons/tacky_grenadier_shoot.wav
+weapons/tacky_grenadier_shoot_crit.wav
+weapons/teleporter_build_open.wav
+weapons/teleporter_build_open2.wav
+weapons/teleporter_explode.wav
+weapons/teleporter_ready.wav
+weapons/teleporter_receive.wav
+weapons/teleporter_send.wav
+weapons/teleporter_spin.wav
+weapons/teleporter_spin2 to 3.wav
+weapons/tf2_back_scatter.wav
+weapons/tf2_back_scatter_crit.wav
+weapons/tf2_backshot_shotty.wav
+weapons/tf2_backshot_shotty_crit.wav
+weapons/tf_medic_syringe_overdose.wav
+weapons/tf_medic_syringe_overdose_crit.wav
+weapons/tf_sniper_bazaar_bargain_01 to 05.wav
+weapons/tf_sniper_bazaar_bargain_crit.wav
+weapons/tf_spy_enforcer_revolver_01 to 06.wav
+weapons/tf_spy_enforcer_revolver_crit.wav
+weapons/tomislav_shoot.wav
+weapons/tomislav_shoot_crit.wav
+weapons/tomislav_wind_down.wav
+weapons/tomislav_wind_up.wav
+weapons/ubersaw_hit1 to 4.wav
+weapons/upgrade_explosive_headshot.wav
+weapons/vaccinator_charge_tier_01 to 04.wav
+weapons/vaccinator_heal.wav
+weapons/vaccinator_toggle.wav
+weapons/weapon_crit_charged_off.wav
+weapons/weapon_crit_charged_on.wav
+weapons/weapon_inspect_movement1 to 4.wav
+weapons/widow_maker_dry_fire.wav
+weapons/widow_maker_pump_action_back.wav
+weapons/widow_maker_pump_action_forward.wav
+weapons/widow_maker_shot_01 to 03.wav
+weapons/widow_maker_shot_crit_01 to 03.wav
+weapons/winger_shoot.wav
+weapons/winger_shoot_crit.wav
+weapons/wrench_hit_build_fail.wav
+weapons/wrench_hit_build_success1 to 2.wav
+weapons/wrench_hit_world.wav
+weapons/wrench_swing.wav
+weapons/wrench_swing_crit.wav

@@ -2,275 +2,235 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-vo/mvm/mght/scout_mvm_m_autocappedcontrolpoint04.mp3
-vo/mvm/mght/scout_mvm_m_beingshotinvincible22.mp3
-vo/mvm/mght/scout_mvm_m_beingshotinvincible26.mp3
-vo/mvm/mght/scout_mvm_m_beingshotinvincible28.mp3
-vo/mvm/mght/scout_mvm_m_beingshotinvincible32.mp3
-vo/mvm/mght/scout_mvm_m_beingshotinvincible33.mp3
-vo/mvm/mght/scout_mvm_m_domination03.mp3
-vo/mvm/mght/scout_mvm_m_domination04.mp3
-vo/mvm/mght/scout_mvm_m_domination07.mp3
-vo/mvm/mght/scout_mvm_m_domination13.mp3
-vo/mvm/mght/scout_mvm_m_domination17.mp3
-vo/mvm/mght/scout_mvm_m_dominationhvy02.mp3
-vo/mvm/mght/scout_mvm_m_dominationpyr05.mp3
-vo/mvm/mght/scout_mvm_m_misc02.mp3
-vo/mvm/mght/scout_mvm_m_misc05.mp3
-vo/mvm/mght/scout_mvm_m_misc07.mp3
-vo/mvm/mght/scout_mvm_m_misc09.mp3
-vo/mvm/mght/scout_mvm_m_negativevocalization03.mp3
-vo/mvm/mght/scout_mvm_m_paincrticialdeath01.mp3
-vo/mvm/mght/scout_mvm_m_painsharp03.mp3
-vo/mvm/mght/scout_mvm_m_revenge05.mp3
-vo/mvm/norm/scout_mvm_battlecry01.mp3
-vo/mvm/norm/scout_mvm_battlecry02.mp3
-vo/mvm/norm/scout_mvm_battlecry03.mp3
-vo/mvm/norm/scout_mvm_battlecry04.mp3
-vo/mvm/norm/scout_mvm_battlecry05.mp3
-vo/mvm/norm/scout_mvm_beingshotinvincible08.mp3
-vo/mvm/norm/scout_mvm_beingshotinvincible12.mp3
-vo/mvm/norm/scout_mvm_beingshotinvincible22.mp3
-vo/mvm/norm/scout_mvm_domination01.mp3
-vo/mvm/norm/scout_mvm_domination02.mp3
-vo/mvm/norm/scout_mvm_domination03.mp3
-vo/mvm/norm/scout_mvm_domination04.mp3
-vo/mvm/norm/scout_mvm_domination05.mp3
-vo/mvm/norm/scout_mvm_domination06.mp3
-vo/mvm/norm/scout_mvm_domination07.mp3
-vo/mvm/norm/scout_mvm_domination08.mp3
-vo/mvm/norm/scout_mvm_domination09.mp3
-vo/mvm/norm/scout_mvm_domination10.mp3
-vo/mvm/norm/scout_mvm_domination12.mp3
-vo/mvm/norm/scout_mvm_domination13.mp3
-vo/mvm/norm/scout_mvm_domination14.mp3
-vo/mvm/norm/scout_mvm_domination15.mp3
-vo/mvm/norm/scout_mvm_domination16.mp3
-vo/mvm/norm/scout_mvm_domination17.mp3
-vo/mvm/norm/scout_mvm_domination19.mp3
-vo/mvm/norm/scout_mvm_domination20.mp3
-vo/mvm/norm/scout_mvm_domination21.mp3
-vo/mvm/norm/scout_mvm_dominationdem01.mp3
-vo/mvm/norm/scout_mvm_dominationdem02.mp3
-vo/mvm/norm/scout_mvm_dominationdem03.mp3
-vo/mvm/norm/scout_mvm_dominationdem04.mp3
-vo/mvm/norm/scout_mvm_dominationdem05.mp3
-vo/mvm/norm/scout_mvm_dominationeng01.mp3
-vo/mvm/norm/scout_mvm_dominationeng02.mp3
-vo/mvm/norm/scout_mvm_dominationeng03.mp3
-vo/mvm/norm/scout_mvm_dominationeng04.mp3
-vo/mvm/norm/scout_mvm_dominationeng05.mp3
-vo/mvm/norm/scout_mvm_dominationeng06.mp3
-vo/mvm/norm/scout_mvm_dominationhvy01.mp3
-vo/mvm/norm/scout_mvm_dominationmed01.mp3
-vo/mvm/norm/scout_mvm_dominationmed02.mp3
-vo/mvm/norm/scout_mvm_dominationmed03.mp3
-vo/mvm/norm/scout_mvm_dominationmed04.mp3
-vo/mvm/norm/scout_mvm_dominationmed05.mp3
-vo/mvm/norm/scout_mvm_dominationmed06.mp3
-vo/mvm/norm/scout_mvm_dominationpyr01.mp3
-vo/mvm/norm/scout_mvm_dominationpyr02.mp3
-vo/mvm/norm/scout_mvm_dominationpyr03.mp3
-vo/mvm/norm/scout_mvm_dominationpyr04.mp3
-vo/mvm/norm/scout_mvm_dominationpyr05.mp3
-vo/mvm/norm/scout_mvm_dominationpyr06.mp3
-vo/mvm/norm/scout_mvm_dominationsct01.mp3
-vo/mvm/norm/scout_mvm_dominationsct02.mp3
-vo/mvm/norm/scout_mvm_dominationsct03.mp3
-vo/mvm/norm/scout_mvm_dominationsnp01.mp3
-vo/mvm/norm/scout_mvm_dominationsnp02.mp3
-vo/mvm/norm/scout_mvm_dominationsnp03.mp3
-vo/mvm/norm/scout_mvm_dominationsnp04.mp3
-vo/mvm/norm/scout_mvm_dominationsnp05.mp3
-vo/mvm/norm/scout_mvm_dominationsol01.mp3
-vo/mvm/norm/scout_mvm_dominationsol02.mp3
-vo/mvm/norm/scout_mvm_dominationsol03.mp3
-vo/mvm/norm/scout_mvm_dominationsol04.mp3
-vo/mvm/norm/scout_mvm_dominationsol05.mp3
-vo/mvm/norm/scout_mvm_dominationsol06.mp3
-vo/mvm/norm/scout_mvm_dominationspy01.mp3
-vo/mvm/norm/scout_mvm_dominationspy02.mp3
-vo/mvm/norm/scout_mvm_dominationspy03.mp3
-vo/mvm/norm/scout_mvm_dominationspy04.mp3
-vo/mvm/norm/scout_mvm_meleedare01.mp3
-vo/mvm/norm/scout_mvm_meleedare02.mp3
-vo/mvm/norm/scout_mvm_meleedare03.mp3
-vo/mvm/norm/scout_mvm_meleedare04.mp3
-vo/mvm/norm/scout_mvm_meleedare05.mp3
-vo/mvm/norm/scout_mvm_meleedare06.mp3
-vo/mvm/norm/scout_mvm_misc02.mp3
-vo/mvm/norm/scout_mvm_paincrticialdeath01.mp3
-vo/mvm/norm/scout_mvm_paincrticialdeath02.mp3
-vo/mvm/norm/scout_mvm_paincrticialdeath03.mp3
-vo/mvm/norm/scout_mvm_specialcompleted01.mp3
-vo/mvm/norm/scout_mvm_specialcompleted02.mp3
-vo/mvm/norm/scout_mvm_specialcompleted03.mp3
-vo/mvm/norm/scout_mvm_specialcompleted04.mp3
-vo/mvm/norm/scout_mvm_specialcompleted05.mp3
-vo/mvm/norm/scout_mvm_specialcompleted06.mp3
-vo/mvm/norm/scout_mvm_specialcompleted07.mp3
-vo/mvm/norm/scout_mvm_specialcompleted09.mp3
-vo/mvm/norm/scout_mvm_specialcompleted10.mp3
-vo/mvm/norm/scout_mvm_specialcompleted11.mp3
-vo/mvm/norm/scout_mvm_specialcompleted12.mp3
-vo/mvm/norm/taunts/scout_mvm_taunts09.mp3
-vo/mvm/norm/taunts/scout_mvm_taunts16.mp3
-vo/mvm/norm/taunts/scout_mvm_taunts17.mp3
-vo/scout_apexofjump01.mp3
-vo/scout_autocappedcontrolpoint01.mp3
-vo/scout_autocappedcontrolpoint02.mp3
-vo/scout_autocappedcontrolpoint03.mp3
-vo/scout_autocappedcontrolpoint04.mp3
-vo/scout_autodejectedtie01.mp3
-vo/scout_autodejectedtie02.mp3
-vo/scout_autodejectedtie03.mp3
-vo/scout_autodejectedtie04.mp3
-vo/scout_award07.mp3
-vo/scout_award12.mp3
-vo/scout_battlecry01.mp3
-vo/scout_battlecry02.mp3
-vo/scout_battlecry03.mp3
-vo/scout_battlecry04.mp3
-vo/scout_battlecry05.mp3
-vo/scout_beingshotinvincible06.mp3
-vo/scout_beingshotinvincible24.mp3
-vo/scout_beingshotinvincible28.mp3
-vo/scout_cheers01.mp3
-vo/scout_cheers02.mp3
-vo/scout_cheers03.mp3
-vo/scout_cheers04.mp3
-vo/scout_cheers05.mp3
-vo/scout_cheers06.mp3
-vo/scout_domination04.mp3
-vo/scout_domination05.mp3
-vo/scout_domination06.mp3
-vo/scout_domination07.mp3
-vo/scout_domination08.mp3
-vo/scout_domination09.mp3
-vo/scout_domination10.mp3
-vo/scout_domination12.mp3
-vo/scout_domination13.mp3
-vo/scout_domination14.mp3
-vo/scout_domination19.mp3
-vo/scout_domination20.mp3
-vo/scout_domination21.mp3
-vo/scout_dominationdem01.mp3
-vo/scout_dominationdem02.mp3
-vo/scout_dominationdem03.mp3
-vo/scout_dominationdem05.mp3
-vo/scout_dominationeng01.mp3
-vo/scout_dominationeng02.mp3
-vo/scout_dominationeng03.mp3
-vo/scout_dominationeng04.mp3
-vo/scout_dominationeng05.mp3
-vo/scout_dominationhvy01.mp3
-vo/scout_dominationhvy03.mp3
-vo/scout_dominationhvy04.mp3
-vo/scout_dominationhvy05.mp3
-vo/scout_dominationhvy07.mp3
-vo/scout_dominationhvy08.mp3
-vo/scout_dominationhvy09.mp3
-vo/scout_dominationhvy10.mp3
-vo/scout_dominationmed01.mp3
-vo/scout_dominationmed02.mp3
-vo/scout_dominationmed04.mp3
-vo/scout_dominationmed05.mp3
-vo/scout_dominationmed06.mp3
-vo/scout_dominationpyr01.mp3
-vo/scout_dominationpyr02.mp3
-vo/scout_dominationpyr03.mp3
-vo/scout_dominationpyr04.mp3
-vo/scout_dominationpyr05.mp3
-vo/scout_dominationpyr06.mp3
-vo/scout_dominationsct01.mp3
-vo/scout_dominationsct02.mp3
-vo/scout_dominationsct03.mp3
-vo/scout_dominationsnp01.mp3
-vo/scout_dominationsnp02.mp3
-vo/scout_dominationsnp03.mp3
-vo/scout_dominationsnp05.mp3
-vo/scout_dominationsol01.mp3
-vo/scout_dominationsol02.mp3
-vo/scout_dominationsol03.mp3
-vo/scout_dominationsol04.mp3
-vo/scout_dominationsol05.mp3
-vo/scout_dominationspy01.mp3
-vo/scout_dominationspy02.mp3
-vo/scout_dominationspy03.mp3
-vo/scout_dominationspy04.mp3
+vo/scout_activatecharge01 to 03.mp3
+vo/scout_apexofjump01 to 05.mp3
+vo/scout_autocappedcontrolpoint01 to 04.mp3
+vo/scout_autocappedintelligence01 to 03.mp3
+vo/scout_autodejectedtie01 to 04.mp3
+vo/scout_autoonfire01 to 02.mp3
+vo/scout_award01 to 05.mp3
+vo/scout_award07 to 12.mp3
+vo/scout_battlecry01 to 05.mp3
+vo/scout_beingshotinvincible01 to 36.mp3
+vo/scout_cartgoingbackdefense01 to 06.mp3
+vo/scout_cartgoingbackoffense01 to 08.mp3
+vo/scout_cartmovingforwarddefense01 to 06.mp3
+vo/scout_cartmovingforwardoffense01 to 06.mp3
+vo/scout_cartstaycloseoffense01 to 06.mp3
+vo/scout_cartstopitdefense01 to 03.mp3
+vo/scout_cartstoppedoffense01 to 03.mp3
+vo/scout_cheers01 to 06.mp3
+vo/scout_cloakedspy01 to 04.mp3
+vo/scout_cloakedspyidentify01 to 09.mp3
+vo/scout_domination01 to 10.mp3
+vo/scout_domination12 to 17.mp3
+vo/scout_domination19 to 21.mp3
+vo/scout_dominationdem01 to 05.mp3
+vo/scout_dominationeng01 to 06.mp3
+vo/scout_dominationhvy01 to 10.mp3
+vo/scout_dominationmed01 to 06.mp3
+vo/scout_dominationpyr01 to 06.mp3
+vo/scout_dominationsct01 to 03.mp3
+vo/scout_dominationsnp01 to 05.mp3
+vo/scout_dominationsol01 to 06.mp3
+vo/scout_dominationspy01 to 04.mp3
+vo/scout_fightoncap01 to 04.mp3
 vo/scout_generic01.mp3
-vo/scout_go01.mp3
-vo/scout_go02.mp3
-vo/scout_go03.mp3
-vo/scout_go04.mp3
-vo/scout_goodjob01.mp3
-vo/scout_goodjob02.mp3
-vo/scout_goodjob03.mp3
-vo/scout_goodjob04.mp3
-vo/scout_helpme01.mp3
-vo/scout_helpme02.mp3
-vo/scout_helpme03.mp3
-vo/scout_helpme04.mp3
-vo/scout_helpmecapture01.mp3
-vo/scout_helpmecapture02.mp3
-vo/scout_helpmecapture03.mp3
-vo/scout_helpmedefend01.mp3
-vo/scout_helpmedefend02.mp3
-vo/scout_helpmedefend03.mp3
-vo/scout_incoming01.mp3
-vo/scout_incoming02.mp3
-vo/scout_incoming03.mp3
-vo/scout_invinciblenotready03.mp3
-vo/scout_invinciblenotready05.mp3
-vo/scout_invinciblenotready06.mp3
-vo/scout_jeers02.mp3
-vo/scout_jeers03.mp3
-vo/scout_jeers04.mp3
-vo/scout_jeers05.mp3
-vo/scout_jeers06.mp3
-vo/scout_jeers07.mp3
-vo/scout_jeers08.mp3
-vo/scout_jeers09.mp3
-vo/scout_jeers10.mp3
-vo/scout_jeers11.mp3
-vo/scout_jeers12.mp3
-vo/scout_laughevil01.mp3
-vo/scout_laughevil02.mp3
-vo/scout_laughevil03.mp3
-vo/scout_laughhappy01.mp3
-vo/scout_laughhappy02.mp3
-vo/scout_laughhappy03.mp3
-vo/scout_laughhappy04.mp3
-vo/scout_laughlong01.mp3
-vo/scout_laughlong02.mp3
-vo/scout_laughshort01.mp3
-vo/scout_laughshort02.mp3
-vo/scout_laughshort03.mp3
-vo/scout_laughshort04.mp3
-vo/scout_laughshort05.mp3
-vo/scout_medic01.mp3
-vo/scout_medic02.mp3
-vo/scout_medic03.mp3
-vo/scout_medicfollow01.mp3
-vo/scout_medicfollow02.mp3
-vo/scout_medicfollow03.mp3
-vo/scout_medicfollow04.mp3
-vo/scout_meleedare02.mp3
-vo/scout_meleedare03.mp3
-vo/scout_meleedare04.mp3
-vo/scout_meleedare06.mp3
-vo/scout_misc03.mp3
-vo/scout_misc05.mp3
-vo/scout_misc07.mp3
-vo/scout_misc09.mp3
-vo/scout_mvm_loot_common03.mp3
-vo/scout_mvm_loot_common05.mp3
-vo/scout_mvm_loot_rare02.mp3
-vo/scout_mvm_loot_rare03.mp3
-vo/scout_mvm_resurrect01.mp3
-vo/scout_mvm_resurrect02.mp3
-vo/scout_mvm_resurrect03.mp3
-vo/scout_mvm_resurrect04.mp3
-vo/scout_mvm_resurrect05.mp3
-vo/scout_mvm_resurrect06.mp3
-vo/scout_mvm_resurrect07.mp3
+vo/scout_go01 to 04.mp3
+vo/scout_goodjob01 to 04.mp3
+vo/scout_headleft01.mp3
+vo/scout_headleft01.wav
+vo/scout_headleft02.mp3
+vo/scout_headleft02.wav
+vo/scout_headleft03.mp3
+vo/scout_headleft03.wav
+vo/scout_headright01.mp3
+vo/scout_headright01.wav
+vo/scout_headright02.mp3
+vo/scout_headright02.wav
+vo/scout_headright03.mp3
+vo/scout_headright03.wav
+vo/scout_helpme01 to 04.mp3
+vo/scout_helpmecapture01 to 03.mp3
+vo/scout_helpmedefend01 to 03.mp3
+vo/scout_incoming01 to 03.mp3
+vo/scout_invincible01 to 04.mp3
+vo/scout_invinciblechgunderfire01 to 04.mp3
+vo/scout_invinciblenotready01 to 03.mp3
+vo/scout_invinciblenotready05 to 07.mp3
+vo/scout_item_haunthat_capped01 to 03.mp3
+vo/scout_item_haunthat_cart_back01.mp3
+vo/scout_item_haunthat_cart_push01 to 02.mp3
+vo/scout_item_haunthat_case_cap01 to 04.mp3
+vo/scout_item_haunthat_domination01 to 02.mp3
+vo/scout_item_haunthat_got_case01 to 03.mp3
+vo/scout_item_haunthat_on_fire01 to 03.mp3
+vo/scout_item_haunthat_round_start01 to 09.mp3
+vo/scout_item_haunthat_scared01 to 02.mp3
+vo/scout_jeers02 to 12.mp3
+vo/scout_laughevil01 to 03.mp3
+vo/scout_laughhappy01 to 04.mp3
+vo/scout_laughlong01 to 02.mp3
+vo/scout_laughshort01 to 05.mp3
+vo/scout_medic01 to 03.mp3
+vo/scout_medicfollow01 to 04.mp3
+vo/scout_meleedare01 to 06.mp3
+vo/scout_misc02 to 05.mp3
+vo/scout_misc07 to 09.mp3
+vo/scout_moveup01 to 03.mp3
+vo/scout_mvm_mannhattan_gate_atk01 to 03.mp3
+vo/scout_mvm_mannhattan_gate_take01 to 02.mp3
+vo/scout_mvm_resurrect01 to 08.mp3
+vo/scout_needdispenser01.mp3
+vo/scout_needsentry01.mp3
+vo/scout_needteleporter01.mp3
+vo/scout_negativevocalization01 to 05.mp3
+vo/scout_niceshot01 to 03.mp3
+vo/scout_no01 to 03.mp3
+vo/scout_paincrticialdeath01 to 03.mp3
+vo/scout_painsevere01 to 06.mp3
+vo/scout_painsharp01 to 08.mp3
+vo/scout_positivevocalization01 to 05.mp3
+vo/scout_revenge01 to 09.mp3
+vo/scout_sentryahead01 to 03.mp3
+vo/scout_sf12_badmagic01 to 28.mp3
+vo/scout_sf12_falling01 to 03.mp3
+vo/scout_sf12_goodmagic01 to 09.mp3
+vo/scout_sf12_misc01.mp3
+vo/scout_sf12_reseeking01.mp3
+vo/scout_sf12_scared01 to 03.mp3
+vo/scout_sf12_seeking01 to 13.mp3
+vo/scout_sf12_zombie01 to 05.mp3
+vo/scout_sf13_cart_stop02.mp3
+vo/scout_sf13_influx_big01 to 05.mp3
+vo/scout_sf13_influx_small02.mp3
+vo/scout_sf13_magic_reac01 to 08.mp3
+vo/scout_sf13_midnight01 to 08.mp3
+vo/scout_sf13_round_start01 to 02.mp3
+vo/scout_sf13_spell_bombhead01.mp3
+vo/scout_sf13_spell_devil_bargain01.mp3
+vo/scout_sf13_spell_earthquake01.mp3
+vo/scout_sf13_spell_generic04.mp3
+vo/scout_sf13_spell_invisibility01.mp3
+vo/scout_sf13_spell_lightning_bolt01.mp3
+vo/scout_sf13_spell_summon_monoculous01.mp3
+vo/scout_sf13_spell_super_jump01.mp3
+vo/scout_sf13_spell_super_speed01.mp3
+vo/scout_sf13_spell_teleport_self01.mp3
+vo/scout_sf13_spell_uber01.mp3
+vo/scout_sf13_spell_zombie_horde01.mp3
+vo/scout_specialcompleted-assistedkill01 to 02.mp3
+vo/scout_specialcompleted01 to 07.mp3
+vo/scout_specialcompleted09 to 12.mp3
+vo/scout_standonthepoint01 to 05.mp3
+vo/scout_stunballhit01 to 16.mp3
+vo/scout_stunballhittingit01 to 02.mp3
+vo/scout_stunballhittingit04 to 05.mp3
+vo/scout_stunballpickup01 to 05.mp3
+vo/scout_thanks01 to 02.mp3
+vo/scout_thanksfortheheal01 to 03.mp3
+vo/scout_thanksfortheteleporter01 to 03.mp3
+vo/scout_triplejump01 to 04.mp3
+vo/scout_yes01 to 03.mp3
+vo/taunts/scout/scout_aerobic_pos_30 to 31.mp3
+vo/taunts/scout/scout_aerobic_pos_36 to 38.mp3
+vo/taunts/scout/scout_aerobic_pos_45.mp3
+vo/taunts/scout/scout_aerobic_pos_52 to 55.mp3
+vo/taunts/scout/scout_aerobic_pos_62.mp3
+vo/taunts/scout/scout_aerobic_pos_65.mp3
+vo/taunts/scout/scout_aerobic_pos_67 to 68.mp3
+vo/taunts/scout/scout_aerobic_pos_71.mp3
+vo/taunts/scout/scout_butt_stuff_01.mp3
+vo/taunts/scout/scout_butt_stuff_03.mp3
+vo/taunts/scout/scout_butt_stuff_05 to 09.mp3
+vo/taunts/scout/scout_butt_stuff_11.mp3
+vo/taunts/scout/scout_butt_stuff_20.mp3
+vo/taunts/scout/scout_motorcycle_03 to 10.wav
+vo/taunts/scout/scout_motorcycle_12 to 13.wav
+vo/taunts/scout/scout_motorcycle_15.wav
+vo/taunts/scout/scout_motorcycle_17 to 19.wav
+vo/taunts/scout/scout_motorcycle_21.wav
+vo/taunts/scout/scout_motorcycle_23.wav
+vo/taunts/scout/scout_motorcycle_29.wav
+vo/taunts/scout/scout_motorcycle_31 to 35.wav
+vo/taunts/scout/scout_taunt_bos_exert_01.mp3
+vo/taunts/scout/scout_taunt_conga_fun_01 to 02.mp3
+vo/taunts/scout/scout_taunt_conga_fun_04 to 09.mp3
+vo/taunts/scout/scout_taunt_conga_fun_11 to 12.mp3
+vo/taunts/scout/scout_taunt_conga_fun_14.mp3
+vo/taunts/scout/scout_taunt_conga_int_02 to 03.mp3
+vo/taunts/scout/scout_taunt_conga_int_10.mp3
+vo/taunts/scout/scout_taunt_cry.mp3
+vo/taunts/scout/scout_taunt_dosi_end_03.mp3
+vo/taunts/scout/scout_taunt_dosi_end_05.mp3
+vo/taunts/scout/scout_taunt_dosi_end_07 to 09.mp3
+vo/taunts/scout/scout_taunt_dosi_fun_02 to 03.mp3
+vo/taunts/scout/scout_taunt_dosi_fun_09.mp3
+vo/taunts/scout/scout_taunt_dosi_fun_11.mp3
+vo/taunts/scout/scout_taunt_dosi_fun_15.mp3
+vo/taunts/scout/scout_taunt_dosi_int_01.mp3
+vo/taunts/scout/scout_taunt_dosi_int_05.mp3
+vo/taunts/scout/scout_taunt_dosi_int_10.mp3
+vo/taunts/scout/scout_taunt_dosi_int_12.mp3
+vo/taunts/scout/scout_taunt_dosi_int_15.mp3
+vo/taunts/scout/scout_taunt_dosi_int_17.mp3
+vo/taunts/scout/scout_taunt_dosi_int_19.mp3
+vo/taunts/scout/scout_taunt_dosi_int_21.mp3
+vo/taunts/scout/scout_taunt_exert_05.mp3
+vo/taunts/scout/scout_taunt_exert_13.mp3
+vo/taunts/scout/scout_taunt_exert_21.mp3
+vo/taunts/scout/scout_taunt_exert_23.mp3
+vo/taunts/scout/scout_taunt_exert_30.mp3
+vo/taunts/scout/scout_taunt_flip_end_01.mp3
+vo/taunts/scout/scout_taunt_flip_end_03.mp3
+vo/taunts/scout/scout_taunt_flip_end_05.mp3
+vo/taunts/scout/scout_taunt_flip_end_07 to 08.mp3
+vo/taunts/scout/scout_taunt_flip_end_14.mp3
+vo/taunts/scout/scout_taunt_flip_end_17.mp3
+vo/taunts/scout/scout_taunt_flip_end_19.mp3
+vo/taunts/scout/scout_taunt_flip_end_22.mp3
+vo/taunts/scout/scout_taunt_flip_end_27.mp3
+vo/taunts/scout/scout_taunt_flip_exert_01.mp3
+vo/taunts/scout/scout_taunt_flip_exert_05.mp3
+vo/taunts/scout/scout_taunt_flip_exert_08 to 10.mp3
+vo/taunts/scout/scout_taunt_flip_exert_13.mp3
+vo/taunts/scout/scout_taunt_flip_fun_01 to 06.mp3
+vo/taunts/scout/scout_taunt_flip_fun_08 to 10.mp3
+vo/taunts/scout/scout_taunt_flip_int_03.mp3
+vo/taunts/scout/scout_taunt_flip_int_06 to 07.mp3
+vo/taunts/scout/scout_taunt_flip_int_07.wav
+vo/taunts/scout/scout_taunt_flip_int_10.mp3
+vo/taunts/scout/scout_taunt_flip_int_12 to 13.mp3
+vo/taunts/scout/scout_taunt_head_int_02.mp3
+vo/taunts/scout/scout_taunt_head_int_05.mp3
+vo/taunts/scout/scout_taunt_head_int_08.mp3
+vo/taunts/scout/scout_taunt_head_int_21.mp3
+vo/taunts/scout/scout_taunt_head_pain_02.mp3
+vo/taunts/scout/scout_taunt_head_pain_11 to 12.mp3
+vo/taunts/scout/scout_taunt_head_pain_20.mp3
+vo/taunts/scout/scout_taunt_int_01.mp3
+vo/taunts/scout/scout_taunt_int_03.mp3
+vo/taunts/scout/scout_taunt_int_05 to 08.mp3
+vo/taunts/scout/scout_taunt_int_12.mp3
+vo/taunts/scout/scout_taunt_int_14.mp3
+vo/taunts/scout/scout_taunt_int_17 to 18.mp3
+vo/taunts/scout/scout_taunt_misc_03 to 04.mp3
+vo/taunts/scout/scout_taunt_misc_10.mp3
+vo/taunts/scout/scout_taunt_misc_14.mp3
+vo/taunts/scout/scout_taunt_nun_41.mp3
+vo/taunts/scout/scout_taunt_nun_63.mp3
+vo/taunts/scout/scout_taunt_nun_65.mp3
+vo/taunts/scout/scout_taunt_nun_71.mp3
+vo/taunts/scout/scout_taunt_nun_81.mp3
+vo/taunts/scout/scout_taunt_nun_83.mp3
+vo/taunts/scout/scout_taunt_rps_exert_02 to 03.mp3
+vo/taunts/scout/scout_taunt_rps_exert_22 to 23.mp3
+vo/taunts/scout/scout_taunt_rps_exert_25.mp3
+vo/taunts/scout/scout_taunt_rps_int_02 to 03.mp3
+vo/taunts/scout/scout_taunt_rps_int_05.mp3
+vo/taunts/scout/scout_taunt_rps_int_09 to 10.mp3
+vo/taunts/scout/scout_taunt_rps_lose_01.mp3
+vo/taunts/scout/scout_taunt_rps_lose_03.mp3
+vo/taunts/scout/scout_taunt_rps_lose_06 to 07.mp3
+vo/taunts/scout/scout_taunt_rps_lose_12.mp3
+vo/taunts/scout/scout_taunt_rps_win_27.mp3

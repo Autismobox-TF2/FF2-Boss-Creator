@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the small files in ff2r/: the normal Saxton Hale, and the list of files that come with Freak Fortress 2 Rewrite.
+"""Makes the small files in ff2r/: the normal Saxton Hale, and the list of files that come with Freak Fortress 2: Overtime.
 
 Usage: python3 tools/pack_ff2r.py ENGINE    ENGINE is a copy of the engine repository
 

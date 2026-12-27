@@ -58,6 +58,8 @@ nav b { background: var(--orange); color: var(--ink); font: 700 var(--small)/1 C
 .tools button { display: flex; align-items: center; gap: 7px; background: var(--dark-red); color: var(--cream); }
 .tools .icon { width: 18px; height: 18px; }
 
+#title { display: flex; align-items: center; gap: 10px; padding: 10px 20px; background: var(--tan); flex: none; }
+#title[hidden] { display: none; }
 main { flex: 1; min-height: 0; }
 main > section { height: 100%; }
 
@@ -115,7 +117,7 @@ dl div { display: flex; justify-content: space-between; }
 dd { margin: 0; font-weight: 700; }
 
 /* Abilities. Every kind has its color and its icon */
-.trigger, .hat { --c: var(--orange); --on: var(--ink); } .when { --c: #cf6a32; --on: #fff; } .aim { --c: var(--red); --on: #fff; } .flow { --c: #7a5c00; --on: #fff; }
+.trigger, .hat { --c: var(--orange); --on: var(--ink); } .when { --c: #cf6a32; --on: #fff; } .aim { --c: var(--red); --on: #fff; } .flow { --c: #7a5c00; --on: #fff; } .mana { --c: #5b3f91; --on: #fff; }
 .damage { --c: var(--dark-red); --on: #fff; } .control { --c: #8650ac; --on: #fff; } .status { --c: #4d7455; --on: #fff; } .weapons { --c: var(--rust); --on: #fff; }
 .move { --c: #476291; --on: #fff; } .looks { --c: #3f6f72; --on: #fff; } .sounds { --c: var(--blu); --on: #fff; } .minions { --c: var(--umber); --on: #fff; }
 .buildings { --c: var(--dark-blu); --on: #fff; } .revive { --c: #9b4a6c; --on: #fff; } .other, .always { --c: var(--grey); --on: #fff; } .chain { --c: var(--brown); --on: #fff; }
@@ -243,6 +245,7 @@ dd { margin: 0; font-weight: 700; }
 .sound { flex: 1 1 320px; display: flex; gap: 6px; }
 .sound button { flex: none; }
 .note { display: flex; align-items: center; gap: 8px; }
+.line > select { width: 190px; }
 .note input, .note select { width: 120px !important; margin: 0 !important; }
 dialog .pair { margin-bottom: 10px; }
 ul.sounds { list-style: none; padding: 0; margin: 0 0 14px; height: 46vh; overflow: auto; background: none; }

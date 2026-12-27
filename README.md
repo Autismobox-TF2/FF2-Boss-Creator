@@ -1,6 +1,6 @@
 # FF2 Boss Creator
 
-A website for making bosses for [Freak Fortress 2 Rewrite](https://github.com/Autismobox-TF2/Freak-Fortress-2-Rewrite). Fill in the boss's name and stats, drop in a TF2 model, or a .fbx, .obj, .glb or other 3D model, and look at it in 3D and through its own eyes, drag abilities together, add sounds, and download a folder for your server.
+A website for making bosses for [Freak Fortress 2: Overtime](https://github.com/Autismobox-TF2/Freak-Fortress-2-Rewrite). Fill in the boss's name and stats, drop in a TF2 model, or a .fbx, .obj, .glb or other 3D model, and look at it in 3D and through its own eyes, drag abilities together, add sounds, and download a folder for your server.
 
 Everything happens in the browser. Files you add are kept on your own computer and are never uploaded.
 
