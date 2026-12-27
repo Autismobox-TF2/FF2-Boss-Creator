@@ -507,12 +507,15 @@ export function emptySlots(text) {
 // What some abilities can't do without. They do nothing until it is there
 const flat = (values, names, none) => names.every(n => !values[n] || +values[n] === none);
 const noList = (what, ...names) => v => !Object.entries(v).some(([k, x]) => Array.isArray(x) && x.length && (!names.length || names.includes(k))) && `changes nothing without ${what}`;
+const hasPart = (boss, ...names) => { let any = false; eachBlock(boss, b => { if (names.includes(partById(b.part)?.name)) any = true; }); return any; };
+const needsMenu = (_v, boss) => !hasPart(boss, 'special_spell_menu', 'special_menu_manager') && 'needs the card "Spell menu with mana"';
 const NEEDS = {
+  rage_mana: (v, boss) => needsMenu(v, boss) || (flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet'),
+  rage_menu_mode: needsMenu,
   special_projectile_model: noList('a projectile'),
   special_kill_icon: noList('an icon', 'icons'),
   special_danmaku_changes: noList('a weapon'),
   rage_class_damage: v => flat(v, ['scout', 'soldier', 'pyro', 'demoman', 'heavy', 'engineer', 'medic', 'sniper', 'spy'], 1) && 'changes nothing while everything is 1',
-  rage_mana: v => flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet',
   rage_quake_machine: v => !v.model && 'needs a model',
   rage_command: v => !v.command && 'needs a command',
   rage_change_setting: (v, boss) => {
@@ -580,6 +583,10 @@ export function check(boss, files, known = () => false, counts = new Map()) {
   if (late.length) warn('"Wait" does not work after the boss dies.', 'abilities', { blocks: late });
   for (const s of boss.scripts) if (s.trigger === 'chain' && !run.has(s.id)) warn(`The chain "${s.name}" is never used.`, 'abilities', { script: s.id });
   const several = (list, tab, at) => list.length && warn(`${list.length === 1 ? 'One sound is' : `${list.length} sounds are`} not among your files.`, tab, at);
+  const never = boss.sounds.filter(s => s.event === 'catch_replace' && !s.nodes && !s.note).map(s => s.path);
+  if (never.length) warn(`${never.length === 1 ? 'One sound replaces' : `${never.length} sounds replace`} a voice line, but no line is chosen. ${never.length === 1 ? 'It never plays.' : 'They never play.'}`, 'sounds', { sounds: never });
+  const twice = boss.sounds.filter((s, n) => s.path && boss.sounds.findIndex(x => x.event === s.event && x.path.toLowerCase() === s.path.toLowerCase()) !== n).map(s => s.path);
+  if (twice.length) warn('The game only plays a sound once in the same list. Give the second one another file name.', 'sounds', { sounds: twice });
   const missing = [...new Set(boss.sounds.map(s => s.path).filter(s => s && gone(soundFile(s))))];
   several(missing, 'sounds', { sounds: missing });
   several([...inBlocks.keys()], 'abilities', { blocks: [...inBlocks.values()].flat() });
@@ -605,47 +612,4 @@ export function allSounds(boss) {
   const all = boss.sounds.map(s => s.path);
   eachBlock(boss, b => b.sound && all.push(...b.sound));
   return [...new Set(all.filter(Boolean))];
-}
-
-// ---------- BOSS.md, the document every boss folder needs ----------
-
-export function writeBossMd(boss) {
-  const p = boss.props, rows = [], cell = s => String(s).replace(/\|/g, '\\|').replace(/\s+/g, ' ');
-  const walk = (list, how) => list.forEach(b => {
-    rows.push([how, describe(b, boss)]);
-    for (const [m, l] of Object.entries(b.mouths ?? {})) walk(l, `${how}, then`);
-    for (const link of b.rows ? linksOfBlock(b) : []) if (b.rows[link.key]) rowOf(b, link).forEach((l, n) => walk(l, `${how}, ${rowName(b, link, n)}`));
-    (b.items ?? []).forEach(i => walk(i.mouths.cast_ ?? i.mouths[''] ?? [], i.values.name));
-  });
-  for (const s of boss.scripts) walk(s.blocks, s.trigger === 'chain' ? s.name : s.trigger === 'always' ? 'Always on' : TRIGGERS[s.trigger]);
-  const weapon = boss.weapons.map(w => `${w.name} ${get(w.nodes, 'index', '')}`.trim()).join(', ');
-  const table = r => r.map(([a, b]) => `| ${cell(a)} | ${cell(b)} | |`).join('\n');
-  return `# ${p.name || 'Unnamed boss'}
-
-${(p.description_en ?? '').replace(/\\n/g, '\n\n')}
-
-- **Author:**
-- **License:**
-- **Made with:** FF2 Boss Creator
-
-## Abilities
-
-| Used by | What it does |
-| --- | --- |
-${rows.map(r => `| ${cell(r[0])} | ${cell(r[1])} |`).join('\n')}
-
-## Tests
-
-Tested on FF2R version, SourceMod version, date.
-
-| Test | Passed | Tested by |
-| --- | --- | --- |
-| Loads with no errors in SourceMod's error log | | |
-| Class ${p.class}, speed ${p.maxspeed}, weapon ${weapon} and model are right | | |
-${rows.map(r => `| ${cell(r[0])}: ${cell(r[1])} | | |`).join('\n')}
-| Dies and ends the round normally | | |
-| The next round, with another boss, shows nothing left over | | |
-| Sounds and music play | | |
-| A new player downloads every file | | |
-`;
 }

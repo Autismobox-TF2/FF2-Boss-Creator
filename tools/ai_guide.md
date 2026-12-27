@@ -76,9 +76,10 @@ A section per moment, with "path" "value" pairs. Paths leave out "sound/". The g
 - Some abilities have a sound section of their own, such as sound_freeze. Their pages say so. Value ""
 - sound_bgm: music. Value is the length in seconds
 
-Only use sounds from these lists, or files the person has. These all come with TF2:
+- catch_phrase: plays instead of the voice lines of the class. Value ""
+- catch_replace: plays instead of one kind of voice line. Value is a part of the line's name, such as "_pains" when hurt, "_medic0" for a Medic call or "_battlecry"
 
-{sounds}
+Only use sounds that come with TF2, or files the person has. Lists of what TF2 has: {sounds}
 
 ### Common mistakes
 

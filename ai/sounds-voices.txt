@@ -1,197 +1,210 @@
-# Sounds of TF2, other voices
+# Sounds of TF2, other voices, part 1 of 4
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-vo/announcer_am_lastmanalive01.mp3
-vo/announcer_am_lastmanalive02.mp3
-vo/announcer_am_lastmanalive03.mp3
-vo/announcer_am_lastmanalive04.mp3
+vo/announcer_alert.mp3
+vo/announcer_alert_center_control_being_captured.mp3
+vo/announcer_alert_center_control_being_contested.mp3
+vo/announcer_am_capenabled01 to 04.mp3
+vo/announcer_am_capincite01 to 06.mp3
+vo/announcer_am_firstblood01 to 06.mp3
+vo/announcer_am_flawlessdefeat01 to 04.mp3
+vo/announcer_am_flawlessvictory01 to 03.mp3
+vo/announcer_am_gamestarting01 to 05.mp3
+vo/announcer_am_killstreak01 to 11.mp3
+vo/announcer_am_lastmanalive01 to 04.mp3
+vo/announcer_am_lastmanforfeit01 to 04.mp3
+vo/announcer_am_roundstart01 to 04.mp3
+vo/announcer_am_teamscramble01 to 03.mp3
+vo/announcer_attack_controlpoints.mp3
+vo/announcer_attention.mp3
+vo/announcer_begins_10sec.mp3
+vo/announcer_begins_1sec.mp3
+vo/announcer_begins_20sec.mp3
+vo/announcer_begins_2sec.mp3
+vo/announcer_begins_30sec.mp3
+vo/announcer_begins_3sec.mp3
+vo/announcer_begins_4sec.mp3
+vo/announcer_begins_5sec.mp3
+vo/announcer_begins_60sec.mp3
+vo/announcer_capture_controlpoints.mp3
+vo/announcer_capture_intel.mp3
+vo/announcer_captureflag_enemycaptured_01.mp3
+vo/announcer_captureflag_enemydropped_01 to 02.mp3
+vo/announcer_captureflag_enemyreturned_01 to 04.mp3
+vo/announcer_captureflag_enemystolen_01 to 02.mp3
+vo/announcer_captureflag_miscspace_01 to 19.mp3
+vo/announcer_captureflag_teamcaptured_01 to 02.mp3
+vo/announcer_captureflag_teamdropped_01.mp3
+vo/announcer_captureflag_teamdropped_04.mp3
+vo/announcer_captureflag_teamdropped_07 to 08.mp3
+vo/announcer_captureflag_teamreturned_01 to 02.mp3
+vo/announcer_captureflag_teamstolen_01 to 03.mp3
+vo/announcer_cart_attacker_finalwarning1 to 5.mp3
+vo/announcer_cart_attacker_warning1 to 4.mp3
+vo/announcer_cart_defender_finalwarning1 to 5.mp3
+vo/announcer_cart_defender_warning1 to 6.mp3
+vo/announcer_control_point_warning.mp3
+vo/announcer_control_point_warning2 to 3.mp3
+vo/announcer_dec_failure01 to 02.mp3
+vo/announcer_dec_kill01 to 15.mp3
 vo/announcer_dec_missionbegins10s01.mp3
-vo/announcer_dec_missionbegins30s03.mp3
-vo/announcer_dec_missionbegins60s01.mp3
-vo/announcer_dec_missionbegins60s03.mp3
-vo/announcer_mvm_engbot_arrive01.mp3
-vo/announcer_mvm_engbot_arrive02.mp3
-vo/announcer_mvm_engbot_arrive03.mp3
-vo/announcer_mvm_engbot_dead_notele01.mp3
-vo/announcer_mvm_engbot_dead_notele02.mp3
-vo/announcer_mvm_engbot_dead_notele03.mp3
+vo/announcer_dec_missionbegins30s01 to 06.mp3
+vo/announcer_dec_missionbegins60s01 to 06.mp3
+vo/announcer_dec_success01 to 02.mp3
+vo/announcer_defend_controlpoints.mp3
+vo/announcer_defend_intel.mp3
+vo/announcer_do_not_fail_again.mp3
+vo/announcer_do_not_fail_this_time.mp3
+vo/announcer_ends_10sec.mp3
+vo/announcer_ends_1sec.mp3
+vo/announcer_ends_20sec.mp3
+vo/announcer_ends_2min.mp3
+vo/announcer_ends_2sec.mp3
+vo/announcer_ends_30sec.mp3
+vo/announcer_ends_3sec.mp3
+vo/announcer_ends_4sec.mp3
+vo/announcer_ends_5min.mp3
+vo/announcer_ends_5sec.mp3
+vo/announcer_ends_60sec.mp3
+vo/announcer_ends_6sec.mp3
+vo/announcer_ends_7sec.mp3
+vo/announcer_ends_8sec.mp3
+vo/announcer_ends_9sec.mp3
+vo/announcer_failed_prepare_sudden_death.mp3
+vo/announcer_failed_stalemate.mp3
+vo/announcer_failure.mp3
+vo/announcer_last_flag.mp3
+vo/announcer_last_flag2.mp3
+vo/announcer_map.enemyclosetowinning_01 to 03.mp3
+vo/announcer_map.enemyclosetowinning_05.mp3
+vo/announcer_map.teamclosetowinning_01 to 03.mp3
+vo/announcer_map_intro_02.mp3
+vo/announcer_mvm_eng_tele_activated01 to 05.mp3
+vo/announcer_mvm_engbot_another01 to 02.mp3
+vo/announcer_mvm_engbot_arrive01 to 03.mp3
+vo/announcer_mvm_engbot_dead_notele01 to 03.mp3
+vo/announcer_mvm_engbot_dead_tele01 to 02.mp3
+vo/announcer_mvm_engbots_arrive01 to 02.mp3
+vo/announcer_mvm_engbots_dead_notele01 to 02.mp3
+vo/announcer_mvm_engbots_dead_tele01 to 02.mp3
+vo/announcer_overtime.mp3
+vo/announcer_overtime2 to 4.mp3
+vo/announcer_plr_finalstageoutcome01 to 02.mp3
+vo/announcer_plr_finalstagestart01 to 09.mp3
+vo/announcer_plr_firststageoutcome01 to 02.mp3
+vo/announcer_plr_racegeneral01 to 15.mp3
+vo/announcer_plr_secondstageoutcome01 to 04.mp3
+vo/announcer_sd_drop_site01 to 06.mp3
+vo/announcer_sd_generic_success_fail01 to 05.mp3
+vo/announcer_sd_misc_nags01 to 05.mp3
+vo/announcer_sd_monkeynaut_end01 to 07.mp3
+vo/announcer_sd_monkeynaut_end_crash01 to 04.mp3
+vo/announcer_sd_monkeynaut_start01 to 06.mp3
+vo/announcer_sd_possession01 to 28.mp3
+vo/announcer_sd_rocket_launch01 to 07.mp3
+vo/announcer_sd_rocket_warnings01 to 11.mp3
+vo/announcer_sd_round_start01 to 05.mp3
+vo/announcer_sd_self_destruct01 to 03.mp3
+vo/announcer_secure.mp3
+vo/announcer_security_alert.mp3
+vo/announcer_security_warning.mp3
+vo/announcer_stalemate.mp3
+vo/announcer_stop_courier.mp3
+vo/announcer_success.mp3
+vo/announcer_success_captured_final_control.mp3
+vo/announcer_success_captured_last_control.mp3
+vo/announcer_success_secured_final_control.mp3
+vo/announcer_success_secured_last_control.mp3
+vo/announcer_time_added.mp3
+vo/announcer_time_added_enemy.mp3
+vo/announcer_time_awarded.mp3
+vo/announcer_time_awarded_congrats.mp3
+vo/announcer_time_awarded_success.mp3
+vo/announcer_tournament_started1 to 4.mp3
+vo/announcer_victory.mp3
+vo/announcer_warning.mp3
+vo/announcer_we_captured_center_control.mp3
+vo/announcer_we_captured_control.mp3
+vo/announcer_we_lost_center_control.mp3
+vo/announcer_we_lost_control.mp3
+vo/announcer_we_secured_control.mp3
 vo/announcer_we_succeeded.mp3
+vo/announcer_you_failed.mp3
+vo/announcer_you_must_defend_intel.mp3
+vo/announcer_you_must_not_fail_again.mp3
+vo/announcer_you_must_not_fail_this_time.mp3
 vo/bot_worker/tinybot_crosspaths_03.mp3
-vo/bot_worker/tinybot_crosspaths_05.mp3
-vo/bot_worker/tinybot_crosspaths_06.mp3
-vo/bot_worker/tinybot_death_01.mp3
-vo/bot_worker/tinybot_death_02.mp3
-vo/bot_worker/tinybot_incidental_01.mp3
-vo/bot_worker/tinybot_incidental_02.mp3
+vo/bot_worker/tinybot_crosspaths_05 to 06.mp3
+vo/bot_worker/tinybot_death_01 to 02.mp3
+vo/bot_worker/tinybot_incidental_01 to 02.mp3
 vo/bot_worker/tinybot_takedamage_01.mp3
 vo/bot_worker/tinybot_takedamage_09.mp3
-vo/burp02.mp3
-vo/burp03.mp3
-vo/burp04.mp3
-vo/burp05.mp3
-vo/burp06.mp3
-vo/burp07.mp3
-vo/compmode/cm_engie_gamewon_rare_01.mp3
-vo/compmode/cm_engie_matchwon_04.mp3
-vo/compmode/cm_engie_matchwon_06.mp3
-vo/compmode/cm_engie_matchwon_11.mp3
-vo/compmode/cm_engie_pregamelostlast_06.mp3
-vo/compmode/cm_engie_pregametie_01.mp3
-vo/compmode/cm_engie_pregamewonlast_rare_01.mp3
-vo/compmode/cm_engie_summary_callout_02.mp3
-vo/compmode/cm_scout_gamewon_07.mp3
-vo/compmode/cm_scout_gamewon_11.mp3
-vo/compmode/cm_scout_gamewon_15.mp3
-vo/compmode/cm_scout_matchwon_07.mp3
-vo/compmode/cm_scout_pregamefirst_01.mp3
-vo/compmode/cm_scout_pregamefirst_08.mp3
-vo/compmode/cm_scout_pregamefirst_15.mp3
-vo/compmode/cm_scout_pregamefirst_17.mp3
-vo/compmode/cm_scout_pregamefirst_rare_01.mp3
-vo/compmode/cm_scout_pregamelostlast_07.mp3
-vo/compmode/cm_scout_pregamewonlast_rare_02.mp3
-vo/compmode/cm_scout_rankup_10.mp3
-vo/compmode/cm_sniper_gamewon_03.mp3
-vo/compmode/cm_sniper_gamewon_07.mp3
-vo/compmode/cm_sniper_gamewon_comp_03.mp3
-vo/compmode/cm_sniper_pregamewonlast_rare_01.mp3
-vo/compmode/cm_soldier_matchwon_08.mp3
-vo/compmode/cm_soldier_pregamefirst_03.mp3
-vo/compmode/cm_soldier_pregamefirst_12.mp3
-vo/compmode/cm_soldier_pregamefirst_13.mp3
-vo/compmode/cm_spy_matchwon_06.mp3
-vo/compmode/cm_spy_matchwon_09.mp3
-vo/compmode/cm_spy_matchwon_11.mp3
-vo/compmode/cm_spy_pregamefirst_01.mp3
-vo/compmode/cm_spy_pregamefirst_02.mp3
-vo/compmode/cm_spy_pregamefirst_05.mp3
-vo/compmode/cm_spy_pregamefirst_rare_01.mp3
+vo/burp02 to 07.mp3
+vo/halloween_bombinomicon/sf13_bcon_end01 to 16.mp3
+vo/halloween_bombinomicon/sf13_bcon_give_gift01 to 04.mp3
+vo/halloween_bombinomicon/sf13_bcon_intro01 to 20.mp3
+vo/halloween_bombinomicon/sf13_bcon_misc01 to 22.mp3
+vo/halloween_boo1 to 7.mp3
 vo/halloween_boss/knight_alert.mp3
-vo/halloween_boss/knight_alert01.mp3
-vo/halloween_boss/knight_alert02.mp3
-vo/halloween_boss/knight_attack01.mp3
-vo/halloween_boss/knight_attack02.mp3
-vo/halloween_boss/knight_attack03.mp3
-vo/halloween_boss/knight_attack04.mp3
-vo/halloween_boss/knight_laugh01.mp3
-vo/halloween_boss/knight_laugh02.mp3
-vo/halloween_boss/knight_laugh03.mp3
-vo/halloween_boss/knight_laugh04.mp3
-vo/halloween_boss/knight_pain01.mp3
-vo/halloween_boss/knight_pain02.mp3
-vo/halloween_boss/knight_pain03.mp3
+vo/halloween_boss/knight_alert01 to 02.mp3
+vo/halloween_boss/knight_attack01 to 04.mp3
+vo/halloween_boss/knight_death01 to 02.mp3
+vo/halloween_boss/knight_dying.mp3
+vo/halloween_boss/knight_laugh01 to 04.mp3
+vo/halloween_boss/knight_pain01 to 03.mp3
 vo/halloween_boss/knight_spawn.mp3
-vo/halloween_eyeball/eyeball01.mp3
-vo/halloween_eyeball/eyeball02.mp3
-vo/halloween_eyeball/eyeball03.mp3
-vo/halloween_eyeball/eyeball06.mp3
-vo/halloween_eyeball/eyeball09.mp3
-vo/halloween_eyeball/eyeball11.mp3
+vo/halloween_eyeball/eyeball01 to 11.mp3
 vo/halloween_eyeball/eyeball_biglaugh01.mp3
-vo/halloween_eyeball/eyeball_laugh01.mp3
-vo/halloween_eyeball/eyeball_laugh02.mp3
-vo/halloween_eyeball/eyeball_mad01.mp3
-vo/halloween_eyeball/eyeball_mad02.mp3
-vo/halloween_eyeball/eyeball_mad03.mp3
+vo/halloween_eyeball/eyeball_boss_pain01.mp3
+vo/halloween_eyeball/eyeball_laugh01 to 03.mp3
+vo/halloween_eyeball/eyeball_mad01 to 03.mp3
 vo/halloween_eyeball/eyeball_teleport01.mp3
-vo/halloween_mann_brothers/sf13_blutarch_almost_won05.mp3
+vo/halloween_haunted1 to 5.mp3
+vo/halloween_mann_brothers/sf13_blutarch_almost_lost01 to 06.mp3
+vo/halloween_mann_brothers/sf13_blutarch_almost_lost06_music.mp3
+vo/halloween_mann_brothers/sf13_blutarch_almost_won01 to 12.mp3
+vo/halloween_mann_brothers/sf13_blutarch_bridge01 to 09.mp3
+vo/halloween_mann_brothers/sf13_blutarch_enemies01 to 15.mp3
+vo/halloween_mann_brothers/sf13_blutarch_intro_long01 to 02.mp3
+vo/halloween_mann_brothers/sf13_blutarch_intro_short01 to 03.mp3
 vo/halloween_mann_brothers/sf13_blutarch_lose01.mp3
-vo/halloween_mann_brothers/sf13_blutarch_lose02.mp3
-vo/halloween_mann_brothers/sf13_blutarch_lose03.mp3
-vo/halloween_mann_brothers/sf13_blutarch_lose04.mp3
-vo/halloween_mann_brothers/sf13_blutarch_lose05.mp3
-vo/halloween_mann_brothers/sf13_blutarch_lose06.mp3
-vo/halloween_mann_brothers/sf13_blutarch_lose07.mp3
-vo/halloween_mann_brothers/sf13_blutarch_losing16.mp3
-vo/halloween_mann_brothers/sf13_blutarch_win05.mp3
-vo/halloween_mann_brothers/sf13_blutarch_win08.mp3
-vo/halloween_mann_brothers/sf13_blutarch_win09.mp3
-vo/halloween_mann_brothers/sf13_blutarch_winning01.mp3
-vo/halloween_mann_brothers/sf13_blutarch_winning09.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue03.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue04.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue05.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue06.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue07.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue09.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue11.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue12.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue15.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue16.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue17.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue19.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue20.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue22.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue23.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue26.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue27.mp3
-vo/halloween_mann_brothers/sf13_mannbros_argue28.mp3
-vo/halloween_mann_brothers/sf13_redmond_intro_short01.mp3
-vo/halloween_mann_brothers/sf13_redmond_intro_short02.mp3
-vo/halloween_mann_brothers/sf13_redmond_intro_short04.mp3
-vo/halloween_mann_brothers/sf13_redmond_lose01.mp3
-vo/halloween_mann_brothers/sf13_redmond_lose03.mp3
-vo/halloween_mann_brothers/sf13_redmond_lose04.mp3
-vo/halloween_mann_brothers/sf13_redmond_lose07.mp3
-vo/halloween_mann_brothers/sf13_redmond_losing01.mp3
-vo/halloween_mann_brothers/sf13_redmond_losing02.mp3
-vo/halloween_mann_brothers/sf13_redmond_losing15.mp3
-vo/halloween_mann_brothers/sf13_redmond_losing17.mp3
-vo/halloween_mann_brothers/sf13_redmond_losing19.mp3
-vo/halloween_mann_brothers/sf13_redmond_losing20.mp3
-vo/halloween_mann_brothers/sf13_redmond_win08.mp3
-vo/halloween_mann_brothers/sf13_redmond_winning06.mp3
-vo/halloween_merasmus/sf12_appears01.mp3
-vo/halloween_merasmus/sf12_appears02.mp3
-vo/halloween_merasmus/sf12_appears03.mp3
-vo/halloween_merasmus/sf12_appears04.mp3
-vo/halloween_merasmus/sf12_appears07.mp3
-vo/halloween_merasmus/sf12_attacks01.mp3
-vo/halloween_merasmus/sf12_attacks03.mp3
-vo/halloween_merasmus/sf12_attacks04.mp3
-vo/halloween_merasmus/sf12_attacks05.mp3
-vo/halloween_merasmus/sf12_attacks06.mp3
-vo/halloween_merasmus/sf12_defeated01.mp3
-vo/halloween_merasmus/sf12_defeated02.mp3
-vo/halloween_merasmus/sf12_defeated03.mp3
-vo/halloween_merasmus/sf12_defeated04.mp3
-vo/halloween_merasmus/sf12_wheel_fire01.mp3
-vo/halloween_merasmus/sf12_wheel_fire02.mp3
-vo/halloween_merasmus/sf12_wheel_fire03.mp3
-vo/halloween_merasmus/sf12_wheel_fire04.mp3
-vo/halloween_merasmus/sf12_wheel_fire05.mp3
-vo/mvm_mann_up_mode01.mp3
-vo/mvm_mann_up_mode02.mp3
-vo/mvm_mann_up_mode03.mp3
-vo/mvm_mann_up_mode04.mp3
-vo/mvm_mann_up_mode05.mp3
-vo/mvm_mann_up_mode06.mp3
-vo/mvm_mann_up_mode07.mp3
-vo/mvm_mann_up_mode08.mp3
-vo/mvm_mann_up_mode09.mp3
-vo/mvm_mann_up_mode10.mp3
-vo/mvm_mann_up_mode11.mp3
-vo/mvm_mann_up_mode12.mp3
-vo/mvm_mann_up_mode13.mp3
-vo/mvm_mann_up_mode14.mp3
-vo/mvm_mann_up_mode15.mp3
-vo/mvm_spy_spawn01.mp3
-vo/mvm_spy_spawn02.mp3
-vo/mvm_spy_spawn03.mp3
-vo/mvm_spy_spawn04.mp3
-vo/mvm_spybot_death02.mp3
-vo/mvm_spybot_death03.mp3
-vo/null.mp3
-vo/taunts/demo/demo_taunt_wild_36.mp3
-vo/taunts/demo/demo_trade_17.mp3
-vo/taunts/demo/demo_trade_18.mp3
-vo/taunts/demo/taunt_demo_conga_fun_08.mp3
-vo/taunts/demo/taunt_demo_conga_fun_10.mp3
-vo/taunts/demo/taunt_demo_int_21.mp3
-vo/taunts/demo/taunt_demo_rps_lose_09.mp3
-vo/taunts/demo/taunt_demo_rps_win_08.mp3
-vo/taunts/demo/taunt_demo_strike_01.mp3
-vo/wolf_howl_01.mp3
-vo/wolf_howl_02.mp3
-vo/wolf_howl_03.mp3
+vo/halloween_mann_brothers/sf13_blutarch_lose01_music.mp3
+vo/halloween_mann_brothers/sf13_blutarch_lose02 to 08.mp3
+vo/halloween_mann_brothers/sf13_blutarch_losing03 to 17.mp3
+vo/halloween_mann_brothers/sf13_blutarch_losing_push01 to 12.mp3
+vo/halloween_mann_brothers/sf13_blutarch_midnight01 to 05.mp3
+vo/halloween_mann_brothers/sf13_blutarch_midnight_again01 to 09.mp3
+vo/halloween_mann_brothers/sf13_blutarch_misc01 to 06.mp3
+vo/halloween_mann_brothers/sf13_blutarch_spells01 to 07.mp3
+vo/halloween_mann_brothers/sf13_blutarch_win01 to 02.mp3
+vo/halloween_mann_brothers/sf13_blutarch_win02_music.mp3
+vo/halloween_mann_brothers/sf13_blutarch_win03 to 11.mp3
+vo/halloween_mann_brothers/sf13_blutarch_winning01 to 09.mp3
+vo/halloween_mann_brothers/sf13_mannbros_argue01 to 28.mp3
+vo/halloween_mann_brothers/sf13_redmond_almost_lost01.mp3
+vo/halloween_mann_brothers/sf13_redmond_almost_won01.mp3
+vo/halloween_mann_brothers/sf13_redmond_bridge01 to 08.mp3
+vo/halloween_mann_brothers/sf13_redmond_enemies01 to 08.mp3
+vo/halloween_mann_brothers/sf13_redmond_intro_long01 to 02.mp3
+vo/halloween_mann_brothers/sf13_redmond_intro_short01 to 04.mp3
+vo/halloween_mann_brothers/sf13_redmond_lose01 to 08.mp3
+vo/halloween_mann_brothers/sf13_redmond_lose08_music.mp3
+vo/halloween_mann_brothers/sf13_redmond_losing01 to 19.mp3
+vo/halloween_mann_brothers/sf13_redmond_losing19_music.mp3
+vo/halloween_mann_brothers/sf13_redmond_losing20 to 21.mp3
+vo/halloween_mann_brothers/sf13_redmond_losing_push01 to 08.mp3
+vo/halloween_mann_brothers/sf13_redmond_midnight01 to 05.mp3
+vo/halloween_mann_brothers/sf13_redmond_midnight_again01 to 06.mp3
+vo/halloween_mann_brothers/sf13_redmond_spells01 to 06.mp3
+vo/halloween_mann_brothers/sf13_redmond_spells_long01.mp3
+vo/halloween_mann_brothers/sf13_redmond_win01 to 02.mp3
+vo/halloween_mann_brothers/sf13_redmond_win02_music.mp3
+vo/halloween_mann_brothers/sf13_redmond_win03 to 09.mp3
+vo/halloween_mann_brothers/sf13_redmond_winning01 to 20.mp3
+vo/halloween_merasmus/hall2015_bonus_01 to 10.mp3
+vo/halloween_merasmus/hall2015_contractwin_01 to 08.mp3
+vo/halloween_merasmus/hall2015_contractwin_10 to 17.mp3
+vo/halloween_merasmus/hall2015_fightmeras_01 to 08.mp3
+vo/halloween_merasmus/hall2015_fightmeras_10 to 12.mp3
+vo/halloween_merasmus/hall2015_fightmeras_rare_01 to 08.mp3

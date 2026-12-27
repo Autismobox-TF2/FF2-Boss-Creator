@@ -1,0 +1,168 @@
+# Sounds of TF2, other voices, part 2 of 4
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+vo/halloween_merasmus/hall2015_fightmeras_win_01 to 09.mp3
+vo/halloween_merasmus/hall2015_fightmeras_win_12 to 16.mp3
+vo/halloween_merasmus/hall2015_garg_gone_01.mp3
+vo/halloween_merasmus/hall2015_garg_gone_03.mp3
+vo/halloween_merasmus/hall2015_garg_gone_06 to 09.mp3
+vo/halloween_merasmus/hall2015_garg_got_01 to 03.mp3
+vo/halloween_merasmus/hall2015_garg_got_05.mp3
+vo/halloween_merasmus/hall2015_garg_moved_03.mp3
+vo/halloween_merasmus/hall2015_garg_moved_05.mp3
+vo/halloween_merasmus/hall2015_garg_spawn_01 to 06.mp3
+vo/halloween_merasmus/hall2015_getcontract_04.mp3
+vo/halloween_merasmus/hall2015_getcontract_06.mp3
+vo/halloween_merasmus/hall2015_getcontract_08.mp3
+vo/halloween_merasmus/hall2015_getcontract_12 to 13.mp3
+vo/halloween_merasmus/hall2015_getcontract_15.mp3
+vo/halloween_merasmus/hall2015_getcontract_17 to 18.mp3
+vo/halloween_merasmus/hall2015_getcontract_20 to 22.mp3
+vo/halloween_merasmus/hall2015_getcontract_26 to 27.mp3
+vo/halloween_merasmus/hall2015_getcontractrare_01.mp3
+vo/halloween_merasmus/hall2015_getcontractrare_03 to 07.mp3
+vo/halloween_merasmus/hall2015_getcontractrare_09 to 11.mp3
+vo/halloween_merasmus/hall2015_getcontractrare_15 to 22.mp3
+vo/halloween_merasmus/hall2015_pumpbomb_02 to 06.mp3
+vo/halloween_merasmus/hall2015_pumpbomb_08 to 12.mp3
+vo/halloween_merasmus/hall2015_pumpbomb_14 to 15.mp3
+vo/halloween_merasmus/hall2015_pumpbombboom_01 to 07.mp3
+vo/halloween_merasmus/hall2015_reward_01 to 04.mp3
+vo/halloween_merasmus/hall2015_reward_06 to 09.mp3
+vo/halloween_merasmus/hall2015_reward_11 to 16.mp3
+vo/halloween_merasmus/hall2015_reward_18.mp3
+vo/halloween_merasmus/hall2015_reward_20 to 22.mp3
+vo/halloween_merasmus/hall2015_reward_25 to 30.mp3
+vo/halloween_merasmus/sf12_appears01 to 04.mp3
+vo/halloween_merasmus/sf12_appears07 to 11.mp3
+vo/halloween_merasmus/sf12_appears13 to 17.mp3
+vo/halloween_merasmus/sf12_attacks01.mp3
+vo/halloween_merasmus/sf12_attacks03 to 11.mp3
+vo/halloween_merasmus/sf12_bcon_headbomb01 to 03.mp3
+vo/halloween_merasmus/sf12_bcon_headbomb08 to 10.mp3
+vo/halloween_merasmus/sf12_bcon_headbomb13 to 14.mp3
+vo/halloween_merasmus/sf12_bcon_headbomb17.mp3
+vo/halloween_merasmus/sf12_bcon_headbomb19.mp3
+vo/halloween_merasmus/sf12_bcon_headbomb23 to 26.mp3
+vo/halloween_merasmus/sf12_bcon_headbomb28 to 42.mp3
+vo/halloween_merasmus/sf12_bcon_headbomb44 to 54.mp3
+vo/halloween_merasmus/sf12_bcon_held_up01.mp3
+vo/halloween_merasmus/sf12_bcon_held_up04 to 08.mp3
+vo/halloween_merasmus/sf12_bcon_held_up10 to 15.mp3
+vo/halloween_merasmus/sf12_bcon_held_up17 to 21.mp3
+vo/halloween_merasmus/sf12_bcon_held_up24 to 25.mp3
+vo/halloween_merasmus/sf12_bcon_held_up27 to 33.mp3
+vo/halloween_merasmus/sf12_bcon_island02 to 04.mp3
+vo/halloween_merasmus/sf12_bcon_skullhat01 to 03.mp3
+vo/halloween_merasmus/sf12_bombinomicon01.mp3
+vo/halloween_merasmus/sf12_bombinomicon03.mp3
+vo/halloween_merasmus/sf12_bombinomicon05.mp3
+vo/halloween_merasmus/sf12_bombinomicon09 to 11.mp3
+vo/halloween_merasmus/sf12_bombinomicon13 to 15.mp3
+vo/halloween_merasmus/sf12_combat_idle01 to 02.mp3
+vo/halloween_merasmus/sf12_defeated01 to 12.mp3
+vo/halloween_merasmus/sf12_found01 to 05.mp3
+vo/halloween_merasmus/sf12_found07 to 09.mp3
+vo/halloween_merasmus/sf12_grenades03 to 06.mp3
+vo/halloween_merasmus/sf12_headbomb_hit01 to 10.mp3
+vo/halloween_merasmus/sf12_headbomb_hit12 to 21.mp3
+vo/halloween_merasmus/sf12_headbomb_hit23 to 26.mp3
+vo/halloween_merasmus/sf12_hide_heal01 to 09.mp3
+vo/halloween_merasmus/sf12_hide_heal11 to 17.mp3
+vo/halloween_merasmus/sf12_hide_heal19.mp3
+vo/halloween_merasmus/sf12_hide_idles01.mp3
+vo/halloween_merasmus/sf12_hide_idles04 to 12.mp3
+vo/halloween_merasmus/sf12_hide_idles14 to 16.mp3
+vo/halloween_merasmus/sf12_hide_idles18.mp3
+vo/halloween_merasmus/sf12_hide_idles20 to 31.mp3
+vo/halloween_merasmus/sf12_hide_idles33.mp3
+vo/halloween_merasmus/sf12_hide_idles37.mp3
+vo/halloween_merasmus/sf12_hide_idles41 to 42.mp3
+vo/halloween_merasmus/sf12_hide_idles44.mp3
+vo/halloween_merasmus/sf12_hide_idles46 to 49.mp3
+vo/halloween_merasmus/sf12_hide_idles_demo01.mp3
+vo/halloween_merasmus/sf12_leaving01 to 13.mp3
+vo/halloween_merasmus/sf12_leaving16.mp3
+vo/halloween_merasmus/sf12_magic_backfire06 to 07.mp3
+vo/halloween_merasmus/sf12_magic_backfire23.mp3
+vo/halloween_merasmus/sf12_magic_backfire29.mp3
+vo/halloween_merasmus/sf12_magicwords01 to 11.mp3
+vo/halloween_merasmus/sf12_pain01 to 05.mp3
+vo/halloween_merasmus/sf12_ranged_attack04 to 08.mp3
+vo/halloween_merasmus/sf12_staff_magic02 to 06.mp3
+vo/halloween_merasmus/sf12_staff_magic08 to 13.mp3
+vo/halloween_merasmus/sf12_wheel_bighead01 to 07.mp3
+vo/halloween_merasmus/sf12_wheel_bloody01 to 05.mp3
+vo/halloween_merasmus/sf12_wheel_crits02.mp3
+vo/halloween_merasmus/sf12_wheel_dance02 to 06.mp3
+vo/halloween_merasmus/sf12_wheel_fire01 to 05.mp3
+vo/halloween_merasmus/sf12_wheel_ghosts01 to 03.mp3
+vo/halloween_merasmus/sf12_wheel_ghosts05.mp3
+vo/halloween_merasmus/sf12_wheel_gravity01 to 05.mp3
+vo/halloween_merasmus/sf12_wheel_happy04.mp3
+vo/halloween_merasmus/sf12_wheel_invincible03 to 08.mp3
+vo/halloween_merasmus/sf12_wheel_invincible10 to 11.mp3
+vo/halloween_merasmus/sf12_wheel_jarate01 to 05.mp3
+vo/halloween_merasmus/sf12_wheel_jump01 to 02.mp3
+vo/halloween_merasmus/sf12_wheel_nonspecific04.mp3
+vo/halloween_merasmus/sf12_wheel_scared01 to 04.mp3
+vo/halloween_merasmus/sf12_wheel_scared06 to 08.mp3
+vo/halloween_merasmus/sf12_wheel_speed01.mp3
+vo/halloween_merasmus/sf12_wheel_spin01 to 02.mp3
+vo/halloween_merasmus/sf12_wheel_spin04 to 13.mp3
+vo/halloween_merasmus/sf12_wheel_spin15.mp3
+vo/halloween_merasmus/sf12_wheel_spin18 to 19.mp3
+vo/halloween_merasmus/sf12_wheel_spin21 to 26.mp3
+vo/halloween_merasmus/sf12_wheel_tinyhead01 to 06.mp3
+vo/halloween_merasmus/sf12_wheel_ubercharge01.mp3
+vo/halloween_merasmus/sf13_merasmus_eternaween01 to 13.mp3
+vo/halloween_merasmus/sf14_merasmus_begins_01sec.mp3
+vo/halloween_merasmus/sf14_merasmus_begins_02sec.mp3
+vo/halloween_merasmus/sf14_merasmus_begins_03sec.mp3
+vo/halloween_merasmus/sf14_merasmus_begins_04sec.mp3
+vo/halloween_merasmus/sf14_merasmus_begins_05sec.mp3
+vo/halloween_merasmus/sf14_merasmus_drop_site_01 to 06.mp3
+vo/halloween_merasmus/sf14_merasmus_effect_bighead_01 to 03.mp3
+vo/halloween_merasmus/sf14_merasmus_effect_bighead_05 to 07.mp3
+vo/halloween_merasmus/sf14_merasmus_effect_bighead_rare_01 to 02.mp3
+vo/halloween_merasmus/sf14_merasmus_effect_bighead_rare_04.mp3
+vo/halloween_merasmus/sf14_merasmus_effect_bighead_rare_06 to 07.mp3
+vo/halloween_merasmus/sf14_merasmus_effect_incoming_01 to 05.mp3
+vo/halloween_merasmus/sf14_merasmus_effect_noguns_01.mp3
+vo/halloween_merasmus/sf14_merasmus_effect_noguns_03 to 06.mp3
+vo/halloween_merasmus/sf14_merasmus_effect_noguns_rare_01 to 04.mp3
+vo/halloween_merasmus/sf14_merasmus_effect_swimming_01 to 06.mp3
+vo/halloween_merasmus/sf14_merasmus_effect_swimming_rare_01.mp3
+vo/halloween_merasmus/sf14_merasmus_effect_swimming_rare_03 to 04.mp3
+vo/halloween_merasmus/sf14_merasmus_general_purpose_01 to 27.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_all_bluwin_01 to 04.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_all_lose_01 to 05.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_all_otherteamdead_01.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_all_otherteamdead_03 to 07.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_all_redwin_01 to 04.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_all_start_02 to 03.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_all_start_06 to 20.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_duckhunt_bluwin_01.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_duckhunt_bonusducks_01 to 03.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_01 to 09.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_duckhunt_redwin_01 to 02.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_duckhunt_start_01 to 06.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_fp_hhh_01 to 05.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_fp_hhh_07.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_fp_reveal01 to 09.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_fp_start_01 to 10.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_fp_start_12.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_overtime_01 to 05.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_soccer_goal_01 to 10.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_soccer_goal_throwup_01 to 02.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_soccer_hhh_01 to 02.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_soccer_hhh_05 to 12.mp3
+vo/halloween_merasmus/sf14_merasmus_minigame_soccer_start_01 to 08.mp3
+vo/halloween_merasmus/sf14_merasmus_misc_nags_01 to 05.mp3
+vo/halloween_merasmus/sf14_merasmus_necromasher_01.mp3
+vo/halloween_merasmus/sf14_merasmus_necromasher_03 to 05.mp3
+vo/halloween_merasmus/sf14_merasmus_necromasher_07 to 09.mp3
+vo/halloween_merasmus/sf14_merasmus_necromasher_11 to 13.mp3
+vo/halloween_merasmus/sf14_merasmus_necromasher_miss_02 to 04.mp3
+vo/halloween_merasmus/sf14_merasmus_necromasher_miss_06 to 14.mp3

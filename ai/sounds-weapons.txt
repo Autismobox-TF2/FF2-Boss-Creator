@@ -1,59 +1,261 @@
-# Sounds of TF2, weapons
+# Sounds of TF2, weapons, part 1 of 3
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
+weapons/3rd_degree_hit_01 to 04.wav
+weapons/3rd_degree_hit_world_01 to 04.wav
+weapons/air_burster_explode1 to 3.wav
+weapons/air_burster_shoot.wav
+weapons/air_burster_shoot_crit.wav
+weapons/airstrike_fire_01 to 03.wav
+weapons/airstrike_fire_crit.wav
+weapons/airstrike_small_explosion_01 to 03.wav
+weapons/ambassador_shoot.wav
+weapons/ambassador_shoot_crit.wav
+weapons/axe_hit_flesh1 to 3.wav
+weapons/ball_buster_bounce_01 to 06.wav
+weapons/ball_buster_break_01.wav
+weapons/ball_buster_break_01_crowd.wav
+weapons/ball_buster_break_02.wav
+weapons/ball_buster_break_02_crowd.wav
+weapons/ball_buster_catch_01 to 02.wav
+weapons/ball_buster_hit_01 to 02.wav
+weapons/barret_arm_draw.wav
+weapons/barret_arm_fizzle.wav
 weapons/barret_arm_shot.wav
-weapons/cleaver_hit_02.wav
-weapons/cleaver_hit_03.wav
-weapons/cleaver_hit_05.wav
-weapons/cleaver_hit_06.wav
-weapons/cleaver_hit_07.wav
+weapons/barret_arm_zap.wav
+weapons/baseball_hitworld1 to 3.wav
+weapons/bat_baseball_hit1 to 2.wav
+weapons/bat_baseball_hit_flesh.wav
+weapons/bat_baseball_hit_world1 to 2.wav
+weapons/bat_draw.wav
+weapons/bat_draw_swoosh1 to 2.wav
+weapons/bat_hit.wav
+weapons/batsaber_draw.wav
+weapons/batsaber_hit_flesh1 to 2.wav
+weapons/batsaber_hit_world1 to 2.wav
+weapons/batsaber_swing1 to 3.wav
+weapons/batsaber_swing_crit1 to 3.wav
+weapons/battalions_backup_blue.wav
+weapons/battalions_backup_red.wav
+weapons/bison_idle.wav
+weapons/bison_main_shot.wav
+weapons/bison_main_shot_01 to 02.wav
+weapons/bison_main_shot_crit.wav
+weapons/bison_reload.wav
+weapons/blade_hit1 to 4.wav
+weapons/blade_hitworld.wav
+weapons/blade_slice_2 to 4.wav
+weapons/bombinomicon_explode1.wav
+weapons/bottle_break.wav
+weapons/bottle_broken_hit_flesh1 to 3.wav
+weapons/bottle_broken_hit_world1 to 3.wav
+weapons/bottle_hit1 to 3.wav
+weapons/bottle_hit_flesh1 to 3.wav
+weapons/bottle_intact_hit_flesh1 to 3.wav
+weapons/bottle_intact_hit_world1 to 2.wav
+weapons/bow_arrow_slide.wav
+weapons/bow_shoot.wav
+weapons/bow_shoot_crit.wav
+weapons/bow_shoot_pull.wav
+weapons/bow_shoot_pull_reverse.wav
+weapons/bow_shoot_pull_short.wav
+weapons/boxing_gloves_crit_enabled.wav
+weapons/boxing_gloves_hit.wav
+weapons/boxing_gloves_hit1 to 4.wav
+weapons/boxing_gloves_hit_crit1 to 3.wav
+weapons/boxing_gloves_swing1 to 2.wav
+weapons/boxing_gloves_swing4.wav
+weapons/breadmonster/gloves/bm_gloves_attack_01 to 04.wav
+weapons/breadmonster/gloves/bm_gloves_on.wav
+weapons/breadmonster/gloves/bm_gloves_scream_01 to 02.wav
+weapons/breadmonster/sapper/bm_sapper_scream_01 to 02.wav
+weapons/breadmonster/sapper/bm_sapper_snap_01 to 08.wav
+weapons/breadmonster/throwable/bm_throwable_attack_01 to 10.wav
+weapons/breadmonster/throwable/bm_throwable_growl_01 to 02.wav
+weapons/breadmonster/throwable/bm_throwable_grunt_01 to 08.wav
+weapons/breadmonster/throwable/bm_throwable_inspect_shake.wav
+weapons/breadmonster/throwable/bm_throwable_inspect_ting.wav
+weapons/breadmonster/throwable/bm_throwable_slosh_01 to 08.wav
+weapons/breadmonster/throwable/bm_throwable_smash.wav
+weapons/breadmonster/throwable/bm_throwable_throw.wav
+weapons/buff_banner_flag.wav
+weapons/buff_banner_horn_blue.wav
+weapons/buff_banner_horn_red.wav
+weapons/buffed_off.wav
+weapons/buffed_on.wav
+weapons/bumper_car_accelerate.wav
+weapons/bumper_car_decelerate.wav
+weapons/bumper_car_decelerate_quick.wav
+weapons/bumper_car_go_loop.wav
+weapons/bumper_car_hit1 to 8.wav
+weapons/bumper_car_hit_ball.wav
+weapons/bumper_car_hit_ghost.wav
+weapons/bumper_car_hit_hard.wav
+weapons/bumper_car_hit_into_air.wav
+weapons/bumper_car_jump.wav
+weapons/bumper_car_jump_land.wav
+weapons/bumper_car_screech.wav
+weapons/bumper_car_spawn.wav
+weapons/bumper_car_spawn_from_lava.wav
+weapons/bumper_car_speed_boost_start.wav
+weapons/bumper_car_speed_boost_stop.wav
+weapons/capper_shoot.wav
+weapons/capper_shoot_crit.wav
+weapons/cbar_hit1 to 2.wav
+weapons/cbar_hitbod1 to 3.wav
+weapons/cbar_miss1.wav
+weapons/cbar_miss1_crit.wav
+weapons/cleaver_draw.wav
+weapons/cleaver_hit_02 to 03.wav
+weapons/cleaver_hit_05 to 07.wav
+weapons/cleaver_hit_world.wav
+weapons/cleaver_throw.wav
+weapons/cow_mangler_explode.wav
+weapons/cow_mangler_explosion_charge_01 to 06.wav
+weapons/cow_mangler_explosion_normal_01 to 06.wav
+weapons/cow_mangler_idle.wav
 weapons/cow_mangler_main_shot.wav
+weapons/cow_mangler_over_charge.wav
 weapons/cow_mangler_over_charge_shot.wav
-weapons/demo_charge_windup1.wav
-weapons/demo_charge_windup2.wav
-weapons/demo_charge_windup3.wav
-weapons/demo_sword_swing1.wav
-weapons/demo_sword_swing2.wav
-weapons/demo_sword_swing3.wav
-weapons/discipline_device_impact_01.wav
-weapons/discipline_device_impact_02.wav
+weapons/cow_mangler_reload.wav
+weapons/cow_mangler_reload_02 to 04.wav
+weapons/cow_mangler_reload_final.wav
+weapons/crit_power.wav
+weapons/crusaders_crossbow_shoot.wav
+weapons/crusaders_crossbow_shoot_crit.wav
+weapons/csgo_awp_shoot.wav
+weapons/csgo_awp_shoot_crit.wav
+weapons/debris2.wav
+weapons/debris4.wav
+weapons/default_reload.wav
+weapons/demo_charge_hit_flesh1 to 3.wav
+weapons/demo_charge_hit_flesh_range1 to 3.wav
+weapons/demo_charge_hit_world1 to 3.wav
+weapons/demo_charge_windup1 to 3.wav
+weapons/demo_sword_hit_world1 to 2.wav
+weapons/demo_sword_swing1 to 3.wav
+weapons/demo_sword_swing_crit.wav
+weapons/det_pack_timer.wav
+weapons/diamond_back_01.wav
+weapons/diamond_back_01_crit.wav
+weapons/diamond_back_02.wav
+weapons/diamond_back_02_crit.wav
+weapons/diamond_back_03.wav
+weapons/diamond_back_03_crit.wav
+weapons/discipline_device_hit_world.wav
+weapons/discipline_device_impact_01 to 02.wav
+weapons/discipline_device_impact_crit_01 to 02.wav
+weapons/discipline_device_power_down.wav
+weapons/discipline_device_power_up.wav
+weapons/discipline_device_woosh_01 to 02.wav
+weapons/dispenser_bullet_chain.wav
+weapons/dispenser_bullet_chain2.wav
+weapons/dispenser_explode.wav
+weapons/dispenser_generate_metal.wav
+weapons/dispenser_heal.wav
+weapons/dispenser_idle.wav
+weapons/doom_flare_gun.wav
+weapons/doom_flare_gun_crit.wav
+weapons/doom_rocket_launcher.wav
+weapons/doom_rocket_launcher_crit.wav
+weapons/doom_scout_pistol.wav
+weapons/doom_scout_pistol_crit.wav
+weapons/doom_scout_shotgun.wav
+weapons/doom_scout_shotgun_crit.wav
+weapons/doom_sniper_rifle.wav
+weapons/doom_sniper_rifle_crit.wav
+weapons/doom_sniper_smg.wav
+weapons/doom_sniper_smg_crit.wav
+weapons/dragon_gun_motor_loop.wav
+weapons/dragon_gun_motor_loop_crit.wav
+weapons/dragon_gun_motor_loop_dry.wav
+weapons/dragon_gun_motor_start.wav
+weapons/dragon_gun_motor_stop.wav
+weapons/dragons_fury_impact.wav
+weapons/dragons_fury_impact_bonus_damage.wav
+weapons/dragons_fury_impact_bonus_damage_hit.wav
+weapons/dragons_fury_impact_bonus_damage_pain.wav
+weapons/dragons_fury_impact_hit.wav
+weapons/dragons_fury_impact_pain.wav
+weapons/dragons_fury_pressure_build.wav
+weapons/dragons_fury_pressure_build_stop.wav
+weapons/dragons_fury_shoot.wav
+weapons/dragons_fury_shoot_crit.wav
+weapons/draw_bow.wav
+weapons/draw_dead_ringer_spy.wav
+weapons/draw_default.wav
+weapons/draw_gas_can.wav
+weapons/draw_jarate.wav
+weapons/draw_machete_sniper.wav
+weapons/draw_madmilk.wav
+weapons/draw_melee.wav
+weapons/draw_minigun_heavy.wav
+weapons/draw_pda_antennae.wav
+weapons/draw_pda_engineer.wav
+weapons/draw_pda_spy.wav
+weapons/draw_pistol_engineer.wav
+weapons/draw_primary.wav
+weapons/draw_sapper_switch.wav
+weapons/draw_secondary.wav
+weapons/draw_shotgun_pyro.wav
+weapons/draw_shovel_soldier.wav
+weapons/draw_sword.wav
+weapons/draw_toolbox_engineer.wav
+weapons/draw_wrench_engineer.wav
 weapons/drg_pomson_drain_01.wav
-weapons/fist_hit_world1.wav
-weapons/fist_hit_world2.wav
-weapons/fx/rics/arrow_impact_metal.wav
-weapons/fx/rics/arrow_impact_wood4.wav
-weapons/halloween_boss/knight_axe_hit.wav
-weapons/holy_mackerel1.wav
-weapons/holy_mackerel2.wav
-weapons/knife_swing.wav
-weapons/man_melter_fire_crit.wav
-weapons/medigun_heal_detach.wav
-weapons/metal_gloves_hit.wav
-weapons/metal_gloves_hit_flesh3.wav
-weapons/metal_gloves_hit_world1.wav
-weapons/mittens_punch.wav
-weapons/rocket_ll_shoot.wav
-weapons/rocket_pack_boosters_charge.wav
-weapons/samurai/tf_katana_01.wav
-weapons/samurai/tf_katana_02.wav
-weapons/samurai/tf_katana_03.wav
-weapons/samurai/tf_katana_04.wav
-weapons/samurai/tf_katana_05.wav
-weapons/samurai/tf_katana_06.wav
-weapons/samurai/tf_katana_draw_02.wav
-weapons/sapper_plant.wav
-weapons/sapper_removed.wav
-weapons/saxxy_impact_gen_01.wav
-weapons/sentry_damage1.wav
-weapons/sentry_damage2.wav
-weapons/sentry_damage3.wav
-weapons/sentry_damage4.wav
-weapons/sentry_rocket.wav
-weapons/teleporter_receive.wav
-weapons/teleporter_send.wav
-weapons/vaccinator_charge_tier_02.wav
-weapons/vaccinator_charge_tier_03.wav
-weapons/wrench_hit_build_success1.wav
-weapons/wrench_hit_build_success2.wav
-weapons/wrench_swing.wav
+weapons/drg_wrench_teleport.wav
+weapons/dumpster_rocket_reload.wav
+weapons/dumpster_rocket_reload_fp.wav
+weapons/enforcer_shoot.wav
+weapons/enforcer_shoot_crit.wav
+weapons/eviction_notice_01.wav
+weapons/eviction_notice_01_crit.wav
+weapons/eviction_notice_02.wav
+weapons/eviction_notice_02_crit.wav
+weapons/eviction_notice_03.wav
+weapons/eviction_notice_03_crit.wav
+weapons/eviction_notice_04.wav
+weapons/eviction_notice_04_crit.wav
+weapons/explode1 to 3.wav
+weapons/family_business_shoot.wav
+weapons/family_business_shoot_crit.wav
+weapons/fist_hit_world1 to 2.wav
+weapons/fist_swing_crit.wav
+weapons/flame_thrower_airblast.wav
+weapons/flame_thrower_airblast_rocket_redirect.wav
+weapons/flame_thrower_bb_end.wav
+weapons/flame_thrower_bb_loop.wav
+weapons/flame_thrower_bb_loop_crit.wav
+weapons/flame_thrower_bb_start.wav
+weapons/flame_thrower_dg_end.wav
+weapons/flame_thrower_dg_loop.wav
+weapons/flame_thrower_dg_loop_crit.wav
+weapons/flame_thrower_dg_start.wav
+weapons/flame_thrower_end.wav
+weapons/flame_thrower_fire_hit.wav
+weapons/flame_thrower_fire_hitloop.wav
+weapons/flame_thrower_loop.wav
+weapons/flame_thrower_loop_crit.wav
+weapons/flame_thrower_pilot.wav
+weapons/flame_thrower_start.wav
+weapons/flare_detonator_explode.wav
+weapons/flare_detonator_explode_world.wav
+weapons/flare_detonator_launch.wav
+weapons/flaregun_boltback.wav
+weapons/flaregun_boltforward.wav
+weapons/flaregun_impact_sentry.wav
+weapons/flaregun_shoot.wav
+weapons/flaregun_shoot_crit.wav
+weapons/flaregun_tube_closefinish.wav
+weapons/flaregun_tube_closestart.wav
+weapons/flaregun_worldreload.wav
+weapons/frontier_justice_shoot.wav
+weapons/frontier_justice_shoot_crit.wav
+weapons/fx/nearmiss/arrow_nearmiss.wav
+weapons/fx/nearmiss/arrow_nearmiss2 to 4.wav
+weapons/fx/nearmiss/bulletltor08 to 11.wav
+weapons/fx/nearmiss/bulletltor13 to 14.wav
+weapons/fx/nearmiss/dragons_fury_nearmiss.wav
+weapons/fx/rics/arrow_impact_concrete.wav
+weapons/fx/rics/arrow_impact_concrete2.wav
