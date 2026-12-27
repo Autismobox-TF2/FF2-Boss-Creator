@@ -4,6 +4,8 @@ A website for making bosses for [Freak Fortress 2: Overtime](https://github.com/
 
 Everything happens in the browser. Files you add are kept on your own computer and are never uploaded.
 
+Most of the code and the animations of the cards were made with AI (Claude), under the direction of Autismobox.
+
 **This is a first version to look at.** One boss with a converted model has been played on a server so far.
 
 ## Running it

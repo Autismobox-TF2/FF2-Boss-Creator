@@ -576,6 +576,16 @@ function draw() {
 
 // ---------- Guide screen ----------
 
+// Who made what is on the site. The README has the same
+function aboutSite() {
+  const link = (href, text) => el('a', { href, target: '_blank', rel: 'noopener' }, text), repo = 'https://github.com/Autismobox-TF2/FF2-Boss-Creator';
+  return el('div', { id: 'about' }, el('h2', {}, 'About this site'),
+    el('p', {}, 'Most of the code of this site and the animations of the cards were made with AI (Claude).'),
+    el('p', {}, 'The models, animations, weapons, sounds and map of Team Fortress 2 belong to Valve. This site is not made by or connected to Valve.'),
+    el('p', {}, 'Saxton Hale: model by Maxxy, voice by Druoxtheshredder, first version by vasya and Lizard of Oz.'),
+    el('p', {}, 'Icons by Lorc, Delapouite and others, from ', link('https://game-icons.net', 'game-icons.net'), ', under ', link('https://creativecommons.org/licenses/by/3.0/', 'CC BY 3.0'), '.'),
+    el('p', {}, link(repo, 'Source code'), ', under the AGPL-3.0. Something wrong, or is something here yours? ', link(`${repo}/issues`, 'Open an issue'), '.'));
+}
 function drawGuide() {
   const make = (name, values, mouths) => { const b = newBlock(parts.list.find(p => p.name === name)); Object.assign(b.values, values); for (const [m, l] of Object.entries(mouths ?? {})) b.mouths[m] = l; return b; };
   const tree = [make('rage_target_aim', { distance: '1000' }, { '': [make('rage_freeze', { duration: '3' })], miss_: [make('rage_daze', { duration: '2' })] })];
@@ -586,7 +596,7 @@ function drawGuide() {
     step('abilities', 'Abilities', 'lightning-trio', el('p', {}, 'Drag cards from the bottom to a trigger. A card connected to another card happens after it. Click a card for its settings.'), showTree(tree), el('p', {}, 'This rage freezes the enemy the boss looks at. If there is nobody, the other card happens.')),
     step('sounds', 'Sounds', 'sound-on', el('p', {}, 'Pick sounds from TF2 or drop in your own.')),
     step('export', 'Export', 'chest', el('p', {}, 'Fix what is on the list, then download the boss and put it on your server.')),
-    el('li', {}, el('h3', {}, icon('talk'), 'With an AI assistant'), el('p', {}, 'Claude, ChatGPT and others can make a boss for you. Send them this and add what you want.'), el('textarea', { readOnly: true, rows: 2, ariaLabel: 'Text for an AI assistant', value: prompt }), el('button', { onclick: () => navigator.clipboard.writeText(prompt).then(() => toast('Copied the text.'), () => toast('Your browser refused to copy.')) }, 'Copy'), el('p', {}, 'Open their config with Open, then Paste a config.')))));
+    el('li', {}, el('h3', {}, icon('talk'), 'With an AI assistant'), el('p', {}, 'Claude, ChatGPT and others can make a boss for you. Send them this and add what you want.'), el('textarea', { readOnly: true, rows: 2, ariaLabel: 'Text for an AI assistant', value: prompt }), el('button', { onclick: () => navigator.clipboard.writeText(prompt).then(() => toast('Copied the text.'), () => toast('Your browser refused to copy.')) }, 'Copy'), el('p', {}, 'Open their config with Open, then Paste a config.'))), aboutSite()));
 }
 
 async function start() {
