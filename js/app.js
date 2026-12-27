@@ -581,7 +581,7 @@ function drawGuide() {
   const tree = [make('rage_target_aim', { distance: '1000' }, { '': [make('rage_freeze', { duration: '3' })], miss_: [make('rage_daze', { duration: '2' })] })];
   const prompt = `Read ${SITE}llms.txt and make a Freak Fortress 2 boss with it: `;
   const step = (name, title, sign, ...text) => el('li', {}, el('h3', {}, icon(sign), title), ...text, el('button', { onclick: () => go(name) }, `Go to ${title}`));
-  fill($('guide'), el('div', {}, el('h2', {}, 'How to make a boss'), el('p', {}, 'Saxton Hale is open the first time. Change him, or press New for a boss that only has his abilities.'), el('ol', {},
+  fill($('guide'), el('div', {}, el('h2', {}, 'How to make a boss'), el('p', {}, 'Saxton Hale is open the first time. Change him, or press New for an empty boss.'), el('ol', {},
     step('boss', 'Boss', 'crown', el('p', {}, 'Fill in the name, class, health and weapons. Drop a model on the page to see it move.')),
     step('abilities', 'Abilities', 'lightning-trio', el('p', {}, 'Drag cards from the bottom to a trigger. A card connected to another card happens after it. Click a card for its settings.'), showTree(tree), el('p', {}, 'This rage freezes the enemy the boss looks at. If there is nobody, the other card happens.')),
     step('sounds', 'Sounds', 'sound-on', el('p', {}, 'Pick sounds from TF2 or drop in your own.')),
@@ -609,9 +609,9 @@ async function start() {
   $('form').onsubmit = e => e.preventDefault();
   $('undo').onclick = () => step(undo, redo);
   $('redo').onclick = () => step(redo, undo);
-  // A new boss has the normal abilities of Hale, without his voice
-  const fresh = async () => { const boss = emptyBoss(); if (examples[0]) boss.scripts = readConfig(await example(examples[0].file), '').scripts.map(s => ({ ...s, blocks: s.blocks.filter(b => !b.sound) })); return boss; };
-  $('new').onclick = () => confirm('Start a new boss?', 'It starts with the abilities of Saxton Hale. Your files are removed.', 'Start', async () => { const boss = await fresh().catch(emptyBoss); clearFiles(); version++; replaceBoss(boss, 'Started a new boss.'); });
+  $('new').onclick = () => ask('Start a new boss? Your files are removed',
+    ...examples.map(x => [x.name, 'With his name, model, weapon, abilities and sounds', () => example(x.file).then(text => { clearFiles(); version++; openConfig(text, x.file); }).catch(fail)]),
+    ['Empty boss', 'Only health, speed and fists', () => { clearFiles(); version++; replaceBoss(emptyBoss(), 'Started a new boss.'); }]);
   $('hello-go').onclick = () => go('guide');
   $('hello-close').onclick = () => { $('hello').hidden = true; try { localStorage.setItem(GUIDED, '1'); } catch { /* shown again next time */ } };
   $('open').onclick = () => ask('Open a boss', ['From your computer', 'A Rewrite config or a zip', () => pick()], ['Paste a config', 'Such as one from an AI assistant', pasteConfig],
