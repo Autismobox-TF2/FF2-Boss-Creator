@@ -1,6 +1,7 @@
 // The 3D model viewer. The boss stands on the control point of koth_badlands.
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
+import { el } from './dom.js';
 import { buildModel, findPosture } from './mdl.js';
 import { readAnimations, restMatrices, player, firstChoice } from './anim.js';
 import { findFile } from './files.js';
@@ -12,10 +13,17 @@ const CUTOUT = { wide: 60, tall: 90, below: 2 }; // the picture tf2/soldier.webp
 const EMPTY = new THREE.Box3(new THREE.Vector3(-40, 0, -20), new THREE.Vector3(40, 84, 20));
 
 export function createViewer(host, onInfo, onTime) {
-  let renderer;
-  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch {
-    host.append(Object.assign(document.createElement('p'), { className: 'nogl', textContent: 'This browser cannot show 3D here.' }));
-    return { show() { onInfo(null); }, set() {}, hold() {}, seek() {} };
+  const options = { wire: false, bones: false, height: false, skin: 0, hidden: new Set(), anim: '', paused: false };
+  let renderer, reason = '';
+  // Some graphics drivers only manage without smooth edges
+  for (const antialias of [true, false]) if (!renderer) {
+    const canvas = document.createElement('canvas');
+    canvas.addEventListener('webglcontextcreationerror', e => { reason = e.statusMessage; });
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias, alpha: true }); } catch (e) { reason ||= e.message; }
+  }
+  if (!renderer) {
+    host.append(el('div.nogl', {}, el('p', {}, "Your browser can't show 3D right now. Everything else still works."), el('p', {}, 'Turn on hardware acceleration in the settings of your browser and restart it.'), el('p', {}, `The browser says: ${reason}`)));
+    return { show() { onInfo(null); }, set(key, value) { options[key] = value; }, hold() {}, seek() {}, options };
   }
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
   renderer.shadowMap.enabled = true;
@@ -53,7 +61,6 @@ export function createViewer(host, onInfo, onTime) {
     dirty = true;
   }, () => { /* works without a background */ });
 
-  const options = { wire: false, bones: false, height: false, skin: 0, hidden: new Set(), anim: '', paused: false };
   let current = null, model = null, boneLines = null, held = null, heldPath = '', kind = 'melee', dirty = true;
   // A flat Soldier of the right size, to compare with
   const cutout = new THREE.Mesh(new THREE.PlaneGeometry(CUTOUT.wide, CUTOUT.tall).translate(0, CUTOUT.tall / 2 - CUTOUT.below, 0), new THREE.MeshStandardMaterial({ alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1 }));

@@ -295,6 +295,7 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
 .choice { display: block; width: 100%; text-align: left; margin-bottom: 8px; padding: 10px 14px; background: var(--tan); }
 .choice b { display: block; }
 .fatal { padding: 40px; }
+.nogl { padding: 60px 20px; }
 
 @media (max-width: 1180px) {
   header { flex-wrap: wrap; }
