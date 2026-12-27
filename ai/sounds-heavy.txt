@@ -2,172 +2,197 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-vo/heavy_autocappedcontrolpoint01.mp3
-vo/heavy_autocappedcontrolpoint02.mp3
-vo/heavy_autocappedcontrolpoint03.mp3
-vo/heavy_autodejectedtie01.mp3
-vo/heavy_autodejectedtie02.mp3
-vo/heavy_autodejectedtie03.mp3
-vo/heavy_award03.mp3
-vo/heavy_battlecry01.mp3
-vo/heavy_battlecry02.mp3
-vo/heavy_battlecry03.mp3
-vo/heavy_battlecry04.mp3
-vo/heavy_battlecry05.mp3
-vo/heavy_battlecry06.mp3
-vo/heavy_cheers01.mp3
-vo/heavy_cheers02.mp3
-vo/heavy_cheers03.mp3
-vo/heavy_cheers04.mp3
-vo/heavy_cheers05.mp3
-vo/heavy_cheers06.mp3
-vo/heavy_cheers07.mp3
-vo/heavy_cheers08.mp3
-vo/heavy_cloakedspy01.mp3
-vo/heavy_cloakedspy02.mp3
-vo/heavy_cloakedspy03.mp3
-vo/heavy_domination02.mp3
-vo/heavy_domination08.mp3
-vo/heavy_domination15.mp3
-vo/heavy_fairyprincess04.mp3
-vo/heavy_go01.mp3
-vo/heavy_go02.mp3
-vo/heavy_go03.mp3
-vo/heavy_goodjob01.mp3
-vo/heavy_goodjob02.mp3
-vo/heavy_goodjob03.mp3
-vo/heavy_goodjob04.mp3
-vo/heavy_helpme01.mp3
-vo/heavy_helpme02.mp3
-vo/heavy_helpme03.mp3
-vo/heavy_helpmecapture01.mp3
-vo/heavy_helpmecapture02.mp3
-vo/heavy_helpmecapture03.mp3
-vo/heavy_helpmedefend01.mp3
-vo/heavy_helpmedefend02.mp3
-vo/heavy_helpmedefend03.mp3
-vo/heavy_incoming01.mp3
-vo/heavy_incoming02.mp3
-vo/heavy_incoming03.mp3
-vo/heavy_jeers01.mp3
-vo/heavy_jeers02.mp3
-vo/heavy_jeers03.mp3
-vo/heavy_jeers04.mp3
-vo/heavy_jeers05.mp3
-vo/heavy_jeers06.mp3
-vo/heavy_jeers07.mp3
-vo/heavy_jeers08.mp3
-vo/heavy_jeers09.mp3
+vo/heavy_activatecharge01 to 04.mp3
+vo/heavy_autocappedcontrolpoint01 to 03.mp3
+vo/heavy_autocappedintelligence01 to 03.mp3
+vo/heavy_autodejectedtie01 to 03.mp3
+vo/heavy_autoonfire01 to 05.mp3
+vo/heavy_award01 to 16.mp3
+vo/heavy_battlecry01 to 06.mp3
+vo/heavy_cartgoingbackdefense01 to 08.mp3
+vo/heavy_cartgoingbackoffense01 to 07.mp3
+vo/heavy_cartmovingforwarddefense01 to 06.mp3
+vo/heavy_cartmovingforwardoffense01 to 17.mp3
+vo/heavy_cartstaycloseoffense01 to 06.mp3
+vo/heavy_cartstopitdefense01 to 04.mp3
+vo/heavy_cartstoppedoffense01 to 04.mp3
+vo/heavy_cheers01 to 08.mp3
+vo/heavy_cloakedspy01 to 04.mp3
+vo/heavy_cloakedspyidentify01 to 09.mp3
+vo/heavy_domination01 to 18.mp3
+vo/heavy_fairyprincess01 to 19.mp3
+vo/heavy_fightoncap01 to 04.mp3
+vo/heavy_generic01.mp3
+vo/heavy_go01 to 03.mp3
+vo/heavy_goodjob01 to 04.mp3
+vo/heavy_headleft01 to 03.mp3
+vo/heavy_headright01 to 03.mp3
+vo/heavy_helpme01 to 03.mp3
+vo/heavy_helpmecapture01 to 03.mp3
+vo/heavy_helpmedefend01 to 03.mp3
+vo/heavy_incoming01 to 03.mp3
+vo/heavy_item_birdhead_domination01 to 02.mp3
+vo/heavy_item_birdhead_round_start01 to 05.mp3
+vo/heavy_item_birdhead_uber01 to 03.mp3
+vo/heavy_jeers01 to 09.mp3
 vo/heavy_laugherbigsnort01.mp3
-vo/heavy_laughevil01.mp3
-vo/heavy_laughevil02.mp3
-vo/heavy_laughevil03.mp3
-vo/heavy_laughevil04.mp3
-vo/heavy_laughhappy01.mp3
-vo/heavy_laughhappy02.mp3
-vo/heavy_laughhappy03.mp3
-vo/heavy_laughhappy04.mp3
-vo/heavy_laughhappy05.mp3
-vo/heavy_laughlong01.mp3
-vo/heavy_laughlong02.mp3
-vo/heavy_laughshort01.mp3
-vo/heavy_laughshort02.mp3
-vo/heavy_laughshort03.mp3
-vo/heavy_laughterbig01.mp3
-vo/heavy_laughterbig02.mp3
-vo/heavy_laughterbig03.mp3
-vo/heavy_laughterbig04.mp3
-vo/heavy_medic01.mp3
-vo/heavy_medic02.mp3
-vo/heavy_medic03.mp3
-vo/heavy_medicfollow01.mp3
-vo/heavy_medicfollow02.mp3
-vo/heavy_medicfollow03.mp3
-vo/heavy_medicfollow04.mp3
-vo/heavy_medicfollow05.mp3
-vo/heavy_medicfollow06.mp3
-vo/heavy_medicfollow07.mp3
-vo/heavy_meleedare01.mp3
-vo/heavy_meleedare03.mp3
-vo/heavy_meleedare12.mp3
-vo/heavy_mvm_close_call02.mp3
-vo/heavy_mvm_loot_godlike02.mp3
-vo/heavy_mvm_rage01.mp3
-vo/heavy_mvm_resurrect05.mp3
-vo/heavy_mvm_say_ready04.mp3
-vo/heavy_mvm_wave_end04.mp3
-vo/heavy_negativevocalization01.mp3
-vo/heavy_negativevocalization02.mp3
-vo/heavy_negativevocalization03.mp3
-vo/heavy_negativevocalization04.mp3
-vo/heavy_negativevocalization05.mp3
-vo/heavy_negativevocalization06.mp3
-vo/heavy_no01.mp3
-vo/heavy_no02.mp3
-vo/heavy_no03.mp3
-vo/heavy_paincrticialdeath01.mp3
-vo/heavy_paincrticialdeath02.mp3
-vo/heavy_paincrticialdeath03.mp3
-vo/heavy_painsevere01.mp3
-vo/heavy_painsevere02.mp3
-vo/heavy_painsevere03.mp3
-vo/heavy_painsharp01.mp3
-vo/heavy_painsharp02.mp3
-vo/heavy_painsharp03.mp3
-vo/heavy_painsharp04.mp3
-vo/heavy_painsharp05.mp3
-vo/heavy_positivevocalization01.mp3
-vo/heavy_positivevocalization02.mp3
-vo/heavy_positivevocalization03.mp3
-vo/heavy_positivevocalization04.mp3
-vo/heavy_positivevocalization05.mp3
-vo/heavy_revenge01.mp3
-vo/heavy_revenge04.mp3
-vo/heavy_revenge05.mp3
-vo/heavy_revenge06.mp3
-vo/heavy_revenge09.mp3
-vo/heavy_revenge10.mp3
-vo/heavy_revenge13.mp3
-vo/heavy_revenge14.mp3
+vo/heavy_laughevil01 to 04.mp3
+vo/heavy_laughhappy01 to 05.mp3
+vo/heavy_laughlong01 to 02.mp3
+vo/heavy_laughshort01 to 03.mp3
+vo/heavy_laughterbig01 to 04.mp3
+vo/heavy_medic01 to 03.mp3
+vo/heavy_medicfollow01 to 07.mp3
+vo/heavy_meleedare01 to 13.mp3
+vo/heavy_meleeing01 to 08.mp3
+vo/heavy_moveup01 to 03.mp3
+vo/heavy_mvm_ask_ready01 to 04.mp3
+vo/heavy_mvm_bomb_destroyed01.mp3
+vo/heavy_mvm_bomb_see01 to 02.mp3
+vo/heavy_mvm_bomb_upgrade01 to 02.mp3
+vo/heavy_mvm_class_is_dead01 to 08.mp3
+vo/heavy_mvm_close_call01 to 02.mp3
+vo/heavy_mvm_collect_credits01 to 04.mp3
+vo/heavy_mvm_encourage_upgrade01 to 03.mp3
+vo/heavy_mvm_get_upgrade01 to 06.mp3
+vo/heavy_mvm_giant_robot01 to 04.mp3
+vo/heavy_mvm_kill_rocket01 to 03.mp3
+vo/heavy_mvm_mannhattan_gate_atk01 to 02.mp3
+vo/heavy_mvm_mannhattan_gate_take01.mp3
+vo/heavy_mvm_mighty_robot01 to 04.mp3
+vo/heavy_mvm_rage01 to 04.mp3
+vo/heavy_mvm_resurrect01 to 07.mp3
+vo/heavy_mvm_robot_sapped01 to 02.mp3
+vo/heavy_mvm_say_ready01 to 05.mp3
+vo/heavy_mvm_sentry_buster01 to 02.mp3
+vo/heavy_mvm_sniper01.mp3
+vo/heavy_mvm_stand_alone01 to 02.mp3
+vo/heavy_mvm_tank_alert01 to 03.mp3
+vo/heavy_mvm_tank_dead01.mp3
+vo/heavy_mvm_tank_deploy01.mp3
+vo/heavy_mvm_taunt01 to 02.mp3
+vo/heavy_mvm_wave_end01 to 05.mp3
+vo/heavy_needdispenser01.mp3
+vo/heavy_needsentry01.mp3
+vo/heavy_needteleporter01.mp3
+vo/heavy_negativevocalization01 to 06.mp3
+vo/heavy_niceshot01 to 03.mp3
+vo/heavy_no01 to 03.mp3
+vo/heavy_paincrticialdeath01 to 03.mp3
+vo/heavy_painsevere01 to 03.mp3
+vo/heavy_painsharp01 to 05.mp3
+vo/heavy_positivevocalization01 to 05.mp3
+vo/heavy_revenge01 to 15.mp3
+vo/heavy_sandwichtaunt01 to 17.mp3
 vo/heavy_scram2012_falling01.mp3
-vo/heavy_sentryahead01.mp3
-vo/heavy_sentryahead02.mp3
-vo/heavy_sf13_influx_big02.mp3
-vo/heavy_specialcompleted01.mp3
-vo/heavy_specialcompleted02.mp3
-vo/heavy_specialcompleted03.mp3
-vo/heavy_specialcompleted04.mp3
-vo/heavy_specialcompleted05.mp3
-vo/heavy_specialcompleted06.mp3
-vo/heavy_specialcompleted07.mp3
-vo/heavy_specialcompleted08.mp3
-vo/heavy_specialcompleted09.mp3
-vo/heavy_specialcompleted10.mp3
-vo/heavy_specialcompleted11.mp3
-vo/heavy_specials01.mp3
-vo/heavy_specials03.mp3
-vo/heavy_specials05.mp3
-vo/heavy_standonthepoint01.mp3
-vo/heavy_standonthepoint02.mp3
-vo/heavy_standonthepoint03.mp3
-vo/heavy_standonthepoint04.mp3
-vo/heavy_thanks01.mp3
-vo/heavy_thanks02.mp3
-vo/heavy_thanks03.mp3
-vo/heavy_thanksfortheheal01.mp3
-vo/heavy_thanksfortheheal02.mp3
-vo/heavy_thanksfortheheal03.mp3
-vo/heavy_thanksfortheteleporter01.mp3
-vo/heavy_thanksfortheteleporter02.mp3
-vo/heavy_thanksfortheteleporter03.mp3
-vo/heavy_yes01.mp3
-vo/heavy_yes02.mp3
-vo/heavy_yes03.mp3
-vo/mvm/mght/heavy_mvm_m_battlecry01.mp3
-vo/mvm/mght/heavy_mvm_m_specialweapon01.mp3
-vo/mvm/mght/taunts/heavy_mvm_m_taunts01.mp3
-vo/mvm/mght/taunts/heavy_mvm_m_taunts19.mp3
-vo/taunts/heavy_taunts06.mp3
-vo/taunts/heavy_taunts14.mp3
-vo/toughbreak/heavy_quest_complete_easy_02.mp3
+vo/heavy_sentryahead01 to 02.mp3
+vo/heavy_sf12_attack01 to 05.mp3
+vo/heavy_sf12_badmagic01 to 10.mp3
+vo/heavy_sf12_bombinomicon01 to 03.mp3
+vo/heavy_sf12_goodmagic01 to 03.mp3
+vo/heavy_sf12_healing01 to 02.mp3
+vo/heavy_sf12_seeking01 to 06.mp3
+vo/heavy_sf13_cart_forward01 to 04.mp3
+vo/heavy_sf13_influx_big01 to 02.mp3
+vo/heavy_sf13_influx_big04 to 05.mp3
+vo/heavy_sf13_magic_reac01 to 03.mp3
+vo/heavy_sf13_midnight02.mp3
+vo/heavy_sf13_midnight04.mp3
+vo/heavy_sf13_spell_bombhead01.mp3
+vo/heavy_sf13_spell_devil_bargain01.mp3
+vo/heavy_sf13_spell_earthquake01.mp3
+vo/heavy_sf13_spell_generic04.mp3
+vo/heavy_sf13_spell_invisibility01.mp3
+vo/heavy_sf13_spell_lightning_bolt01.mp3
+vo/heavy_sf13_spell_summon_monoculous01.mp3
+vo/heavy_sf13_spell_super_jump01.mp3
+vo/heavy_sf13_spell_super_speed01.mp3
+vo/heavy_sf13_spell_teleport_self01.mp3
+vo/heavy_sf13_spell_uber01.mp3
+vo/heavy_sf13_spell_zombie_horde01.mp3
+vo/heavy_singing01 to 05.mp3
+vo/heavy_specialcompleted-assistedkill01.mp3
+vo/heavy_specialcompleted01 to 11.mp3
+vo/heavy_specials01 to 05.mp3
+vo/heavy_specialweapon01 to 09.mp3
+vo/heavy_standonthepoint01 to 04.mp3
+vo/heavy_thanks01 to 03.mp3
+vo/heavy_thanksfortheheal01 to 03.mp3
+vo/heavy_thanksfortheteleporter01 to 03.mp3
+vo/heavy_yell1.mp3
+vo/heavy_yell10 to 15.mp3
+vo/heavy_yell2 to 9.mp3
+vo/heavy_yes01 to 03.mp3
+vo/taunts/heavy/heavy_aerobic_01.mp3
+vo/taunts/heavy/heavy_aerobic_05 to 06.mp3
+vo/taunts/heavy/heavy_aerobic_08.mp3
+vo/taunts/heavy/heavy_aerobic_17.mp3
+vo/taunts/heavy/heavy_aerobic_22.mp3
+vo/taunts/heavy/heavy_aerobic_37.mp3
+vo/taunts/heavy/heavy_aerobic_40.mp3
+vo/taunts/heavy/heavy_laughhappy02.mp3
+vo/taunts/heavy/heavy_taunt_chest_hit1 to 7.mp3
+vo/taunts/heavy/heavy_taunt_cong_fun_01.mp3
+vo/taunts/heavy/heavy_taunt_cong_fun_11 to 12.mp3
+vo/taunts/heavy/heavy_taunt_cong_fun_19 to 20.mp3
+vo/taunts/heavy/heavy_taunt_cong_int_07 to 09.mp3
+vo/taunts/heavy/heavy_taunt_cong_int_11 to 13.mp3
+vo/taunts/heavy/heavy_taunt_dosi_end_02 to 07.mp3
+vo/taunts/heavy/heavy_taunt_dosi_fun_03.mp3
+vo/taunts/heavy/heavy_taunt_dosi_fun_07 to 10.mp3
+vo/taunts/heavy/heavy_taunt_dosi_int_02.mp3
+vo/taunts/heavy/heavy_taunt_dosi_int_05.mp3
+vo/taunts/heavy/heavy_taunt_dosi_int_08.mp3
+vo/taunts/heavy/heavy_taunt_dosi_int_13 to 14.mp3
+vo/taunts/heavy/heavy_taunt_dosi_int_16.mp3
+vo/taunts/heavy/heavy_taunt_dosi_int_18 to 19.mp3
+vo/taunts/heavy/heavy_taunt_end_03.mp3
+vo/taunts/heavy/heavy_taunt_exert_01.mp3
+vo/taunts/heavy/heavy_taunt_exert_04.mp3
+vo/taunts/heavy/heavy_taunt_exert_06.mp3
+vo/taunts/heavy/heavy_taunt_exert_09.mp3
+vo/taunts/heavy/heavy_taunt_exert_11 to 13.mp3
+vo/taunts/heavy/heavy_taunt_flip_end_01 to 03.mp3
+vo/taunts/heavy/heavy_taunt_flip_exert_01.mp3
+vo/taunts/heavy/heavy_taunt_flip_exert_09.mp3
+vo/taunts/heavy/heavy_taunt_flip_fail_01.mp3
+vo/taunts/heavy/heavy_taunt_flip_fail_08.mp3
+vo/taunts/heavy/heavy_taunt_flip_fail_17 to 19.mp3
+vo/taunts/heavy/heavy_taunt_flip_fail_22.mp3
+vo/taunts/heavy/heavy_taunt_flip_fail_24.mp3
+vo/taunts/heavy/heavy_taunt_flip_int_01 to 02.mp3
+vo/taunts/heavy/heavy_taunt_flip_int_04 to 05.mp3
+vo/taunts/heavy/heavy_taunt_flip_int_10 to 13.mp3
+vo/taunts/heavy/heavy_taunt_flip_int_16.mp3
+vo/taunts/heavy/heavy_taunt_head_end_01.mp3
+vo/taunts/heavy/heavy_taunt_head_exert_03 to 04.mp3
+vo/taunts/heavy/heavy_taunt_head_int_01.mp3
+vo/taunts/heavy/heavy_taunt_head_int_03 to 05.mp3
+vo/taunts/heavy/heavy_taunt_head_int_07.mp3
+vo/taunts/heavy/heavy_taunt_int_01 to 03.mp3
+vo/taunts/heavy/heavy_taunt_int_05.mp3
+vo/taunts/heavy/heavy_taunt_int_08.mp3
+vo/taunts/heavy/heavy_taunt_int_14 to 15.mp3
+vo/taunts/heavy/heavy_taunt_int_17 to 19.mp3
+vo/taunts/heavy/heavy_taunt_int_24 to 25.mp3
+vo/taunts/heavy/heavy_taunt_kill_02.mp3
+vo/taunts/heavy/heavy_taunt_kill_09.mp3
+vo/taunts/heavy/heavy_taunt_rps_int_01 to 02.mp3
+vo/taunts/heavy/heavy_taunt_rps_int_04.mp3
+vo/taunts/heavy/heavy_taunt_rps_lose_11.mp3
+vo/taunts/heavy/heavy_taunt_rps_lose_13.mp3
+vo/taunts/heavy/heavy_taunt_rps_lose_18.mp3
+vo/taunts/heavy/heavy_taunt_rps_win_02.mp3
+vo/taunts/heavy/heavy_taunt_rps_win_04.mp3
+vo/taunts/heavy/heavy_taunt_rps_win_33 to 34.mp3
+vo/taunts/heavy/heavy_taunt_rps_win_38.mp3
+vo/taunts/heavy/heavy_trade_01.mp3
+vo/taunts/heavy/heavy_trade_03 to 04.mp3
+vo/taunts/heavy/heavy_trade_06.mp3
+vo/taunts/heavy/heavy_trade_09.mp3
+vo/taunts/heavy/heavy_trade_12 to 15.mp3
+vo/taunts/heavy_taunts01 to 19.mp3
+vo/toughbreak/heavy_quest_complete_easy_01 to 02.mp3
+vo/toughbreak/heavy_quest_complete_easy_06.mp3
+vo/toughbreak/heavy_quest_complete_hard_01 to 02.mp3
 vo/toughbreak/heavy_quest_complete_hard_07.mp3

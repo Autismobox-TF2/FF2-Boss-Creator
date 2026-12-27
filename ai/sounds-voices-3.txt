@@ -1,0 +1,197 @@
+# Sounds of TF2, other voices, part 3 of 4
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+vo/halloween_merasmus/sf14_merasmus_possession_01 to 20.mp3
+vo/halloween_merasmus/sf14_merasmus_round_return_01 to 16.mp3
+vo/halloween_merasmus/sf14_merasmus_round_return_18.mp3
+vo/halloween_merasmus/sf14_merasmus_round_return_20 to 26.mp3
+vo/halloween_merasmus/sf14_merasmus_round_second_return_01 to 04.mp3
+vo/halloween_merasmus/sf14_merasmus_round_start_01 to 06.mp3
+vo/halloween_merasmus/sf14_merasmus_round_start_rare_01 to 04.mp3
+vo/halloween_merasmus/sf14_merasmus_round_start_short_01 to 13.mp3
+vo/halloween_merasmus/sf14_merasmus_round_start_stalemate_01.mp3
+vo/halloween_merasmus/sf14_merasmus_stalemate_01.mp3
+vo/halloween_merasmus/sf14_merasmus_strongman_end_02 to 11.mp3
+vo/halloween_merasmus/sf14_merasmus_strongman_end_13 to 15.mp3
+vo/halloween_merasmus/sf14_merasmus_strongman_end_17.mp3
+vo/halloween_merasmus/sf14_merasmus_strongman_end_19 to 22.mp3
+vo/halloween_merasmus/sf14_merasmus_tickets_available_01 to 10.mp3
+vo/halloween_merasmus/sf14_merasmus_warnings_01 to 05.mp3
+vo/halloween_merasmus/sf14_merasmus_warnings_07 to 09.mp3
+vo/halloween_merasmus/sf14_merasmus_warnings_14.mp3
+vo/halloween_merasmus/sf14_merasmus_warnings_18.mp3
+vo/halloween_merasmus/sf14_merasmus_warnings_20 to 29.mp3
+vo/halloween_merasmus/sf14_merasmus_warnings_31 to 32.mp3
+vo/halloween_merasmus/sf14_merasmus_warnings_35 to 36.mp3
+vo/halloween_merasmus/sf14_merasmus_warnings_40 to 42.mp3
+vo/halloween_merasmus/sf14_merasmus_warnings_44 to 45.mp3
+vo/halloween_moan1 to 4.mp3
+vo/halloween_scream1 to 8.mp3
+vo/intel_enemycaptured.mp3
+vo/intel_enemycaptured2.mp3
+vo/intel_enemydropped.mp3
+vo/intel_enemydropped2.mp3
+vo/intel_enemyreturned.mp3
+vo/intel_enemyreturned2 to 3.mp3
+vo/intel_enemystolen.mp3
+vo/intel_enemystolen2 to 4.mp3
+vo/intel_teamcaptured.mp3
+vo/intel_teamcaptured2.mp3
+vo/intel_teamcaptured_excited.mp3
+vo/intel_teamcaptured_excited2.mp3
+vo/intel_teamdropped.mp3
+vo/intel_teamdropped2.mp3
+vo/intel_teamreturned.mp3
+vo/intel_teamstolen.mp3
+vo/items/wheatley_sapper/wheatley_player_death01 to 10.mp3
+vo/items/wheatley_sapper/wheatley_player_death12 to 17.mp3
+vo/items/wheatley_sapper/wheatley_player_death19.mp3
+vo/items/wheatley_sapper/wheatley_player_death21 to 26.mp3
+vo/items/wheatley_sapper/wheatley_sapper_attached05 to 06.mp3
+vo/items/wheatley_sapper/wheatley_sapper_attached09 to 10.mp3
+vo/items/wheatley_sapper/wheatley_sapper_attached13 to 14.mp3
+vo/items/wheatley_sapper/wheatley_sapper_attached16.mp3
+vo/items/wheatley_sapper/wheatley_sapper_attached18 to 20.mp3
+vo/items/wheatley_sapper/wheatley_sapper_attached22 to 23.mp3
+vo/items/wheatley_sapper/wheatley_sapper_attached26.mp3
+vo/items/wheatley_sapper/wheatley_sapper_attack01 to 11.mp3
+vo/items/wheatley_sapper/wheatley_sapper_hacked01 to 11.mp3
+vo/items/wheatley_sapper/wheatley_sapper_hacked13 to 29.mp3
+vo/items/wheatley_sapper/wheatley_sapper_hacked32 to 35.mp3
+vo/items/wheatley_sapper/wheatley_sapper_hacked37 to 38.mp3
+vo/items/wheatley_sapper/wheatley_sapper_hacked40 to 44.mp3
+vo/items/wheatley_sapper/wheatley_sapper_hacked47 to 48.mp3
+vo/items/wheatley_sapper/wheatley_sapper_hacking02 to 37.mp3
+vo/items/wheatley_sapper/wheatley_sapper_idle02 to 07.mp3
+vo/items/wheatley_sapper/wheatley_sapper_idle10 to 22.mp3
+vo/items/wheatley_sapper/wheatley_sapper_idle26.mp3
+vo/items/wheatley_sapper/wheatley_sapper_idle28 to 31.mp3
+vo/items/wheatley_sapper/wheatley_sapper_idle35 to 38.mp3
+vo/items/wheatley_sapper/wheatley_sapper_idle40 to 44.mp3
+vo/items/wheatley_sapper/wheatley_sapper_intro01 to 05.mp3
+vo/items/wheatley_sapper/wheatley_sapper_pulledout01 to 09.mp3
+vo/items/wheatley_sapper/wheatley_sapper_pulledout11 to 14.mp3
+vo/items/wheatley_sapper/wheatley_sapper_pulledout16.mp3
+vo/items/wheatley_sapper/wheatley_sapper_pulledout18 to 26.mp3
+vo/items/wheatley_sapper/wheatley_sapper_pulledout29.mp3
+vo/items/wheatley_sapper/wheatley_sapper_pulledout36 to 41.mp3
+vo/items/wheatley_sapper/wheatley_sapper_pulledout44.mp3
+vo/items/wheatley_sapper/wheatley_sapper_pulledout46.mp3
+vo/items/wheatley_sapper/wheatley_sapper_pulledout59 to 60.mp3
+vo/items/wheatley_sapper/wheatley_sapper_pulledout64.mp3
+vo/items/wheatley_sapper/wheatley_sapper_pulledoutagain03 to 05.mp3
+vo/items/wheatley_sapper/wheatley_sapper_putback01 to 10.mp3
+vo/items/wheatley_sapper/wheatley_sapper_putback12.mp3
+vo/items/wheatley_sapper/wheatley_sapper_putback15.mp3
+vo/items/wheatley_sapper/wheatley_sapper_putback17.mp3
+vo/items/wheatley_sapper/wheatley_sapper_putback20.mp3
+vo/items/wheatley_sapper/wheatley_sapper_putback22 to 24.mp3
+vo/items/wheatley_sapper/wheatley_sapper_putback26 to 27.mp3
+vo/items/wheatley_sapper/wheatley_sapper_putback37.mp3
+vo/items/wheatley_sapper/wheatley_sapper_putback44.mp3
+vo/items/wheatley_sapper/wheatley_sapper_putback47 to 50.mp3
+vo/items/wheatley_sapper/wheatley_sapper_putback53.mp3
+vo/items/wheatley_sapper/wheatley_sapper_sneak01 to 05.mp3
+vo/killstreak/announcer_ks_03 to 09.mp3
+vo/killstreak/announcer_ks_11 to 19.mp3
+vo/killstreak/announcer_ks_21 to 26.mp3
+vo/medic1 to 2.mp3
+vo/mvm_all_dead01 to 03.mp3
+vo/mvm_another_bomb01 to 08.mp3
+vo/mvm_bomb_alerts01 to 14.mp3
+vo/mvm_bomb_back01 to 02.mp3
+vo/mvm_bomb_reset01 to 03.mp3
+vo/mvm_bonus01 to 03.mp3
+vo/mvm_final_wave_end01 to 06.mp3
+vo/mvm_final_wave_start01 to 12.mp3
+vo/mvm_firstwave_start01 to 06.mp3
+vo/mvm_game_over_loss01 to 11.mp3
+vo/mvm_general_destruction01 to 13.mp3
+vo/mvm_general_wav_start01 to 08.mp3
+vo/mvm_get_to_upgrade01 to 11.mp3
+vo/mvm_mann_up_mode01 to 15.mp3
+vo/mvm_manned_up01 to 03.mp3
+vo/mvm_mannup_wave_end01 to 02.mp3
+vo/mvm_robots_planted01.mp3
+vo/mvm_sentry_buster_alerts01 to 07.mp3
+vo/mvm_spy_spawn01 to 04.mp3
+vo/mvm_spybot_death01 to 13.mp3
+vo/mvm_tank_alerts01 to 12.mp3
+vo/mvm_tank_planted01 to 02.mp3
+vo/mvm_wave_end01 to 08.mp3
+vo/mvm_wave_lose01 to 12.mp3
+vo/mvm_wave_start01 to 12.mp3
+vo/null.mp3
+vo/pauling/plng_contract_50_allclass_01 to 05.mp3
+vo/pauling/plng_contract_complete_allclass_01 to 38.mp3
+vo/pauling/plng_contract_complete_demo_01 to 07.mp3
+vo/pauling/plng_contract_complete_engie_01 to 08.mp3
+vo/pauling/plng_contract_complete_heavy_01 to 09.mp3
+vo/pauling/plng_contract_complete_medic_01 to 06.mp3
+vo/pauling/plng_contract_complete_pyro_01 to 08.mp3
+vo/pauling/plng_contract_complete_rareitem_allclass_01 to 06.mp3
+vo/pauling/plng_contract_complete_scout_01 to 05.mp3
+vo/pauling/plng_contract_complete_sniper_01 to 07.mp3
+vo/pauling/plng_contract_complete_soldier_01 to 08.mp3
+vo/pauling/plng_contract_complete_spy_01 to 07.mp3
+vo/pauling/plng_contract_fail_allclass_01 to 15.mp3
+vo/pauling/plng_give_bigcontract_allclass_01 to 09.mp3
+vo/pauling/plng_give_contract_demo_01 to 10.mp3
+vo/pauling/plng_give_contract_engie_01 to 14.mp3
+vo/pauling/plng_give_contract_heavy_01 to 18.mp3
+vo/pauling/plng_give_contract_medic_01 to 14.mp3
+vo/pauling/plng_give_contract_pyro_01 to 08.mp3
+vo/pauling/plng_give_contract_rare_demo_01 to 12.mp3
+vo/pauling/plng_give_contract_rare_engie_01 to 09.mp3
+vo/pauling/plng_give_contract_rare_heavy_01 to 02.mp3
+vo/pauling/plng_give_contract_rare_medic_01 to 02.mp3
+vo/pauling/plng_give_contract_rare_pyro_01 to 04.mp3
+vo/pauling/plng_give_contract_rare_scout_01 to 07.mp3
+vo/pauling/plng_give_contract_rare_sniper_01 to 02.mp3
+vo/pauling/plng_give_contract_rare_soldier_01 to 05.mp3
+vo/pauling/plng_give_contract_rare_spy_01 to 04.mp3
+vo/pauling/plng_give_contract_scout_01 to 13.mp3
+vo/pauling/plng_give_contract_sniper_01 to 12.mp3
+vo/pauling/plng_give_contract_soldier_01 to 18.mp3
+vo/pauling/plng_give_contract_spy_01 to 15.mp3
+vo/puff.mp3
+vo/sandwicheat09.mp3
+vo/sword_hit01 to 10.mp3
+vo/sword_idle01 to 15.mp3
+vo/taunts/common/rimshot.wav
+vo/taunts/common/taunt_flip_land1 to 5.mp3
+vo/taunts/common/whistle_01 to 04.wav
+vo/taunts/demo/demo_aerobic_01 to 03.mp3
+vo/taunts/demo/demo_aerobic_05.mp3
+vo/taunts/demo/demo_aerobic_11 to 13.mp3
+vo/taunts/demo/demo_aerobic_15 to 17.mp3
+vo/taunts/demo/demo_aerobic_24.mp3
+vo/taunts/demo/demo_aerobic_31.mp3
+vo/taunts/demo/demo_aerobic_33.mp3
+vo/taunts/demo/demo_aerobic_37 to 38.mp3
+vo/taunts/demo/demo_aerobic_40.mp3
+vo/taunts/demo/demo_aerobic_boom_02 to 04.mp3
+vo/taunts/demo/demo_badpipes_02.mp3
+vo/taunts/demo/demo_badpipes_05.mp3
+vo/taunts/demo/demo_badpipes_08 to 09.mp3
+vo/taunts/demo/demo_taunt_wild_06.mp3
+vo/taunts/demo/demo_taunt_wild_09.mp3
+vo/taunts/demo/demo_taunt_wild_24.mp3
+vo/taunts/demo/demo_taunt_wild_29 to 36.mp3
+vo/taunts/demo/demo_taunt_wild_39 to 40.mp3
+vo/taunts/demo/demo_trade_02.mp3
+vo/taunts/demo/demo_trade_04.mp3
+vo/taunts/demo/demo_trade_12.mp3
+vo/taunts/demo/demo_trade_15.mp3
+vo/taunts/demo/demo_trade_17 to 18.mp3
+vo/taunts/demo/demo_trade_20.mp3
+vo/taunts/demo/taunt_demo_admire_06.mp3
+vo/taunts/demo/taunt_demo_burp_03.mp3
+vo/taunts/demo/taunt_demo_conga_fun_08.mp3
+vo/taunts/demo/taunt_demo_conga_fun_10 to 12.mp3
+vo/taunts/demo/taunt_demo_conga_fun_18 to 19.mp3
+vo/taunts/demo/taunt_demo_conga_fun_24.mp3
+vo/taunts/demo/taunt_demo_conga_int_01 to 02.mp3
+vo/taunts/demo/taunt_demo_conga_int_04 to 07.mp3
+vo/taunts/demo/taunt_demo_dose_end_01 to 05.mp3

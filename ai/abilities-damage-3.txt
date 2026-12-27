@@ -6,7 +6,7 @@ Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 Casts a Halloween spell.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- spell "fireball": Spell (fireball, bats, orb, meteor, monoculus, skeletons, pumpkins, teleport), "random", or a projectile classname. Picks one at random from a list, such as "fireball ; bats"
+- spell "fireball": Spell (fireball, bats, orb, meteor, monoculus, skeletons, pumpkins, teleport), "random", or a projectile classname. Picks one at random from a list, such as "fireball ; bats". One of: fireball Fireball, bats Swarm of bats, orb Ball of lightning, meteor Meteor shower, monoculus Monoculus, skeletons Skeletons, pumpkins Pumpkin bombs, teleport Shadow leap, random Random
 - speed "1100.0": Speed
 - crit "0.05": Crit chance (0.0 to 1.0). Doesn't work with "tf_projectile_rocket", use "rage_projectiles" for that
 - count "1": Number of spells

@@ -58,20 +58,33 @@ const index = pages('abilities', 'All abilities', list, '\n\n');
 
 const weapons = pages('weapons', 'Weapons: item number, name, section name in the config, slot', json('tf2/weapons.json').map(([n, name, cls, slot]) => `${n} ${name}, ${cls}, ${slot}`));
 const states = pages('conditions', 'Conditions of TF2, by number', Object.entries(conditions).map(([n, t]) => `${n} ${t}`));
-const all = json('tf2/sounds.json').flat().sort(), classes = ['scout', 'soldier', 'pyro', 'demoman', 'heavy', 'engineer', 'medic', 'sniper', 'spy'];
+// a01.mp3, a02.mp3 and a03.mp3 become one line, "a01 to a03.mp3". Robot voices and competitive lines are left out, the site has those
+function short(list) {
+  const out = [];
+  let last = null;
+  for (const s of list) {
+    const m = /^(.*?)(\d+)(\.\w+)$/.exec(s);
+    if (m && last && m[1] === last.name && m[3] === last.end && +m[2] === last.to + 1 && m[2].length === last.wide) { last.to++; last.text = m[2]; continue; }
+    out.push(last = m ? { name: m[1], from: m[2], to: +m[2], text: m[2], wide: m[2].length, end: m[3] } : s);
+    if (!m) last = null;
+  }
+  return out.map(x => (typeof x === 'string' ? x : x.from === x.text ? `${x.name}${x.from}${x.end}` : `${x.name}${x.from} to ${x.text}${x.end}`));
+}
+const all = json('tf2/sounds.json').flat().filter(s => !/^vo\/(mvm|compmode)\/|mvm_loot|item_unicorn/.test(s)).sort(), classes = ['scout', 'soldier', 'pyro', 'demoman', 'heavy', 'engineer', 'medic', 'sniper', 'spy'];
 const ofClass = Object.fromEntries(classes.map(c => [c, all.filter(s => new RegExp(`^vo/(\\w+/)*${c}_`).test(s))])), voiced = new Set(Object.values(ofClass).flat());
-const sounds = [
+const soundPages = [
   ...classes.map(c => [`sounds-${c}`, `voice of the ${c}`, ofClass[c]]),
   ['sounds-voices', 'other voices', all.filter(s => s.startsWith('vo/') && !voiced.has(s))],
   ['sounds-weapons', 'weapons', all.filter(s => s.startsWith('weapons/'))],
   ['sounds-other', 'everything else', all.filter(s => !/^(vo|weapons)\//.test(s))],
-].flatMap(([file, title, l]) => pages(file, `Sounds of TF2, ${title}`, l).map(p => `- ${title}: ${p.url}`));
+].flatMap(([file, title, l]) => pages(file, `Sounds of TF2, ${title}`, short(l)).map((p, n, a) => `- ${title}${a.length > 1 ? `, ${p.list[0].split(' to ')[0]} and on` : ''}: ${p.url}`));
+const sounds = pages('sounds', 'Lists of the sounds of TF2', soundPages).map(p => p.url);
 
 // ---------- The guide ----------
 
 const example = readFileSync(new URL('tools/ai_example.cfg', root), 'utf8').trim();
 const text = readFileSync(new URL('tools/ai_guide.md', root), 'utf8')
-  .replaceAll('{site}', site).replace('{example}', () => example).replace('{sounds}', () => sounds.join('\n'))
+  .replaceAll('{site}', site).replace('{example}', () => example).replace('{sounds}', () => sounds.join(' and '))
   .replace('{abilities}', index.map(p => p.url).join(' and ')).replace('{weapons}', weapons.map(p => p.url).join(' and ')).replace('{conditions}', states.map(p => p.url).join(' and '));
 if (/\{\w+\}/.test(text.replace(example, ''))) throw new Error('A name in the guide was not filled in');
 console.log('llms.txt', write('llms.txt', text), 'characters');

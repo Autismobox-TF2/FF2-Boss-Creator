@@ -160,24 +160,10 @@ A section per moment, with "path" "value" pairs. Paths leave out "sound/". The g
 - Some abilities have a sound section of their own, such as sound_freeze. Their pages say so. Value ""
 - sound_bgm: music. Value is the length in seconds
 
-Only use sounds from these lists, or files the person has. These all come with TF2:
+- catch_phrase: plays instead of the voice lines of the class. Value ""
+- catch_replace: plays instead of one kind of voice line. Needs two rows per sound: "1" "path" and "vo1" with a part of the line's name, then "2" and "vo2". Names are "_pains" when hurt, "_paincr" when dying, "_medic0" for a Medic call and "_battlecry"
 
-- voice of the scout: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-scout.txt
-- voice of the scout: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-scout-2.txt
-- voice of the soldier: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-soldier.txt
-- voice of the soldier: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-soldier-2.txt
-- voice of the pyro: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-pyro.txt
-- voice of the demoman: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-demoman.txt
-- voice of the heavy: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-heavy.txt
-- voice of the engineer: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-engineer.txt
-- voice of the engineer: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-engineer-2.txt
-- voice of the medic: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-medic.txt
-- voice of the sniper: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-sniper.txt
-- voice of the sniper: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-sniper-2.txt
-- voice of the spy: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-spy.txt
-- other voices: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-voices.txt
-- weapons: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-weapons.txt
-- everything else: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-other.txt
+Only use sounds that come with TF2, or files the person has. Lists of what TF2 has: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds.txt
 
 ### Common mistakes
 
@@ -192,7 +178,7 @@ Only use sounds from these lists, or files the person has. These all come with T
 
 Everything works with clicks, without dragging.
 
-- New starts a boss with a jump, a weigh-down and a stun rage. Open has "Paste a config", which is the fastest way in
+- New starts with the whole Saxton Hale or with an empty boss. Open has "Paste a config", which is the fastest way in
 - Abilities: click a trigger, or an empty place that says "Drop here", then click a card at the bottom. The card goes there. Click a card in the tree for its settings
 - Warnings are listed at the top of Abilities, and all of them in Export
 - Export has "Download boss", "Copy config" and "Copy link"

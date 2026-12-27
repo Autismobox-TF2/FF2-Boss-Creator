@@ -1,0 +1,269 @@
+# Sounds of TF2, weapons, part 2 of 3
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+weapons/fx/rics/arrow_impact_concrete4.wav
+weapons/fx/rics/arrow_impact_crossbow_heal.wav
+weapons/fx/rics/arrow_impact_flesh.wav
+weapons/fx/rics/arrow_impact_flesh2 to 4.wav
+weapons/fx/rics/arrow_impact_metal.wav
+weapons/fx/rics/arrow_impact_metal2.wav
+weapons/fx/rics/arrow_impact_metal4.wav
+weapons/fx/rics/arrow_impact_wood.wav
+weapons/fx/rics/arrow_impact_wood2.wav
+weapons/fx/rics/arrow_impact_wood4.wav
+weapons/fx/rics/bison_projectile_impact_flesh.wav
+weapons/fx/rics/bison_projectile_impact_world.wav
+weapons/fx/rics/pomson_projectile_impact_flesh.wav
+weapons/fx/rics/pomson_projectile_impact_world.wav
+weapons/fx/rics/ric1 to 5.wav
+weapons/gas_can_explode.wav
+weapons/gas_can_inspect_movement1 to 3.wav
+weapons/gas_can_throw.wav
+weapons/gatling_empty.wav
+weapons/gatling_shoot.wav
+weapons/gatling_shoot_crit.wav
+weapons/gatling_spin.wav
+weapons/gatling_wind_down.wav
+weapons/gatling_wind_up.wav
+weapons/grappling_hook_impact_default.wav
+weapons/grappling_hook_impact_flesh.wav
+weapons/grappling_hook_impact_flesh_loop.wav
+weapons/grappling_hook_reel_start.wav
+weapons/grappling_hook_reel_stop.wav
+weapons/grappling_hook_shoot.wav
+weapons/grappling_hook_wind.wav
+weapons/grenade_impact.wav
+weapons/grenade_impact2 to 3.wav
+weapons/grenade_launcher_drum_close.wav
+weapons/grenade_launcher_drum_load.wav
+weapons/grenade_launcher_drum_open.wav
+weapons/grenade_launcher_drum_start.wav
+weapons/grenade_launcher_drum_stop.wav
+weapons/grenade_launcher_shoot.wav
+weapons/grenade_launcher_shoot_crit.wav
+weapons/grenade_launcher_worldreload.wav
+weapons/grenade_throw.wav
+weapons/guitar_impact1 to 2.wav
+weapons/guitar_strum.wav
+weapons/gunslinger_draw.wav
+weapons/gunslinger_inspect_finger_click1 to 8.wav
+weapons/gunslinger_inspect_finger_move1 to 4.wav
+weapons/gunslinger_swing.wav
+weapons/gunslinger_three_hit.wav
+weapons/halloween_boss/knight_axe_hit.wav
+weapons/halloween_boss/knight_axe_miss.wav
+weapons/holy_mackerel1 to 3.wav
+weapons/icicle_deploy.wav
+weapons/icicle_freeze_victim_01.wav
+weapons/icicle_hit_world_01 to 03.wav
+weapons/icicle_melt_01.wav
+weapons/jar_explode.wav
+weapons/jar_single.wav
+weapons/knife_open1 to 8.wav
+weapons/knife_swing.wav
+weapons/knife_swing_crit.wav
+weapons/letranger_shoot.wav
+weapons/letranger_shoot_crit.wav
+weapons/loch_n_load_dud.wav
+weapons/loch_n_load_shoot.wav
+weapons/loch_n_load_shoot_crit.wav
+weapons/loose_cannon_ball_impact.wav
+weapons/loose_cannon_charge.wav
+weapons/loose_cannon_explode.wav
+weapons/loose_cannon_shoot.wav
+weapons/loose_cannon_shootcrit.wav
+weapons/machete_swing.wav
+weapons/machete_swing_crit.wav
+weapons/man_melter_alt_fire_lp.wav
+weapons/man_melter_fire.wav
+weapons/man_melter_fire_crit.wav
+weapons/mantreads.wav
+weapons/medi_burn_lp.wav
+weapons/medi_shield_burn_01 to 11.wav
+weapons/medi_shield_deploy.wav
+weapons/medi_shield_retract.wav
+weapons/medigun_charged.wav
+weapons/medigun_heal.wav
+weapons/medigun_heal_detach.wav
+weapons/medigun_heal_disrupt.wav
+weapons/medigun_no_target.wav
+weapons/melee_inspect_movement2 to 4.wav
+weapons/metal_gloves_hit.wav
+weapons/metal_gloves_hit_crit1 to 4.wav
+weapons/metal_gloves_hit_flesh1 to 4.wav
+weapons/metal_gloves_hit_world1 to 4.wav
+weapons/metal_hit_hand1 to 3.wav
+weapons/minifun_empty.wav
+weapons/minifun_shoot.wav
+weapons/minifun_shoot_crit.wav
+weapons/minifun_spin.wav
+weapons/minifun_wind_down.wav
+weapons/minifun_wind_up.wav
+weapons/minigun_empty.wav
+weapons/minigun_shoot.wav
+weapons/minigun_shoot_crit.wav
+weapons/minigun_spin.wav
+weapons/minigun_wind_down.wav
+weapons/minigun_wind_up.wav
+weapons/mittens_punch.wav
+weapons/mittens_punch_crit.wav
+weapons/neon_sign_hit_01 to 04.wav
+weapons/neon_sign_hit_world_01 to 04.wav
+weapons/overdose_shoot.wav
+weapons/overdose_shoot_crit.wav
+weapons/pan/melee_frying_pan_01 to 04.wav
+weapons/pan/pan_impact_world1 to 3.wav
+weapons/phlog_end.wav
+weapons/phlog_ignite.wav
+weapons/phlog_loop.wav
+weapons/phlog_loop_crit.wav
+weapons/pickaxe_swing1 to 3.wav
+weapons/pickaxe_swing_crit.wav
+weapons/pipe_bomb1 to 3.wav
+weapons/pistol_clipin.wav
+weapons/pistol_reload_scout.wav
+weapons/pistol_shoot.wav
+weapons/pistol_shoot_crit.wav
+weapons/pistol_worldreload.wav
+weapons/pomson_fire_01.wav
+weapons/pomson_fire_crit_01.wav
+weapons/push.wav
+weapons/push_impact.wav
+weapons/quake_ammo_pickup_remastered.wav
+weapons/quake_explosion_remastered.wav
+weapons/quake_rpg_fire_remastered.wav
+weapons/quake_rpg_fire_remastered_crit.wav
+weapons/quake_rpg_reload_remastered.wav
+weapons/quick_fix_heal.wav
+weapons/rainblower/rainblower_end.wav
+weapons/rainblower/rainblower_hit.wav
+weapons/rainblower/rainblower_loop.wav
+weapons/rainblower/rainblower_pilot.wav
+weapons/rainblower/rainblower_start.wav
+weapons/recon_ping.wav
+weapons/rescue_ranger_charge_01 to 02.wav
+weapons/rescue_ranger_fire.wav
+weapons/rescue_ranger_fire_crit.wav
+weapons/rescue_ranger_teleport_receive_01 to 02.wav
+weapons/rescue_ranger_teleport_send_01 to 02.wav
+weapons/reserve_shooter_01.wav
+weapons/reserve_shooter_01_crit.wav
+weapons/reserve_shooter_02.wav
+weapons/reserve_shooter_02_crit.wav
+weapons/reserve_shooter_03.wav
+weapons/reserve_shooter_03_crit.wav
+weapons/reserve_shooter_04.wav
+weapons/reserve_shooter_04_crit.wav
+weapons/revolver_reload_cylinder_arm.wav
+weapons/revolver_reload_cylinder_close.wav
+weapons/revolver_reload_cylinder_open.wav
+weapons/revolver_shoot.wav
+weapons/revolver_shoot_crit.wav
+weapons/revolver_worldreload.wav
+weapons/rocket_blackbox_explode1 to 3.wav
+weapons/rocket_blackbox_shoot.wav
+weapons/rocket_blackbox_shoot_crit.wav
+weapons/rocket_directhit_explode1 to 3.wav
+weapons/rocket_directhit_shoot.wav
+weapons/rocket_directhit_shoot_crit.wav
+weapons/rocket_jumper_explode1.wav
+weapons/rocket_jumper_shoot.wav
+weapons/rocket_ll_shoot.wav
+weapons/rocket_ll_shoot_crit.wav
+weapons/rocket_pack_boosters_charge.wav
+weapons/rocket_pack_boosters_extend.wav
+weapons/rocket_pack_boosters_fire.wav
+weapons/rocket_pack_boosters_loop.wav
+weapons/rocket_pack_boosters_not_ready.wav
+weapons/rocket_pack_boosters_ready.wav
+weapons/rocket_pack_boosters_retract.wav
+weapons/rocket_pack_boosters_shutdown.wav
+weapons/rocket_pack_land.wav
+weapons/rocket_reload.wav
+weapons/rocket_shoot.wav
+weapons/rocket_shoot_crit.wav
+weapons/samurai/tf_katana_01 to 06.wav
+weapons/samurai/tf_katana_crit_miss_01.wav
+weapons/samurai/tf_katana_draw_01 to 02.wav
+weapons/samurai/tf_katana_impact_object_01 to 03.wav
+weapons/samurai/tf_katana_slice_01 to 03.wav
+weapons/samurai/tf_marked_for_death_impact_01 to 03.wav
+weapons/samurai/tf_marked_for_death_indicator.wav
+weapons/sapper_plant.wav
+weapons/sapper_removed.wav
+weapons/sapper_timer.wav
+weapons/saxxy_impact_gen_01.wav
+weapons/saxxy_impact_gen_03.wav
+weapons/saxxy_impact_gen_06.wav
+weapons/saxxy_turntogold_05.wav
+weapons/scatter_gun_double_bonk_shoot.wav
+weapons/scatter_gun_double_bonk_shoot_crit.wav
+weapons/scatter_gun_double_shells_in.wav
+weapons/scatter_gun_double_shells_out.wav
+weapons/scatter_gun_double_shoot.wav
+weapons/scatter_gun_double_shoot_crit.wav
+weapons/scatter_gun_double_tube_close.wav
+weapons/scatter_gun_double_tube_open.wav
+weapons/scatter_gun_reload.wav
+weapons/scatter_gun_shoot.wav
+weapons/scatter_gun_shoot_crit.wav
+weapons/scatter_gun_worldreload.wav
+weapons/scout_dodge.wav
+weapons/sentry_damage1 to 4.wav
+weapons/sentry_empty.wav
+weapons/sentry_explode.wav
+weapons/sentry_finish.wav
+weapons/sentry_move_long1 to 2.wav
+weapons/sentry_move_medium1 to 3.wav
+weapons/sentry_move_short1 to 2.wav
+weapons/sentry_rocket.wav
+weapons/sentry_scan.wav
+weapons/sentry_scan2 to 3.wav
+weapons/sentry_shaft_laser_pass.wav
+weapons/sentry_shaft_shoot.wav
+weapons/sentry_shaft_shoot2 to 3.wav
+weapons/sentry_shoot.wav
+weapons/sentry_shoot2 to 3.wav
+weapons/sentry_shoot_mini.wav
+weapons/sentry_spot.wav
+weapons/sentry_spot_client.wav
+weapons/sentry_upgrading1 to 8.wav
+weapons/sentry_upgrading_steam1 to 5.wav
+weapons/sentry_wire_connect.wav
+weapons/shooting_star_shoot.wav
+weapons/shooting_star_shoot_charged.wav
+weapons/shooting_star_shoot_crit.wav
+weapons/short_stop_reload.wav
+weapons/short_stop_shoot.wav
+weapons/short_stop_shoot_crit.wav
+weapons/shotgun_cock_back.wav
+weapons/shotgun_cock_forward.wav
+weapons/shotgun_empty.wav
+weapons/shotgun_reload.wav
+weapons/shotgun_shoot.wav
+weapons/shotgun_shoot_crit.wav
+weapons/shotgun_worldreload.wav
+weapons/shovel_swing.wav
+weapons/shovel_swing_crit.wav
+weapons/slap_draw.wav
+weapons/slap_hit1 to 4.wav
+weapons/slap_hit_world1 to 2.wav
+weapons/slap_swing.wav
+weapons/slap_swing_crit.wav
+weapons/smg_clip_in.wav
+weapons/smg_clip_out.wav
+weapons/smg_shoot.wav
+weapons/smg_shoot_crit.wav
+weapons/smg_worldreload.wav
+weapons/sniper_bazaarbargain_shoot.wav
+weapons/sniper_bazaarbargain_shoot_crit.wav
+weapons/sniper_bolt_back.wav
+weapons/sniper_bolt_forward.wav
+weapons/sniper_railgun_bolt_back.wav
+weapons/sniper_railgun_bolt_forward.wav
+weapons/sniper_railgun_charged_shot_01 to 02.wav
+weapons/sniper_railgun_charged_shot_crit_01 to 02.wav
+weapons/sniper_railgun_dry_fire.wav
+weapons/sniper_railgun_no_fire.wav
+weapons/sniper_railgun_single_01 to 02.wav

@@ -34,7 +34,6 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-aim
 
 ## Timing and choices
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-flow.txt
-- rage_ability_management: Gives a list of spells that cost rage and activate slots
 - rage_button_uses: Gives uses for a "special_button" with "limited"
 - rage_change_setting: Changes a setting of another ability for the rest of the round. Use other names for more than one
 - rage_check: Activates slots if all requirements are met
@@ -43,18 +42,12 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-flo
 - rage_delay: Activates slots after a delay
 - rage_dice: Activates a random slot. "special_rerolls" allows rerolls
 - rage_hold_button: Activates slots based on how long a button is held. Start it with a "special_button" on the same button
-- rage_mana: Changes the boss's mana
 - rage_mark: Gives enemies random marks with different effects, such as card suits
-- rage_menu_mode: Changes the spells in the menu. Bosses start in mode 0
 - rage_nothing: Nothing happens
 - rage_power: Activates a slot based on "special_power" and uses up power
 - rage_sequence: Activates the next slot in a list each use
-
-## Timing and choices
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-flow-2.txt
 - rage_target_class: Activates a slot based on the target's class
 - special_rerolls: Shows "rage_dice" rolls to the boss and allows rerolls
-- special_spell_menu: Gives a spell menu with multiple types of mana
 
 ## Attacks
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-damage.txt
@@ -94,6 +87,13 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-dam
 - special_drain_beam: Hold attack to damage the enemy in front of the boss with a beam. Meant for a Medi Gun
 - special_projectile_blast: The boss's projectiles explode near enemies
 - special_rockets: Changes the rockets of the boss's weapon. Use other names for more than one, such as "special_rockets_split"
+
+## Spells and mana
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-mana.txt
+- rage_ability_management: Gives a list of spells that cost rage and activate slots
+- rage_mana: Changes the boss's mana
+- rage_menu_mode: Changes the spells in the menu. Bosses start in mode 0
+- special_spell_menu: Gives a spell menu with multiple types of mana
 
 ## Control players
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-control.txt

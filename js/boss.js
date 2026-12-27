@@ -3,7 +3,7 @@
 // boss = {
 //   file, props: { name, class, ... }, weapons: [{ name, nodes }],
 //   scripts: [{ id, trigger, name?, blocks }],
-//   sounds: [{ event, path, note?, nodes? }], downloads: [nodes], extras: [nodes]
+//   sounds: [{ event, path, note?, nodes?, num?, key?, more? }], downloads: [nodes], extras: [nodes]
 // }
 // trigger is an ability slot number ("0" is the rage), "always" for parts that are always on, or "chain".
 // block = { id, part, name, values, mouths: { key: [blocks] }, rows: { key: [[blocks]] }, items: [{ values, mouths }] }
@@ -114,6 +114,39 @@ export function eachBlock(boss, fn) {
 
 // ---------- Config to boss ----------
 
+// FF2R reads a sound in two ways: "a.wav" "note", or "1" "a.wav" with the note in "slot1", "vo1" or "time1". The second way
+// can have the same file more than once, and other rows, such as "name1" and "1_overlay". Those are kept in more
+const NOTES = { sound_ability: ['slot'], sound_bgm: ['time'] };
+function readSounds({ k: event, c }) {
+  const numbered = new Set(c.filter(r => !r.c && /^\d+$/.test(r.k) && /\.(wav|mp3)$/i.test(r.v)).map(r => r.k));
+  const of = r => /^([a-z]+)(\d+)$/i.exec(r.k)?.[2] ?? /^(\d+)[a-z_]+$/i.exec(r.k)?.[1], out = [];
+  for (const r of c) {
+    if (/^(slot|vo)\d+$/i.test(r.k) && !numbered.has(of(r))) continue; // for a sound that is not there
+    if (r.c) out.push({ event, path: r.k, nodes: r.c });
+    else if (numbered.has(r.k)) {
+      const mine = c.filter(x => !x.c && x !== r && of(x) === r.k), key = (NOTES[event] ?? ['slot', 'vo']).find(k => find(mine, k + r.k)), more = mine.filter(x => x.k.toLowerCase() !== key + r.k);
+      out.push({ event, path: r.v, note: key ? get(mine, key + r.k) : '', num: r.k, ...(key ? { key } : {}), ...(more.length ? { more } : {}) });
+    } else if (!numbered.has(of(r))) out.push({ event, path: r.k, note: r.v });
+  }
+  return out;
+}
+// With a note that is longer than the file name, FF2R takes the note for the file. A number in front avoids that
+function writeSounds(event, list) {
+  const taken = new Set(list.map(s => s.num).filter(Boolean)), used = new Set(), once = new Set(), key = NOTES[event]?.[0] ?? 'vo';
+  return list.flatMap(s => {
+    if (s.nodes) return { k: s.path, c: s.nodes };
+    const note = s.note ?? '', path = s.path.toLowerCase(), again = once.has(path);
+    once.add(path);
+    if (!s.num && !again && (note.length < path.length || !/\.(wav|mp3)$/.test(path)) && !(event === 'catch_replace' && note)) return { k: s.path, v: note };
+    let num = s.num;
+    if (!num || used.has(num)) for (num = 1; taken.has(String(num)); num++);
+    num = String(num);
+    taken.add(num);
+    used.add(num);
+    return [{ k: num, v: s.path }, ...(note ? [{ k: (s.key ?? key) + num, v: note }] : []), ...(s.more ?? [])];
+  });
+}
+
 export function readConfig(text, file = '') {
   const root = parseKV(text).find(n => n.c);
   if (!root) throw new Error('There is no boss in this file');
@@ -141,11 +174,11 @@ export function readConfig(text, file = '') {
     if (type === 'weapon') boss.weapons.push({ name: n.k, nodes: n.c });
     else if (type === 'download') boss.downloads.push(...n.c);
     else if (type === 'extra') boss.extras.push(n);
-    else if (type === 'sound') for (const s of n.c) {
-      if (n.k === 'sound_ability' && !s.c && (!s.v || isNumber(s.v)) && !['1', '2', '3'].includes(s.v)) {
-        const slot = s.v || '0';
-        slotSounds.set(slot, [...(slotSounds.get(slot) ?? []), s.k]);
-      } else boss.sounds.push(s.c ? { event: n.k, path: s.k, nodes: s.c } : { event: n.k, path: s.k, note: s.v });
+    else if (type === 'sound') for (const s of readSounds(n)) {
+      if (n.k === 'sound_ability' && !s.nodes && !s.more && (!s.note || isNumber(s.note)) && !['1', '2', '3'].includes(s.note)) {
+        const slot = s.note || '0';
+        slotSounds.set(slot, [...(slotSounds.get(slot) ?? []), s.path]);
+      } else boss.sounds.push(s);
     } else {
       const part = findPart(n.k, get(n.c, 'plugin_name'));
       refer(n.c, part ? part.links : guess(n.c));
@@ -447,8 +480,8 @@ export function writeConfig(boss, files = []) {
   }
   for (const a of abilities) out.push({ blank: true }, a.node);
   const events = new Map();
-  for (const s of [...sounds, ...boss.sounds]) if (s.path) events.set(s.event, [...(events.get(s.event) ?? []), s.nodes ? { k: s.path, c: s.nodes } : { k: s.path, v: s.note ?? '' }]);
-  for (const [event, c] of events) out.push({ blank: true }, { k: event, c });
+  for (const s of [...sounds, ...boss.sounds]) if (s.path) events.set(s.event, [...(events.get(s.event) ?? []), s]);
+  for (const [event, c] of events) out.push({ blank: true }, { k: event, c: writeSounds(event, c) });
   for (const n of boss.extras) out.push({ blank: true }, n);
   const downloads = downloadList(boss, files);
   if (downloads.length) out.push({ blank: true }, { k: 'download', c: downloads });
@@ -492,7 +525,7 @@ export function emptySlots(text) {
   const root = parseKV(text).find(n => n.c), full = new Set(), out = [];
   const abilities = root.c.filter(n => n.c && sectionType(n.k) === 'ability');
   for (const n of abilities) full.add(get(n.c, 'slot') || '0');
-  for (const s of find(root.c, 'sound_ability')?.c ?? []) if (!s.c) full.add(s.v || '0');
+  for (const n of root.c) if (n.k === 'sound_ability' && n.c) for (const s of readSounds(n)) if (!s.nodes) full.add(s.note || '0');
   for (const n of abilities) for (const l of findPart(n.k, get(n.c, 'plugin_name'))?.links ?? []) {
     if (['row', 'list'].includes(l.type)) continue; // an empty option is fine there
     const low = get(n.c, l.low) || (l.high && get(n.c, l.high)), high = (l.high && get(n.c, l.high)) || low;
@@ -507,12 +540,15 @@ export function emptySlots(text) {
 // What some abilities can't do without. They do nothing until it is there
 const flat = (values, names, none) => names.every(n => !values[n] || +values[n] === none);
 const noList = (what, ...names) => v => !Object.entries(v).some(([k, x]) => Array.isArray(x) && x.length && (!names.length || names.includes(k))) && `changes nothing without ${what}`;
+const hasPart = (boss, ...names) => { let any = false; eachBlock(boss, b => { if (names.includes(partById(b.part)?.name)) any = true; }); return any; };
+const needsMenu = (_v, boss) => !hasPart(boss, 'special_spell_menu', 'special_menu_manager') && 'needs the card "Spell menu with mana"';
 const NEEDS = {
+  rage_mana: (v, boss) => needsMenu(v, boss) || (flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet'),
+  rage_menu_mode: needsMenu,
   special_projectile_model: noList('a projectile'),
   special_kill_icon: noList('an icon', 'icons'),
   special_danmaku_changes: noList('a weapon'),
   rage_class_damage: v => flat(v, ['scout', 'soldier', 'pyro', 'demoman', 'heavy', 'engineer', 'medic', 'sniper', 'spy'], 1) && 'changes nothing while everything is 1',
-  rage_mana: v => flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet',
   rage_quake_machine: v => !v.model && 'needs a model',
   rage_command: v => !v.command && 'needs a command',
   rage_change_setting: (v, boss) => {
@@ -580,6 +616,8 @@ export function check(boss, files, known = () => false, counts = new Map()) {
   if (late.length) warn('"Wait" does not work after the boss dies.', 'abilities', { blocks: late });
   for (const s of boss.scripts) if (s.trigger === 'chain' && !run.has(s.id)) warn(`The chain "${s.name}" is never used.`, 'abilities', { script: s.id });
   const several = (list, tab, at) => list.length && warn(`${list.length === 1 ? 'One sound is' : `${list.length} sounds are`} not among your files.`, tab, at);
+  const never = boss.sounds.filter(s => s.event === 'catch_replace' && !s.nodes && !s.num && !s.note).map(s => s.path);
+  if (never.length) warn(`${never.length === 1 ? 'One sound replaces' : `${never.length} sounds replace`} a voice line, but no line is chosen. ${never.length === 1 ? 'It never plays.' : 'They never play.'}`, 'sounds', { sounds: never });
   const missing = [...new Set(boss.sounds.map(s => s.path).filter(s => s && gone(soundFile(s))))];
   several(missing, 'sounds', { sounds: missing });
   several([...inBlocks.keys()], 'abilities', { blocks: [...inBlocks.values()].flat() });
@@ -605,47 +643,4 @@ export function allSounds(boss) {
   const all = boss.sounds.map(s => s.path);
   eachBlock(boss, b => b.sound && all.push(...b.sound));
   return [...new Set(all.filter(Boolean))];
-}
-
-// ---------- BOSS.md, the document every boss folder needs ----------
-
-export function writeBossMd(boss) {
-  const p = boss.props, rows = [], cell = s => String(s).replace(/\|/g, '\\|').replace(/\s+/g, ' ');
-  const walk = (list, how) => list.forEach(b => {
-    rows.push([how, describe(b, boss)]);
-    for (const [m, l] of Object.entries(b.mouths ?? {})) walk(l, `${how}, then`);
-    for (const link of b.rows ? linksOfBlock(b) : []) if (b.rows[link.key]) rowOf(b, link).forEach((l, n) => walk(l, `${how}, ${rowName(b, link, n)}`));
-    (b.items ?? []).forEach(i => walk(i.mouths.cast_ ?? i.mouths[''] ?? [], i.values.name));
-  });
-  for (const s of boss.scripts) walk(s.blocks, s.trigger === 'chain' ? s.name : s.trigger === 'always' ? 'Always on' : TRIGGERS[s.trigger]);
-  const weapon = boss.weapons.map(w => `${w.name} ${get(w.nodes, 'index', '')}`.trim()).join(', ');
-  const table = r => r.map(([a, b]) => `| ${cell(a)} | ${cell(b)} | |`).join('\n');
-  return `# ${p.name || 'Unnamed boss'}
-
-${(p.description_en ?? '').replace(/\\n/g, '\n\n')}
-
-- **Author:**
-- **License:**
-- **Made with:** FF2 Boss Creator
-
-## Abilities
-
-| Used by | What it does |
-| --- | --- |
-${rows.map(r => `| ${cell(r[0])} | ${cell(r[1])} |`).join('\n')}
-
-## Tests
-
-Tested on FF2R version, SourceMod version, date.
-
-| Test | Passed | Tested by |
-| --- | --- | --- |
-| Loads with no errors in SourceMod's error log | | |
-| Class ${p.class}, speed ${p.maxspeed}, weapon ${weapon} and model are right | | |
-${rows.map(r => `| ${cell(r[0])}: ${cell(r[1])} | | |`).join('\n')}
-| Dies and ends the round normally | | |
-| The next round, with another boss, shows nothing left over | | |
-| Sounds and music play | | |
-| A new player downloads every file | | |
-`;
 }
