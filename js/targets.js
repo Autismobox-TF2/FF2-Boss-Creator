@@ -1,0 +1,89 @@
+// Target cards and aim cards: who an ability hits, and where. They go inside the card of an ability that accepts them.
+// A boss doesn't save these cards. They are another look at the settings of the ability, such as "enemies" "true" or
+// "where" "look", so every config that is opened shows its targets as cards too.
+//
+// A place is where such cards go:
+// { key, kind, names: [the cards it accepts], one, none, label, more, old, sets }
+// kind "who" has a setting that is true or false for each card, "amount" has a value for each card, such as a speed,
+// "where" has one setting with the name of the card, and "map" has a setting with a value for each combination in "sets".
+// one means a single card, and none is what happens without a card. more has other settings that belong to a card.
+// old has settings of earlier versions that mean the same as a card: [setting, value, card].
+
+const FIRST = ['boss', 'target', 'enemies', 'allies'], ONE = ['aimed enemy', 'nearest enemy', 'random enemy'];
+export const WHO = [...FIRST, ...ONE];
+export const LOOK = 'look'; // where the boss looks. This one is a place on the map, and the others are players
+const ANYONE = ['enemies', 'allies', ...ONE]; // these have a max distance
+
+const DECIMAL = /^-?\d*\.?\d+$/;
+const isOn = v => /^(true|1|yes|on)$/i.test(v ?? '');
+const same = (a, b) => a === b || (DECIMAL.test(a ?? '') && DECIMAL.test(b ?? '') && +a === +b);
+export const isOneEnemy = name => ONE.includes(name);
+
+// Who a card is for, as FF2R reads it. Most fall back to their usual group when the config chooses nobody.
+// The ones for several groups look at each group on its own
+export function whoOf(settings, values) {
+  const list = WHO.map(n => settings.find(s => s.name === n && s.type === 'boolean' && !s.old)).filter(Boolean), usual = list.filter(s => isOn(s.example));
+  const any = list.some(s => isOn(values[s.name]));
+  return list.filter(s => (usual.length < 2 && any ? isOn(values[s.name]) : values[s.name] ? isOn(values[s.name]) : usual.includes(s))).map(s => s.name);
+}
+
+// The places of a part. looks is what data/block-looks.json has for it under "places"
+export function placesOf(settings, looks = {}) {
+  const shown = settings.filter(s => !s.hidden && !s.old), named = names => names.map(n => shown.find(s => s.name === n)).filter(Boolean), out = [];
+  for (const [key, own] of Object.entries(looks)) {
+    const setting = own.sets && shown.find(s => s.name === key);
+    if (setting) out.push({ key, kind: 'map', setting, names: [...new Set(Object.keys(own.sets).flatMap(k => k.split(', ')).filter(Boolean))], owns: [key], ...own });
+  }
+  const taken = out.flatMap(p => p.owns), groups = named(WHO).filter(s => !taken.includes(s.name));
+  const yes = groups.filter(s => s.type === 'boolean'), distance = named(['distance']).map(s => s.name);
+  if (groups.length > 1) {
+    out.push({ key: 'who', kind: yes.length === groups.length ? 'who' : 'amount', settings: groups, names: groups.map(s => s.name), more: { '*': distance }, ...looks.who });
+  }
+  const where = shown.find(s => s.name === 'where');
+  if (where) out.push({ key: 'where', kind: 'where', setting: where, names: [LOOK, ...WHO], one: true, label: 'At', ...looks.where, more: { '*': ['where distance'] } });
+  for (const p of out) p.owns ??= [...(p.kind === 'where' ? ['where'] : p.names), ...Object.values(p.more).flat()];
+  return out;
+}
+
+// The names of the cards that are in a place
+export function cardsIn(place, values) {
+  if (place.kind === 'who') return whoOf(place.settings, values);
+  if (place.kind === 'amount') return place.names.filter(n => values[n] != null && values[n] !== '');
+  if (place.kind === 'map') {
+    const v = values[place.key] ?? place.setting.example;
+    return (Object.entries(place.sets).find(([, x]) => same(x, v))?.[0] ?? '').split(', ').filter(Boolean);
+  }
+  const now = values.where || place.old?.find(([k, v]) => (v === 'true' ? isOn(values[k]) : v === 'false' ? values[k] != null && !isOn(values[k]) : same(values[k], v)))?.[2] || place.setting.example;
+  return now ? [now] : [];
+}
+
+// The settings of a card, besides whom or where it is for
+export function settingsIn(place, name) {
+  const own = place.more?.[name] ?? (ANYONE.includes(name) ? place.more?.['*'] : null) ?? [];
+  return place.kind === 'amount' ? [name, ...own] : own;
+}
+
+// What changes in the values of the ability when a place gets these cards. null takes a value away.
+// The answer is null when the place can't have exactly these
+function become(place, values, names) {
+  if (place.kind === 'who') return Object.fromEntries(place.settings.filter(s => names.includes(s.name) || values[s.name] != null || isOn(s.example)).map(s => [s.name, String(names.includes(s.name))]));
+  if (place.kind === 'amount') return Object.fromEntries(place.settings.map(s => [s.name, !names.includes(s.name) ? null : values[s.name] || s.start || s.example || place.settings.find(x => x.name !== 'boss' && x.example)?.example || '1']));
+  if (place.kind === 'where') return { where: names[0] ?? null, ...Object.fromEntries((place.old ?? []).map(([k]) => [k, null])) };
+  const set = place.sets[place.names.filter(n => names.includes(n)).join(', ')];
+  return set == null ? null : { [place.key]: set };
+}
+
+// Puts a card in a place, or takes it out. The answer has the new values, and is null when that can't be done
+export function putCard(place, values, name) {
+  if (!place.names.includes(name)) return null;
+  const now = cardsIn(place, values).filter(n => n !== name);
+  // Aiming at allies alone isn't possible everywhere, so the smallest combination that has the card does
+  return become(place, values, place.one ? [name] : [...now, name]) ?? (place.kind === 'map' ? { [place.key]: Object.entries(place.sets).find(([k]) => k.split(', ').includes(name))[1] } : null);
+}
+export function takeCard(place, values, name) {
+  // An ability always happens somewhere. Without a card that is the usual place
+  if (place.kind === 'where' && (!cardsIn(place, values).includes(name) || name === place.setting.example)) return null;
+  return become(place, values, cardsIn(place, values).filter(n => n !== name));
+}
+
+export function apply(values, edits) { for (const [k, v] of Object.entries(edits)) if (v == null) delete values[k]; else values[k] = v; }

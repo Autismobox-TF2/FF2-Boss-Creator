@@ -5,8 +5,8 @@ import { partOf } from './parts.js';
 // The name of the card of a block, which is also the name of its animation. A card made out of one value of an ability has
 // that value behind it, such as "special_mobility:1"
 export const cardName = part => part.name + (part.value != null ? `:${part.value}` : '');
-export const demoOf = b => (b.on != null ? `trigger:${b.on}` : b.sound ? 'sound' : b.run ? 'chain' : partOf(b) ? cardName(partOf(b)) : null);
-export const demoFile = card => `demos/cards/${card.replace(':', '-')}.js`;
+export const demoOf = b => (b.target ? `target:${b.target}` : b.on != null ? `trigger:${b.on}` : b.sound ? 'sound' : b.run ? 'chain' : partOf(b) ? cardName(partOf(b)) : null);
+export const demoFile = card => `demos/cards/${card.replace(/[: ]/g, '-')}.js`;
 
 let list;
 const known = () => (list ??= fetch('demos/index.json').then(r => (r.ok ? r.json() : {})).catch(() => ({})));

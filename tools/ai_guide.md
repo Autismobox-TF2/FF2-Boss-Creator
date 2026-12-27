@@ -60,7 +60,7 @@ Abilities that are always on start with "special_" and need no slot, unless thei
 
 To use an ability twice, add a suffix to the second one: "rage_stun" and "rage_stun_2".
 
-Some abilities ask who they are for with "boss", "target", "enemies" and "allies", each "true" or "false". "target" only works after another ability picked one, such as rage_target_aim, in the slot that it activates. Without one, use "enemies" where the ability has it.
+Some abilities ask who they are for with "boss", "target", "enemies", "allies", "aimed enemy" (under the crosshair), "nearest enemy" and "random enemy", each "true" or "false". Some have "where" instead, for a place: "look" is where the boss looks, and the other values are the same names. "target" only works after another ability picked one, such as rage_target_aim, in the slot that it activates. Without one, use "enemies" where the ability has it.
 
 Conditions, such as an ÜberCharge, are numbers: {conditions}
 
@@ -76,9 +76,10 @@ A section per moment, with "path" "value" pairs. Paths leave out "sound/". The g
 - Some abilities have a sound section of their own, such as sound_freeze. Their pages say so. Value ""
 - sound_bgm: music. Value is the length in seconds
 
-Only use sounds from these lists, or files the person has. These all come with TF2:
+- catch_phrase: plays instead of the voice lines of the class. Value ""
+- catch_replace: plays instead of one kind of voice line. Value is a part of the line's name, such as "_pains" when hurt, "_medic0" for a Medic call or "_battlecry"
 
-{sounds}
+Only use sounds that come with TF2, or files the person has. Lists of what TF2 has: {sounds}
 
 ### Common mistakes
 

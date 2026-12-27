@@ -1,6 +1,6 @@
 import { $, el, fill, icon, toast } from './dom.js';
 import { parts, loadParts } from './parts.js';
-import { emptyBoss, newBlock, upgrade, readConfig, writeConfig, writeBossMd, check, emptySlots, slug, allSounds, soundFile } from './boss.js';
+import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, emptySlots, slug, allSounds, soundFile } from './boss.js';
 import { SOURCES, PICTURES } from './convert/kinds.js';
 import { files, unpack, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
@@ -248,9 +248,9 @@ function modelInfo(i) {
 // ---------- Sounds screen ----------
 
 const EVENTS = {
-  sound_begin: 'Round starts', sound_bgm: 'Music during the round', sound_kill: 'Kills a player', sound_kspree: 'Killing spree', sound_hit: 'Hits a player',
-  sound_lastman: 'One enemy left', sound_lifeloss: 'Loses a life', sound_full_rage: 'Rage meter is full', sound_ability: 'Jumps or uses a charged ability',
-  sound_stabbed: 'Is backstabbed', sound_marketed: 'Is market gardened', sound_win: 'Wins', sound_death: 'Dies', catch_phrase: 'Replaces normal voice lines',
+  rage: 'Uses their rage', sound_begin: 'Round starts', sound_bgm: 'Music during the round', sound_kill: 'Kills a player', sound_kspree: 'Killing spree', sound_hit: 'Hits a player',
+  sound_lastman: 'One enemy left', sound_lifeloss: 'Loses a life', sound_full_rage: 'Rage meter is full', sound_ability: 'Jumps, teleports or uses another charged ability',
+  sound_stabbed: 'Is backstabbed', sound_marketed: 'Is market gardened', sound_win: 'Wins', sound_death: 'Dies', voice: 'Instead of a voice line of the class',
 };
 const audio = new Audio();
 
@@ -279,40 +279,85 @@ function soundAdder(put, label = 'Add a sound') {
 }
 
 // The sounds of TF2, by who or what makes them
-async function browseSounds(choose) {
+const ofClass = (path, v) => new RegExp(`^vo/(\\w+/)*(${v}|taunt_${v.slice(0, v === 'demoman' ? 4 : undefined)})_`).test(path);
+async function browseSounds(choose, kind = '', closed = () => {}) {
   const all = await loadSounds(), d = $('dialog');
   if (!all.length) { toast('The sounds of TF2 did not load. Try again later.'); return; }
   const voices = ['scout', 'soldier', 'pyro', 'demoman', 'heavy', 'engineer', 'medic', 'sniper', 'spy'];
-  const groups = [['', 'Everything', () => true], ...voices.map(v => [v, v[0].toUpperCase() + v.slice(1), p => new RegExp(`^vo/(\\w+/)*${v}_`).test(p)]),
-    ['voices', 'Other voices', p => p.startsWith('vo/') && !voices.some(v => p.includes(`/${v}_`))], ['weapons', 'Weapons', p => p.startsWith('weapons/')], ['rest', 'Music, interface and the rest', p => !/^(vo|weapons)\//.test(p)]];
-  const search = el('input', { type: 'search', placeholder: 'Search, such as laugh or explode', ariaLabel: 'Search sounds' }), group = el('select', { ariaLabel: 'Kind of sound' }, groups.map(([v, t]) => el('option', { value: v }, t)));
+  const groups = [['', 'Everything', () => true], ...voices.map(v => [v, v[0].toUpperCase() + v.slice(1), p => ofClass(p, v)]),
+    ['mvm', 'Mann vs. Machine announcer', p => /^vo\/(mvm_|announcer_mvm)/.test(p)], ['announcer', 'Announcer', p => /^vo\/(\w+\/)*announcer_(?!mvm)/.test(p)], ['merasmus', 'Merasmus', p => p.startsWith('vo/halloween_merasmus/')],
+    ['voices', 'Other voices', p => p.startsWith('vo/') && !/^vo\/(mvm_|(\w+\/)*announcer_|halloween_merasmus\/)/.test(p) && !voices.some(v => ofClass(p, v))], ['weapons', 'Weapons', p => p.startsWith('weapons/')], ['music', 'Music', p => /^music\/|^ui\/(gamestartup|\w*music)/.test(p)],
+    ['ui', 'Interface', p => p.startsWith('ui/')], ['ambient', 'Surroundings', p => /^ambient/.test(p)], ['rest', 'Everything else', p => !/^(vo|weapons|ui|music|ambient(_mp3)?)\//.test(p)]];
+  const search = el('input', { type: 'search', placeholder: 'Search, such as laugh or explode', ariaLabel: 'Search sounds' }), group = el('select', { ariaLabel: 'Kind of sound' }, groups.map(([v, t]) => el('option', { value: v, selected: v === kind }, t)));
+  let most = 100;
+  const more = el('button', { type: 'button', onclick: () => { most += 300; show(); } }, 'Show more');
   const list = el('ul.sounds'), count = el('p');
   const show = () => {
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean), fits = groups.find(g => g[0] === group.value)[2];
     const found = all.filter(p => fits(p) && words.every(w => p.includes(w)));
-    count.textContent = `${found.length.toLocaleString('en')} ${found.length === 1 ? 'sound' : 'sounds'}${found.length > 100 ? '. The first 100 are shown' : ''}`;
-    fill(list, found.slice(0, 100).map(p => el('li', {}, el('button', { type: 'button', ariaLabel: `Play ${p}`, onclick: () => playSound(p) }, 'Play'), el('span', {}, p), el('button', { type: 'button', ariaLabel: `Use ${p}`, onclick: () => { audio.pause(); d.close(); choose(p); } }, 'Use'))));
+    // Normal voice lines before those of robots and special events
+    if (voices.includes(group.value)) found.sort((a, b) => (a.split('/').length - b.split('/').length));
+    count.textContent = `${found.length.toLocaleString('en')} ${found.length === 1 ? 'sound' : 'sounds'}`;
+    more.hidden = found.length <= most;
+    fill(list, found.slice(0, most).map(p => el('li', {}, el('button', { type: 'button', ariaLabel: `Play ${p}`, onclick: () => playSound(p) }, 'Play'), el('span', {}, p), el('button', { type: 'button', ariaLabel: `Use ${p}`, onclick: () => { audio.pause(); d.close(); choose(p); } }, 'Use'))), el('li', {}, more));
   };
-  search.oninput = group.onchange = show;
+  search.oninput = group.onchange = () => { most = 100; show(); list.scrollTop = 0; };
   show();
-  fill(d, el('h2', {}, 'Sounds from TF2'), el('div.pair', {}, search, group), count, list, el('button', { onclick: () => { audio.pause(); d.close(); } }, 'Close'));
+  fill(d, el('h2', {}, 'Sounds from TF2'), el('div.pair', {}, search, group), count, list, el('button', { onclick: () => { audio.pause(); d.close(); closed(); } }, 'Close'));
+  d.classList.add('wide');
+  d.addEventListener('close', () => d.classList.remove('wide'), { once: true });
   d.showModal();
 }
 
+// Lines of a class that can play something else. The game looks for this text in the name of the line
+const LINES = [['_pains', 'Is hurt'], ['_paincr', 'Dies'], ['_medic0', 'Calls for a Medic'], ['_laugh', 'Laughs'], ['_battlecry', 'Battle cry'], ['_domination', 'Dominates someone'], ['_revenge', 'Gets revenge'], ['_specialcompleted', 'Special kill'],
+  ['_taunts', 'Taunts'], ['_autoonfire', 'Is on fire'], ['_cheers', 'Cheers'], ['_jeers', 'Jeers'], ['_positivevocal', 'Is pleased'], ['_negativevocal', 'Is annoyed'], ['_yes0', 'Yes'], ['_no0', 'No'], ['_thanks', 'Thanks'], ['_go0', 'Go go go'], ['_moveup', 'Move up'],
+  ['_headleft', 'Go left'], ['_headright', 'Go right'], ['_helpme', 'Help'], ['_incoming0', 'Incoming'], ['_cloakedspy', 'Spy'], ['_sentryahead', 'Sentry ahead'], ['_need', 'Needs a building'], ['_activatecharge', 'Activate the charge'], ['_goodjob', 'Good job'], ['_niceshot', 'Nice shot'], ['_autodejectedtie', 'Stalemate']];
+const REPLACED = ['catch_phrase', 'catch_replace'];
+// Chooses which voice line a sound replaces. One line from the list of TF2 is possible too
+function lineSelect(s, again) {
+  const any = s.event === 'catch_phrase', known = LINES.some(l => l[0] === s.note);
+  const put = (event, note) => { change(() => Object.assign(s, { event, note })); again(); };
+  return el('select', { ariaLabel: 'Voice line that is replaced', onchange: e => {
+    const v = e.target.value;
+    if (v === 'one') browseSounds(path => put('catch_replace', path.replace(/^.*\/|\.\w+$/g, '')), app.boss.props.class, again);
+    else if (v) put(v === 'any' ? 'catch_phrase' : 'catch_replace', v === 'any' ? '' : v);
+  } }, el('option', { value: 'any', selected: any }, 'Every other line'), !any && !known && el('option', { value: '', selected: true }, s.note || 'Choose a line'),
+    LINES.map(([v, text]) => el('option', { value: v, selected: !any && v === s.note }, text)), hasTf2() && el('option', { value: 'one' }, 'One line from the list...'));
+}
+
+const CARDS = ['sound_begin', 'sound_bgm', 'rage', ...Object.keys(EVENTS).filter(e => !['sound_begin', 'sound_bgm', 'rage'].includes(e))];
+// The sounds of the rage are "Play a sound" cards in Abilities, so the two show the same
+const rageBlocks = () => app.boss.scripts.filter(s => s.trigger === '0').flatMap(s => s.blocks.filter(b => b.sound));
+function addSound(event, path) {
+  const { boss } = app;
+  if (event === 'rage') {
+    const mine = rageBlocks()[0];
+    let script = boss.scripts.find(s => s.trigger === '0');
+    if (!script) boss.scripts.unshift(script = { id: newId(), trigger: '0', blocks: [] });
+    if (mine) mine.sound.push(path); else script.blocks.push({ id: newId(), sound: [path] });
+  } else boss.sounds.push({ event: event === 'voice' ? 'catch_phrase' : event, path, note: event === 'sound_ability' ? '1' : '' });
+}
+function removeRageSound(block, n) {
+  block.sound.splice(n, 1);
+  if (!block.sound.length) for (const s of app.boss.scripts) s.blocks = s.blocks.filter(b => b !== block);
+}
 function drawSounds() {
-  const { boss } = app, events = new Set([...Object.keys(EVENTS), ...boss.sounds.map(s => s.event)]);
+  const { boss } = app, events = new Set([...CARDS, ...boss.sounds.map(s => s.event).filter(e => !REPLACED.includes(e))]);
+  const remove = run => el('button.x', { title: 'Remove', onclick: () => { audio.pause(); change(run); drawSounds(); } }, '×');
   fill($('sounds'), el('div.events', {}, [...events].map(event => {
-    const mine = boss.sounds.filter(s => s.event === event), index = s => boss.sounds.indexOf(s);
+    const mine = boss.sounds.filter(s => (event === 'voice' ? REPLACED.includes(s.event) : s.event === event)), index = s => boss.sounds.indexOf(s);
     const note = (s, label, input) => el('label.note', {}, label, input);
     const box = (s, key) => el('input', { value: s.note, inputMode: 'numeric', oninput: e => change(() => { s.note = e.target.value; }, `${key}${index(s)}`) });
-    return el('div.event', { dataset: { event } }, el('h3', {}, app.eventName(event)), el('div', {},
-      mine.map(s => el('div.line', { dataset: { sound: s.path } }, soundInput(s.path, v => change(() => { s.path = v; }, `sound${index(s)}`)),
+    const rage = event === 'rage' ? rageBlocks().flatMap(b => b.sound.map((path, n) => el('div.line', { dataset: { sound: path } }, soundInput(path, v => change(() => { b.sound[n] = v; }, `${b.id}/${n}`)), remove(() => removeRageSound(b, n))))) : [];
+    return el('div.event', { dataset: { event } }, el('h3', {}, app.eventName(event)), el('div', {}, rage,
+      mine.map(s => el('div.line', { dataset: { sound: s.path } }, event === 'voice' && lineSelect(s, drawSounds), soundInput(s.path, v => change(() => { s.path = v; }, `sound${index(s)}`)),
         s.nodes ? el('span.note', {}, [get(s.nodes, 'name'), get(s.nodes, 'artist'), get(s.nodes, 'time') && `${get(s.nodes, 'time')} seconds`].filter(Boolean).join(', '))
           : event === 'sound_bgm' ? note(s, 'Seconds', box(s, 'time'))
           : event === 'sound_kill' ? note(s, 'Only', el('select', { onchange: e => change(() => { s.note = e.target.value; }) }, ['', ...CLASSES, 'sentry'].map(c => el('option', { value: c, selected: c === s.note }, c ? capital(c) : 'Any class'))))
           : event === 'sound_ability' ? note(s, 'Slot', box(s, 'slot')) : null,
-        el('button.x', { title: 'Remove', onclick: () => { audio.pause(); change(() => boss.sounds.splice(index(s), 1)); drawSounds(); } }, '×'))),
-      soundAdder(path => { change(() => boss.sounds.push({ event, path, note: event === 'sound_ability' ? '1' : '' })); drawSounds(); if (!path) [...document.querySelectorAll(`[data-event="${event}"] .sound input`)].at(-1)?.focus(); }, 'Add')));
+        remove(() => boss.sounds.splice(index(s), 1)))),
+      soundAdder(path => { change(() => addSound(event, path)); drawSounds(); if (!path) [...document.querySelectorAll(`[data-event="${event}"] .sound input`)].at(-1)?.focus(); }, 'Add')));
   })));
 }
 
@@ -360,7 +405,6 @@ async function save(name, blob) {
 }
 async function download() {
   const name = slug(app.boss), enc = [
-    { path: 'BOSS.md', data: writeBossMd(app.boss) },
     { path: `addons/sourcemod/configs/freak_fortress_2/${name}.cfg`, data: exported() },
     ...[...files].map(([path, data]) => ({ path, data })),
   ];
@@ -409,7 +453,7 @@ async function take(found, { event, weapon } = {}) {
       const model = (shape.length ? shape : mdl).sort((a, b) => size(b) - size(a))[0], w = app.boss.weapons[weapon];
       if (w) setWeaponModel(w, model); else app.boss.props.model = model;
     }
-    if (event) for (const s of sounds) app.boss.sounds.push({ event, path: s.slice(6), note: event === 'sound_ability' ? '1' : '' });
+    if (event) for (const s of sounds) addSound(event, s.slice(6));
   });
   draw();
   status();
@@ -520,6 +564,8 @@ function go(name) {
   draw();
 }
 function draw() {
+  $('title').hidden = !['abilities', 'sounds', 'files'].includes(tab);
+  fill($('title'), icon('boss'), app.boss.props.name || 'Boss without a name');
   if (tab === 'boss') { drawForm(); drawModel(); holdWeapon(); }
   if (tab === 'abilities') drawBlocks();
   if (tab === 'sounds') drawSounds();
@@ -532,7 +578,7 @@ function draw() {
 
 function drawGuide() {
   const make = (name, values, mouths) => { const b = newBlock(parts.list.find(p => p.name === name)); Object.assign(b.values, values); for (const [m, l] of Object.entries(mouths ?? {})) b.mouths[m] = l; return b; };
-  const tree = [make('rage_target_aim', { distance: '1000' }, { '': [make('rage_freeze', { duration: '3' })], miss_: [make('rage_stun', { duration: '2' })] })];
+  const tree = [make('rage_target_aim', { distance: '1000' }, { '': [make('rage_freeze', { duration: '3' })], miss_: [make('rage_daze', { duration: '2' })] })];
   const prompt = `Read ${SITE}llms.txt and make a Freak Fortress 2 boss with it: `;
   const step = (name, title, sign, ...text) => el('li', {}, el('h3', {}, icon(sign), title), ...text, el('button', { onclick: () => go(name) }, `Go to ${title}`));
   fill($('guide'), el('div', {}, el('h2', {}, 'How to make a boss'), el('p', {}, 'Saxton Hale is open the first time. Change him, or press New for a boss that only has his abilities.'), el('ol', {},

@@ -14,6 +14,9 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - target "false": If to change the target
 - enemies "false": If to change enemies
 - allies "false": If to change allies
+- aimed enemy "false": If to change the enemy under the crosshair
+- nearest enemy "false": If to change the nearest enemy
+- random enemy "false": If to change a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_block_weapon
@@ -26,6 +29,9 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - target "true": If to block it for the target
 - enemies "false": If to block it for enemies
 - allies "false": If to block it for allies
+- aimed enemy "false": If to block it for the enemy under the crosshair
+- nearest enemy "false": If to block it for the nearest enemy
+- random enemy "false": If to block it for a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_danmaku_resupply
@@ -46,6 +52,9 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - duration "0.0": Time before they get their weapons back. 0 means never
 - target "false": If to affect the target
 - enemies "true": If to affect enemies
+- aimed enemy "false": If to affect the enemy under the crosshair
+- nearest enemy "false": If to affect the nearest enemy
+- random enemy "false": If to affect a random enemy
 - distance "500.0": Max distance of enemies
 
 ## rage_give_weapon
@@ -76,6 +85,9 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - target "false": If to give it to the target
 - enemies "false": If to give it to enemies. Use "rage_class" with "duration" to return their own weapons
 - allies "false": If to give it to allies
+- aimed enemy "false": If to give it to the enemy under the crosshair
+- nearest enemy "false": If to give it to the nearest enemy
+- random enemy "false": If to give it to a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_restore_loadout
@@ -91,6 +103,13 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - tools "false": If to also copy an Engineer's PDAs and toolbox
 - class "true": If to copy the target's class. Keeps the boss's model
 - delay "1.0": Attack delay
+- target "true": If to copy the target
+- enemies "false": If to copy a random one of the enemies in range
+- allies "false": If to copy a random ally in range
+- aimed enemy "false": If to copy the enemy under the crosshair
+- nearest enemy "false": If to copy the nearest enemy
+- random enemy "false": If to copy a random enemy
+- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_weapon_steal
 Lets the boss pick up and use dropped weapons.

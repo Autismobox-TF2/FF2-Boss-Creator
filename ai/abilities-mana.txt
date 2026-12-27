@@ -1,0 +1,90 @@
+# Abilities: Spells and mana
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## rage_ability_management
+Gives a list of spells that cost rage and activate slots.
+plugin_name "ff2r_spellmenu_abilities". Happens when its slot is activated.
+- slot "0": Ability slot, if 0, will override "ragemode" and "ragemin" values
+- altfire "false": Can use alt-fire to activate/cycle abilities
+- reload "true": Can use reload to activate/cycle abilities
+- special "true": Can use special attack to activate/cycle abilities
+- cycler "false": Force to use a cycler regardless of other factors
+- spells (section): Spells to choose from
+  - 0 (section): Sorted in number and ABC order
+    - name "RAGE": Name. Can use "name_en", etc. Uses the section name if left blank
+    - desc "Use your magic": Description. Can use "desc_en", etc
+    - delay "10.0": Initial cooldown
+    - cooldown "30.0": Cooldown on use
+    - cost "100.0": RAGE cost to use
+    - consume "true": Consumes RAGE on use
+    - flags "3": Casting flags. Add up: 1 Magic (Sapper effect prevents casting), 2 Mind (Stun effects DOESN'T prevent casting), 4 Summon (Requires a dead summonable player to cast), 8 Partner (Requires a teammate boss alive to cast), 16 Last Life (Requires a single life left to cast), 32 Grounded (Requires being on the ground to cast)
+    - cast_low "8": Lowest slot to activate on cast. Uses "cast_high" if left blank
+    - cast_high "8": Highest slot to activate on cast. Uses "cast_low" if left blank
+    - nocast_low "9": Lowest slot to activate when unable to cast. Uses "nocast_high" if left blank
+    - nocast_high "9": Highest slot to activate when unable to cast. Uses "nocast_low" if left blank
+
+## rage_mana
+Changes the boss's mana.
+plugin_name "ff2r_spellmenu_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- mana "0": Mana number from "manas"
+- multiply "1.0": Mana multiplier. "0.0 ; 2.0" picks a random number in that range
+- add "0.0": Mana to add after multiplying. Below 0 removes mana. Can be a range too
+
+## rage_menu_mode
+Changes the spells in the menu. Bosses start in mode 0.
+plugin_name "ff2r_spellmenu_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- mode "-1": Mode to switch to (-1=The next one)
+- modes "2": Amount of modes to cycle through
+- low "8": Slot to activate in mode 0. Mode 1 uses the slot after it, and so on. None if left blank
+
+## special_spell_menu
+Gives a spell menu with multiple types of mana.
+plugin_name "ff2r_spellmenu_abilities". Always on. Keep the slot below.
+- slot "0": Ability slot to count for refresh rage flag
+- tickrate "0.1": Menu tick rate
+- weapon "-1": Weapon slot (0-9) or weapon index (10+)
+- limit "-1": Max amount of spells to choose from at once
+- refresh "0": When to refresh spell list if limit is enabled. Add up: 1 After a kill, 2 After a spell, 4 After a rage
+- jarate "0.0": Time without spells after getting hit by Jarate
+- hud "false": If to show mana and spells as text instead of a menu. Spells need a "button"
+- x "-1.0": Horizontal position of the text (-1.0=Center)
+- y "0.72": Vertical position of the text
+- color "255 ; 255 ; 255": Red ; Green ; Blue of the text
+- manas (section): Types of mana
+  - 0 (section): Ability slot, e.g. 0 syncs with the RAGE meter. Don't use slots 1, 2, 3 or you're going to have a bad time.
+    - name "MP": Name. Can use "name_en", etc. Uses the section name if left blank
+    - start "0.0": Starting amount
+    - maximum "100.0": Maximum amount
+    - display "0.0": Starting display amount. Uses "start" if left blank
+    - rolling "0.0": Rolling animation speed. Doesn't work with "hud"
+    - hidden "false": If to show it as charges next to its spells instead of on its own
+    - mode "-1": Mode to show and gain this mana in (-1=Always). See "rage_menu_mode"
+    - ontick "0.0": Gain every menu tick
+    - onkill "0.0": Gain on a kill
+    - ondeath "0.0": Gain when any player dies
+    - onallydeath "0.0": Gain when a teammate dies
+    - onbossdeath "0.0": Gain when a boss dies
+    - onhurt "0.0": Gain for every point of damage taken
+    - ondamage "0.0": Gain for every point of damage dealt
+    - onhit "0.0": Gain per hit
+    - onairblast "0.0": Gain when airblasted
+    - full "": Slot to activate the first time it's full
+- spells (section): Spells in the menu
+  - 0 (section): Sorted in number and ABC order
+    - name "RAGE": Name. Can use "name_en", etc. Uses the section name if left blank
+    - delay "10.0": Initial cooldown
+    - cooldown "30.0": Cooldown on use
+    - global cooldown "30.0": Like 'cooldown', but applies to all spells
+    - low "8": Lowest slot to activate. Uses "high" if left blank
+    - high "8": Highest slot to activate. Uses "low" if left blank
+    - flags "1": Casting flags. Add up: 1 Magic (Sapper effect prevents casting), 2 Mind (Stun effects DOESN'T prevent casting), 4 Summon (Requires a dead summonable player to cast), 8 Partner (Requires a teammate boss alive to cast), 16 Last Life (Requires a single life left to cast), 32 Grounded (Requires being on the ground to cast), 64 Priority (Will always appear when "limit" is on)
+    - button "": Button to cast it (attack, jump, duck, alt-fire, reload, special, medic)
+    - mode "-1": Mode to show this spell in (-1=Always). See "rage_menu_mode". Can be a list, such as "1 ; 2"
+    - cost (section): Contains two different methods
+      - 0 "100.0": Cost of Mana 0
+      - 0 (section): 
+        - cost "100.0": Cost of Mana 0
+        - consume "1": Consumes mana cost

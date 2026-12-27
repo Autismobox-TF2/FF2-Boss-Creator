@@ -2,167 +2,191 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-vo/medic_autocappedcontrolpoint01.mp3
-vo/medic_autocappedcontrolpoint02.mp3
-vo/medic_autocappedcontrolpoint03.mp3
-vo/medic_autodejectedtie01.mp3
-vo/medic_autodejectedtie02.mp3
-vo/medic_autodejectedtie03.mp3
-vo/medic_autodejectedtie04.mp3
-vo/medic_autodejectedtie05.mp3
-vo/medic_autodejectedtie06.mp3
-vo/medic_autodejectedtie07.mp3
-vo/medic_battlecry01.mp3
-vo/medic_battlecry02.mp3
-vo/medic_battlecry03.mp3
-vo/medic_battlecry04.mp3
-vo/medic_battlecry05.mp3
-vo/medic_battlecry06.mp3
-vo/medic_cheers01.mp3
-vo/medic_cheers02.mp3
-vo/medic_cheers03.mp3
-vo/medic_cheers04.mp3
-vo/medic_cheers05.mp3
-vo/medic_cheers06.mp3
-vo/medic_go01.mp3
-vo/medic_go02.mp3
-vo/medic_go03.mp3
-vo/medic_go04.mp3
-vo/medic_go05.mp3
-vo/medic_goodjob01.mp3
-vo/medic_goodjob02.mp3
-vo/medic_goodjob03.mp3
-vo/medic_hat_taunts04.mp3
-vo/medic_helpme01.mp3
-vo/medic_helpme02.mp3
-vo/medic_helpme03.mp3
-vo/medic_helpmecapture01.mp3
-vo/medic_helpmecapture02.mp3
-vo/medic_helpmedefend01.mp3
-vo/medic_helpmedefend02.mp3
-vo/medic_helpmedefend03.mp3
-vo/medic_incoming01.mp3
-vo/medic_incoming02.mp3
-vo/medic_incoming03.mp3
-vo/medic_item_secop_idle01.mp3
-vo/medic_item_secop_idle02.mp3
-vo/medic_item_secop_idle03.mp3
+vo/medic_activatecharge01 to 03.mp3
+vo/medic_autocappedcontrolpoint01 to 03.mp3
+vo/medic_autocappedintelligence01 to 03.mp3
+vo/medic_autochargeready01 to 03.mp3
+vo/medic_autodejectedtie01 to 07.mp3
+vo/medic_autoonfire01 to 05.mp3
+vo/medic_battlecry01 to 06.mp3
+vo/medic_cartgoingbackoffense01 to 02.mp3
+vo/medic_cartgoingforwarddefense01 to 02.mp3
+vo/medic_cartgoingforwardoffense01 to 08.mp3
+vo/medic_cartstaycloseoffense01 to 03.mp3
+vo/medic_cartstopitdefense01.mp3
+vo/medic_cartstoppedoffense01 to 04.mp3
+vo/medic_cheers01 to 06.mp3
+vo/medic_cloakedspy01 to 02.mp3
+vo/medic_cloakedspyidentify01 to 09.mp3
+vo/medic_go01 to 05.mp3
+vo/medic_goodjob01 to 03.mp3
+vo/medic_hat_taunts01 to 04.mp3
+vo/medic_headleft01 to 03.mp3
+vo/medic_headright01 to 03.mp3
+vo/medic_helpme01 to 03.mp3
+vo/medic_helpmecapture01 to 02.mp3
+vo/medic_helpmedefend01 to 03.mp3
+vo/medic_incoming01 to 03.mp3
+vo/medic_item_birdhead_domination01 to 02.mp3
+vo/medic_item_birdhead_round_start01 to 08.mp3
+vo/medic_item_birdhead_uber01.mp3
+vo/medic_item_secop_cart_push03 to 04.mp3
+vo/medic_item_secop_cart_stopped01.mp3
+vo/medic_item_secop_domination01.mp3
+vo/medic_item_secop_idle01 to 03.mp3
+vo/medic_item_secop_kill_assist01.mp3
+vo/medic_item_secop_round_start01 to 08.mp3
+vo/medic_item_secop_uber01.mp3
+vo/medic_item_zombiebird_dominated01.mp3
+vo/medic_item_zombiebird_got_briefcase01.mp3
+vo/medic_item_zombiebird_jarate01.mp3
+vo/medic_item_zombiebird_mvm_go_upgrade01.mp3
 vo/medic_item_zombiebird_mvm_win01.mp3
-vo/medic_jeers01.mp3
-vo/medic_jeers02.mp3
-vo/medic_jeers03.mp3
-vo/medic_jeers04.mp3
-vo/medic_jeers05.mp3
-vo/medic_jeers06.mp3
-vo/medic_jeers07.mp3
-vo/medic_jeers08.mp3
-vo/medic_jeers09.mp3
-vo/medic_jeers10.mp3
-vo/medic_jeers11.mp3
-vo/medic_jeers12.mp3
-vo/medic_laughevil01.mp3
-vo/medic_laughevil02.mp3
-vo/medic_laughevil03.mp3
-vo/medic_laughevil04.mp3
-vo/medic_laughevil05.mp3
-vo/medic_laughhappy01.mp3
-vo/medic_laughhappy02.mp3
-vo/medic_laughhappy03.mp3
-vo/medic_laughlong01.mp3
-vo/medic_laughlong02.mp3
-vo/medic_laughshort01.mp3
-vo/medic_laughshort02.mp3
-vo/medic_laughshort03.mp3
-vo/medic_medic01.mp3
-vo/medic_medic02.mp3
-vo/medic_medic03.mp3
-vo/medic_mvm_resurrect01.mp3
-vo/medic_mvm_resurrect03.mp3
-vo/medic_mvm_say_ready02.mp3
+vo/medic_item_zombiebird_on_fire01.mp3
+vo/medic_item_zombiebird_round_start01 to 06.mp3
+vo/medic_item_zombiebird_sf13_cart_forward01 to 02.mp3
+vo/medic_item_zombiebird_stand_point01.mp3
+vo/medic_jeers01 to 12.mp3
+vo/medic_laughevil01 to 05.mp3
+vo/medic_laughhappy01 to 03.mp3
+vo/medic_laughlong01 to 02.mp3
+vo/medic_laughshort01 to 03.mp3
+vo/medic_medic01 to 03.mp3
+vo/medic_moveup01 to 02.mp3
+vo/medic_mvm_ask_ready01.mp3
+vo/medic_mvm_bomb_destroyed01 to 02.mp3
+vo/medic_mvm_bomb_see01 to 03.mp3
+vo/medic_mvm_bomb_upgrade01 to 03.mp3
+vo/medic_mvm_class_is_dead01 to 09.mp3
+vo/medic_mvm_collect_credits01 to 04.mp3
+vo/medic_mvm_encourage_upgrade01 to 03.mp3
+vo/medic_mvm_get_upgrade01 to 04.mp3
+vo/medic_mvm_giant_robot01 to 03.mp3
+vo/medic_mvm_heal_shield01 to 05.mp3
+vo/medic_mvm_mannhattan_gate_atk01 to 02.mp3
+vo/medic_mvm_mannhattan_gate_take01 to 02.mp3
+vo/medic_mvm_resurrect01 to 03.mp3
+vo/medic_mvm_robot_sapped01 to 02.mp3
+vo/medic_mvm_say_ready01 to 02.mp3
+vo/medic_mvm_sentry_buster01 to 02.mp3
+vo/medic_mvm_sniper01.mp3
+vo/medic_mvm_stand_alone01.mp3
+vo/medic_mvm_tank_alert01.mp3
+vo/medic_mvm_tank_deploy01.mp3
+vo/medic_mvm_tank_shooting01 to 03.mp3
 vo/medic_mvm_taunt01.mp3
-vo/medic_mvm_wave_end03.mp3
-vo/medic_negativevocalization01.mp3
-vo/medic_negativevocalization02.mp3
-vo/medic_negativevocalization03.mp3
-vo/medic_negativevocalization04.mp3
-vo/medic_negativevocalization05.mp3
-vo/medic_negativevocalization06.mp3
-vo/medic_negativevocalization07.mp3
-vo/medic_no01.mp3
-vo/medic_no02.mp3
-vo/medic_no03.mp3
-vo/medic_paincrticialdeath01.mp3
-vo/medic_paincrticialdeath02.mp3
-vo/medic_paincrticialdeath03.mp3
-vo/medic_paincrticialdeath04.mp3
-vo/medic_painsevere01.mp3
-vo/medic_painsevere02.mp3
-vo/medic_painsevere03.mp3
-vo/medic_painsevere04.mp3
-vo/medic_painsharp01.mp3
-vo/medic_painsharp02.mp3
-vo/medic_painsharp03.mp3
-vo/medic_painsharp04.mp3
-vo/medic_painsharp05.mp3
-vo/medic_painsharp06.mp3
-vo/medic_painsharp07.mp3
-vo/medic_painsharp08.mp3
-vo/medic_positivevocalization01.mp3
-vo/medic_positivevocalization02.mp3
-vo/medic_positivevocalization03.mp3
-vo/medic_positivevocalization05.mp3
-vo/medic_positivevocalization06.mp3
-vo/medic_sentryahead01.mp3
-vo/medic_sentryahead02.mp3
+vo/medic_mvm_wave_end01 to 07.mp3
+vo/medic_needdispenser01.mp3
+vo/medic_needsentry01.mp3
+vo/medic_needteleporter01.mp3
+vo/medic_negativevocalization01 to 07.mp3
+vo/medic_niceshot01 to 02.mp3
+vo/medic_no01 to 03.mp3
+vo/medic_paincrticialdeath01 to 04.mp3
+vo/medic_painsevere01 to 04.mp3
+vo/medic_painsharp01 to 08.mp3
+vo/medic_positivevocalization01 to 03.mp3
+vo/medic_positivevocalization05 to 06.mp3
+vo/medic_sentryahead01 to 02.mp3
+vo/medic_sf12_attack01 to 03.mp3
+vo/medic_sf12_badmagic01 to 12.mp3
+vo/medic_sf12_bombinomicon01 to 05.mp3
+vo/medic_sf12_charging01.mp3
 vo/medic_sf12_falling01.mp3
-vo/medic_sf12_goodmagic01.mp3
-vo/medic_sf13_influx_big02.mp3
-vo/medic_sf13_influx_big03.mp3
-vo/medic_specialcompleted01.mp3
-vo/medic_specialcompleted02.mp3
-vo/medic_specialcompleted03.mp3
-vo/medic_specialcompleted04.mp3
-vo/medic_specialcompleted05.mp3
-vo/medic_specialcompleted06.mp3
-vo/medic_specialcompleted07.mp3
-vo/medic_specialcompleted08.mp3
-vo/medic_specialcompleted09.mp3
-vo/medic_specialcompleted10.mp3
-vo/medic_specialcompleted11.mp3
-vo/medic_specialcompleted12.mp3
-vo/medic_standonthepoint01.mp3
-vo/medic_standonthepoint02.mp3
-vo/medic_standonthepoint03.mp3
-vo/medic_standonthepoint04.mp3
-vo/medic_standonthepoint05.mp3
-vo/medic_thanks01.mp3
-vo/medic_thanks02.mp3
-vo/medic_thanksfortheheal01.mp3
-vo/medic_thanksfortheheal02.mp3
-vo/medic_thanksfortheteleporter01.mp3
-vo/medic_thanksfortheteleporter02.mp3
-vo/medic_thanksfortheteleporter03.mp3
-vo/medic_yes01.mp3
-vo/medic_yes02.mp3
-vo/medic_yes03.mp3
-vo/taunts/medic/medic_taunt_cong_fun_08.mp3
-vo/taunts/medic/medic_taunt_cong_fun_09.mp3
+vo/medic_sf12_goodmagic01 to 04.mp3
+vo/medic_sf12_healing01 to 02.mp3
+vo/medic_sf12_scared01 to 03.mp3
+vo/medic_sf12_seeking01 to 08.mp3
+vo/medic_sf12_taunts02 to 05.mp3
+vo/medic_sf13_cart_forward01 to 03.mp3
+vo/medic_sf13_influx_big02 to 03.mp3
+vo/medic_sf13_influx_small02.mp3
+vo/medic_sf13_magic_reac01 to 07.mp3
+vo/medic_sf13_midnight01 to 03.mp3
+vo/medic_sf13_midnight06 to 07.mp3
+vo/medic_sf13_spell_bombhead01.mp3
+vo/medic_sf13_spell_devil_bargain01.mp3
+vo/medic_sf13_spell_earthquake01.mp3
+vo/medic_sf13_spell_generic04.mp3
+vo/medic_sf13_spell_invisibility01.mp3
+vo/medic_sf13_spell_lightning_bolt01.mp3
+vo/medic_sf13_spell_summon_monoculous01.mp3
+vo/medic_sf13_spell_super_jump01.mp3
+vo/medic_sf13_spell_super_speed01.mp3
+vo/medic_sf13_spell_teleport_self01.mp3
+vo/medic_sf13_spell_uber01.mp3
+vo/medic_sf13_spell_zombie_horde01.mp3
+vo/medic_specialcompleted-assistedkill01 to 02.mp3
+vo/medic_specialcompleted01 to 12.mp3
+vo/medic_standonthepoint01 to 05.mp3
+vo/medic_thanks01 to 02.mp3
+vo/medic_thanksfortheheal01 to 02.mp3
+vo/medic_thanksfortheteleporter01 to 03.mp3
+vo/medic_trade_taunts01 to 04.mp3
+vo/medic_weapon_taunts01 to 03.mp3
+vo/medic_yes01 to 03.mp3
+vo/taunts/medic/medic_taunt_admire_01 to 03.mp3
+vo/taunts/medic/medic_taunt_admire_07.mp3
+vo/taunts/medic/medic_taunt_admire_10.mp3
+vo/taunts/medic/medic_taunt_admire_13 to 14.mp3
+vo/taunts/medic/medic_taunt_admire_20.mp3
+vo/taunts/medic/medic_taunt_admire_22.mp3
+vo/taunts/medic/medic_taunt_cong_fun_01.mp3
+vo/taunts/medic/medic_taunt_cong_fun_06 to 09.mp3
+vo/taunts/medic/medic_taunt_cong_fun_12.mp3
+vo/taunts/medic/medic_taunt_cong_fun_15.mp3
+vo/taunts/medic/medic_taunt_dosi_fun_01 to 03.mp3
+vo/taunts/medic/medic_taunt_dosi_fun_05.mp3
+vo/taunts/medic/medic_taunt_dosi_fun_08.mp3
+vo/taunts/medic/medic_taunt_dosi_fun_10 to 14.mp3
+vo/taunts/medic/medic_taunt_dosi_int_03.mp3
+vo/taunts/medic/medic_taunt_dosi_int_06.mp3
+vo/taunts/medic/medic_taunt_dosi_int_14.mp3
+vo/taunts/medic/medic_taunt_exert_01 to 02.mp3
+vo/taunts/medic/medic_taunt_exert_08 to 09.mp3
+vo/taunts/medic/medic_taunt_flip_end_01 to 02.mp3
+vo/taunts/medic/medic_taunt_flip_end_05 to 06.mp3
+vo/taunts/medic/medic_taunt_flip_end_08 to 09.mp3
+vo/taunts/medic/medic_taunt_flip_exert_01.mp3
+vo/taunts/medic/medic_taunt_flip_exert_03 to 10.mp3
+vo/taunts/medic/medic_taunt_flip_int_05.mp3
+vo/taunts/medic/medic_taunt_flip_int_08.mp3
+vo/taunts/medic/medic_taunt_flip_int_10.mp3
+vo/taunts/medic/medic_taunt_flip_int_12.mp3
+vo/taunts/medic/medic_taunt_flip_int_15.mp3
+vo/taunts/medic/medic_taunt_head_end_03 to 04.mp3
+vo/taunts/medic/medic_taunt_head_end_07.mp3
 vo/taunts/medic/medic_taunt_head_end_20.mp3
-vo/taunts/medic/medic_taunt_int_15.mp3
-vo/taunts/medic/medic_taunt_rps_lose_16.mp3
-vo/taunts/medic/medic_taunt_rps_lose_17.mp3
+vo/taunts/medic/medic_taunt_head_exert_01.mp3
+vo/taunts/medic/medic_taunt_head_exert_04.mp3
+vo/taunts/medic/medic_taunt_head_int_04.mp3
+vo/taunts/medic/medic_taunt_head_int_08.mp3
+vo/taunts/medic/medic_taunt_int_01 to 03.mp3
+vo/taunts/medic/medic_taunt_int_05 to 07.mp3
+vo/taunts/medic/medic_taunt_int_09 to 15.mp3
+vo/taunts/medic/medic_taunt_int_22.mp3
+vo/taunts/medic/medic_taunt_kill_12.mp3
+vo/taunts/medic/medic_taunt_kill_16 to 17.mp3
+vo/taunts/medic/medic_taunt_kill_21 to 24.mp3
+vo/taunts/medic/medic_taunt_kill_26 to 27.mp3
+vo/taunts/medic/medic_taunt_rps_exert_01.mp3
+vo/taunts/medic/medic_taunt_rps_exert_07.mp3
+vo/taunts/medic/medic_taunt_rps_exert_24.mp3
+vo/taunts/medic/medic_taunt_rps_int_01.mp3
+vo/taunts/medic/medic_taunt_rps_lose_12.mp3
+vo/taunts/medic/medic_taunt_rps_lose_14.mp3
+vo/taunts/medic/medic_taunt_rps_lose_16 to 17.mp3
 vo/taunts/medic/medic_taunt_rps_lose_19.mp3
+vo/taunts/medic/medic_taunt_rps_win_04 to 06.mp3
+vo/taunts/medic/medic_taunt_rps_win_08 to 09.mp3
+vo/taunts/medic/medic_trade_02 to 06.mp3
+vo/taunts/medic/medic_trade_10 to 11.mp3
+vo/taunts/medic_taunt_kill_06.mp3
 vo/taunts/medic_taunt_kill_08.mp3
-vo/taunts/medic_taunt_kill_21.mp3
-vo/taunts/medic_taunt_kill_22.mp3
-vo/taunts/medic_taunt_kill_24.mp3
-vo/taunts/medic_taunts02.mp3
-vo/taunts/medic_taunts03.mp3
-vo/taunts/medic_taunts06.mp3
-vo/taunts/medic_taunts07.mp3
-vo/taunts/medic_taunts08.mp3
-vo/taunts/medic_taunts10.mp3
-vo/taunts/medic_taunts13.mp3
-vo/taunts/medic_taunts14.mp3
-vo/taunts/medic_taunts15.mp3
-vo/taunts/medic_taunts16.mp3
+vo/taunts/medic_taunt_kill_12.mp3
+vo/taunts/medic_taunt_kill_16 to 17.mp3
+vo/taunts/medic_taunt_kill_21 to 24.mp3
+vo/taunts/medic_taunts01 to 16.mp3
+vo/toughbreak/medic_quest_complete_easy_01 to 05.mp3
+vo/toughbreak/medic_quest_complete_hard_01 to 02.mp3
+vo/toughbreak/medic_quest_complete_hard_05 to 06.mp3

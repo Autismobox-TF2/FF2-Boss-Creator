@@ -1,293 +1,188 @@
-# Sounds of TF2, voice of the sniper, part 1 of 2
+# Sounds of TF2, voice of the sniper
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-vo/mvm/norm/sniper_mvm_battlecry01.mp3
-vo/mvm/norm/sniper_mvm_battlecry02.mp3
-vo/mvm/norm/sniper_mvm_battlecry03.mp3
-vo/mvm/norm/sniper_mvm_battlecry04.mp3
-vo/mvm/norm/sniper_mvm_battlecry05.mp3
-vo/mvm/norm/sniper_mvm_battlecry06.mp3
-vo/mvm/norm/sniper_mvm_domination01.mp3
-vo/mvm/norm/sniper_mvm_domination02.mp3
-vo/mvm/norm/sniper_mvm_domination03.mp3
-vo/mvm/norm/sniper_mvm_domination04.mp3
-vo/mvm/norm/sniper_mvm_domination05.mp3
-vo/mvm/norm/sniper_mvm_domination06.mp3
-vo/mvm/norm/sniper_mvm_domination07.mp3
-vo/mvm/norm/sniper_mvm_domination08.mp3
-vo/mvm/norm/sniper_mvm_domination09.mp3
-vo/mvm/norm/sniper_mvm_domination10.mp3
-vo/mvm/norm/sniper_mvm_domination11.mp3
-vo/mvm/norm/sniper_mvm_domination12.mp3
-vo/mvm/norm/sniper_mvm_domination13.mp3
-vo/mvm/norm/sniper_mvm_domination14.mp3
-vo/mvm/norm/sniper_mvm_domination15.mp3
-vo/mvm/norm/sniper_mvm_domination16.mp3
-vo/mvm/norm/sniper_mvm_domination17.mp3
-vo/mvm/norm/sniper_mvm_domination18.mp3
-vo/mvm/norm/sniper_mvm_domination19.mp3
-vo/mvm/norm/sniper_mvm_domination20.mp3
-vo/mvm/norm/sniper_mvm_domination21.mp3
-vo/mvm/norm/sniper_mvm_meleedare01.mp3
-vo/mvm/norm/sniper_mvm_meleedare02.mp3
-vo/mvm/norm/sniper_mvm_meleedare03.mp3
-vo/mvm/norm/sniper_mvm_meleedare04.mp3
-vo/mvm/norm/sniper_mvm_meleedare05.mp3
-vo/mvm/norm/sniper_mvm_meleedare06.mp3
-vo/mvm/norm/sniper_mvm_paincrticialdeath01.mp3
-vo/mvm/norm/sniper_mvm_paincrticialdeath02.mp3
-vo/mvm/norm/sniper_mvm_paincrticialdeath03.mp3
-vo/mvm/norm/sniper_mvm_specialcompleted04.mp3
-vo/mvm/norm/sniper_mvm_specialcompleted05.mp3
-vo/mvm/norm/sniper_mvm_specialcompleted06.mp3
-vo/mvm/norm/sniper_mvm_specialcompleted07.mp3
-vo/mvm/norm/sniper_mvm_specialcompleted09.mp3
-vo/mvm/norm/sniper_mvm_specialcompleted10.mp3
-vo/mvm/norm/sniper_mvm_specialcompleted11.mp3
-vo/mvm/norm/sniper_mvm_specialcompleted12.mp3
-vo/sniper_activatecharge04.mp3
-vo/sniper_autocappedcontrolpoint01.mp3
-vo/sniper_autocappedcontrolpoint02.mp3
-vo/sniper_autocappedcontrolpoint03.mp3
-vo/sniper_autodejectedtie01.mp3
-vo/sniper_autodejectedtie02.mp3
-vo/sniper_autodejectedtie03.mp3
-vo/sniper_autoonfire01.mp3
-vo/sniper_autoonfire02.mp3
-vo/sniper_award01.mp3
-vo/sniper_award02.mp3
-vo/sniper_award03.mp3
-vo/sniper_award04.mp3
-vo/sniper_award05.mp3
-vo/sniper_award06.mp3
-vo/sniper_award07.mp3
-vo/sniper_award08.mp3
-vo/sniper_award09.mp3
-vo/sniper_award10.mp3
-vo/sniper_award11.mp3
-vo/sniper_award12.mp3
-vo/sniper_award13.mp3
-vo/sniper_award14.mp3
-vo/sniper_battlecry01.mp3
-vo/sniper_battlecry02.mp3
-vo/sniper_battlecry03.mp3
-vo/sniper_battlecry04.mp3
-vo/sniper_battlecry05.mp3
-vo/sniper_battlecry06.mp3
-vo/sniper_cheers01.mp3
-vo/sniper_cheers02.mp3
-vo/sniper_cheers03.mp3
-vo/sniper_cheers04.mp3
-vo/sniper_cheers05.mp3
-vo/sniper_cheers06.mp3
-vo/sniper_cheers07.mp3
-vo/sniper_cheers08.mp3
-vo/sniper_domination01.mp3
-vo/sniper_domination02.mp3
-vo/sniper_domination03.mp3
-vo/sniper_domination04.mp3
-vo/sniper_domination05.mp3
-vo/sniper_domination06.mp3
-vo/sniper_domination07.mp3
-vo/sniper_domination08.mp3
-vo/sniper_domination09.mp3
-vo/sniper_domination10.mp3
-vo/sniper_domination11.mp3
-vo/sniper_domination12.mp3
-vo/sniper_domination13.mp3
-vo/sniper_domination14.mp3
-vo/sniper_domination15.mp3
-vo/sniper_domination16.mp3
-vo/sniper_domination17.mp3
-vo/sniper_domination18.mp3
-vo/sniper_domination19.mp3
-vo/sniper_domination20.mp3
-vo/sniper_domination21.mp3
-vo/sniper_domination22.mp3
-vo/sniper_domination23.mp3
-vo/sniper_domination24.mp3
-vo/sniper_dominationdemoman01.mp3
-vo/sniper_dominationdemoman02.mp3
-vo/sniper_dominationdemoman03.mp3
-vo/sniper_dominationdemoman05.mp3
-vo/sniper_dominationengineer02.mp3
-vo/sniper_dominationengineer03.mp3
-vo/sniper_dominationengineer04.mp3
-vo/sniper_dominationengineer05.mp3
-vo/sniper_dominationengineer06.mp3
-vo/sniper_dominationheavy01.mp3
-vo/sniper_dominationheavy02.mp3
-vo/sniper_dominationheavy03.mp3
-vo/sniper_dominationheavy06.mp3
-vo/sniper_dominationmedic01.mp3
-vo/sniper_dominationmedic03.mp3
-vo/sniper_dominationmedic05.mp3
-vo/sniper_dominationpyro01.mp3
-vo/sniper_dominationpyro04.mp3
-vo/sniper_dominationpyro05.mp3
-vo/sniper_dominationscout02.mp3
-vo/sniper_dominationscout04.mp3
-vo/sniper_dominationscout05.mp3
-vo/sniper_dominationsniper18.mp3
-vo/sniper_dominationsniper19.mp3
-vo/sniper_dominationsniper20.mp3
-vo/sniper_dominationsniper21.mp3
-vo/sniper_dominationsniper22.mp3
-vo/sniper_dominationsoldier02.mp3
-vo/sniper_dominationsoldier04.mp3
-vo/sniper_dominationsoldier06.mp3
-vo/sniper_dominationspy01.mp3
-vo/sniper_dominationspy03.mp3
-vo/sniper_dominationspy04.mp3
-vo/sniper_dominationspy05.mp3
-vo/sniper_dominationspy06.mp3
-vo/sniper_dominationspy07.mp3
-vo/sniper_go01.mp3
-vo/sniper_go02.mp3
-vo/sniper_go03.mp3
-vo/sniper_goodjob01.mp3
-vo/sniper_goodjob02.mp3
-vo/sniper_goodjob03.mp3
-vo/sniper_helpme01.mp3
-vo/sniper_helpme02.mp3
-vo/sniper_helpme03.mp3
-vo/sniper_helpmecapture01.mp3
-vo/sniper_helpmecapture02.mp3
-vo/sniper_helpmecapture03.mp3
-vo/sniper_helpmedefend01.mp3
-vo/sniper_helpmedefend02.mp3
-vo/sniper_helpmedefend03.mp3
-vo/sniper_incoming01.mp3
-vo/sniper_incoming02.mp3
-vo/sniper_incoming03.mp3
-vo/sniper_incoming04.mp3
-vo/sniper_item_unicorn_round_start01.mp3
-vo/sniper_jaratetoss03.mp3
-vo/sniper_jeers01.mp3
-vo/sniper_jeers02.mp3
-vo/sniper_jeers03.mp3
-vo/sniper_jeers04.mp3
-vo/sniper_jeers05.mp3
-vo/sniper_jeers06.mp3
-vo/sniper_jeers07.mp3
-vo/sniper_jeers08.mp3
-vo/sniper_laughevil01.mp3
-vo/sniper_laughevil02.mp3
-vo/sniper_laughevil03.mp3
-vo/sniper_laughhappy01.mp3
-vo/sniper_laughhappy02.mp3
-vo/sniper_laughlong01.mp3
-vo/sniper_laughlong02.mp3
-vo/sniper_laughshort01.mp3
-vo/sniper_laughshort02.mp3
-vo/sniper_laughshort03.mp3
-vo/sniper_laughshort04.mp3
-vo/sniper_laughshort05.mp3
-vo/sniper_medic01.mp3
-vo/sniper_medic02.mp3
-vo/sniper_medicfollow01.mp3
-vo/sniper_medicfollow02.mp3
-vo/sniper_medicfollow03.mp3
-vo/sniper_medicfollow04.mp3
-vo/sniper_medicfollow05.mp3
-vo/sniper_meleedare03.mp3
-vo/sniper_meleedare04.mp3
-vo/sniper_meleedare05.mp3
-vo/sniper_mvm_loot_rare03.mp3
-vo/sniper_negativevocalization01.mp3
-vo/sniper_negativevocalization02.mp3
-vo/sniper_negativevocalization03.mp3
-vo/sniper_negativevocalization04.mp3
-vo/sniper_negativevocalization05.mp3
-vo/sniper_negativevocalization06.mp3
-vo/sniper_negativevocalization07.mp3
-vo/sniper_negativevocalization08.mp3
-vo/sniper_negativevocalization09.mp3
-vo/sniper_no01.mp3
-vo/sniper_no02.mp3
-vo/sniper_no03.mp3
-vo/sniper_no04.mp3
-vo/sniper_paincrticialdeath01.mp3
-vo/sniper_paincrticialdeath02.mp3
-vo/sniper_paincrticialdeath03.mp3
-vo/sniper_paincrticialdeath04.mp3
-vo/sniper_painsevere01.mp3
-vo/sniper_painsevere02.mp3
-vo/sniper_painsevere03.mp3
-vo/sniper_painsevere04.mp3
-vo/sniper_painsharp01.mp3
-vo/sniper_painsharp02.mp3
-vo/sniper_painsharp03.mp3
-vo/sniper_painsharp04.mp3
-vo/sniper_positivevocalization01.mp3
-vo/sniper_positivevocalization02.mp3
-vo/sniper_positivevocalization03.mp3
-vo/sniper_positivevocalization04.mp3
-vo/sniper_positivevocalization05.mp3
-vo/sniper_positivevocalization06.mp3
-vo/sniper_positivevocalization07.mp3
-vo/sniper_positivevocalization08.mp3
-vo/sniper_positivevocalization09.mp3
-vo/sniper_positivevocalization10.mp3
-vo/sniper_revenge03.mp3
-vo/sniper_revenge12.mp3
-vo/sniper_revenge16.mp3
-vo/sniper_revenge22.mp3
+vo/sniper_activatecharge01 to 04.mp3
+vo/sniper_autocappedcontrolpoint01 to 03.mp3
+vo/sniper_autocappedintelligence01 to 05.mp3
+vo/sniper_autodejectedtie01 to 03.mp3
+vo/sniper_autoonfire01 to 03.mp3
+vo/sniper_award01 to 14.mp3
+vo/sniper_battlecry01 to 06.mp3
+vo/sniper_cartgoingbackdefense01 to 08.mp3
+vo/sniper_cartgoingbackdefensesoft01 to 08.mp3
+vo/sniper_cartgoingbackoffense01 to 07.mp3
+vo/sniper_cartgoingbackoffensesoft01 to 07.mp3
+vo/sniper_cartmovingforwarddefense01 to 06.mp3
+vo/sniper_cartmovingforwarddefensesoft01 to 06.mp3
+vo/sniper_cartmovingforwardoffense01 to 10.mp3
+vo/sniper_cartmovingforwardoffensesoft01 to 10.mp3
+vo/sniper_cartstaycloseoffense01 to 07.mp3
+vo/sniper_cartstaycloseoffensesoft01 to 07.mp3
+vo/sniper_cartstopitdefense01 to 06.mp3
+vo/sniper_cartstopitdefensesoft01 to 04.mp3
+vo/sniper_cartstopitdefensesoft06.mp3
+vo/sniper_cartstoppedoffense01 to 05.mp3
+vo/sniper_cartstoppedoffensesoft01 to 05.mp3
+vo/sniper_cheers01 to 08.mp3
+vo/sniper_cloakedspy01 to 03.mp3
+vo/sniper_cloakedspyidentify01 to 09.mp3
+vo/sniper_domination01 to 25.mp3
+vo/sniper_dominationdemoman01 to 05.mp3
+vo/sniper_dominationengineer01 to 06.mp3
+vo/sniper_dominationheavy01 to 07.mp3
+vo/sniper_dominationmedic01 to 05.mp3
+vo/sniper_dominationpyro01 to 05.mp3
+vo/sniper_dominationscout01 to 05.mp3
+vo/sniper_dominationsniper18 to 22.mp3
+vo/sniper_dominationsoldier01 to 06.mp3
+vo/sniper_dominationspy01 to 07.mp3
+vo/sniper_fightoncap01 to 06.mp3
+vo/sniper_go01 to 03.mp3
+vo/sniper_goodjob01 to 03.mp3
+vo/sniper_headleft01 to 03.mp3
+vo/sniper_headright01 to 03.mp3
+vo/sniper_helpme01 to 03.mp3
+vo/sniper_helpmecapture01 to 03.mp3
+vo/sniper_helpmedefend01 to 03.mp3
+vo/sniper_incoming01 to 04.mp3
+vo/sniper_item_birdhead_cart_push01 to 02.mp3
+vo/sniper_item_birdhead_domination01 to 03.mp3
+vo/sniper_item_birdhead_jarate01.mp3
+vo/sniper_item_birdhead_kill_scoped01 to 03.mp3
+vo/sniper_item_birdhead_round_start02 to 07.mp3
+vo/sniper_item_birdhead_uber01.mp3
+vo/sniper_jaratetoss01 to 03.mp3
+vo/sniper_jeers01 to 08.mp3
+vo/sniper_laughevil01 to 03.mp3
+vo/sniper_laughhappy01 to 02.mp3
+vo/sniper_laughlong01 to 02.mp3
+vo/sniper_laughshort01 to 05.mp3
+vo/sniper_medic01 to 02.mp3
+vo/sniper_medicfollow01 to 05.mp3
+vo/sniper_meleedare01 to 09.mp3
+vo/sniper_moveup01 to 02.mp3
+vo/sniper_mvm_mannhattan_gate_atk01 to 02.mp3
+vo/sniper_mvm_mannhattan_gate_take01.mp3
+vo/sniper_mvm_resurrect01 to 04.mp3
+vo/sniper_needdispenser01.mp3
+vo/sniper_needsentry01.mp3
+vo/sniper_needteleporter01.mp3
+vo/sniper_negativevocalization01 to 09.mp3
+vo/sniper_niceshot01 to 03.mp3
+vo/sniper_no01 to 04.mp3
+vo/sniper_paincrticialdeath01 to 04.mp3
+vo/sniper_painsevere01 to 04.mp3
+vo/sniper_painsharp01 to 04.mp3
+vo/sniper_positivevocalization01 to 10.mp3
+vo/sniper_revenge01 to 25.mp3
 vo/sniper_sentryahead01.mp3
-vo/sniper_sf13_influx_big01.mp3
-vo/sniper_sf13_influx_big02.mp3
+vo/sniper_sf13_influx_big01 to 03.mp3
 vo/sniper_sf13_influx_big05.mp3
-vo/sniper_sf13_magic_reac01.mp3
-vo/sniper_sf13_magic_reac02.mp3
-vo/sniper_sf13_magic_reac04.mp3
-vo/sniper_sf13_round_start02.mp3
-vo/sniper_sf13_scared01.mp3
-vo/sniper_sf13_scared02.mp3
-vo/sniper_sf13_scared03.mp3
-vo/sniper_specialcompleted01.mp3
-vo/sniper_specialcompleted02.mp3
-vo/sniper_specialcompleted03.mp3
-vo/sniper_specialcompleted04.mp3
-vo/sniper_specialcompleted05.mp3
-vo/sniper_specialcompleted06.mp3
-vo/sniper_specialcompleted07.mp3
-vo/sniper_specialcompleted08.mp3
-vo/sniper_specialcompleted09.mp3
-vo/sniper_specialcompleted10.mp3
-vo/sniper_specialcompleted11.mp3
-vo/sniper_specialcompleted12.mp3
-vo/sniper_specialcompleted13.mp3
-vo/sniper_specialcompleted14.mp3
-vo/sniper_specialcompleted15.mp3
-vo/sniper_specialcompleted16.mp3
-vo/sniper_specialcompleted17.mp3
-vo/sniper_specialcompleted18.mp3
-vo/sniper_specialcompleted19.mp3
-vo/sniper_specialcompleted20.mp3
-vo/sniper_specialcompleted21.mp3
-vo/sniper_specialcompleted22.mp3
-vo/sniper_specialcompleted23.mp3
-vo/sniper_specialcompleted24.mp3
-vo/sniper_specialcompleted25.mp3
-vo/sniper_specialcompleted26.mp3
-vo/sniper_specialcompleted27.mp3
-vo/sniper_specialcompleted28.mp3
-vo/sniper_specialcompleted29.mp3
-vo/sniper_specialcompleted30.mp3
-vo/sniper_specialcompleted31.mp3
-vo/sniper_specialcompleted32.mp3
-vo/sniper_specialcompleted33.mp3
-vo/sniper_specialcompleted34.mp3
-vo/sniper_specialcompleted35.mp3
-vo/sniper_specialcompleted36.mp3
-vo/sniper_specialcompleted37.mp3
-vo/sniper_specialcompleted38.mp3
-vo/sniper_specialcompleted39.mp3
-vo/sniper_specialcompleted40.mp3
-vo/sniper_specialcompleted41.mp3
-vo/sniper_specialcompleted42.mp3
-vo/sniper_specialcompleted43.mp3
-vo/sniper_specialcompleted44.mp3
-vo/sniper_specialcompleted45.mp3
-vo/sniper_specialcompleted46.mp3
+vo/sniper_sf13_influx_small01.mp3
+vo/sniper_sf13_magic_reac01 to 07.mp3
+vo/sniper_sf13_midnight01 to 03.mp3
+vo/sniper_sf13_midnight05.mp3
+vo/sniper_sf13_round_start01 to 02.mp3
+vo/sniper_sf13_scared01 to 03.mp3
+vo/sniper_sf13_spell_bombhead01.mp3
+vo/sniper_sf13_spell_devil_bargain01.mp3
+vo/sniper_sf13_spell_earthquake01.mp3
+vo/sniper_sf13_spell_generic04.mp3
+vo/sniper_sf13_spell_invisibility01.mp3
+vo/sniper_sf13_spell_lightning_bolt01.mp3
+vo/sniper_sf13_spell_summon_monoculous01.mp3
+vo/sniper_sf13_spell_super_jump01.mp3
+vo/sniper_sf13_spell_super_speed01.mp3
+vo/sniper_sf13_spell_teleport_self01.mp3
+vo/sniper_sf13_spell_uber01.mp3
+vo/sniper_sf13_spell_zombie_horde01.mp3
+vo/sniper_specialcompleted-assistedkill01 to 02.mp3
+vo/sniper_specialcompleted01 to 46.mp3
+vo/sniper_specialweapon01 to 09.mp3
+vo/sniper_standonthepoint01 to 02.mp3
+vo/sniper_thanks01 to 02.mp3
+vo/sniper_thanksfortheheal01 to 03.mp3
+vo/sniper_thanksfortheteleporter01 to 03.mp3
+vo/sniper_yes01 to 03.mp3
+vo/taunts/sniper/sniper_aerobic_02.mp3
+vo/taunts/sniper/sniper_aerobic_06 to 07.mp3
+vo/taunts/sniper/sniper_aerobic_10 to 11.mp3
+vo/taunts/sniper/sniper_aerobic_14.mp3
+vo/taunts/sniper/sniper_aerobic_16 to 17.mp3
+vo/taunts/sniper/sniper_aerobic_19.mp3
+vo/taunts/sniper/sniper_aerobic_21.mp3
+vo/taunts/sniper/sniper_aerobic_23.mp3
+vo/taunts/sniper/sniper_aerobic_39.mp3
+vo/taunts/sniper/sniper_aerobic_41.mp3
+vo/taunts/sniper/sniper_aerobic_76.mp3
+vo/taunts/sniper/sniper_taunt_admire_01 to 02.mp3
+vo/taunts/sniper/sniper_taunt_admire_06.mp3
+vo/taunts/sniper/sniper_taunt_admire_09.mp3
+vo/taunts/sniper/sniper_taunt_admire_11 to 12.mp3
+vo/taunts/sniper/sniper_taunt_admire_15 to 16.mp3
+vo/taunts/sniper/sniper_taunt_admire_18 to 20.mp3
+vo/taunts/sniper/sniper_taunt_cong_fun_01 to 06.mp3
+vo/taunts/sniper/sniper_taunt_cong_fun_10 to 12.mp3
+vo/taunts/sniper/sniper_taunt_cong_fun_17 to 18.mp3
+vo/taunts/sniper/sniper_taunt_cong_fun_24 to 25.mp3
+vo/taunts/sniper/sniper_taunt_cong_int_01 to 03.mp3
+vo/taunts/sniper/sniper_taunt_dosi_end_01 to 02.mp3
+vo/taunts/sniper/sniper_taunt_dosi_fun_01 to 03.mp3
+vo/taunts/sniper/sniper_taunt_dosi_fun_05 to 07.mp3
+vo/taunts/sniper/sniper_taunt_dosi_int_01 to 02.mp3
+vo/taunts/sniper/sniper_taunt_dosi_int_07 to 09.mp3
+vo/taunts/sniper/sniper_taunt_exert_03.mp3
+vo/taunts/sniper/sniper_taunt_exert_07.mp3
+vo/taunts/sniper/sniper_taunt_exert_10.mp3
+vo/taunts/sniper/sniper_taunt_exert_15.mp3
+vo/taunts/sniper/sniper_taunt_flip_end_02 to 04.mp3
+vo/taunts/sniper/sniper_taunt_flip_end_06 to 07.mp3
+vo/taunts/sniper/sniper_taunt_flip_exert_01.mp3
+vo/taunts/sniper/sniper_taunt_flip_exert_04 to 07.mp3
+vo/taunts/sniper/sniper_taunt_flip_fun_05 to 06.mp3
+vo/taunts/sniper/sniper_taunt_flip_int_04.mp3
+vo/taunts/sniper/sniper_taunt_flip_int_06 to 07.mp3
+vo/taunts/sniper/sniper_taunt_flip_int_10 to 11.mp3
+vo/taunts/sniper/sniper_taunt_head_end_28.mp3
+vo/taunts/sniper/sniper_taunt_head_end_33.mp3
+vo/taunts/sniper/sniper_taunt_head_end_37.mp3
+vo/taunts/sniper/sniper_taunt_head_end_39.mp3
+vo/taunts/sniper/sniper_taunt_head_exert_13.mp3
+vo/taunts/sniper/sniper_taunt_head_exert_18.mp3
+vo/taunts/sniper/sniper_taunt_head_exert_23.mp3
+vo/taunts/sniper/sniper_taunt_head_int_02.mp3
+vo/taunts/sniper/sniper_taunt_head_int_14.mp3
+vo/taunts/sniper/sniper_taunt_head_int_17.mp3
+vo/taunts/sniper/sniper_taunt_int_01.mp3
+vo/taunts/sniper/sniper_taunt_int_03 to 05.mp3
+vo/taunts/sniper/sniper_taunt_int_07 to 08.mp3
+vo/taunts/sniper/sniper_taunt_int_13.mp3
+vo/taunts/sniper/sniper_taunt_kill_18 to 19.mp3
+vo/taunts/sniper/sniper_taunt_kill_26.mp3
+vo/taunts/sniper/sniper_taunt_kill_29 to 30.mp3
+vo/taunts/sniper/sniper_taunt_rps_exert_01 to 02.mp3
+vo/taunts/sniper/sniper_taunt_rps_exert_16 to 17.mp3
+vo/taunts/sniper/sniper_taunt_rps_int_01.mp3
+vo/taunts/sniper/sniper_taunt_rps_int_03.mp3
+vo/taunts/sniper/sniper_taunt_rps_int_05 to 07.mp3
+vo/taunts/sniper/sniper_taunt_rps_int_11.mp3
+vo/taunts/sniper/sniper_taunt_rps_lose_04.mp3
+vo/taunts/sniper/sniper_taunt_rps_lose_06.mp3
+vo/taunts/sniper/sniper_taunt_rps_lose_13.mp3
+vo/taunts/sniper/sniper_taunt_rps_lose_15.mp3
+vo/taunts/sniper/sniper_taunt_rps_lose_22.mp3
+vo/taunts/sniper/sniper_taunt_rps_win_01 to 03.mp3
+vo/taunts/sniper/sniper_taunt_rps_win_06 to 08.mp3
+vo/taunts/sniper/sniper_taunt_rps_win_11.mp3
+vo/taunts/sniper/sniper_taunt_rps_win_14 to 18.mp3
+vo/taunts/sniper/sniper_taunt_rps_win_20.mp3
+vo/taunts/sniper/sniper_trade_05.mp3
+vo/taunts/sniper/sniper_trade_13.mp3
+vo/taunts/sniper_taunts01 to 46.mp3
+vo/toughbreak/sniper_quest_complete_easy_01 to 03.mp3
+vo/toughbreak/sniper_quest_complete_easy_06.mp3
+vo/toughbreak/sniper_quest_complete_easy_08.mp3
+vo/toughbreak/sniper_quest_complete_easy_10 to 12.mp3
+vo/toughbreak/sniper_quest_complete_hard_01 to 04.mp3
+vo/toughbreak/sniper_quest_complete_hard_06 to 08.mp3

@@ -35,6 +35,7 @@ const mark = what => createHash('sha256').update(JSON.stringify(what)).digest('h
 const raw = new Map(data.parts.map(p => [`${p.plugin}/${p.name}`, p]));
 const cards = new Map([['sound', mark('Play a sound')], ['chain', mark('Run a chain')]]);
 for (const t of ['0', '-1', '4', '5', '6', '7']) cards.set(`trigger:${t}`, mark(TRIGGERS[t]));
+for (const t of Object.values(parts.targets)) cards.set(`target:${t.name}`, mark([t.title, t.about]));
 for (const part of parts.list.filter(p => !p.hidden)) for (const p of part.variants ?? [part]) {
   const from = raw.get(part.id);
   if (cards.has(cardName(p))) problems.push(`Two cards are called ${cardName(p)}`);

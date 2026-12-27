@@ -453,7 +453,8 @@ def weapons(folder):
 
 
 def sounds(folder):
-    """Sounds in groups of about 200 KB, neighbours together. FOLDER/sounds has a small mp3 for every sound: NAME.wav.mp3"""
+    """Sounds in groups of about 200 KB, neighbours together. FOLDER/sounds has a small mp3 for every sound: NAME.wav.mp3,
+    made with ffmpeg -vn -map_metadata -1 -ac 1 -ar 22050 -b:a 24k -write_xing 0 -id3v2_version 0"""
     groups, size = [[]], 0
     for file in sorted((folder / "sounds").rglob("*.mp3"), key=lambda p: p.as_posix()):
         if not file.name.endswith((".wav.mp3", ".mp3.mp3")):

@@ -1,29 +1,51 @@
-# Abilities: Attacks, part 3 of 3
+# Abilities: Attacks, part 3 of 4
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## rage_rockets
+The boss fires a series of rockets without a weapon.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- type "0": Rocket type (0=Rocket, 1=Sentry rocket, 2=Charged Cow Mangler shot)
+- count "8": Amount of rockets
+- interval "0.5": Time between rockets
+- damage "80.0": Rocket damage
+- speed "1100.0": Rocket speed
+- attachments "": Attachment points to fire from in turns, such as "left_gun ; right_gun". Fires from above the head if left blank
+- model "": Rocket model. Uses the default model if left blank
+- particle "": Particle effect on the rockets
+- low "": Lowest slot to activate after the last rocket. Uses "high" if left blank
+- high "": Highest slot to activate after the last rocket. Uses "low" if left blank
+- hit_low "": Lowest slot to activate on hit. The hurt enemy becomes the target. Uses "hit_high" if left blank
+- hit_high "": Highest slot to activate on hit. Uses "hit_low" if left blank
+- Sound: a section "sound_rockets" of the boss, like sound_begin. Optional
+
+## rage_sentry_buster
+Explodes like a Sentry Buster.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- death "false": Use ability on death
+- thirdperson "false": Spawn in thirdperson
+- magnitude "750": Explosion magnitude
+- radius "300": Explosion radius
+- force "200.0": Explosion push force
 
 ## rage_spell
 Casts a Halloween spell.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- spell "fireball": Spell (fireball, bats, orb, meteor, monoculus, skeletons, pumpkins, teleport), "random", or a projectile classname. Picks one at random from a list, such as "fireball ; bats"
+- spell "fireball": Spell (fireball, bats, orb, meteor, monoculus, skeletons, pumpkins, teleport), "random", or a projectile classname. Picks one at random from a list, such as "fireball ; bats". One of: fireball Fireball, bats Swarm of bats, orb Ball of lightning, meteor Meteor shower, monoculus Monoculus, skeletons Skeletons, pumpkins Pumpkin bombs, teleport Shadow leap, random Random
 - speed "1100.0": Speed
 - crit "0.05": Crit chance (0.0 to 1.0). Doesn't work with "tf_projectile_rocket", use "rage_projectiles" for that
-- count "1": Number of spells
-- interval "0.2": Time between spells
 - spread "0.0": Spread in degrees
 
 ## rage_strike
 A delayed beam from the sky that damages an area.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- aim "true": If it hits where the boss looks. Hits where the boss stands if false
-- target "false": If it hits the target's position instead
-- enemies "false": If every enemy gets their own beam
-- distance "": Max distance of enemies. Empty means: No max range
+- where "look": Where it hits. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
 - share "1.0": Fraction of enemies in range that get a beam, picked at random (0.0 to 1.0). Always at least one
-- count "1": Number of strikes. Follows players if "target" or "enemies" is on
-- interval "0.5": Time between repeats
 - delay "6.0": Delay before the hit. Beams close in as a warning
 - damage "800.0": Damage at the center
 - radius "500.0": Damage radius
@@ -62,6 +84,8 @@ A trap that hurts enemies who touch it, such as a saw blade.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - model "models/props_forest/sawblade_moving.mdl": Model. A path that ends in .mdl
+- where "look": Where to place it. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
 - scale "1.0": Size
 - animation "idle": Animation while active
 - height "90.0": Distance from the wall or ground
@@ -101,7 +125,7 @@ plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per b
 - classname "": Classname of the weapon. Affects all weapons if left blank
 
 ## special_damage_multi
-Changes the damage the boss deals.
+Changes the damage the boss deals. Other names, such as "special_damage_multi_2", multiply on top of each other.
 plugin_name "ff2r_attack_abilities". Always on, no slot needed.
 - players "2.0": Damage against players
 - buildings "2.0": Damage against buildings
@@ -127,23 +151,3 @@ plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per b
 - damage "40.0": Explosion damage
 - particle "ExplosionCore_MidAir": Explosion particle effect
 - sound "weapons/explode3.wav": Explosion sound
-
-## special_rockets
-Changes the rockets of the boss's weapon. Use other names for more than one, such as "special_rockets_split".
-plugin_name "ff2r_attack_abilities". Always on, no slot needed.
-- index "-1": Weapon item index. -1 means every weapon
-- turn "90": Homing turn speed in degrees per second. 0 means no homing
-- aim angle "60.0": Max angle in degrees to find an enemy
-- lose angle "75.0": Angle in degrees to lose an enemy
-- retarget "true": If rockets can find a new enemy after losing one
-- drift "0.0": Random drift in degrees per second
-- extra "0": Extra rockets per shot
-- spread "22.5": Angle of the extra rockets
-- split "false": If the first rocket also goes to the side. Splits two rockets apart
-- explosions "0": Extra explosions that spread out in four directions
-- explosion interval "0.2": Time between explosions
-- explosion distance "100.0": Distance between explosions
-- explosion radius "150.0": Explosion radius
-- explosion damage "1.0": Damage multiplier of the explosions
-- model "": Rocket model. Uses the default model if left blank
-- particle "": Particle effect on the rockets

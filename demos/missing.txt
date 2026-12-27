@@ -33,7 +33,7 @@ rage_delay
 rage_disarm
 rage_disguise
 rage_dizzy
-rage_dodge_hitscan
+rage_dodge_hitscan:dodge
 rage_drown
 rage_explosive_dance
 rage_feign
@@ -47,7 +47,6 @@ rage_gravity
 rage_heal
 rage_hold
 rage_hold_button
-rage_instant_teleport
 rage_light_cross
 rage_lightning_orb
 rage_lives
@@ -55,10 +54,12 @@ rage_lock_up
 rage_lunge
 rage_mana
 rage_mark
-rage_matrix_attack
+rage_matrix_attack:dash
 rage_menu_mode
 rage_meters
-rage_minions
+rage_minions:dead
+rage_minions:killed
+rage_minions:sentry
 rage_model
 rage_music
 rage_next_hit
@@ -67,14 +68,18 @@ rage_nothing
 rage_outline
 rage_parasite
 rage_particle
-rage_picture
+rage_picture:killed
+rage_picture:show
 rage_pierce
 rage_place
 rage_power
-rage_projectiles
+rage_projectiles:eyes
+rage_projectiles:ground
+rage_projectiles:sky
 rage_prop
 rage_pull
 rage_quake_machine
+rage_repeat
 rage_restore_loadout
 rage_reverse
 rage_revive_boss
@@ -82,8 +87,10 @@ rage_rocket_ring
 rage_rockets
 rage_scale
 rage_scramble
-rage_sentry
-rage_sentry_boost
+rage_sentry:place
+rage_sentry:throw
+rage_sentry_boost:ammo
+rage_sentry_boost:level
 rage_sentry_buster
 rage_sentry_hijack
 rage_sentry_level
@@ -98,8 +105,9 @@ rage_speed
 rage_spell
 rage_steal_conditions
 rage_strike
-rage_stun
-rage_stunsg
+rage_stunsg:damage
+rage_stunsg:disable
+rage_stunsg:drain
 rage_swallow
 rage_switch_team
 rage_target_aim
@@ -116,7 +124,8 @@ rage_time_stop
 rage_totem
 rage_touch
 rage_tradespam
-rage_trap
+rage_trap:place
+rage_trap:throw
 rage_uber
 rage_weapon_steal
 sound
@@ -136,10 +145,12 @@ special_cbs_multimelee
 special_class_damage
 special_climb
 special_color
-special_condition
+special_condition:always
+special_condition:button
 special_countdown
 special_damage_limit
-special_damage_multi
+special_damage_multi:buildings
+special_damage_multi:players
 special_danmaku_changes
 special_danmaku_killtrack
 special_danmaku_soul
@@ -198,6 +209,14 @@ special_water
 special_water_arena
 special_water_weakness
 special_weighdown
+target:aimed enemy
+target:allies
+target:boss
+target:enemies
+target:look
+target:nearest enemy
+target:random enemy
+target:target
 trigger:-1
 trigger:0
 trigger:4

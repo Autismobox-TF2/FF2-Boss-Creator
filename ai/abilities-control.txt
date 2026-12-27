@@ -6,6 +6,8 @@ Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 Beams around the boss that stun and lift players.
 plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
+- where "boss": Middle of the beams. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
 - count "15": Amount of beams
 - interval "0.25": Time between new beams
 - distance "600.0": Max distance from the boss
@@ -38,6 +40,9 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - free "false": If they can still move and attack when "walk" is off
 - target "false": If to affect the target
 - enemies "true": If to affect enemies
+- aimed enemy "false": If to affect the enemy under the crosshair
+- nearest enemy "false": If to affect the nearest enemy
+- random enemy "false": If to affect a random enemy
 - distance "800.0": Max distance of enemies
 
 ## rage_class
@@ -50,6 +55,9 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - target "false": If to change the target
 - enemies "false": If to change enemies
 - allies "false": If to change allies
+- aimed enemy "false": If to change the enemy under the crosshair
+- nearest enemy "false": If to change the nearest enemy
+- random enemy "false": If to change a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_daze
@@ -61,10 +69,14 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - flags "98": Stun flags. Add up: 1 Slows movement, 2 Bonk stun, with stars, 4 Limits movement, 8 Cheer sound, 32 No sound or effect, 64 Third person view and no weapon, 128 Ghost effect, 256 Stun sound
 - uber "false": If it works on ÜberCharged players
 - particle "yikes_fx": Particle effect above their heads
-- target "true": If to stun the target
-- enemies "false": If to stun enemies
+- boss "false": If to stun the boss
+- target "false": If to stun the target
+- enemies "true": If to stun enemies
 - allies "false": If to stun allies
-- distance "": Max distance of enemies and allies. Empty means: No max range
+- aimed enemy "false": If to stun the enemy under the crosshair
+- nearest enemy "false": If to stun the nearest enemy
+- random enemy "false": If to stun a random enemy
+- distance "800": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_dizzy
 Makes the view of players sway.
@@ -80,6 +92,9 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - target "false": If to affect the target
 - enemies "true": If to affect enemies
 - allies "false": If to affect allies
+- aimed enemy "false": If to affect the enemy under the crosshair
+- nearest enemy "false": If to affect the nearest enemy
+- random enemy "false": If to affect a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_drown
@@ -91,6 +106,9 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - target "false": If to affect the target
 - enemies "true": If to affect enemies
 - allies "false": If to affect allies
+- aimed enemy "false": If to affect the enemy under the crosshair
+- nearest enemy "false": If to affect the nearest enemy
+- random enemy "false": If to affect a random enemy
 - distance "1000.0": Max distance of enemies and allies
 
 ## rage_freeze
@@ -108,6 +126,9 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - target "true": If to freeze the target
 - enemies "false": If to freeze enemies
 - allies "false": If to freeze allies
+- aimed enemy "false": If to freeze the enemy under the crosshair
+- nearest enemy "false": If to freeze the nearest enemy
+- random enemy "false": If to freeze a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
 - Sound: a section "sound_freeze" of the boss, like sound_begin. Optional
 
@@ -139,57 +160,14 @@ Stops players from moving, aiming and attacking.
 plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - duration "2.0": Hold duration
-- boss "true": If to hold the boss
+- boss "false": If to hold the boss
 - target "true": If to hold the target
 - enemies "false": If to hold enemies
 - allies "false": If to hold allies
+- aimed enemy "false": If to hold the enemy under the crosshair
+- nearest enemy "false": If to hold the nearest enemy
+- random enemy "false": If to hold a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
 - attack "false": If they can still aim and attack
 - color "": Color of rings around held players, such as "80 ; 255 ; 90 ; 255". No rings if left blank
 - Sound: a section "sound_hold" of the boss, like sound_begin. Optional
-
-## rage_lock_up
-A homing trap that flies after enemies and locks up the first one it touches.
-plugin_name "ff2r_control_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- speed "600.0": Flying speed
-- turn "150.0": Turn speed in degrees per second
-- duration "20.0": Total duration
-- reach "40.0": Distance to catch enemies
-- damage "3.0": Damage per hit inside
-- interval "0.5": Time between hits
-- heal "false": If trapped players can be healed
-- hurt "false": If trapped players can take other damage
-- uber "true": If an ÜberCharge ends it
-- hide "true": If trapped players are invisible
-- model "models/props_halloween/halloween_gift.mdl": Model while chasing. A path that ends in .mdl
-- trap model "": Model with someone inside. Same as "model" if left blank
-- sound interval "1.0": Time between sounds with someone inside
-- Sound: a section "sound_trap" of the boss, like sound_begin. Optional
-- Sound: a section "sound_trap_loop" of the boss, like sound_begin. Optional
-
-## rage_pull
-Pulls players to the boss. Use "rage_target_aim" first to pull the player the boss looks at.
-plugin_name "ff2r_control_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- multiply "1.5": Pull speed per unit of distance. Below 0 pushes away
-- speed "0.0": Extra pull speed at any distance
-- upward "300.0": Upward speed
-- weightless "0.25": Duration without gravity
-- beam "": Beam material between players and the boss, such as "materials/swamp/cable/rope_swamp.vmt"
-- target "true": If to pull the target
-- enemies "false": If to pull enemies
-- allies "false": If to pull allies
-- distance "": Max distance of enemies and allies. Empty means: No max range
-- angle "0.0": Max angle from the boss's crosshair, in degrees. Needs line of sight. 0 pulls from all around the boss
-
-## rage_reverse
-Reverses the movement keys of players.
-plugin_name "ff2r_control_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- duration "5.0": Duration
-- boss "false": If to reverse the boss
-- target "false": If to reverse the target
-- enemies "true": If to reverse enemies
-- allies "false": If to reverse allies
-- distance "": Max distance of enemies and allies. Empty means: No max range

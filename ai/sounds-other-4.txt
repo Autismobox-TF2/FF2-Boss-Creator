@@ -1,0 +1,257 @@
+# Sounds of TF2, everything else, part 4 of 5
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+player/taunt_didgeridoo_stand_up.wav
+player/taunt_didgeridoo_start.wav
+player/taunt_didgeridoo_stop.wav
+player/taunt_disco.wav
+player/taunt_draw_machete.wav
+player/taunt_draw_machete_sniper.wav
+player/taunt_eng_gunslinger.wav
+player/taunt_eng_smash1 to 3.wav
+player/taunt_eng_strum.wav
+player/taunt_eng_swoosh.wav
+player/taunt_equipment_gun1 to 2.wav
+player/taunt_equipment_jingle.wav
+player/taunt_equipment_jingle2 to 3.wav
+player/taunt_equipment_jingle3short.wav
+player/taunt_equipment_jingle4.wav
+player/taunt_fire.wav
+player/taunt_foot_spin.wav
+player/taunt_foot_stomp.wav
+player/taunt_foot_stomp_light.wav
+player/taunt_gas_blast.wav
+player/taunt_gas_blast_pyrovision.wav
+player/taunt_grenade_catch.wav
+player/taunt_grilled_gunman_lid_drop.wav
+player/taunt_grilled_gunman_lid_drop_roll.wav
+player/taunt_grilled_gunman_smell.wav
+player/taunt_hand_clap.wav
+player/taunt_hand_clap2.wav
+player/taunt_hard_clap1 to 3.wav
+player/taunt_heavy_upper_cut.wav
+player/taunt_heel_click.wav
+player/taunt_helmet_hit.wav
+player/taunt_jackhammer_down_movement.wav
+player/taunt_jackhammer_down_strike.wav
+player/taunt_jackhammer_down_swoosh.wav
+player/taunt_jackhammer_extend.wav
+player/taunt_jackhammer_loop.wav
+player/taunt_jackhammer_loop_end.wav
+player/taunt_jackhammer_out.wav
+player/taunt_knuckle_crack.wav
+player/taunt_launcher_hit.wav
+player/taunt_luxury_lounge_book_close.wav
+player/taunt_luxury_lounge_book_open.wav
+player/taunt_luxury_lounge_book_page_turn.wav
+player/taunt_luxury_lounge_chair_appear.wav
+player/taunt_luxury_lounge_chair_book_close.wav
+player/taunt_luxury_lounge_chair_creak.wav
+player/taunt_luxury_lounge_chair_get_up.wav
+player/taunt_luxury_lounge_chair_land.wav
+player/taunt_luxury_lounge_get_up.wav
+player/taunt_luxury_lounge_sip.wav
+player/taunt_luxury_lounge_sit.wav
+player/taunt_machete_catch.wav
+player/taunt_machete_draw.wav
+player/taunt_medic_heroic.wav
+player/taunt_medium_clap1 to 4.wav
+player/taunt_moped_end_engine_off.wav
+player/taunt_moped_end_scout_foot1 to 2.wav
+player/taunt_moped_end_shake.wav
+player/taunt_moped_forward.wav
+player/taunt_moped_start_handle_grab.wav
+player/taunt_moped_start_land.wav
+player/taunt_moped_start_shake.wav
+player/taunt_moped_start_swoosh1 to 2.wav
+player/taunt_moped_wheelie_engine_rev.wav
+player/taunt_moped_wheelie_land1 to 2.wav
+player/taunt_party_trick.wav
+player/taunt_party_trick_pyro_vision.wav
+player/taunt_pistol_twirl.wav
+player/taunt_puff.wav
+player/taunt_puff_ah.wav
+player/taunt_pyro_balloonicorn.wav
+player/taunt_pyro_hellicorn.wav
+player/taunt_rocket_hover_loop.wav
+player/taunt_rocket_hover_start.wav
+player/taunt_rocket_hover_stop.wav
+player/taunt_rocket_hover_stop_thruster.wav
+player/taunt_rockstar.wav
+player/taunt_rockstar_end.wav
+player/taunt_rubberglove_snap.wav
+player/taunt_rubberglove_stretch.wav
+player/taunt_runners_rhythm_bongo_slide.wav
+player/taunt_scorchers_solo1 to 2.wav
+player/taunt_sfx_bell_single.wav
+player/taunt_sfx_flip_01.wav
+player/taunt_shake_it.wav
+player/taunt_shotgun_shoulder.wav
+player/taunt_shotgun_spin.wav
+player/taunt_shotgun_twirl.wav
+player/taunt_skating_scorcher_land.wav
+player/taunt_skating_scorcher_stride1 to 9.wav
+player/taunt_sorcery_fail.wav
+player/taunt_sorcery_staff_break.wav
+player/taunt_sorcery_staff_drop.wav
+player/taunt_soviet_strongarm_drop1 to 2.wav
+player/taunt_soviet_strongarm_rep1 to 4.wav
+player/taunt_soviet_strongarm_rep_light1 to 4.wav
+player/taunt_soviet_strongarm_rep_stretch.wav
+player/taunt_soviet_strongarm_rep_stretch_done.wav
+player/taunt_soviet_strongarm_roll.wav
+player/taunt_soviet_strongarm_roll_catch.wav
+player/taunt_soviet_strongarm_roll_catch_done.wav
+player/taunt_springrider_getup.wav
+player/taunt_springrider_sit.wav
+player/taunt_springrider_squeak1 to 5.wav
+player/taunt_surgeons_squeezebox_draw_accordion.wav
+player/taunt_surgeons_squeezebox_draw_clothes.wav
+player/taunt_surgeons_squeezebox_music.wav
+player/taunt_surgeons_squeezebox_step1 to 2.wav
+player/taunt_table_flip_bubbly_pot_water.wav
+player/taunt_table_flip_flipping_table.wav
+player/taunt_table_flip_notification.wav
+player/taunt_tank_appear.wav
+player/taunt_tank_drop.wav
+player/taunt_tank_end.wav
+player/taunt_tank_end_engine_stop.wav
+player/taunt_tank_forward.wav
+player/taunt_tank_heel_click.wav
+player/taunt_tank_idle.wav
+player/taunt_tank_reverse.wav
+player/taunt_tank_shoot.wav
+player/taunt_tank_start_clothes_rustle.wav
+player/taunt_tie_fix.wav
+player/taunt_v01 to 07.wav
+player/taunt_western_shoot1 to 2.wav
+player/taunt_workout_footfall1 to 2.wav
+player/taunt_workout_get_down.wav
+player/taunt_workout_get_up.wav
+player/taunt_workout_get_up_draw.wav
+player/taunt_workout_hand1 to 2.wav
+player/taunt_workout_pushup1 to 4.wav
+player/taunt_wormshhg.wav
+player/taunt_wrench_shoulder.wav
+player/taunt_yeti_appear_snow.wav
+player/taunt_yeti_chest_hit1 to 9.wav
+player/taunt_yeti_ground_pound.wav
+player/taunt_yeti_land.wav
+player/taunt_yeti_roar_beginning.wav
+player/taunt_yeti_roar_first.wav
+player/taunt_yeti_roar_second.wav
+player/taunt_yeti_standee_break.wav
+player/taunt_yeti_standee_demo_clothes_rustle.wav
+player/taunt_yeti_standee_demo_equipment_jingle.wav
+player/taunt_yeti_standee_demo_step1 to 4.wav
+player/taunt_yeti_standee_demo_swing.wav
+player/taunt_yeti_standee_engineer_boot_slap.wav
+player/taunt_yeti_standee_engineer_clothes_rustle.wav
+player/taunt_yeti_standee_engineer_equipment.wav
+player/taunt_yeti_standee_engineer_kick.wav
+player/taunt_yeti_standee_engineer_music.wav
+player/taunt_yeti_standee_engineer_step.wav
+player/taunt_yeti_standee_engineer_step_dance1 to 4.wav
+player/taunt_yeti_standee_equipment_jingle.wav
+player/taunt_yeti_standee_equipment_jingle2 to 4.wav
+player/taunt_yeti_standee_heavy_clap.wav
+player/taunt_yeti_standee_heavy_equipment.wav
+player/taunt_yeti_standee_heavy_equipment_light1 to 2.wav
+player/taunt_yeti_standee_heavy_step1 to 4.wav
+player/taunt_yeti_standee_land.wav
+player/taunt_yeti_standee_land2.wav
+player/taunt_yeti_standee_medic_clothes_rustle_swing.wav
+player/taunt_yeti_standee_medic_glove_snap.wav
+player/taunt_yeti_standee_medic_glove_stretch.wav
+player/taunt_yeti_standee_medic_step.wav
+player/taunt_yeti_standee_medic_swing1 to 2.wav
+player/taunt_yeti_standee_pyro_clothes_rustle.wav
+player/taunt_yeti_standee_pyro_equipment.wav
+player/taunt_yeti_standee_pyro_step.wav
+player/taunt_yeti_standee_pyro_swing1.wav
+player/taunt_yeti_standee_scout_hit.wav
+player/taunt_yeti_standee_scout_swing.wav
+player/taunt_yeti_standee_sniper_clothes_rustle.wav
+player/taunt_yeti_standee_sniper_hands1 to 4.wav
+player/taunt_yeti_standee_sniper_step.wav
+player/taunt_yeti_standee_soldier_clothes_rustle.wav
+player/taunt_yeti_standee_soldier_clothes_rustle_light.wav
+player/taunt_yeti_standee_soldier_equipment.wav
+player/taunt_yeti_standee_soldier_standee_grab.wav
+player/taunt_yeti_standee_soldier_step1 to 4.wav
+player/taunt_yeti_standee_speaker_growl.wav
+player/taunt_yeti_standee_speaker_growl_broken.wav
+player/taunt_yeti_standee_spy_clothes_rustle.wav
+player/taunt_yeti_standee_spy_swing.wav
+player/taunt_yeti_standee_swoosh.wav
+player/ubertaunt_v01 to 07.wav
+replay/cameracontrolerror.wav
+replay/cameracontrolmodeentered.wav
+replay/cameracontrolmodeexited.wav
+replay/deleted_take.wav
+replay/downloadcomplete.wav
+replay/downloadfailed.wav
+replay/enterperformancemode.wav
+replay/exitperformancemode.wav
+replay/performanceeditorclosed.wav
+replay/performancesaved.wav
+replay/playoriginalreplay.wav
+replay/playperformance.wav
+replay/record_fail.wav
+replay/rendercomplete.wav
+replay/replaydialog_warn.wav
+replay/replaypreviewpopup.wav
+replay/saved.wav
+replay/saved_take.wav
+replay/showdetails.wav
+replay/snip.wav
+replay/startrecord.mp3
+replay/stoprecord.wav
+replay/youtube_startingupload.wav
+replay/youtube_uploadfailed.wav
+replay/youtube_uploadfinished.wav
+ui/buttonclick.wav
+ui/buttonclickrelease.wav
+ui/buttonrollover.wav
+ui/chat_display_text.wav
+ui/chem_set_add_element.wav
+ui/chem_set_creation.wav
+ui/chime_rd_2base_neg.wav
+ui/chime_rd_2base_pos.wav
+ui/credits_updated.wav
+ui/cyoa_key_given.wav
+ui/cyoa_key_minimize.wav
+ui/cyoa_map_close.wav
+ui/cyoa_map_open.wav
+ui/cyoa_musicdrunkenpipebomb.mp3
+ui/cyoa_musicdrunkenpipebomb_tv.mp3
+ui/cyoa_musicfasterthanaspeedingbullet.mp3
+ui/cyoa_musicfasterthanaspeedingbullet_tv.mp3
+ui/cyoa_musicintruderalert.mp3
+ui/cyoa_musicintruderalert_tv.mp3
+ui/cyoa_musicmedic.mp3
+ui/cyoa_musicmedic_tv.mp3
+ui/cyoa_musicmoregun.mp3
+ui/cyoa_musicmoregun2.mp3
+ui/cyoa_musicmoregun2_tv.mp3
+ui/cyoa_musicmoregun_tv.mp3
+ui/cyoa_musicplayingwithdanger.mp3
+ui/cyoa_musicplayingwithdanger_tv.mp3
+ui/cyoa_musicrightbehindyou.mp3
+ui/cyoa_musicrightbehindyou_tv.mp3
+ui/cyoa_musicteamfortress2.mp3
+ui/cyoa_musicteamfortress2_tv.mp3
+ui/cyoa_node_absent.wav
+ui/cyoa_node_activate.wav
+ui/cyoa_node_deactivate.wav
+ui/cyoa_node_locked.wav
+ui/cyoa_objective_panel_collapse.wav
+ui/cyoa_objective_panel_expand.wav
+ui/cyoa_orange_panel_collapse.wav
+ui/cyoa_ping_available.wav
+ui/cyoa_ping_in_progress.wav
+ui/cyoa_static_fade.wav
+ui/cyoa_switch.wav
+ui/demosupport_start.wav
+ui/demosupport_stop.wav

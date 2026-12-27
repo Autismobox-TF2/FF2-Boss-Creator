@@ -1,4 +1,4 @@
-# Abilities: Attacks, part 1 of 3
+# Abilities: Attacks, part 1 of 4
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
@@ -23,9 +23,7 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - distance "2000.0": Max distance
 - width "20.0": Beam width
 - height "0.0": Height above the eyes. Below 0 goes lower
-- freeze "false": If the boss can't move during the beam
 - turn "true": If the beam follows the boss's aim. Keeps its first direction if false
-- uber "false": If the boss is invulnerable during the beam
 - color "255 ; 125 ; 80 ; 255": Red ; Green ; Blue ; Alpha
 - particle "": Particle effect before the beam starts
 - Sound: a section "sound_beam_charge" of the boss, like sound_begin. Optional
@@ -99,6 +97,9 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - target "": Damage to the target
 - enemies "25.0": Damage to enemies
+- aimed enemy "": Damage to the enemy under the crosshair
+- nearest enemy "": Damage to the nearest enemy
+- random enemy "": Damage to a random enemy
 - max health "0.0": Extra damage based on the victim's max health (1.0=All of it)
 - distance "500.0": Max distance of enemies
 - share "1.0": Fraction of enemies in range that get hurt, picked at random. 0.5 is half of them. Always at least one
@@ -109,8 +110,14 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - minimum "0.0": Minimum damage after "falloff"
 - type "0": Damage types added together. Add up: 8 Fire, 64 Explosion, 256 Electric, 1048576 Critical hit
 - heal "0.0": Fraction of the damage the boss heals
-- repeat "0": Extra times to repeat the damage. Hits everyone in range at that moment
-- interval "0.5": Time between repeats
+
+## rage_danmaku_condition
+Gives conditions and a damage boost.
+plugin_name "ff2r_status_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- damage "1.5": Damage multiplier
+- duration "15.0": Damage multiplier duration
+- Sound: a section "sound_danmaku_reaction" of the boss, like sound_begin. Optional
 
 ## rage_debris
 The boss throws up a stream of debris that hurts players.
@@ -161,6 +168,8 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 A ball of lightning in front of or on the boss.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
+- where "boss": Where it starts. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
 - duration "3.0": Duration
 - speed "0.0": Flying speed in the direction the boss looks. 0 stays in place
 - harmless "false": If it deals no damage

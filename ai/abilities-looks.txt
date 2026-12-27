@@ -12,6 +12,9 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - target "false": If to color the target
 - enemies "false": If to color enemies
 - allies "false": If to color allies
+- aimed enemy "false": If to color the enemy under the crosshair
+- nearest enemy "false": If to color the nearest enemy
+- random enemy "false": If to color a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_fog
@@ -38,6 +41,9 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - target "false": If to change the target
 - enemies "false": If to change enemies
 - allies "false": If to change allies
+- aimed enemy "false": If to change the enemy under the crosshair
+- nearest enemy "false": If to change the nearest enemy
+- random enemy "false": If to change a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_outline
@@ -49,6 +55,9 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - target "false": If to outline the target
 - enemies "true": If to outline enemies
 - allies "false": If to outline allies
+- aimed enemy "false": If to outline the enemy under the crosshair
+- nearest enemy "false": If to outline the nearest enemy
+- random enemy "false": If to outline a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_particle
@@ -63,6 +72,9 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - target "false": If to show it on the target
 - enemies "false": If to show it on enemies
 - allies "false": If to show it on allies
+- aimed enemy "false": If to show it on the enemy under the crosshair
+- nearest enemy "false": If to show it on the nearest enemy
+- random enemy "false": If to show it on a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_picture
@@ -75,6 +87,9 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - target "false": If the target sees it at any distance. The target is the killed player in slot 4
 - enemies "true": If enemies see the overlay
 - allies "false": If allies see the overlay
+- aimed enemy "false": If the enemy under the crosshair sees the overlay
+- nearest enemy "false": If the nearest enemy sees the overlay
+- random enemy "false": If a random enemy sees the overlay
 - distance "": Max distance of enemies and allies. Empty means: No max range
 - blind "false": If the rest of the screen goes black. For overlays with transparent parts
 - muffle "false": If affected players can't see other players during this
@@ -100,6 +115,9 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - target "false": If to affect the target
 - enemies "true": If to affect enemies
 - allies "false": If to affect allies
+- aimed enemy "false": If to affect the enemy under the crosshair
+- nearest enemy "false": If to affect the nearest enemy
+- random enemy "false": If to affect a random enemy
 - distance "800.0": Max distance of enemies and allies
 - Sound: a section "sound_prop" of the boss, like sound_begin. Optional
 
@@ -108,9 +126,12 @@ Changes the size. Players can get stuck when growing in a tight space.
 plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - boss "1.5": Size of the boss
-- target "": Size of the target. Empty means: No change
-- enemies "0.5": Size of enemies. Empty means: No change
-- allies "": Size of allies. Empty means: No change
+- target "": Size of the target
+- enemies "": Size of enemies
+- allies "": Size of allies
+- aimed enemy "": Size of the enemy under the crosshair
+- nearest enemy "": Size of the nearest enemy
+- random enemy "": Size of a random enemy
 - distance "500.0": Max distance of enemies and allies
 - duration "10.0": Duration
 
@@ -136,6 +157,9 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - target "false": If the target sees the text
 - enemies "true": If enemies see the text
 - allies "true": If allies see the text
+- aimed enemy "false": If the enemy under the crosshair sees the text
+- nearest enemy "false": If the nearest enemy sees the text
+- random enemy "false": If a random enemy sees the text
 - dead "true": If dead players and spectators see the text
 - distance "": Max distance of enemies and allies. Empty means: No max range
 
@@ -159,33 +183,3 @@ plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per 
 - skin "1": Model skin
 - amount "4": Pickup count
 - distance "30.0": Spawn position offset upwards
-
-## spawn_many_objects_on_kill
-Drops pickups from players the boss kills.
-plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
-- model "models/player/saxton_hale/w_easteregg.mdl": Pickup model. A path that ends in .mdl
-- skin "1": Model skin
-- amount "n / 3": Pickup count
-- distance "30.0": Spawn position offset upwards
-
-## special_arms
-Changes the boss's viewmodel arms.
-plugin_name "ff2r_weapon_abilities". Always on, no slot needed. Works once per boss.
-- model "models/weapons/c_models/c_scout_arms.mdl": Arms model. A path that ends in .mdl
-- classname "": Weapon classname that uses these arms. All weapons if left blank
-
-## special_color
-Default color of the boss. Overridden by "rage_color".
-plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
-- color "255 ; 0 ; 0 ; 255": Red, green, blue and alpha
-
-## special_dissolve
-Killed players dissolve.
-plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
-
-## special_dropprop
-Killed players drop a prop.
-plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
-- model "models/freak_fortress_2/demopan/giant_shako.mdl": Model. A path that ends in .mdl
-- remove ragdolls "true": Remove ragdoll
-- duration "120.0": Prop lifetime

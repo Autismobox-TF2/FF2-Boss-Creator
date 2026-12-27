@@ -2,203 +2,218 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-vo/mvm/mght/soldier_mvm_m_dominationdemoman04.mp3
-vo/mvm/mght/soldier_mvm_m_dominationdemoman05.mp3
-vo/mvm/mght/soldier_mvm_m_dominationdemoman06.mp3
-vo/mvm/mght/soldier_mvm_m_dominationdemonmanupdate01.mp3
-vo/mvm/mght/soldier_mvm_m_dominationdemonmanupdate02.mp3
-vo/mvm/mght/soldier_mvm_m_dominationdemonmanupdate03.mp3
-vo/mvm/mght/soldier_mvm_m_dominationdemonmanupdate04.mp3
-vo/mvm/mght/soldier_mvm_m_dominationdemonmanupdate05.mp3
-vo/mvm/mght/soldier_mvm_m_dominationengineer03.mp3
-vo/mvm/mght/soldier_mvm_m_dominationengineer04.mp3
-vo/mvm/mght/soldier_mvm_m_dominationengineer05.mp3
-vo/mvm/mght/soldier_mvm_m_dominationengineer06.mp3
-vo/mvm/mght/soldier_mvm_m_dominationheavy02.mp3
-vo/mvm/mght/soldier_mvm_m_dominationheavy05.mp3
-vo/mvm/mght/soldier_mvm_m_dominationheavy06.mp3
-vo/mvm/mght/soldier_mvm_m_dominationheavy07.mp3
-vo/mvm/mght/soldier_mvm_m_dominationmedic03.mp3
-vo/mvm/mght/soldier_mvm_m_dominationmedic04.mp3
-vo/mvm/mght/soldier_mvm_m_dominationmedic06.mp3
-vo/mvm/mght/soldier_mvm_m_dominationmedic07.mp3
-vo/mvm/mght/soldier_mvm_m_dominationpyro01.mp3
-vo/mvm/mght/soldier_mvm_m_dominationpyro02.mp3
-vo/mvm/mght/soldier_mvm_m_dominationpyro03.mp3
-vo/mvm/mght/soldier_mvm_m_dominationpyro04.mp3
-vo/mvm/mght/soldier_mvm_m_dominationpyro05.mp3
-vo/mvm/mght/soldier_mvm_m_dominationpyro07.mp3
-vo/mvm/mght/soldier_mvm_m_dominationpyro08.mp3
-vo/mvm/mght/soldier_mvm_m_dominationpyro09.mp3
-vo/mvm/mght/soldier_mvm_m_dominationscout03.mp3
-vo/mvm/mght/soldier_mvm_m_dominationscout04.mp3
-vo/mvm/mght/soldier_mvm_m_dominationscout05.mp3
-vo/mvm/mght/soldier_mvm_m_dominationscout06.mp3
-vo/mvm/mght/soldier_mvm_m_dominationscout07.mp3
-vo/mvm/mght/soldier_mvm_m_dominationscout08.mp3
-vo/mvm/mght/soldier_mvm_m_dominationscout09.mp3
-vo/mvm/mght/soldier_mvm_m_dominationscout10.mp3
-vo/mvm/mght/soldier_mvm_m_dominationscout11.mp3
-vo/mvm/mght/soldier_mvm_m_dominationsniper01.mp3
-vo/mvm/mght/soldier_mvm_m_dominationsniper02.mp3
-vo/mvm/mght/soldier_mvm_m_dominationsniper03.mp3
-vo/mvm/mght/soldier_mvm_m_dominationsniper04.mp3
-vo/mvm/mght/soldier_mvm_m_dominationsniper05.mp3
-vo/mvm/mght/soldier_mvm_m_dominationsniper06.mp3
-vo/mvm/mght/soldier_mvm_m_dominationsniper12.mp3
-vo/mvm/mght/soldier_mvm_m_dominationsniper13.mp3
-vo/mvm/mght/soldier_mvm_m_dominationsoldier02.mp3
-vo/mvm/mght/soldier_mvm_m_dominationsoldier03.mp3
-vo/mvm/mght/soldier_mvm_m_dominationsoldier04.mp3
-vo/mvm/mght/soldier_mvm_m_dominationsoldier05.mp3
-vo/mvm/mght/soldier_mvm_m_dominationsoldier06.mp3
-vo/mvm/mght/soldier_mvm_m_dominationspy01.mp3
-vo/mvm/mght/soldier_mvm_m_dominationspy05.mp3
-vo/mvm/mght/soldier_mvm_m_dominationspy06.mp3
-vo/mvm/mght/soldier_mvm_m_dominationspy07.mp3
-vo/mvm/mght/soldier_mvm_m_dominationspy08.mp3
-vo/mvm/mght/soldier_mvm_m_jeers06.mp3
-vo/mvm/mght/soldier_mvm_m_jeers07.mp3
-vo/mvm/mght/soldier_mvm_m_laughhappy03.mp3
-vo/mvm/mght/soldier_mvm_m_negativevocalization05.mp3
-vo/mvm/mght/soldier_mvm_m_painsevere01.mp3
-vo/mvm/mght/soldier_mvm_m_painsevere03.mp3
-vo/mvm/mght/taunts/soldier_mvm_m_taunts03.mp3
-vo/mvm/mght/taunts/soldier_mvm_m_taunts05.mp3
-vo/mvm/mght/taunts/soldier_mvm_m_taunts06.mp3
-vo/mvm/mght/taunts/soldier_mvm_m_taunts07.mp3
-vo/mvm/mght/taunts/soldier_mvm_m_taunts10.mp3
-vo/mvm/mght/taunts/soldier_mvm_m_taunts11.mp3
-vo/mvm/mght/taunts/soldier_mvm_m_taunts15.mp3
-vo/mvm/mght/taunts/soldier_mvm_m_taunts16.mp3
-vo/mvm/mght/taunts/soldier_mvm_m_taunts17.mp3
-vo/mvm/mght/taunts/soldier_mvm_m_taunts19.mp3
-vo/mvm/norm/soldier_mvm_battlecry01.mp3
-vo/mvm/norm/soldier_mvm_battlecry02.mp3
-vo/mvm/norm/soldier_mvm_battlecry03.mp3
-vo/mvm/norm/soldier_mvm_battlecry04.mp3
-vo/mvm/norm/soldier_mvm_battlecry05.mp3
-vo/mvm/norm/soldier_mvm_dominationdemoman01.mp3
-vo/mvm/norm/soldier_mvm_dominationdemoman02.mp3
-vo/mvm/norm/soldier_mvm_dominationdemoman03.mp3
-vo/mvm/norm/soldier_mvm_dominationdemoman04.mp3
-vo/mvm/norm/soldier_mvm_dominationdemoman05.mp3
-vo/mvm/norm/soldier_mvm_dominationdemoman06.mp3
-vo/mvm/norm/soldier_mvm_dominationengineer01.mp3
-vo/mvm/norm/soldier_mvm_dominationengineer02.mp3
-vo/mvm/norm/soldier_mvm_dominationengineer03.mp3
-vo/mvm/norm/soldier_mvm_dominationengineer04.mp3
-vo/mvm/norm/soldier_mvm_dominationengineer05.mp3
-vo/mvm/norm/soldier_mvm_dominationengineer06.mp3
-vo/mvm/norm/soldier_mvm_dominationheavy01.mp3
-vo/mvm/norm/soldier_mvm_dominationheavy02.mp3
-vo/mvm/norm/soldier_mvm_dominationheavy03.mp3
-vo/mvm/norm/soldier_mvm_dominationheavy04.mp3
-vo/mvm/norm/soldier_mvm_dominationheavy05.mp3
-vo/mvm/norm/soldier_mvm_dominationheavy06.mp3
-vo/mvm/norm/soldier_mvm_dominationheavy07.mp3
-vo/mvm/norm/soldier_mvm_dominationmedic01.mp3
-vo/mvm/norm/soldier_mvm_dominationmedic02.mp3
-vo/mvm/norm/soldier_mvm_dominationmedic03.mp3
-vo/mvm/norm/soldier_mvm_dominationmedic04.mp3
-vo/mvm/norm/soldier_mvm_dominationmedic05.mp3
-vo/mvm/norm/soldier_mvm_dominationmedic06.mp3
-vo/mvm/norm/soldier_mvm_dominationmedic07.mp3
-vo/mvm/norm/soldier_mvm_dominationpyro01.mp3
-vo/mvm/norm/soldier_mvm_dominationpyro02.mp3
-vo/mvm/norm/soldier_mvm_dominationpyro03.mp3
-vo/mvm/norm/soldier_mvm_dominationpyro04.mp3
-vo/mvm/norm/soldier_mvm_dominationpyro05.mp3
-vo/mvm/norm/soldier_mvm_dominationpyro06.mp3
-vo/mvm/norm/soldier_mvm_dominationpyro07.mp3
-vo/mvm/norm/soldier_mvm_dominationpyro08.mp3
-vo/mvm/norm/soldier_mvm_dominationpyro09.mp3
-vo/mvm/norm/soldier_mvm_dominationscout01.mp3
-vo/mvm/norm/soldier_mvm_dominationscout02.mp3
-vo/mvm/norm/soldier_mvm_dominationscout03.mp3
-vo/mvm/norm/soldier_mvm_dominationscout04.mp3
-vo/mvm/norm/soldier_mvm_dominationscout05.mp3
-vo/mvm/norm/soldier_mvm_dominationscout06.mp3
-vo/mvm/norm/soldier_mvm_dominationscout07.mp3
-vo/mvm/norm/soldier_mvm_dominationscout08.mp3
-vo/mvm/norm/soldier_mvm_dominationscout09.mp3
-vo/mvm/norm/soldier_mvm_dominationscout10.mp3
-vo/mvm/norm/soldier_mvm_dominationscout11.mp3
-vo/mvm/norm/soldier_mvm_dominationsniper01.mp3
-vo/mvm/norm/soldier_mvm_dominationsniper02.mp3
-vo/mvm/norm/soldier_mvm_dominationsniper03.mp3
-vo/mvm/norm/soldier_mvm_dominationsniper04.mp3
-vo/mvm/norm/soldier_mvm_dominationsniper05.mp3
-vo/mvm/norm/soldier_mvm_dominationsniper06.mp3
-vo/mvm/norm/soldier_mvm_dominationsniper12.mp3
-vo/mvm/norm/soldier_mvm_dominationsniper13.mp3
-vo/mvm/norm/soldier_mvm_dominationsoldier01.mp3
-vo/mvm/norm/soldier_mvm_dominationsoldier02.mp3
-vo/mvm/norm/soldier_mvm_dominationsoldier03.mp3
-vo/mvm/norm/soldier_mvm_dominationsoldier04.mp3
-vo/mvm/norm/soldier_mvm_dominationsoldier05.mp3
-vo/mvm/norm/soldier_mvm_dominationsoldier06.mp3
-vo/mvm/norm/soldier_mvm_dominationspy01.mp3
-vo/mvm/norm/soldier_mvm_dominationspy02.mp3
-vo/mvm/norm/soldier_mvm_dominationspy03.mp3
-vo/mvm/norm/soldier_mvm_dominationspy04.mp3
-vo/mvm/norm/soldier_mvm_dominationspy05.mp3
-vo/mvm/norm/soldier_mvm_dominationspy06.mp3
-vo/mvm/norm/soldier_mvm_dominationspy07.mp3
-vo/mvm/norm/soldier_mvm_dominationspy08.mp3
-vo/mvm/norm/soldier_mvm_hatoverhearttaunt01.mp3
-vo/mvm/norm/soldier_mvm_jeers06.mp3
-vo/mvm/norm/soldier_mvm_jeers07.mp3
-vo/mvm/norm/soldier_mvm_kaboomalts01.mp3
-vo/mvm/norm/soldier_mvm_kaboomalts02.mp3
-vo/mvm/norm/soldier_mvm_kaboomalts03.mp3
-vo/mvm/norm/soldier_mvm_laughevil01.mp3
-vo/mvm/norm/soldier_mvm_laughevil02.mp3
-vo/mvm/norm/soldier_mvm_laughhappy01.mp3
-vo/mvm/norm/soldier_mvm_laughhappy02.mp3
-vo/mvm/norm/soldier_mvm_laughhappy03.mp3
-vo/mvm/norm/soldier_mvm_negativevocalization05.mp3
-vo/mvm/norm/soldier_mvm_paincrticialdeath01.mp3
-vo/mvm/norm/soldier_mvm_painsevere01.mp3
-vo/mvm/norm/soldier_mvm_painsevere02.mp3
-vo/mvm/norm/soldier_mvm_painsevere03.mp3
-vo/mvm/norm/soldier_mvm_painsevere04.mp3
-vo/mvm/norm/soldier_mvm_pickaxetaunt01.mp3
-vo/mvm/norm/soldier_mvm_pickaxetaunt02.mp3
-vo/mvm/norm/soldier_mvm_pickaxetaunt04.mp3
-vo/mvm/norm/soldier_mvm_robot01.mp3
-vo/mvm/norm/soldier_mvm_robot02.mp3
-vo/mvm/norm/soldier_mvm_robot03.mp3
-vo/mvm/norm/soldier_mvm_robot06.mp3
-vo/mvm/norm/soldier_mvm_robot10.mp3
-vo/mvm/norm/soldier_mvm_robot11.mp3
-vo/mvm/norm/soldier_mvm_robot12.mp3
-vo/mvm/norm/soldier_mvm_robot17.mp3
-vo/mvm/norm/soldier_mvm_robot19.mp3
-vo/mvm/norm/soldier_mvm_robot20.mp3
-vo/mvm/norm/soldier_mvm_robot21.mp3
-vo/mvm/norm/soldier_mvm_robot23.mp3
-vo/mvm/norm/soldier_mvm_robot24.mp3
-vo/mvm/norm/soldier_mvm_robot25.mp3
-vo/mvm/norm/soldier_mvm_robot26.mp3
-vo/mvm/norm/soldier_mvm_specialcompleted-assistedkill01.mp3
-vo/mvm/norm/soldier_mvm_yes01.mp3
-vo/mvm/norm/taunts/soldier_mvm_taunts03.mp3
-vo/mvm/norm/taunts/soldier_mvm_taunts05.mp3
-vo/mvm/norm/taunts/soldier_mvm_taunts06.mp3
-vo/mvm/norm/taunts/soldier_mvm_taunts07.mp3
-vo/mvm/norm/taunts/soldier_mvm_taunts10.mp3
-vo/mvm/norm/taunts/soldier_mvm_taunts11.mp3
-vo/mvm/norm/taunts/soldier_mvm_taunts15.mp3
-vo/mvm/norm/taunts/soldier_mvm_taunts16.mp3
-vo/mvm/norm/taunts/soldier_mvm_taunts17.mp3
-vo/mvm/norm/taunts/soldier_mvm_taunts19.mp3
-vo/soldier_autocappedcontrolpoint01.mp3
-vo/soldier_autocappedcontrolpoint02.mp3
-vo/soldier_autocappedcontrolpoint03.mp3
-vo/soldier_autodejectedtie01.mp3
-vo/soldier_autodejectedtie02.mp3
-vo/soldier_autodejectedtie03.mp3
-vo/soldier_battlecry01.mp3
-vo/soldier_battlecry02.mp3
-vo/soldier_battlecry03.mp3
+vo/soldier_activatecharge01 to 03.mp3
+vo/soldier_autocappedcontrolpoint01 to 03.mp3
+vo/soldier_autocappedintelligence01 to 03.mp3
+vo/soldier_autodejectedtie01 to 03.mp3
+vo/soldier_autoonfire01 to 03.mp3
+vo/soldier_battlecry01 to 06.mp3
+vo/soldier_cartgoingbackdefense01 to 02.mp3
+vo/soldier_cartgoingbackoffense01 to 02.mp3
+vo/soldier_cartgoingforwarddefense01 to 03.mp3
+vo/soldier_cartgoingforwardoffense01 to 15.mp3
+vo/soldier_cartstaycloseoffense01 to 06.mp3
+vo/soldier_cartstopitdefense01 to 03.mp3
+vo/soldier_cartstoppedoffense01 to 03.mp3
+vo/soldier_cheers01 to 06.mp3
+vo/soldier_cloakedspy01 to 03.mp3
+vo/soldier_cloakedspyidentify01 to 09.mp3
+vo/soldier_directhittaunt01 to 04.mp3
+vo/soldier_dominationdemoman01 to 06.mp3
+vo/soldier_dominationdemonmanupdate01 to 05.mp3
+vo/soldier_dominationengineer01 to 06.mp3
+vo/soldier_dominationheavy01 to 07.mp3
+vo/soldier_dominationmedic01 to 07.mp3
+vo/soldier_dominationpyro01 to 09.mp3
+vo/soldier_dominationscout01 to 11.mp3
+vo/soldier_dominationsniper01 to 14.mp3
+vo/soldier_dominationsoldier01 to 06.mp3
+vo/soldier_dominationspy01 to 08.mp3
+vo/soldier_go01 to 03.mp3
+vo/soldier_goodjob01 to 03.mp3
+vo/soldier_hat_taunts14 to 19.mp3
+vo/soldier_hatoverhearttaunt01 to 06.mp3
+vo/soldier_headleft01 to 03.mp3
+vo/soldier_headright01 to 03.mp3
+vo/soldier_helpme01 to 03.mp3
+vo/soldier_helpmecapture01 to 03.mp3
+vo/soldier_helpmedefend01 to 04.mp3
+vo/soldier_incoming01.mp3
+vo/soldier_item_birdhead_domination01 to 03.mp3
+vo/soldier_item_birdhead_on_fire01 to 02.mp3
+vo/soldier_item_birdhead_round_start01 to 05.mp3
+vo/soldier_item_birdhead_uber01 to 02.mp3
+vo/soldier_item_maggot_domination01 to 02.mp3
+vo/soldier_item_maggot_healed01 to 02.mp3
+vo/soldier_item_maggot_idle01 to 10.mp3
+vo/soldier_item_maggot_on_fire01 to 02.mp3
+vo/soldier_item_maggot_round_start01 to 05.mp3
+vo/soldier_item_maggot_uber01 to 02.mp3
+vo/soldier_item_wizard_domination01 to 02.mp3
+vo/soldier_jeers01 to 12.mp3
+vo/soldier_kaboomalts01 to 03.mp3
+vo/soldier_laughevil01 to 03.mp3
+vo/soldier_laughhappy01 to 03.mp3
+vo/soldier_laughlong01 to 03.mp3
+vo/soldier_laughshort01 to 04.mp3
+vo/soldier_medic01 to 03.mp3
+vo/soldier_moveup01 to 03.mp3
+vo/soldier_mvm_ask_ready01 to 03.mp3
+vo/soldier_mvm_bomb_destroyed01 to 02.mp3
+vo/soldier_mvm_bomb_see01 to 03.mp3
+vo/soldier_mvm_bomb_upgrade01 to 03.mp3
+vo/soldier_mvm_class_is_dead01 to 09.mp3
+vo/soldier_mvm_close_call01.mp3
+vo/soldier_mvm_collect_credits01 to 02.mp3
+vo/soldier_mvm_encourage_upgrade01.mp3
+vo/soldier_mvm_get_upgrade01 to 03.mp3
+vo/soldier_mvm_giant_robot01 to 04.mp3
+vo/soldier_mvm_mannhattan_gate_atk01.mp3
+vo/soldier_mvm_mannhattan_gate_take01.mp3
+vo/soldier_mvm_resurrect01 to 06.mp3
+vo/soldier_mvm_robot_sapped01 to 02.mp3
+vo/soldier_mvm_say_ready01 to 02.mp3
+vo/soldier_mvm_sentry_buster01 to 02.mp3
+vo/soldier_mvm_sniper01.mp3
+vo/soldier_mvm_stand_alone01 to 02.mp3
+vo/soldier_mvm_tank_alert01 to 02.mp3
+vo/soldier_mvm_tank_dead01 to 02.mp3
+vo/soldier_mvm_tank_deploy01.mp3
+vo/soldier_mvm_tank_shooting01 to 03.mp3
+vo/soldier_mvm_taunt01 to 06.mp3
+vo/soldier_mvm_wave_end01 to 10.mp3
+vo/soldier_needdispenser01.mp3
+vo/soldier_needsentry01.mp3
+vo/soldier_needteleporter01.mp3
+vo/soldier_negativevocalization01 to 06.mp3
+vo/soldier_niceshot01 to 03.mp3
+vo/soldier_no01 to 03.mp3
+vo/soldier_paincrticialdeath01 to 04.mp3
+vo/soldier_painsevere01 to 06.mp3
+vo/soldier_painsharp01 to 08.mp3
+vo/soldier_pickaxetaunt01 to 05.mp3
+vo/soldier_positivevocalization01 to 05.mp3
+vo/soldier_robot01 to 29.mp3
+vo/soldier_robot_see_ghost01 to 03.mp3
+vo/soldier_sentryahead01 to 03.mp3
+vo/soldier_sf12_badmagic01 to 15.mp3
+vo/soldier_sf12_bombinomicon01 to 05.mp3
+vo/soldier_sf12_falling01 to 02.mp3
+vo/soldier_sf12_goodmagic01 to 04.mp3
+vo/soldier_sf12_reseeking01 to 05.mp3
+vo/soldier_sf12_scared01.mp3
+vo/soldier_sf12_seeking01 to 13.mp3
+vo/soldier_sf12_spinning01 to 04.mp3
+vo/soldier_sf12_taunts01 to 17.mp3
+vo/soldier_sf12_zombie01 to 04.mp3
+vo/soldier_sf13_cart_forward01 to 02.mp3
+vo/soldier_sf13_influx_big01 to 03.mp3
+vo/soldier_sf13_magic_reac01.mp3
+vo/soldier_sf13_magic_reac03.mp3
+vo/soldier_sf13_midnight01 to 03.mp3
+vo/soldier_sf13_round_start01 to 03.mp3
+vo/soldier_sf13_spell_bombhead01.mp3
+vo/soldier_sf13_spell_devil_bargain01.mp3
+vo/soldier_sf13_spell_earthquake01.mp3
+vo/soldier_sf13_spell_generic04.mp3
+vo/soldier_sf13_spell_invisibility01.mp3
+vo/soldier_sf13_spell_lightning_bolt01.mp3
+vo/soldier_sf13_spell_summon_monoculous01.mp3
+vo/soldier_sf13_spell_super_jump01.mp3
+vo/soldier_sf13_spell_super_speed01.mp3
+vo/soldier_sf13_spell_teleport_self01.mp3
+vo/soldier_sf13_spell_uber01.mp3
+vo/soldier_sf13_spell_zombie_horde01.mp3
+vo/soldier_specialcompleted-assistedkill01.mp3
+vo/soldier_specialcompleted01 to 05.mp3
+vo/soldier_standonthepoint01 to 03.mp3
+vo/soldier_thanks01 to 02.mp3
+vo/soldier_thanksfortheheal01 to 03.mp3
+vo/soldier_thanksfortheteleporter01 to 03.mp3
+vo/soldier_trade_taunts01 to 06.mp3
+vo/soldier_weapon_taunts01 to 05.mp3
+vo/soldier_yes01 to 04.mp3
+vo/taunts/soldier/soldier_aerobic_04.mp3
+vo/taunts/soldier/soldier_aerobic_07.mp3
+vo/taunts/soldier/soldier_aerobic_13 to 14.mp3
+vo/taunts/soldier/soldier_tank_01 to 04.wav
+vo/taunts/soldier/soldier_tank_06.wav
+vo/taunts/soldier/soldier_tank_08 to 14.wav
+vo/taunts/soldier/soldier_tank_16.wav
+vo/taunts/soldier/soldier_tank_warcry_01 to 06.wav
+vo/taunts/soldier/soldier_tank_warcry_08.wav
+vo/taunts/soldier/soldier_tank_warcry_08_work.wav
+vo/taunts/soldier/soldier_tank_warcry_09.wav
+vo/taunts/soldier/soldier_tank_warcry_12 to 13.wav
+vo/taunts/soldier/soldier_taunt_admire_01.mp3
+vo/taunts/soldier/soldier_taunt_admire_04.mp3
+vo/taunts/soldier/soldier_taunt_admire_09 to 10.mp3
+vo/taunts/soldier/soldier_taunt_admire_16 to 18.mp3
+vo/taunts/soldier/soldier_taunt_admire_22.mp3
+vo/taunts/soldier/soldier_taunt_admire_24.mp3
+vo/taunts/soldier/soldier_taunt_admire_26.mp3
+vo/taunts/soldier/soldier_taunt_bos_pain_01 to 02.mp3
+vo/taunts/soldier/soldier_taunt_bos_pain_06.mp3
+vo/taunts/soldier/soldier_taunt_cong_fun_01.mp3
+vo/taunts/soldier/soldier_taunt_cong_fun_04.mp3
+vo/taunts/soldier/soldier_taunt_cong_fun_08.mp3
+vo/taunts/soldier/soldier_taunt_cong_fun_11.mp3
+vo/taunts/soldier/soldier_taunt_cong_fun_24.mp3
+vo/taunts/soldier/soldier_taunt_cong_fun_27 to 29.mp3
+vo/taunts/soldier/soldier_taunt_cong_int_02 to 04.mp3
+vo/taunts/soldier/soldier_taunt_cong_int_11.mp3
+vo/taunts/soldier/soldier_taunt_cong_int_13.mp3
+vo/taunts/soldier/soldier_taunt_dosi_end_01.mp3
+vo/taunts/soldier/soldier_taunt_dosi_end_03.mp3
+vo/taunts/soldier/soldier_taunt_dosi_fun_05 to 06.mp3
+vo/taunts/soldier/soldier_taunt_dosi_fun_09.mp3
+vo/taunts/soldier/soldier_taunt_dosi_fun_11.mp3
+vo/taunts/soldier/soldier_taunt_dosi_fun_29 to 30.mp3
+vo/taunts/soldier/soldier_taunt_dosi_fun_32.mp3
+vo/taunts/soldier/soldier_taunt_dosi_int_03.mp3
+vo/taunts/soldier/soldier_taunt_dosi_int_05.mp3
+vo/taunts/soldier/soldier_taunt_dosi_int_12.mp3
+vo/taunts/soldier/soldier_taunt_exert_02.mp3
+vo/taunts/soldier/soldier_taunt_exert_06.mp3
+vo/taunts/soldier/soldier_taunt_flip_end_01 to 03.mp3
+vo/taunts/soldier/soldier_taunt_flip_end_05.mp3
+vo/taunts/soldier/soldier_taunt_flip_end_15 to 17.mp3
+vo/taunts/soldier/soldier_taunt_flip_exert_02.mp3
+vo/taunts/soldier/soldier_taunt_flip_exert_06.mp3
+vo/taunts/soldier/soldier_taunt_flip_exert_21.mp3
+vo/taunts/soldier/soldier_taunt_flip_exert_31.mp3
+vo/taunts/soldier/soldier_taunt_flip_fun_04.mp3
+vo/taunts/soldier/soldier_taunt_flip_fun_06.mp3
+vo/taunts/soldier/soldier_taunt_flip_fun_08.mp3
+vo/taunts/soldier/soldier_taunt_flip_int_01.mp3
+vo/taunts/soldier/soldier_taunt_flip_int_03 to 04.mp3
+vo/taunts/soldier/soldier_taunt_flip_int_11.mp3
+vo/taunts/soldier/soldier_taunt_flip_int_15.mp3
+vo/taunts/soldier/soldier_taunt_flip_int_17.mp3
+vo/taunts/soldier/soldier_taunt_flip_int_19 to 20.mp3
+vo/taunts/soldier/soldier_taunt_flip_int_24.mp3
+vo/taunts/soldier/soldier_taunt_head_end_01.mp3
+vo/taunts/soldier/soldier_taunt_head_end_13.mp3
+vo/taunts/soldier/soldier_taunt_head_end_24.mp3
+vo/taunts/soldier/soldier_taunt_head_end_29.mp3
+vo/taunts/soldier/soldier_taunt_head_exert_02.mp3
+vo/taunts/soldier/soldier_taunt_head_int_02.mp3
+vo/taunts/soldier/soldier_taunt_head_int_07.mp3
+vo/taunts/soldier/soldier_taunt_head_int_17.mp3
+vo/taunts/soldier/soldier_taunt_head_int_21.mp3
+vo/taunts/soldier/soldier_taunt_head_pain_02.mp3
+vo/taunts/soldier/soldier_taunt_head_pain_13.mp3
+vo/taunts/soldier/soldier_taunt_int_02 to 04.mp3
+vo/taunts/soldier/soldier_taunt_int_08 to 10.mp3
+vo/taunts/soldier/soldier_taunt_int_12.mp3
+vo/taunts/soldier/soldier_taunt_int_14 to 16.mp3
+vo/taunts/soldier/soldier_taunt_int_19.mp3
+vo/taunts/soldier/soldier_taunt_int_24 to 25.mp3
+vo/taunts/soldier/soldier_taunt_kill_01.mp3
+vo/taunts/soldier/soldier_taunt_kill_04.mp3
+vo/taunts/soldier/soldier_taunt_kill_10.mp3
+vo/taunts/soldier/soldier_taunt_kill_16.mp3
+vo/taunts/soldier/soldier_taunt_kill_18.mp3
+vo/taunts/soldier/soldier_taunt_rps_exert_01.mp3
+vo/taunts/soldier/soldier_taunt_rps_exert_11.mp3
+vo/taunts/soldier/soldier_taunt_rps_int_01.mp3

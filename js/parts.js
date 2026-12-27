@@ -3,8 +3,9 @@
 
 import { iconOf } from './dom.js';
 import { prepareSetting, setConditions, shortTitle } from './settings.js';
+import { isOneEnemy, placesOf } from './targets.js';
 
-export const parts = { list: [], categories: {} };
+export const parts = { list: [], categories: {}, targets: {} };
 let looks, details = {};
 
 const LIVE = 'https://raw.githubusercontent.com/Autismobox-TF2/Freak-Fortress-2-Rewrite/main/docs/parts.json';
@@ -27,6 +28,7 @@ export function setParts(data, look, about = {}, conditions = {}) {
   details = about.settings ?? {};
   setConditions(conditions);
   parts.categories = { ...looks.categories, other: 'Other' };
+  parts.targets = Object.fromEntries(Object.entries(looks.targets).map(([name, [title, icon, about]]) => [name, { name, title, icon, about: about ?? '' }]));
   parts.list = [...data.parts, NOTHING].map(prepare);
   Object.assign(iconOf, looks.icons);
 }
@@ -53,6 +55,8 @@ export const linked = links => new Set(links.flatMap(l => [l.low, l.high]).filte
 
 function prepare(p) {
   const [category, title, icon] = looks.parts[p.name] ?? [looks.plugins[p.plugin] ?? 'other', p.name.replace(/^(rage|special)_/, '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())];
+  // The engine's list has no example for these, and without one it can't tell what kind of value they are
+  p.settings.filter(s => isOneEnemy(s.name) && s.type === 'text').forEach(s => { s.type = p.settings.find(x => ['enemies', 'target'].includes(x.name))?.type ?? s.type; });
   const links = linksOf(p.settings, p.pick ? { low: { type: 'row', high: 'high' } } : looks.links[p.name]);
   const part = { ...p, id: `${p.plugin}/${p.name}`, category, title, icon: icon ?? category, links, hidden: looks.hidden.includes(`${p.plugin}/${p.name}`) };
   part.short = looks.short[p.name] ?? shortTitle(title);
@@ -73,18 +77,23 @@ function prepare(p) {
   }
   // A trigger can go inside another one, unless it needs the whole round or has a row of slots
   part.nests = p.kind === 'passive' && category === 'when' && !looks.alone.includes(p.name) && !part.items && links.every(l => ['range', 'one'].includes(l.type));
+  part.places = placesOf(part.settings, looks.places[p.name]);
+  // One ability can be several cards. "is" has the settings that make it that card, with ! for any other value
   const split = looks.variants[p.name];
-  if (split) part.variants = Object.entries(split).filter(([v]) => v !== 'by').map(([v, [t, sign, off]]) => ({
-    ...part, about: about[`${p.name}:${v}`] ?? part.about, title: t, short: shortTitle(t), icon: sign, by: split.by, value: v,
-    settings: part.settings.map(s => ({ ...s, start: s.name === split.by ? v : s.start, hidden: s.hidden || s.name === split.by || off.includes(s.name) })),
-  }));
+  if (split) part.variants = Object.entries(split).map(([value, { title: t, icon: sign, hide = [], is, start = {} }]) => {
+    const settings = part.settings.map(s => ({ ...s, start: start[s.name] ?? (is[s.name]?.[0] === '!' ? undefined : is[s.name]) ?? s.start, hidden: s.hidden || hide.includes(s.name) || (s.name in is && is[s.name][0] !== '!') }));
+    return { ...part, about: about[`${p.name}:${value}`] ?? part.about, title: t, short: looks.short[`${p.name}:${value}`] ?? shortTitle(t), icon: sign, value, is, settings, unlinked: links.filter(l => hide.includes(l.low)).map(l => l.key), places: placesOf(settings, looks.places[p.name]) };
+  });
   return part;
 }
 
-// The part of a block. One ability can be several cards, by the value of one setting
+// The card of a block. A boss can use an ability in a way that none of its cards do. Then the block has all settings of the ability
+const number = v => (/^-?\d*\.?\d+$/.test(v) ? String(+v) : v);
 export function partOf(b) {
   const part = partById(b.part);
-  return part?.variants?.find(v => v.value === b.values?.[v.by]) ?? part;
+  const usual = name => { const s = part.settings.find(x => x.name === name); return s?.start ?? s?.example ?? ''; };
+  const has = (name, want) => { const now = number(b.values?.[name] ?? usual(name)); return want[0] === '!' ? now !== want.slice(1) : now === want; };
+  return part?.variants?.find(v => Object.entries(v.is).every(([name, want]) => has(name, want))) ?? part;
 }
 
 export const mouthLabel = (part, key) => looks.mouths[`${part.name}:${key}`] ?? looks.mouths[key] ?? (key.replace(/_/g, ' ').trim() || 'then');
