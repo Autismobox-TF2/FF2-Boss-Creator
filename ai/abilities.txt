@@ -27,7 +27,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-tri
 - special_timer: Repeatedly activates slots during the round. Use other names for up to four, such as "special_timer_slow"
 - special_water: Repeatedly activates slots while the boss is in water
 
-## Aim
+## Aim and targets
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-aim.txt
 - rage_target_aim: Targets the enemy under the crosshair
 - rage_target_near: Targets the nearest enemy
@@ -45,6 +45,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-flo
 - rage_mark: Gives enemies random marks with different effects, such as card suits
 - rage_nothing: Nothing happens
 - rage_power: Activates a slot based on "special_power" and uses up power
+- rage_repeat: Activates slots several times
 - rage_sequence: Activates the next slot in a list each use
 - rage_target_class: Activates a slot based on the target's class
 - special_rerolls: Shows "rage_dice" rolls to the boss and allows rerolls
@@ -58,6 +59,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-dam
 - rage_chain: Lightning that chains between enemies near each other
 - rage_class_damage: Changes the boss's damage against each class until used again
 - rage_damage: Damages players
+- rage_danmaku_condition: Gives conditions and a damage boost
 - rage_debris: The boss throws up a stream of debris that hurts players
 - rage_explosive_dance: Explosions around the boss
 - rage_light_cross: Beams of light to the left, right and top of the boss
@@ -71,11 +73,11 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-dam
 - rage_projectiles: Shoots projectiles
 - rage_quake_machine: Drops a machine that shakes the ground and hurts nearby enemies
 - rage_rocket_ring: A ring of rockets that spirals away from the boss
-- rage_rockets: The boss fires a series of rockets without a weapon
-- rage_sentry_buster: Explodes like a Sentry Buster
 
 ## Attacks
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-damage-3.txt
+- rage_rockets: The boss fires a series of rockets without a weapon
+- rage_sentry_buster: Explodes like a Sentry Buster
 - rage_spell: Casts a Halloween spell
 - rage_strike: A delayed beam from the sky that damages an area
 - rage_touch: Hurts players the boss walks into
@@ -83,9 +85,12 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-dam
 - special_black_hole: The boss's rockets leave a black hole that pulls enemies in
 - special_burning_damage: The boss deals more damage to burning players
 - special_damage_limit: Caps the boss's damage per hit before crits. Prevents a Half-Zatoichi from one-shotting another Half-Zatoichi
-- special_damage_multi: Changes the damage the boss deals
+- special_damage_multi: Changes the damage the boss deals. Other names, such as "special_damage_multi_2", multiply on top of each other
 - special_drain_beam: Hold attack to damage the enemy in front of the boss with a beam. Meant for a Medi Gun
 - special_projectile_blast: The boss's projectiles explode near enemies
+
+## Attacks
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-damage-4.txt
 - special_rockets: Changes the rockets of the boss's weapon. Use other names for more than one, such as "special_rockets_split"
 
 ## Spells and mana
@@ -108,16 +113,15 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-con
 - rage_friendly_fire: Enables friendly fire
 - rage_grab: The boss can grab and throw players
 - rage_hold: Stops players from moving, aiming and attacking
-- rage_lock_up: A homing trap that flies after enemies and locks up the first one it touches
-- rage_pull: Pulls players to the boss. Use "rage_target_aim" first to pull the player the boss looks at
-- rage_reverse: Reverses the movement keys of players
 
 ## Control players
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-control-2.txt
+- rage_lock_up: A homing trap that flies after enemies and locks up the first one it touches
+- rage_pull: Pulls players to the boss. Use "rage_target_aim" first to pull the player the boss looks at
+- rage_reverse: Reverses the movement keys of players
 - rage_scramble: Randomly interrupts the controls of players
 - rage_shuffle: Shuffles the positions of players
 - rage_slow_time: Slows down the whole game
-- rage_stun: Stuns nearby enemies
 - rage_swallow: The boss inhales enemies, swallows them, and spits them out
 - rage_taunt: Makes players taunt
 - rage_time_stop: Freezes enemies, projectiles and buildings in time. Use "rage_overlay" for a visual effect

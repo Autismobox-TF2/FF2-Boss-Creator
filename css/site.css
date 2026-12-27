@@ -182,6 +182,16 @@ dd { margin: 0; font-weight: 700; }
 .block { display: flex; align-items: start; }
 .head { background: #fffaf6; border: 2px solid var(--c); border-left-width: 38px; max-width: 250px; position: relative; flex: none; padding-left: 10px; }
 .head .icon { position: absolute; left: -30px; color: var(--on); }
+/* Target cards inside the card of an ability */
+.head:has(> .place) { flex-wrap: wrap; max-width: 290px; }
+.place { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; border-radius: var(--r); }
+.place .label { color: var(--umber); }
+.place.over { outline: 3px solid var(--orange); outline-offset: 1px; }
+.target { display: flex; align-items: center; gap: 7px; padding: 3px 9px 3px 5px; background: var(--cream); border: 2px solid var(--c); border-radius: var(--r); cursor: grab; line-height: 1.2; color: var(--ink); }
+.target .icon { position: static; width: 20px; height: 20px; color: var(--c); }
+.target.on { outline: 3px solid var(--orange); outline-offset: 1px; }
+.place .empty { min-height: 0; padding: 3px 9px; }
+.plus { padding: 1px 10px; background: none; border: 2px dashed var(--khaki); }
 .mouths { display: flex; flex-direction: column; gap: 10px; }
 .mouth { display: flex; align-items: start; position: relative; padding-left: 24px; }
 .mouth::before { content: ""; position: absolute; left: 0; top: 19px; width: 24px; height: 2px; background: var(--grey); }

@@ -3,11 +3,11 @@
 
 import { el, fill } from './dom.js';
 import { parseKV, writeKV } from './keyvalues.js';
+import { WHO, isOneEnemy, whoOf } from './targets.js';
 import { hasTf2, loadWeapons } from './tf2.js';
 
 export const BUTTONS = { M2: 'alt-fire', 'Alt-fire': 'alt-fire', Reload: 'reload', M3: 'special attack', 'Special attack': 'special attack', Jump: 'jump', Attack: 'attack', None: 'none' };
 const CLASSES = [['scout', 'Scout'], ['soldier', 'Soldier'], ['pyro', 'Pyro'], ['demoman', 'Demoman'], ['heavy', 'Heavy'], ['engineer', 'Engineer'], ['medic', 'Medic'], ['sniper', 'Sniper'], ['spy', 'Spy']];
-const WHO = ['boss', 'target', 'enemies', 'allies'];
 let conditions = {};
 export function setConditions(list) { conditions = list; }
 
@@ -71,18 +71,21 @@ export function prepareSetting(s, own, titleOf) {
   out.hint = hints.join('. ');
   out.unit = over.u ?? unitOf(out, s.name, over.t ?? s.description ?? '');
   if (over.n !== undefined) out.start = over.n;
+  // Something that another card does better now. A boss that uses it still shows it
+  if (over.old) out.rare = true;
   out.hidden = !!over.hide || s.type === 'slot';
   if (s.settings) out.settings = s.settings;
   return out;
 }
 
-// Settings that belong together become one box: who it is for, and the parts of a color
+// If a setting is in the way. Some only still work for older bosses, and show when a boss uses them
+export const unused = (s, values) => (s.old ? values[s.name] == null : s.rare ? values[s.name] == null || same(values[s.name], String(s.start ?? s.example ?? '')) : false);
+
+// The parts of a color become one box
 export function group(settings) {
   const out = [], has = n => settings.find(s => s.name === n);
-  const who = WHO.map(has).filter(s => s?.type === 'boolean');
   const rgb = ['red', 'green', 'blue'].every(has);
   for (const s of settings) {
-    if (who.length > 1 && who.includes(s)) { if (s === who[0]) out.push({ name: 'who', type: 'who', label: 'Who', hint: '', members: who }); continue; }
     if (rgb && ['red', 'green', 'blue', 'alpha'].includes(s.name)) { if (s.name === 'red') out.push({ ...s, type: 'color', members: ['red', 'green', 'blue', 'alpha'].map(has).filter(Boolean) }); continue; }
     if (s.type === 'weapon') { out.push({ ...s, members: [has('classname'), s] }); continue; }
     out.push(s);
@@ -110,27 +113,21 @@ const conditionNames = (v, pairs) => v.split(';').map(x => x.trim()).filter((x, 
 
 // ---------- Titles ----------
 
-const isOn = v => /^(true|1|yes|on)$/i.test(v ?? '');
 const join = list => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`);
-const NAMES = { boss: 'the boss', target: 'the target', enemies: 'enemies', allies: 'allies' };
+const FOUR = ['boss', 'target', 'enemies', 'allies'];
+const NAMES = { boss: 'the boss', target: 'the target', enemies: 'enemies', allies: 'allies', 'aimed enemy': 'the enemy under the crosshair', 'nearest enemy': 'the nearest enemy', 'random enemy': 'a random enemy' };
 
-// Who a card is for, as FF2R reads it. Most fall back to their usual group when the config chooses nobody.
-// The ones for several groups look at each group on its own
-export function whoOf(settings, values) {
-  const list = WHO.map(n => settings.find(s => s.name === n && s.type === 'boolean')).filter(Boolean), usual = list.filter(s => isOn(s.example));
-  const any = list.some(s => isOn(values[s.name]));
-  return list.filter(s => (usual.length < 2 && any ? isOn(values[s.name]) : values[s.name] ? isOn(values[s.name]) : usual.includes(s))).map(s => s.name);
-}
-
-// The title of a card in pieces: text, and { value } for what the settings fill in
-export function titleBits(part, values) {
+// The title of a card in pieces: text, and { value } for what the settings fill in.
+// Next to its target cards (cards), a title doesn't say who it is for
+export function titleBits(part, values, cards = false) {
+  const inCards = name => cards && part.places.some(p => p.owns.includes(name));
   // An empty distance has no limit, so it isn't mentioned
-  const title = part.title.replace(/,? (?:up to|within) \{([^}]+)\}(?: units away| units)?/g, (all, name) => (values[name] ? all : ''));
+  const title = (cards ? part.title.replace('{who}', 'players').replace(/: \{each\}/, '') : part.title).replace(/,? (?:up to|within) \{([^}]+)\}(?: units away| units)?/g, (all, name) => (values[name] && !inCards(name) ? all : ''));
   return title.split(/(\{[^}]+\})/).filter(Boolean).map(t => {
     if (t[0] !== '{') return t;
     const name = t.slice(1, -1), has = n => part.settings.find(s => s.name === n);
-    if (name === 'who') { const on = whoOf(part.settings, values); return { value: on.length === 4 ? 'everyone' : join(on.map(n => NAMES[n])) || 'nobody' }; }
-    if (name === 'each') return { value: join(WHO.filter(n => has(n) && values[n] && values[n] !== '0').map(n => `${n} ${shownValue(values, has(n))}`)) || 'nobody' };
+    if (name === 'who') { const on = whoOf(part.settings, values); return { value: FOUR.every(n => on.includes(n)) ? 'everyone' : join(on.map(n => NAMES[n])) || 'nobody' }; }
+    if (name === 'each') return { value: join(WHO.filter(n => has(n) && values[n] && values[n] !== '0').map(n => `${isOneEnemy(n) ? NAMES[n] : n} ${shownValue(values, has(n))}`)) || 'nobody' };
     return has(name) ? { value: shownValue(values, has(name)) } : '';
   });
 }
@@ -190,7 +187,6 @@ export function settingRow(values, s, change, files) {
   const v = values[s.name], put = (x, merge) => change({ [s.name]: x === '' ? null : x }, false, merge && s.name);
   const names = (s.members ?? [s]).filter(Boolean).map(m => m.name).join(', '), hint = s.hint && el('span.hint', {}, s.hint);
   const box = (...inside) => el('label', { title: names }, el('span', {}, s.label), ...inside, hint), set = (...inside) => el('fieldset', { title: names }, el('legend', {}, s.label), ...inside, hint);
-  if (s.type === 'who') return set(el('div.chips', {}, s.members.map(m => el('label', {}, el('input', { type: 'checkbox', checked: whoOf(s.members, values).includes(m.name), onchange: e => { const on = whoOf(s.members, values); change(Object.fromEntries(s.members.map(x => [x.name, String(x === m ? e.target.checked : on.includes(x.name))]))); } }), el('span', {}, capital(m.name))))));
   if (s.type === 'section' || Array.isArray(v)) return box(sectionEditor(v, x => put(x)));
   if (s.type === 'boolean') return el('label.switch', { title: names }, el('input', { type: 'checkbox', role: 'switch', checked: /^(true|1|yes|on)$/i.test(v ?? s.default?.replace(/"/g, '') ?? s.example ?? ''), onchange: e => put(String(e.target.checked)) }), el('span', {}, s.label, hint));
   if (s.type === 'color') {

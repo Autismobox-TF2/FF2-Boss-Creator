@@ -1,4 +1,4 @@
-# Abilities: Attacks, part 2 of 3
+# Abilities: Attacks, part 2 of 4
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
@@ -6,6 +6,8 @@ Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 Rockets rain down around the boss.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
+- where "boss": Where it rains. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
 - duration "10.0": Duration
 - rate "13.0": Rockets per second
 - distance "800.0": Max distance from the boss
@@ -22,7 +24,8 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 A parasite that hurts enemies and spreads when they touch each other.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- place "1": Where it starts (0=Where the boss looks, 1=The boss, 2=A random enemy, 3=The closest enemy)
+- where "boss": Where it starts. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
 - delay "1.0": Delay before it can stick to someone
 - duration "60.0": Total duration
 - stay "10.0": Max time on one enemy
@@ -57,6 +60,8 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - pitch "0.0": Upward angle in degrees with "eyes". Below 0 aims down
 - auto aim "0.0": Max angle in degrees to auto aim at a visible enemy with "eyes". Doesn't fire without one. 0 shoots straight ahead
 - from "eyes": Where projectiles come from. "eyes" shoots where the boss looks, "sky" drops them, "ground" throws them up. One of: eyes Where the boss looks, sky The sky, ground The ground
+- where "boss": Place for "sky" and "ground". "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
 - radius "450.0": Radius around the boss with "sky" and "ground"
 - height "800.0": Height above the boss with "sky"
 - spread "0.0": Spread in degrees with "eyes"
@@ -72,7 +77,6 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - blast low "": Lowest slot to activate for every enemy in the blast, who becomes the target. Uses "blast high" if left blank
 - blast high "": Highest slot to activate for every enemy in the blast. Uses "blast low" if left blank
 - sound "": Sound for each shot
-- freeze "false": If the boss can't move while shooting
 - model "": Projectile model
 - particle "": Particle trail
 
@@ -81,6 +85,8 @@ Drops a machine that shakes the ground and hurts nearby enemies.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - model "": Machine model
+- where "boss": Where to drop it. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
 - duration "10.0": Duration
 - radius "1000.0": Radius
 - height "80.0": Enemies higher above the ground than this don't get hurt
@@ -121,31 +127,3 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - particle "": Particle effect on the rockets
 - hit_low "": Lowest slot to activate on hit. The hurt enemy becomes the target. Uses "hit_high" if left blank
 - hit_high "": Highest slot to activate on hit. Uses "hit_low" if left blank
-
-## rage_rockets
-The boss fires a series of rockets without a weapon.
-plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- type "0": Rocket type (0=Rocket, 1=Sentry rocket, 2=Charged Cow Mangler shot)
-- count "8": Amount of rockets
-- interval "0.5": Time between rockets
-- damage "80.0": Rocket damage
-- speed "1100.0": Rocket speed
-- attachments "": Attachment points to fire from in turns, such as "left_gun ; right_gun". Fires from above the head if left blank
-- model "": Rocket model. Uses the default model if left blank
-- particle "": Particle effect on the rockets
-- low "": Lowest slot to activate after the last rocket. Uses "high" if left blank
-- high "": Highest slot to activate after the last rocket. Uses "low" if left blank
-- hit_low "": Lowest slot to activate on hit. The hurt enemy becomes the target. Uses "hit_high" if left blank
-- hit_high "": Highest slot to activate on hit. Uses "hit_low" if left blank
-- Sound: a section "sound_rockets" of the boss, like sound_begin. Optional
-
-## rage_sentry_buster
-Explodes like a Sentry Buster.
-plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- death "false": Use ability on death
-- thirdperson "false": Spawn in thirdperson
-- magnitude "750": Explosion magnitude
-- radius "300": Explosion radius
-- force "200.0": Explosion push force

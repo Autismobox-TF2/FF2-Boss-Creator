@@ -28,6 +28,8 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 Places or throws a sentry gun.
 plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
+- where "": Where to place it. In front of the boss if left blank. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
 - level "1": Sentry level. One of: 1 1, 2 2, 3 3
 - max "0": Max sentry guns. Moves the furthest one here when at the limit. 0 means no limit
 - speed "0.0": Throw speed. 0 places it in front of the boss
@@ -83,11 +85,13 @@ plugin_name "ff2r_default_abilities". Happens when its slot is activated.
 Places a Dispenser that gives conditions to nearby players until destroyed.
 plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
+- where "look": Where to place it. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
 - health "450": Dispenser health
 - duration "0.0": Lifetime (0=Unlimited)
 - distance "1000.0": Max placement distance
 - interval "0.5": Time between giving conditions
-- enemies "30 ; 0.6": Conditions and durations for enemies
+- enemies "": Conditions and durations for enemies
 - enemy distance "800.0": Max distance of enemies
 - allies "16 ; 1.0": Conditions and durations for the boss and allies
 - ally distance "1200.0": Max distance of allies

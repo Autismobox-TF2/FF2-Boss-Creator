@@ -2,6 +2,24 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
+## special_condition
+Permanent conditions, or conditions toggled with a button for rage. Use other names for up to four, such as "special_condition_fast".
+plugin_name "ff2r_status_abilities". Always on, no slot needed.
+- start "": Conditions and durations on spawn
+- always "": Conditions without durations. Only while toggled on if "button" is set. 17 is a shield charge, which only speeds up Demomen
+- button "0": Toggle button (0=None, 11=M2, 13=Reload, 25=M3)
+- hold "true": If the button has to be held. Pressing again turns it off if false
+- minimum "20.0": Minimum rage to turn it on
+- cost "0.0": Rage cost to turn it on
+- drain "2.5": Rage cost per second
+- drain from "0.0": Minimum rage to drain. Stays on for free below this
+- drain to "0.0": Maximum rage to drain. Stays on for free above this. 0 means no limit
+- cooldown "0.0": Cooldown after turning it on
+- low "": Lowest slot to activate when turned on. Uses "high" if left blank
+- high "": Highest slot to activate when turned on. Uses "low" if left blank
+- end_low "": Lowest slot to activate when turned off. Uses "end_high" if left blank
+- end_high "": Highest slot to activate when turned off. Uses "end_low" if left blank
+
 ## special_immune
 Makes the boss immune to conditions.
 plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.

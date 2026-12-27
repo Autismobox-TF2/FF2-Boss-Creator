@@ -22,22 +22,14 @@ Changes the gravity for a while.
 plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - boss "0.5": Gravity of the boss (1.0=Normal)
-- target "": Gravity of the target. Empty means: No change
-- enemies "": Gravity of enemies. Empty means: No change
-- allies "": Gravity of allies. Empty means: No change
+- target "": Gravity of the target
+- enemies "": Gravity of enemies
+- allies "": Gravity of allies
+- aimed enemy "": Gravity of the enemy under the crosshair
+- nearest enemy "": Gravity of the nearest enemy
+- random enemy "": Gravity of a random enemy
 - distance "500.0": Max distance of enemies and allies
 - duration "10.0": Duration
-
-## rage_instant_teleport
-Teleports to a random player.
-plugin_name "ff2r_default_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- friendly "false": If to prefer teleporting to allies
-- stun "2.0": Self stun time
-- slowdown "0.0": Stun slowdown
-- flags "97": Stun flags. Add up: 1 Slows movement, 2 Bonk stun, with stars, 4 Limits movement, 8 Cheer sound, 32 No sound or effect, 64 Third person view and no weapon, 128 Ghost effect, 256 Stun sound
-- sound "false": Stun sound
-- particle "": Stun particle effect
 
 ## rage_lunge
 Dashes in the direction the boss looks. Use "rage_touch" in the same slot to hurt players.
@@ -59,7 +51,7 @@ plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 Slows down time. Attacks dash to an enemy and hit them.
 plugin_name "ff2r_default_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- timescale "0.1": Server timescale
+- timescale "0.1": Server timescale. 1.0 leaves it alone
 - duration "6.0": Ability duration (Timescale taken into account)
 - initial "0.5": Initial delay between strikes (Timescale taken into account)
 - delay "2.0": Delay between strikes (Timescale taken into account)
@@ -128,10 +120,13 @@ plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 Sets the movement speed. Scouts have 400, most classes 300. "* 0.5" halves the current speed, "+ 100" adds to it.
 plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- boss "520.0": Speed of the boss. Empty means: No change
-- target "": Speed of the target. Empty means: No change
-- enemies "150.0": Speed of enemies. Empty means: No change
-- allies "": Speed of allies. Empty means: No change
+- boss "520.0": Speed of the boss
+- target "": Speed of the target
+- enemies "": Speed of enemies
+- allies "": Speed of allies
+- aimed enemy "": Speed of the enemy under the crosshair
+- nearest enemy "": Speed of the nearest enemy
+- random enemy "": Speed of a random enemy
 - distance "500.0": Max distance of enemies and allies
 - duration "10.0": Duration
 
@@ -139,11 +134,20 @@ plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 Swaps the positions of the boss and the target.
 plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
+- target "true": If to swap with the target
+- enemies "false": If to swap with a random one of the enemies in range
+- allies "false": If to swap with a random ally in range
+- aimed enemy "false": If to swap with the enemy under the crosshair
+- nearest enemy "false": If to swap with the nearest enemy
+- random enemy "false": If to swap with a random enemy
+- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_teleport_aim
 Teleports the boss to where it looks.
 plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
+- where "look": Where to teleport. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
 - distance "9999.9": Max distance
 - preserve "false": If the boss keeps its speed
 - oldparticle "": Particle effect at the old position
@@ -165,17 +169,3 @@ plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per
 - keep "1.0": Fraction of the speed kept per jump
 - add "0.0": Speed added per jump
 - maximum "0.0": Max speed. 0 means no limit
-
-## special_climb
-Hold a button in midair to cling to walls. Look up or down and walk to climb. Jump to leap off.
-plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
-- button "11": Cling button (11=M2, 13=Reload, 25=M3)
-- distance "45.0": Max distance to the wall from the boss's center
-- speed "400.0": Climbing speed
-- look "25.0": Minimum up or down angle to climb, in degrees
-- turn "45.0": Max angle the boss can look away from the wall, in degrees. 180 means no limit
-- jump "550.0": Leap speed
-- jump angle "25.0": Upward leap angle in degrees
-- airblast "0.75": Time without climbing after an airblast. 0 ignores airblasts
-- attack "true": If the boss can attack while clinging
-- Sound: a section "sound_climb" of the boss, like sound_begin. Optional

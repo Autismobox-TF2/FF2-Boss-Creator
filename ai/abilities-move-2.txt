@@ -2,6 +2,20 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
+## special_climb
+Hold a button in midair to cling to walls. Look up or down and walk to climb. Jump to leap off.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
+- button "11": Cling button (11=M2, 13=Reload, 25=M3)
+- distance "45.0": Max distance to the wall from the boss's center
+- speed "400.0": Climbing speed
+- look "25.0": Minimum up or down angle to climb, in degrees
+- turn "45.0": Max angle the boss can look away from the wall, in degrees. 180 means no limit
+- jump "550.0": Leap speed
+- jump angle "25.0": Upward leap angle in degrees
+- airblast "0.75": Time without climbing after an airblast. 0 ignores airblasts
+- attack "true": If the boss can attack while clinging
+- Sound: a section "sound_climb" of the boss, like sound_begin. Optional
+
 ## special_democharge
 Shield charge that uses rage.
 plugin_name "ff2r_default_abilities". Always on. Keep the slot below. Works once per boss.

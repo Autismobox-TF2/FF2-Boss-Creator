@@ -217,6 +217,24 @@
 					"type": "number"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "",
+					"description": "Damage to the enemy under the crosshair",
+					"type": "text"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "",
+					"description": "Damage to the nearest enemy",
+					"type": "text"
+				},
+				{
+					"name": "random enemy",
+					"example": "",
+					"description": "Damage to a random enemy",
+					"type": "text"
+				},
+				{
 					"name": "max health",
 					"example": "0.0",
 					"description": "Extra damage based on the victim's max health (1.0=All of it)",
@@ -304,12 +322,14 @@
 					"name": "repeat",
 					"example": "0",
 					"description": "Extra times to repeat the damage. Hits everyone in range at that moment",
+					"old": true,
 					"type": "number"
 				},
 				{
 					"name": "interval",
 					"example": "0.5",
 					"description": "Time between repeats",
+					"old": true,
 					"type": "number"
 				}
 			]
@@ -327,45 +347,21 @@
 					"type": "slot"
 				},
 				{
-					"name": "aim",
-					"example": "true",
-					"description": "If it hits where the boss looks. Hits where the boss stands if false",
-					"type": "boolean"
+					"name": "where",
+					"example": "look",
+					"description": "Where it hits. \"look\" is where the boss looks. Also \"boss\", \"target\", \"enemies\", \"allies\", \"aimed enemy\", \"nearest enemy\" and \"random enemy\"",
+					"type": "text"
 				},
 				{
-					"name": "target",
-					"example": "false",
-					"description": "If it hits the target's position instead",
-					"type": "boolean"
-				},
-				{
-					"name": "enemies",
-					"example": "false",
-					"description": "If every enemy gets their own beam",
-					"type": "boolean"
-				},
-				{
-					"name": "distance",
+					"name": "where distance",
 					"example": "",
-					"description": "Max distance of enemies",
-					"type": "number"
+					"description": "Max distance of the players from \"where\". No max range if left blank",
+					"type": "text"
 				},
 				{
 					"name": "share",
 					"example": "1.0",
 					"description": "Fraction of enemies in range that get a beam, picked at random (0.0 to 1.0). Always at least one",
-					"type": "number"
-				},
-				{
-					"name": "count",
-					"example": "1",
-					"description": "Number of strikes. Follows players if \"target\" or \"enemies\" is on",
-					"type": "number"
-				},
-				{
-					"name": "interval",
-					"example": "0.5",
-					"description": "Time between repeats",
 					"type": "number"
 				},
 				{
@@ -467,6 +463,48 @@
 					"example": "false",
 					"description": "If a giant Helltower hammer drops on the spot. Looks best with a delay of 1.3",
 					"type": "boolean"
+				},
+				{
+					"name": "aim",
+					"example": "true",
+					"description": "If it hits where the boss looks. Hits where the boss stands if false",
+					"old": true,
+					"type": "boolean"
+				},
+				{
+					"name": "target",
+					"example": "false",
+					"description": "If it hits the target's position instead",
+					"old": true,
+					"type": "boolean"
+				},
+				{
+					"name": "enemies",
+					"example": "false",
+					"description": "If every enemy gets their own beam",
+					"old": true,
+					"type": "boolean"
+				},
+				{
+					"name": "distance",
+					"example": "",
+					"description": "Max distance of enemies",
+					"old": true,
+					"type": "number"
+				},
+				{
+					"name": "count",
+					"example": "1",
+					"description": "Number of strikes. Follows players if \"target\" or \"enemies\" is on",
+					"old": true,
+					"type": "number"
+				},
+				{
+					"name": "interval",
+					"example": "0.5",
+					"description": "Time between repeats",
+					"old": true,
+					"type": "number"
 				}
 			],
 			"sounds": [
@@ -712,6 +750,18 @@
 					"type": "text"
 				},
 				{
+					"name": "where",
+					"example": "boss",
+					"description": "Place for \"sky\" and \"ground\". \"look\" is where the boss looks. Also \"boss\", \"target\", \"enemies\", \"allies\", \"aimed enemy\", \"nearest enemy\" and \"random enemy\"",
+					"type": "text"
+				},
+				{
+					"name": "where distance",
+					"example": "",
+					"description": "Max distance of the players from \"where\". No max range if left blank",
+					"type": "text"
+				},
+				{
 					"name": "radius",
 					"example": "450.0",
 					"description": "Radius around the boss with \"sky\" and \"ground\"",
@@ -804,12 +854,6 @@
 					"type": "text"
 				},
 				{
-					"name": "freeze",
-					"example": "false",
-					"description": "If the boss can't move while shooting",
-					"type": "boolean"
-				},
-				{
 					"name": "model",
 					"example": "",
 					"description": "Projectile model",
@@ -820,6 +864,13 @@
 					"example": "",
 					"description": "Particle trail",
 					"type": "text"
+				},
+				{
+					"name": "freeze",
+					"example": "false",
+					"description": "If the boss can't move while shooting",
+					"old": true,
+					"type": "boolean"
 				}
 			]
 		},
@@ -1096,6 +1147,18 @@
 					"example": "models/props_forest/sawblade_moving.mdl",
 					"description": "Model",
 					"type": "model"
+				},
+				{
+					"name": "where",
+					"example": "look",
+					"description": "Where to place it. \"look\" is where the boss looks. Also \"boss\", \"target\", \"enemies\", \"allies\", \"aimed enemy\", \"nearest enemy\" and \"random enemy\"",
+					"type": "text"
+				},
+				{
+					"name": "where distance",
+					"example": "",
+					"description": "Max distance of the players from \"where\". No max range if left blank",
+					"type": "text"
 				},
 				{
 					"name": "scale",
@@ -1470,6 +1533,18 @@
 					"type": "slot"
 				},
 				{
+					"name": "where",
+					"example": "boss",
+					"description": "Where it rains. \"look\" is where the boss looks. Also \"boss\", \"target\", \"enemies\", \"allies\", \"aimed enemy\", \"nearest enemy\" and \"random enemy\"",
+					"type": "text"
+				},
+				{
+					"name": "where distance",
+					"example": "",
+					"description": "Max distance of the players from \"where\". No max range if left blank",
+					"type": "text"
+				},
+				{
 					"name": "duration",
 					"example": "10.0",
 					"description": "Duration",
@@ -1656,28 +1731,16 @@
 					"type": "slot"
 				},
 				{
-					"name": "place",
-					"example": "1",
-					"description": "Where it starts (0=Where the boss looks, 1=The boss, 2=A random enemy, 3=The closest enemy)",
-					"options": [
-						{
-							"value": 0,
-							"text": "Where the boss looks"
-						},
-						{
-							"value": 1,
-							"text": "The boss"
-						},
-						{
-							"value": 2,
-							"text": "A random enemy"
-						},
-						{
-							"value": 3,
-							"text": "The closest enemy"
-						}
-					],
-					"type": "choice"
+					"name": "where",
+					"example": "boss",
+					"description": "Where it starts. \"look\" is where the boss looks. Also \"boss\", \"target\", \"enemies\", \"allies\", \"aimed enemy\", \"nearest enemy\" and \"random enemy\"",
+					"type": "text"
+				},
+				{
+					"name": "where distance",
+					"example": "",
+					"description": "Max distance of the players from \"where\". No max range if left blank",
+					"type": "text"
 				},
 				{
 					"name": "delay",
@@ -1762,6 +1825,31 @@
 					"example": "70.0",
 					"description": "Height above the carrier's feet",
 					"type": "number"
+				},
+				{
+					"name": "place",
+					"example": "1",
+					"description": "Where it starts (0=Where the boss looks, 1=The boss, 2=A random enemy, 3=The closest enemy)",
+					"old": true,
+					"options": [
+						{
+							"value": 0,
+							"text": "Where the boss looks"
+						},
+						{
+							"value": 1,
+							"text": "The boss"
+						},
+						{
+							"value": 2,
+							"text": "A random enemy"
+						},
+						{
+							"value": 3,
+							"text": "The closest enemy"
+						}
+					],
+					"type": "choice"
 				}
 			],
 			"sounds": [
@@ -1794,6 +1882,18 @@
 					"name": "model",
 					"example": "",
 					"description": "Machine model",
+					"type": "text"
+				},
+				{
+					"name": "where",
+					"example": "boss",
+					"description": "Where to drop it. \"look\" is where the boss looks. Also \"boss\", \"target\", \"enemies\", \"allies\", \"aimed enemy\", \"nearest enemy\" and \"random enemy\"",
+					"type": "text"
+				},
+				{
+					"name": "where distance",
+					"example": "",
+					"description": "Max distance of the players from \"where\". No max range if left blank",
 					"type": "text"
 				},
 				{
@@ -1959,6 +2059,18 @@
 					"example": "0",
 					"description": "Ability slot",
 					"type": "slot"
+				},
+				{
+					"name": "where",
+					"example": "boss",
+					"description": "Where it starts. \"look\" is where the boss looks. Also \"boss\", \"target\", \"enemies\", \"allies\", \"aimed enemy\", \"nearest enemy\" and \"random enemy\"",
+					"type": "text"
+				},
+				{
+					"name": "where distance",
+					"example": "",
+					"description": "Max distance of the players from \"where\". No max range if left blank",
+					"type": "text"
 				},
 				{
 					"name": "duration",
@@ -2456,21 +2568,23 @@
 					"type": "number"
 				},
 				{
+					"name": "spread",
+					"example": "0.0",
+					"description": "Spread in degrees",
+					"type": "number"
+				},
+				{
 					"name": "count",
 					"example": "1",
 					"description": "Number of spells",
+					"old": true,
 					"type": "number"
 				},
 				{
 					"name": "interval",
 					"example": "0.2",
 					"description": "Time between spells",
-					"type": "number"
-				},
-				{
-					"name": "spread",
-					"example": "0.0",
-					"description": "Spread in degrees",
+					"old": true,
 					"type": "number"
 				}
 			]
@@ -2479,7 +2593,7 @@
 			"name": "special_damage_multi",
 			"plugin": "ff2r_attack_abilities",
 			"kind": "passive",
-			"description": "Changes the damage the boss deals",
+			"description": "Changes the damage the boss deals. Other names, such as \"special_damage_multi_2\", multiply on top of each other",
 			"settings": [
 				{
 					"name": "players",
@@ -2550,6 +2664,18 @@
 					"example": "0",
 					"description": "Ability slot",
 					"type": "slot"
+				},
+				{
+					"name": "where",
+					"example": "",
+					"description": "Where to place it. In front of the boss if left blank. \"look\" is where the boss looks. Also \"boss\", \"target\", \"enemies\", \"allies\", \"aimed enemy\", \"nearest enemy\" and \"random enemy\"",
+					"type": "text"
+				},
+				{
+					"name": "where distance",
+					"example": "",
+					"description": "Max distance of the players from \"where\". No max range if left blank",
+					"type": "text"
 				},
 				{
 					"name": "level",
@@ -2793,6 +2919,18 @@
 					"type": "slot"
 				},
 				{
+					"name": "where",
+					"example": "look",
+					"description": "Where to place it. \"look\" is where the boss looks. Also \"boss\", \"target\", \"enemies\", \"allies\", \"aimed enemy\", \"nearest enemy\" and \"random enemy\"",
+					"type": "text"
+				},
+				{
+					"name": "where distance",
+					"example": "",
+					"description": "Max distance of the players from \"where\". No max range if left blank",
+					"type": "text"
+				},
+				{
 					"name": "health",
 					"example": "450",
 					"description": "Dispenser health",
@@ -2888,6 +3026,24 @@
 					"name": "allies",
 					"example": "false",
 					"description": "If to hold allies",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to hold the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to hold the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to hold a random enemy",
 					"type": "boolean"
 				},
 				{
@@ -3002,6 +3158,24 @@
 					"type": "boolean"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to affect the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to affect the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to affect a random enemy",
+					"type": "boolean"
+				},
+				{
 					"name": "distance",
 					"example": "",
 					"description": "Max distance of enemies and allies",
@@ -3070,6 +3244,24 @@
 					"type": "boolean"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to pull the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to pull the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to pull a random enemy",
+					"type": "boolean"
+				},
+				{
 					"name": "distance",
 					"example": "",
 					"description": "Max distance of enemies and allies",
@@ -3094,6 +3286,18 @@
 					"example": "0",
 					"description": "Ability slot",
 					"type": "slot"
+				},
+				{
+					"name": "where",
+					"example": "boss",
+					"description": "Middle of the beams. \"look\" is where the boss looks. Also \"boss\", \"target\", \"enemies\", \"allies\", \"aimed enemy\", \"nearest enemy\" and \"random enemy\"",
+					"type": "text"
+				},
+				{
+					"name": "where distance",
+					"example": "",
+					"description": "Max distance of the players from \"where\". No max range if left blank",
+					"type": "text"
 				},
 				{
 					"name": "count",
@@ -3219,6 +3423,24 @@
 					"type": "boolean"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to affect the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to affect the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to affect a random enemy",
+					"type": "boolean"
+				},
+				{
 					"name": "distance",
 					"example": "800.0",
 					"description": "Max distance of enemies and allies",
@@ -3266,6 +3488,24 @@
 					"name": "enemies",
 					"example": "true",
 					"description": "If to affect enemies",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to affect the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to affect the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to affect a random enemy",
 					"type": "boolean"
 				},
 				{
@@ -3413,18 +3653,6 @@
 					"type": "boolean"
 				},
 				{
-					"name": "repeat",
-					"example": "0",
-					"description": "Extra times to repeat the taunt. Affects everyone in range at that moment",
-					"type": "number"
-				},
-				{
-					"name": "interval",
-					"example": "3.0",
-					"description": "Time between repeats",
-					"type": "number"
-				},
-				{
 					"name": "boss",
 					"example": "false",
 					"description": "If the boss taunts",
@@ -3449,9 +3677,41 @@
 					"type": "boolean"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If the enemy under the crosshair taunts",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If the nearest enemy taunts",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If a random enemy taunts",
+					"type": "boolean"
+				},
+				{
 					"name": "distance",
 					"example": "",
 					"description": "Max distance of enemies and allies. No max range if left blank",
+					"type": "number"
+				},
+				{
+					"name": "repeat",
+					"example": "0",
+					"description": "Extra times to repeat the taunt. Affects everyone in range at that moment",
+					"old": true,
+					"type": "number"
+				},
+				{
+					"name": "interval",
+					"example": "3.0",
+					"description": "Time between repeats",
+					"old": true,
 					"type": "number"
 				}
 			]
@@ -3557,6 +3817,24 @@
 					"type": "boolean"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to freeze the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to freeze the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to freeze a random enemy",
+					"type": "boolean"
+				},
+				{
 					"name": "distance",
 					"example": "",
 					"description": "Max distance of enemies and allies",
@@ -3617,6 +3895,24 @@
 					"name": "allies",
 					"example": "false",
 					"description": "If to reverse allies",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to reverse the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to reverse the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to reverse a random enemy",
 					"type": "boolean"
 				},
 				{
@@ -4270,6 +4566,24 @@
 					"type": "boolean"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to affect the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to affect the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to affect a random enemy",
+					"type": "boolean"
+				},
+				{
 					"name": "distance",
 					"example": "1000.0",
 					"description": "Max distance of enemies and allies",
@@ -4401,6 +4715,24 @@
 					"type": "boolean"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to affect the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to affect the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to affect a random enemy",
+					"type": "boolean"
+				},
+				{
 					"name": "distance",
 					"example": "800.0",
 					"description": "Max distance of enemies and allies",
@@ -4446,45 +4778,51 @@
 					"type": "number"
 				},
 				{
-					"name": "pyro secondary",
-					"example": "1.75",
-					"description": "Damage multiplier of Pyro secondaries. Fire doesn't work underwater",
-					"type": "number"
-				},
-				{
-					"name": "pyro melee",
-					"example": "1.5",
-					"description": "Damage multiplier of Pyro melee weapons",
-					"type": "number"
-				},
-				{
-					"name": "minicrits",
-					"example": "true",
-					"description": "If Soldier rocket launchers mini-crit",
-					"type": "boolean"
-				},
-				{
-					"name": "no minicrits",
-					"example": "237 ; 441",
-					"description": "Item indexes of launchers that don't mini-crit",
-					"type": "text"
-				},
-				{
 					"name": "replace",
 					"example": "true",
 					"description": "If to replace flare guns, jetpacks and bows with shotguns and sniper rifles",
 					"type": "boolean"
 				},
 				{
+					"name": "pyro secondary",
+					"example": "1.75",
+					"description": "Damage multiplier of Pyro secondaries. Fire doesn't work underwater",
+					"old": true,
+					"type": "number"
+				},
+				{
+					"name": "pyro melee",
+					"example": "1.5",
+					"description": "Damage multiplier of Pyro melee weapons",
+					"old": true,
+					"type": "number"
+				},
+				{
+					"name": "minicrits",
+					"example": "true",
+					"description": "If Soldier rocket launchers mini-crit",
+					"old": true,
+					"type": "boolean"
+				},
+				{
+					"name": "no minicrits",
+					"example": "237 ; 441",
+					"description": "Item indexes of launchers that don't mini-crit",
+					"old": true,
+					"type": "text"
+				},
+				{
 					"name": "sandvich",
 					"example": "300",
 					"description": "Sandvich healing",
+					"old": true,
 					"type": "number"
 				},
 				{
 					"name": "chocolate",
 					"example": "100",
 					"description": "Dalokohs Bar healing. Can overheal by 50",
+					"old": true,
 					"type": "number"
 				}
 			],
@@ -4567,6 +4905,12 @@
 					"type": "text"
 				},
 				{
+					"name": "boss",
+					"example": "false",
+					"description": "If to stun the boss",
+					"type": "boolean"
+				},
+				{
 					"name": "target",
 					"example": "true",
 					"description": "If to stun the target",
@@ -4582,6 +4926,24 @@
 					"name": "allies",
 					"example": "false",
 					"description": "If to stun allies",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to stun the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to stun the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to stun a random enemy",
 					"type": "boolean"
 				},
 				{
@@ -4935,7 +5297,7 @@
 				{
 					"name": "timescale",
 					"example": "0.1",
-					"description": "Server timescale",
+					"description": "Server timescale. 1.0 leaves it alone",
 					"type": "number"
 				},
 				{
@@ -6013,6 +6375,24 @@
 					"type": "boolean"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to change the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to change the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to change a random enemy",
+					"type": "boolean"
+				},
+				{
 					"name": "distance",
 					"example": "",
 					"description": "Max distance of enemies and allies",
@@ -6089,6 +6469,24 @@
 					"type": "number"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "",
+					"description": "Size of the enemy under the crosshair",
+					"type": "text"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "",
+					"description": "Size of the nearest enemy",
+					"type": "text"
+				},
+				{
+					"name": "random enemy",
+					"example": "",
+					"description": "Size of a random enemy",
+					"type": "text"
+				},
+				{
 					"name": "distance",
 					"example": "500.0",
 					"description": "Max distance of enemies and allies",
@@ -6160,6 +6558,24 @@
 					"type": "boolean"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to outline the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to outline the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to outline a random enemy",
+					"type": "boolean"
+				},
+				{
 					"name": "distance",
 					"example": "",
 					"description": "Max distance of enemies and allies",
@@ -6228,6 +6644,24 @@
 					"type": "boolean"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to show it on the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to show it on the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to show it on a random enemy",
+					"type": "boolean"
+				},
+				{
 					"name": "distance",
 					"example": "",
 					"description": "Max distance of enemies and allies",
@@ -6281,6 +6715,24 @@
 					"name": "allies",
 					"example": "false",
 					"description": "If to color allies",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to color the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to color the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to color a random enemy",
 					"type": "boolean"
 				},
 				{
@@ -6500,6 +6952,24 @@
 					"name": "allies",
 					"example": "true",
 					"description": "If allies see the text",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If the enemy under the crosshair sees the text",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If the nearest enemy sees the text",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If a random enemy sees the text",
 					"type": "boolean"
 				},
 				{
@@ -6729,6 +7199,48 @@
 					"example": "1",
 					"description": "Times to play the sound at once. Raise it for quiet sounds",
 					"type": "number"
+				},
+				{
+					"name": "target",
+					"example": "true",
+					"description": "If to play it from the target",
+					"type": "boolean"
+				},
+				{
+					"name": "enemies",
+					"example": "false",
+					"description": "If to play it from a random one of the enemies in range",
+					"type": "boolean"
+				},
+				{
+					"name": "allies",
+					"example": "false",
+					"description": "If to play it from a random ally in range",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to play it from the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to play it from the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to play it from a random enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "distance",
+					"example": "",
+					"description": "Max distance of enemies and allies",
+					"type": "number"
 				}
 			],
 			"sounds": [
@@ -6832,6 +7344,24 @@
 					"name": "allies",
 					"example": "false",
 					"description": "If allies see the overlay",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If the enemy under the crosshair sees the overlay",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If the nearest enemy sees the overlay",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If a random enemy sees the overlay",
 					"type": "boolean"
 				},
 				{
@@ -7269,6 +7799,48 @@
 					"description": "Boss config of the new boss",
 					"settings": [],
 					"type": "section"
+				},
+				{
+					"name": "target",
+					"example": "true",
+					"description": "If to change the target",
+					"type": "boolean"
+				},
+				{
+					"name": "enemies",
+					"example": "false",
+					"description": "If to change a random one of the enemies in range",
+					"type": "boolean"
+				},
+				{
+					"name": "allies",
+					"example": "false",
+					"description": "If to change a random ally in range",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to change the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to change the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to change a random enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "distance",
+					"example": "",
+					"description": "Max distance of enemies and allies",
+					"type": "number"
 				}
 			]
 		},
@@ -7443,6 +8015,24 @@
 					"name": "enemies",
 					"example": "true",
 					"description": "If enemies switch",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If the enemy under the crosshair switches",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If the nearest enemy switches",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If a random enemy switches",
 					"type": "boolean"
 				},
 				{
@@ -8078,6 +8668,24 @@
 					"type": "number"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "",
+					"description": "Speed of the enemy under the crosshair",
+					"type": "text"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "",
+					"description": "Speed of the nearest enemy",
+					"type": "text"
+				},
+				{
+					"name": "random enemy",
+					"example": "",
+					"description": "Speed of a random enemy",
+					"type": "text"
+				},
+				{
 					"name": "distance",
 					"example": "500.0",
 					"description": "Max distance of enemies and allies",
@@ -8177,6 +8785,24 @@
 					"example": "",
 					"description": "Gravity of allies",
 					"type": "choice"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "",
+					"description": "Gravity of the enemy under the crosshair",
+					"type": "text"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "",
+					"description": "Gravity of the nearest enemy",
+					"type": "text"
+				},
+				{
+					"name": "random enemy",
+					"example": "",
+					"description": "Gravity of a random enemy",
+					"type": "text"
 				},
 				{
 					"name": "distance",
@@ -8749,6 +9375,48 @@
 					"example": "0",
 					"description": "Ability slot",
 					"type": "slot"
+				},
+				{
+					"name": "target",
+					"example": "true",
+					"description": "If to swap with the target",
+					"type": "boolean"
+				},
+				{
+					"name": "enemies",
+					"example": "false",
+					"description": "If to swap with a random one of the enemies in range",
+					"type": "boolean"
+				},
+				{
+					"name": "allies",
+					"example": "false",
+					"description": "If to swap with a random ally in range",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to swap with the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to swap with the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to swap with a random enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "distance",
+					"example": "",
+					"description": "Max distance of enemies and allies",
+					"type": "number"
 				}
 			]
 		},
@@ -8813,6 +9481,18 @@
 					"example": "0",
 					"description": "Ability slot",
 					"type": "slot"
+				},
+				{
+					"name": "where",
+					"example": "look",
+					"description": "Where to teleport. \"look\" is where the boss looks. Also \"boss\", \"target\", \"enemies\", \"allies\", \"aimed enemy\", \"nearest enemy\" and \"random enemy\"",
+					"type": "text"
+				},
+				{
+					"name": "where distance",
+					"example": "",
+					"description": "Max distance of the players from \"where\". No max range if left blank",
+					"type": "text"
 				},
 				{
 					"name": "distance",
@@ -9629,6 +10309,24 @@
 					"type": "conditions"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "",
+					"description": "Conditions and durations for the enemy under the crosshair",
+					"type": "text"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "",
+					"description": "Conditions and durations for the nearest enemy",
+					"type": "text"
+				},
+				{
+					"name": "random enemy",
+					"example": "",
+					"description": "Conditions and durations for a random enemy",
+					"type": "text"
+				},
+				{
 					"name": "distance",
 					"example": "800.0",
 					"description": "Max distance of enemies and allies",
@@ -9866,6 +10564,24 @@
 					"type": "boolean"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to heal the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to heal the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to heal a random enemy",
+					"type": "boolean"
+				},
+				{
 					"name": "distance",
 					"example": "",
 					"description": "Max distance of enemies and allies",
@@ -9875,12 +10591,14 @@
 					"name": "repeat",
 					"example": "0",
 					"description": "Extra times to repeat the heal. Heals everyone in range at that moment. -1 stops active repeats",
+					"old": true,
 					"type": "number"
 				},
 				{
 					"name": "interval",
 					"example": "1.0",
 					"description": "Time between repeats",
+					"old": true,
 					"type": "number"
 				}
 			]
@@ -10099,6 +10817,24 @@
 					"name": "allies",
 					"example": "false",
 					"description": "If to change allies",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to change the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to change the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to change a random enemy",
 					"type": "boolean"
 				},
 				{
@@ -10493,6 +11229,24 @@
 					"type": "boolean"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to affect the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to affect the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to affect a random enemy",
+					"type": "boolean"
+				},
+				{
 					"name": "distance",
 					"example": "",
 					"description": "Max distance of enemies and allies",
@@ -10528,6 +11282,48 @@
 					"name": "duration",
 					"example": "20.0",
 					"description": "Duration on the boss",
+					"type": "number"
+				},
+				{
+					"name": "target",
+					"example": "true",
+					"description": "If to steal from the target",
+					"type": "boolean"
+				},
+				{
+					"name": "enemies",
+					"example": "false",
+					"description": "If to steal from a random one of the enemies in range",
+					"type": "boolean"
+				},
+				{
+					"name": "allies",
+					"example": "false",
+					"description": "If to steal from a random ally in range",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to steal from the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to steal from the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to steal from a random enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "distance",
+					"example": "",
+					"description": "Max distance of enemies and allies",
 					"type": "number"
 				}
 			]
@@ -11554,6 +12350,52 @@
 			]
 		},
 		{
+			"name": "rage_repeat",
+			"plugin": "ff2r_trigger_abilities",
+			"kind": "action",
+			"description": "Activates slots several times",
+			"settings": [
+				{
+					"name": "slot",
+					"example": "0",
+					"description": "Ability slot",
+					"type": "slot"
+				},
+				{
+					"name": "count",
+					"example": "3",
+					"description": "Amount of times",
+					"type": "number"
+				},
+				{
+					"name": "interval",
+					"example": "1.0",
+					"description": "Time between them",
+					"type": "number"
+				},
+				{
+					"name": "restart",
+					"example": "false",
+					"description": "If using it again stops the earlier series. Both continue if false",
+					"type": "boolean"
+				},
+				{
+					"name": "low",
+					"example": "10",
+					"description": "Lowest slot to activate. Uses \"high\" if left blank",
+					"default": "\"high\"",
+					"type": "slot to activate"
+				},
+				{
+					"name": "high",
+					"example": "10",
+					"description": "Highest slot to activate. Uses \"low\" if left blank",
+					"default": "\"low\"",
+					"type": "slot to activate"
+				}
+			]
+		},
+		{
 			"name": "rage_choice",
 			"plugin": "ff2r_trigger_abilities",
 			"kind": "action",
@@ -12162,6 +13004,24 @@
 					"type": "boolean"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to run it for the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to run it for the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to run it for a random enemy",
+					"type": "boolean"
+				},
+				{
 					"name": "distance",
 					"example": "",
 					"description": "Max distance of enemies and allies. No max range if left blank",
@@ -12493,6 +13353,48 @@
 					"example": "1.0",
 					"description": "Attack delay",
 					"type": "number"
+				},
+				{
+					"name": "target",
+					"example": "true",
+					"description": "If to copy the target",
+					"type": "boolean"
+				},
+				{
+					"name": "enemies",
+					"example": "false",
+					"description": "If to copy a random one of the enemies in range",
+					"type": "boolean"
+				},
+				{
+					"name": "allies",
+					"example": "false",
+					"description": "If to copy a random ally in range",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to copy the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to copy the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to copy a random enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "distance",
+					"example": "",
+					"description": "Max distance of enemies and allies",
+					"type": "number"
 				}
 			]
 		},
@@ -12536,6 +13438,24 @@
 					"name": "enemies",
 					"example": "true",
 					"description": "If to affect enemies",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to affect the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to affect the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to affect a random enemy",
 					"type": "boolean"
 				},
 				{
@@ -12609,6 +13529,24 @@
 					"type": "boolean"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to block it for the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to block it for the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to block it for a random enemy",
+					"type": "boolean"
+				},
+				{
 					"name": "distance",
 					"example": "",
 					"description": "Max distance of enemies and allies",
@@ -12677,6 +13615,24 @@
 					"type": "boolean"
 				},
 				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to change the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to change the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to change a random enemy",
+					"type": "boolean"
+				},
+				{
 					"name": "distance",
 					"example": "",
 					"description": "Max distance of enemies and allies",
@@ -12736,6 +13692,24 @@
 					"name": "allies",
 					"example": "false",
 					"description": "If to change allies",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to change the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to change the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to change a random enemy",
 					"type": "boolean"
 				},
 				{
@@ -12935,6 +13909,24 @@
 					"name": "allies",
 					"example": "false",
 					"description": "If to give it to allies",
+					"type": "boolean"
+				},
+				{
+					"name": "aimed enemy",
+					"example": "false",
+					"description": "If to give it to the enemy under the crosshair",
+					"type": "boolean"
+				},
+				{
+					"name": "nearest enemy",
+					"example": "false",
+					"description": "If to give it to the nearest enemy",
+					"type": "boolean"
+				},
+				{
+					"name": "random enemy",
+					"example": "false",
+					"description": "If to give it to a random enemy",
 					"type": "boolean"
 				},
 				{

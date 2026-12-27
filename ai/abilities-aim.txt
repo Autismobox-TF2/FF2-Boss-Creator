@@ -1,4 +1,4 @@
-# Abilities: Aim
+# Abilities: Aim and targets
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
