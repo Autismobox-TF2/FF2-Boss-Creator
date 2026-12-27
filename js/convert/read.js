@@ -34,7 +34,11 @@ export async function readSource(name, bytes, others) {
       const loader = new (await load('OBJ'))(manager), code = text(bytes), lib = byName.get(base(/^mtllib\s+(.+)$/m.exec(code)?.[1]?.trim() ?? '')) ?? others.find(([p]) => /\.mtl$/i.test(p))?.[1];
       if (lib) { const m = new (await load('MTL'))(manager).parse(text(lib), ''); m.preload(); loader.setMaterials(m); } else if (/^mtllib/m.test(code)) missing.add(base(/^mtllib\s+(.+)$/m.exec(code)[1].trim()));
       root = loader.parse(code);
-    } else if (/^(glb|gltf|vrm)$/.test(kind)) root = (await new (await load('GLTF'))(manager).parseAsync(buffer, '')).scene;
+    } else if (/^(glb|gltf|vrm)$/.test(kind)) {
+      const loader = new (await load('GLTF'))(manager);
+      loader.register(parser => { parser.textureLoader = new THREE.TextureLoader(manager); return { name: 'pictures' }; }); // its own way needs fetch(), which some places don't allow for blobs
+      root = (await loader.parseAsync(buffer, '')).scene;
+    }
     else if (kind === 'dae') root = new (await load('Collada'))(manager).parse(text(bytes), '').scene;
     else if (kind === 'smd') root = readSmd(text(bytes), others, manager);
     else {

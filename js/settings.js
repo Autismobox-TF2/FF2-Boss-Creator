@@ -124,7 +124,9 @@ export function whoOf(settings, values) {
 
 // The title of a card in pieces: text, and { value } for what the settings fill in
 export function titleBits(part, values) {
-  return part.title.split(/(\{[^}]+\})/).filter(Boolean).map(t => {
+  // An empty distance has no limit, so it isn't mentioned
+  const title = part.title.replace(/,? (?:up to|within) \{([^}]+)\}(?: units away| units)?/g, (all, name) => (values[name] ? all : ''));
+  return title.split(/(\{[^}]+\})/).filter(Boolean).map(t => {
     if (t[0] !== '{') return t;
     const name = t.slice(1, -1), has = n => part.settings.find(s => s.name === n);
     if (name === 'who') { const on = whoOf(part.settings, values); return { value: on.length === 4 ? 'everyone' : join(on.map(n => NAMES[n])) || 'nobody' }; }
