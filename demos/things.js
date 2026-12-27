@@ -1,6 +1,6 @@
 // Things from TF2 and signs, for the animations of the cards. A thing has its foot at 0, 0. A weapon has the hand at 0, 0 and points
 // to the right. A sign has its middle at 0, 0.
-import { COLORS as C, blend, star, clamp, land, shake } from './kit.js';
+import { COLORS as C, DEPTH, blend, star, clamp, land, shake } from './kit.js';
 
 // ---------- Buildings and props ----------
 
@@ -75,14 +75,23 @@ export function bomb(b) {
   b.box(0.01, -0.43, 0.11, 0.08, C.metalDark, 0.02);
 }
 
-// A die with this number on top. "turn" is how far it rolls, in quarter turns, and a whole number lies flat
-export function die(b, number, turn = 0) {
+// A die that shows this number when it lies still. "turn" is how far it still has to roll, in quarter turns to the right, and "twist"
+// turns it on the spot, in radians. It is a real cube seen from above at the angle of the ground, so its sides turn as they should
+export function die(b, number, turn = 0, twist = 0.2) {
+  const r = 0.24, a = turn * Math.PI / 2, up = Math.sqrt(1 - DEPTH ** 2), dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
   const spots = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
-  const r = 0.26, a = turn * Math.PI / 2, lift = r * (Math.abs(Math.sin(a)) + Math.abs(Math.cos(a)));
-  b.at(0, -lift, () => {
-    b.box(-r, -r, r * 2, r * 2, '#cfc7b8', 0.08).box(-r, -r, r * 2, r * 1.85, C.white, 0.08);
-    for (const [x, y] of spots[number]) b.circle(x * 0.13, y * 0.13 - 0.01, 0.05, C.red);
-  }, { turn: a });
+  // x is right, y is towards the viewer and z is up. First the die turns on the spot, then it rolls
+  const spin = ([x, y, z]) => { const X = x * Math.cos(twist) - y * Math.sin(twist), Y = x * Math.sin(twist) + y * Math.cos(twist); return [X * Math.cos(a) + z * Math.sin(a), Y, z * Math.cos(a) - X * Math.sin(a)]; };
+  const axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(spin), lift = r * (Math.abs(axes[0][2]) + Math.abs(axes[1][2]) + Math.abs(axes[2][2]));
+  const see = ([x, y, z]) => [x, y * DEPTH - (z + lift) * up], side = number % 3 + 1 === number || number % 3 + 1 === 7 - number ? number % 3 + 2 : number % 3 + 1;
+  const faces = [[2, 1, number], [2, -1, 7 - number], [0, 1, side], [0, -1, 7 - side]], other = [1, 2, 3].find(n => ![number, 7 - number, side, 7 - side].includes(n));
+  for (const [axis, way, n] of [...faces, [1, 1, other], [1, -1, 7 - other]]) {
+    const out = axes[axis].map(v => v * way), u = axes[(axis + 1) % 3], v = axes[(axis + 2) % 3];
+    if (dot(out, [0, up, DEPTH]) <= 0.01) continue;
+    const at = (p, q) => see([0, 1, 2].map(i => (out[i] + u[i] * p + v[i] * q) * r));
+    b.shape([at(-0.9, -0.9), at(0.9, -0.9), at(0.9, 0.9), at(-0.9, 0.9)], blend('#a89f90', C.white, clamp(0.3 + out[2] * 0.7 + out[0] * -0.15)), 0.05);
+    for (const [x, y] of spots[n]) b.shape(Array.from({ length: 10 }, (_, i) => at(x * 0.5 + Math.cos(i * 0.628) * 0.18, y * 0.5 + Math.sin(i * 0.628) * 0.18)), C.red);
+  }
 }
 
 // ---------- Weapons ----------
@@ -92,12 +101,21 @@ export function gun(b) { b.line([[-0.12, 0.02], [0.06, 0]], 0.1, C.leather).line
 export function minigun(b) { b.box(-0.14, -0.1, 0.24, 0.22, C.dark, 0.04).line([[0.08, -0.04], [0.5, -0.04]], 0.07, C.metal).line([[0.08, 0.05], [0.5, 0.05]], 0.07, C.metalDark).box(0.4, -0.1, 0.05, 0.2, C.metalLight, 0.01); }
 export function medigun(b) { b.box(-0.08, -0.1, 0.24, 0.2, '#d8d2c6', 0.05).line([[0.15, 0], [0.34, 0]], 0.08, C.metal).circle(0.36, 0, 0.055, C.red).circle(0.03, -0.01, 0.05, C.red); }
 export function bat(b) { b.line([[0, 0], [0.18, 0]], 0.05, C.leather).line([[0.2, 0], [0.5, 0]], 0.09, C.metalLight); }
-export function axe(b) { b.line([[-0.1, 0], [0.5, 0]], 0.05, C.leatherLight).shape([[0.36, -0.02], [0.32, -0.2], [0.54, -0.18], [0.5, -0.02]], C.metalLight, 0.02).box(0.36, -0.06, 0.14, 0.1, C.red, 0.01); }
+export function axe(b) { b.line([[-0.1, 0], [0.5, 0]], 0.05, C.leatherLight).shape([[0.36, 0.02], [0.32, 0.2], [0.54, 0.18], [0.5, 0.02]], C.metalLight, 0.02).box(0.36, -0.04, 0.14, 0.1, C.red, 0.01); }
 export function sword(b) { b.line([[-0.08, 0], [0.06, 0]], 0.06, C.leather).line([[0.09, -0.08], [0.09, 0.08]], 0.05, C.gold).shape([[0.12, -0.045], [0.62, -0.03], [0.68, 0], [0.12, 0.045]], C.metalLight, 0.01); }
 export function wrench(b) { b.line([[0, 0], [0.32, 0]], 0.06, C.metal).line([[0.34, 0], [0.42, -0.08]], 0.06, C.metal).line([[0.34, 0], [0.42, 0.08]], 0.06, C.metal); }
+export function shovel(b) { b.line([[-0.05, 0], [0.42, 0]], 0.05, C.leatherLight).line([[0.45, 0], [0.6, 0]], 0.16, C.metal); }
 export function knife(b) { b.line([[-0.02, 0], [0.08, 0]], 0.06, C.dark).shape([[0.1, -0.03], [0.3, 0], [0.1, 0.03]], C.metalLight, 0.008); }
 export function bow(b) { const { c } = b; c.beginPath(); c.arc(-0.12, 0, 0.32, -1.15, 1.15); c.lineWidth = 0.055; c.lineCap = 'round'; c.strokeStyle = b.tone(C.leatherLight); c.stroke(); b.line([[0.01, -0.29], [-0.05, 0], [0.01, 0.29]], 0.012, C.white).line([[-0.06, 0], [0.32, 0]], 0.025, C.khaki).shape([[0.32, -0.03], [0.4, 0], [0.32, 0.03]], C.metalLight); }
 export function flamer(b) { b.line([[-0.2, 0.05], [0.1, 0.05]], 0.12, C.redDark).line([[-0.1, -0.03], [0.42, -0.03]], 0.06, C.metal).circle(0.45, -0.03, 0.045, C.dark); }
+// How people hold them, see armed in kit.js. "rest" is how a weapon in one hand points when nobody swings it
+launcher.grip = { at: [0.04, -0.54], hands: [[0, 0.1], [0.2, 0.08]] };
+gun.grip = { at: [0.02, -0.4], hands: [[-0.03, 0.03], [0.19, 0.04]] };
+minigun.grip = { at: [0.02, -0.32], hands: [[-0.06, -0.06], [0.2, 0.02]] };
+medigun.grip = { at: [0.06, -0.38], hands: [[-0.02, 0.08], [0.2, 0.03]] };
+flamer.grip = { at: [0.04, -0.38], hands: [[-0.02, 0.09], [0.22, 0]] };
+bow.grip = { at: [0.26, -0.45], hands: [[-0.05, 0], [0.2, 0]] };
+for (const weapon of [bat, axe, sword, wrench, shovel, knife]) weapon.rest = -1.15;
 // A Demoman's shield
 export function shield(b) { b.oval(0, 0, 0.17, 0.27, C.leather).oval(0, 0, 0.13, 0.22, C.leatherLight).circle(0, 0, 0.06, C.gold); }
 export function razorback(b) { b.box(-0.17, -0.2, 0.34, 0.4, C.leather, 0.05).box(-0.14, -0.17, 0.28, 0.3, '#5f7a4a', 0.03).line([[-0.07, -0.15], [-0.07, 0.1]], 0.03, C.metalLight).line([[0.07, -0.15], [0.07, 0.1]], 0.03, C.metalLight); }
@@ -128,8 +146,6 @@ export function mouse(b, button = 0, down = 0) { b.box(-0.17, -0.24, 0.34, 0.5, 
 
 // ---------- What someone has or can choose ----------
 
-// The same thing, but pointing to the left
-export const leftward = draw => b => b.at(0, 0, draw, { wide: -1, high: 1 });
 export function cross(b, color = C.red) { b.line([[-0.15, -0.15], [0.15, 0.15]], 0.08, color).line([[0.15, -0.15], [-0.15, 0.15]], 0.08, color); }
 // A row of boxes with something in each, such as weapon slots or spells. An empty one is null. "chosen" lights up
 export function boxes(b, list, chosen = -1, { size = 0.5 } = {}) {

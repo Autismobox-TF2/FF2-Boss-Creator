@@ -12,11 +12,10 @@ export default {
     s.thing([0.75, 1.5], b => boss(b, { right: throwing, look: 0.8 }), { shadow: 0.32, squash: land(since) * 0.5 || land(t - ROLLS[1].from - TIME - 0.65) * 0.7 });
 
     if (since >= 0) {
-      // Two bounces, and the last quarter turn ends flat
+      // Two bounces while it rolls to the right, slower and slower, until it lies flat
       const p = part(since, 0, TIME), x = 1.2 + (END[0] - 1.2) * (1 - (1 - p) ** 1.6), hops = [[0, 0.42, 1], [0.42, 0.76, 0.5], [0.76, 1, 0.16]];
       const [a, b, high] = hops.find(h => p <= h[1]), q = (p - a) / (b - a), z = a ? high * 4 * q * (1 - q) : 1.1 * (1 - q * q) + q * (1 - q);
-      const shown = p > 0.7 ? number : 1 + Math.floor(chance(Math.floor(p * 9) + roll * 20) * 6);
-      s.thing([x, END[1], z], d => die(d, shown, (p - 1) * 7 * (1 - p * 0.3)), { shadow: 0.26, squash: land(since - TIME * 0.42) * 0.7 || land(since - TIME), alpha: roll ? 1 : 1 - part(t, stop + 1.1, stop + 1.3) });
+      s.thing([x, END[1], z], d => die(d, number, -5 * (1 - p) ** 1.4, 0.2 - (1 - p) * 1.4), { shadow: 0.26, squash: land(since - TIME * 0.42) * 0.7 || land(since - TIME), alpha: roll ? 1 : 1 - part(t, stop + 1.1, stop + 1.3) });
       s.crumbs([x, END[1]], since - TIME * 0.42, [C.groundLight, C.groundDark], { spread: 0.35 });
     }
 

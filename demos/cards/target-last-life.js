@@ -1,6 +1,6 @@
 // The spell only works once the boss has one life left
 import { COLORS as C, during, land, shake } from '../kit.js';
-import { bolt, heart, launcher, leftward, spell } from '../things.js';
+import { bolt, heart, launcher, spell } from '../things.js';
 
 export default {
   unit: 66, seconds: 5.2, still: 3.4,
@@ -13,6 +13,6 @@ export default {
     spell(s, [2.4, 1.9, 1.95], bolt, t, { no: [1], yes: YES });
     s.effect([1.3, 1.9], t - YES);
     if (t > YES && t < YES + 0.45) s.zap([2.1, 1.9, 0.8], [4.1, 1.9, 0.6], t, 3);
-    s.hurt([4.2, 1.9], { kind: 'soldier', reach: during(t, 1.5, 2, 0.2), hold: leftward(launcher) }, t - YES - 0.05);
+    s.hurt([4.2, 1.9], { kind: 'soldier', reach: during(t, 1.5, 2, 0.2), hold: launcher }, t - YES - 0.05);
   },
 };
