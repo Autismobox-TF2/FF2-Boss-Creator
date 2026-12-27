@@ -6,7 +6,7 @@ The style comes from the item demos of Jojo's game Farm Slop, with Team Fortress
 
 The animations made so far are placeholders, made with AI. The goal is to replace each of them with one made by a human. If you want to make one, you are welcome to, in your own style or in this one.
 
-![Moments from the first five](examples.png)
+![Moments from twelve of them](examples.png)
 
 ## Ask for it like this
 
