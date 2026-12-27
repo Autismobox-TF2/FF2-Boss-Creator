@@ -81,29 +81,29 @@ class Brush {
 }
 
 export class Scene {
-  constructor(c, { tiles, unit, low = 14 }) {
+  constructor(c, { tiles, unit }) {
     [this.cols, this.rows] = tiles;
     this.c = c;
     this.unit = unit;
     this.left = (WIDTH - this.cols * unit) / 2;
-    this.top = HEIGHT - low - (this.rows * DEPTH + EARTH) * unit;
+    this.top = HEIGHT - (this.rows * DEPTH + EARTH) * unit;
     this.things = [];
     this.over = [];
     this.brush = new Brush(c);
   }
   spot([x, y, z = 0]) { return [this.left + x * this.unit, this.top + (y * DEPTH - z) * this.unit]; }
 
-  // One piece of ground, with a strip of earth at the front
+  // One piece of ground up to the edges of the scene, with a strip of earth at the front
   ground() {
-    const { brush: b, c, unit, cols, rows } = this, high = rows * DEPTH;
+    const { brush: b, c, unit, rows } = this, high = rows * DEPTH, wide = WIDTH / unit, count = Math.round(wide * rows * 3);
+    c.fillStyle = BACKGROUND;
+    c.fillRect(0, 0, WIDTH, HEIGHT);
     c.save();
-    c.translate(this.left, this.top); c.scale(unit, unit);
-    b.box(0, high - 0.2, cols, 0.2 + EARTH, C.earth, 0.06);
-    b.box(0, 0, cols, high + 0.05, C.groundDark, 0.06);
-    b.box(0, 0, cols, high, C.ground, 0.06);
-    for (let i = 0; i < cols * rows * 3; i++) {
+    c.translate(0, this.top); c.scale(unit, unit);
+    b.box(0, 0, wide, high + EARTH, C.earth, 0).box(0, 0, wide, high + 0.05, C.groundDark, 0).box(0, 0, wide, high, C.ground, 0);
+    for (let i = 0; i < count; i++) {
       // Spread evenly, and not in rows
-      const x = 0.1 + ((i * 0.618 + chance(i) * 0.08) % 1) * (cols - 0.3), y = 0.08 + (i + chance(i + 50)) / (cols * rows * 3) * (high - 0.16);
+      const x = ((i * 0.618 + chance(i) * 0.08) % 1) * wide, y = 0.08 + (i + chance(i + 50)) / count * (high - 0.16);
       b.line([[x, y], [x + 0.05 + chance(i + 90) * 0.05, y]], 0.02, i % 4 ? C.groundLight : C.groundDark);
     }
     c.restore();
@@ -142,6 +142,12 @@ export class Scene {
 
   boss(place, pose = {}, how = {}) { this.thing(place, b => boss(b, pose), { shadow: 0.32, ...how }); }
   man(place, pose = {}, how = {}) { this.thing(place, b => player(b, typeof pose === 'string' ? { kind: pose } : pose), { shadow: 0.24, ...how }); }
+  // Someone who gets hurt at since = 0, or at each of a list of those
+  hurt([x, y, z = 0], pose, since, how = {}) {
+    const last = Math.min(...[since].flat().filter(v => v >= 0), 99);
+    this.man([x + shake(last), y, z], { look: -0.8, ...pose, arms: last < 9 ? 1 - go(last, 0.35, 0.65) : pose.arms ?? 0 }, { squash: land(last), ...how });
+    this.crumbs([x, y, z + 0.45], last, [C.red, C.redDark], { seed: x * 7 + y, spread: 0.45 });
+  }
   // Someone who gets thrown away at since = 0 and is gone after that
   fling([x, y, z = 0], pose, since, way = 1, how = {}) {
     const p = part(since, 0, 0.6);
@@ -164,6 +170,12 @@ export class Scene {
   beam(from, to, width, color, light = C.white, alpha = 1, front = 3) {
     const [x1, y1] = this.spot(from), [x2, y2] = this.spot(to), end = [(x2 - x1) / this.unit, (y2 - y1) / this.unit];
     if (width > 0 && alpha > 0) this.thing(from, b => b.line([[0, 0], end], width, color).line([[0, 0], end], width * 0.45, light), { front, alpha });
+  }
+  // Lightning between two places. It looks different 14 times a second
+  zap(from, to, t, seed = 1, width = 0.1, color = C.purple, light = C.white) {
+    const [x1, y1] = this.spot(from), [x2, y2] = this.spot(to), dx = (x2 - x1) / this.unit, dy = (y2 - y1) / this.unit, now = Math.floor(t / 0.07);
+    const points = Array.from({ length: 8 }, (_, i) => { const off = i % 7 ? (chance(seed * 90 + now * 13 + i) - 0.5) * 0.35 : 0, long = Math.hypot(dx, dy) || 1; return [dx * i / 7 - dy / long * off, dy * i / 7 + dx / long * off]; });
+    this.thing(from, b => b.line(points, width, color).line(points, width * 0.4, light), { front: 3 });
   }
   // A small cloud, for something that appears or disappears
   puff(place, since, color = C.smoke, size = 1) {
@@ -258,9 +270,9 @@ const arm = (b, side, from, to, width, sleeve, hand) => {
 // Something in a hand. hold is one of the weapons in things.js, and aim turns it
 const inHand = (b, hold, x, y, aim) => { if (hold) b.at(x, y, hold, { turn: aim }); };
 
-// A player. kind is one of the nine classes. arms goes from 0, down, to 1, up, and left and right are one arm each. look is where the
-// face points, -1 to 1. step from -1 to 1 lifts one of the feet. hold is what is in the right hand on screen, turned by aim
-export function player(b, { kind = 'soldier', team = 'red', arms = 0, left = arms, right = arms, look = 0, step = 0, hold, aim = 0 } = {}) {
+// A player. kind is one of the nine classes. arms goes from 0, down, to 1, up, and left and right are one arm each. reach
+// puts the right arm forward, 0 to 1. look is where the face points, -1 to 1. step from -1 to 1 lifts one of the feet. hold is what is in the right hand on screen, turned by aim
+export function player(b, { kind = 'soldier', team = 'red', arms = 0, left = arms, right = arms, look = 0, step = 0, reach = 0, hold, aim = 0 } = {}) {
   const shirt = kind === 'medic' ? '#e4dbcd' : kind === 'spy' ? blend(C[team], '#3a2d35', 0.35) : C[team], dark = kind === 'medic' ? '#c4b8a6' : C[`${team}Dark`];
   const skin = kind === 'demoman' ? '#7a5038' : C.skin, big = kind === 'heavy' ? 1.2 : 1, glove = { pyro: C.dark, engineer: C.leatherLight, medic: C[team], spy: C.dark }[kind] ?? skin;
   const x = look * 0.05, pants = { pyro: shirt, engineer: C.leatherLight, scout: C.khaki, spy: dark, sniper: C.leather }[kind] ?? C.dark;
@@ -279,8 +291,10 @@ export function player(b, { kind = 'soldier', team = 'red', arms = 0, left = arm
   if (kind === 'spy') b.shape([[-0.06, -0.6], [0.06, -0.6], [0, -0.44]], C.white).line([[0, -0.56], [0, -0.46]], 0.035, C.black);
   if (kind === 'medic') b.line([[0, -0.56], [0, -0.32]], 0.025, dark).line([[-0.03, -0.58], [0.03, -0.58]], 0.05, C[team]);
   b.box(-0.19 * big, -0.28, 0.38 * big, 0.055, '#3a2d25', 0.02);
-  for (const s of [-1, 1]) arm(b, s, [0.2 * big, -0.53], [mix(0.27, 0.33, s < 0 ? left : right) * big, mix(-0.27, -0.88, s < 0 ? left : right)], 0.11 * big, shirt, glove);
-  inHand(b, hold, mix(0.27, 0.33, right) * big, mix(-0.27, -0.88, right), aim);
+  const hand = [mix(mix(0.27, 0.33, right), 0.5, reach) * big, mix(mix(-0.27, -0.88, right), -0.5, reach)];
+  arm(b, -1, [0.2 * big, -0.53], [mix(0.27, 0.33, left) * big, mix(-0.27, -0.88, left)], 0.11 * big, shirt, glove);
+  arm(b, 1, [0.2 * big, -0.53], hand, 0.11 * big, shirt, glove);
+  inHand(b, hold, ...hand, aim);
   if (kind === 'pyro') {
     b.circle(x, -0.75, 0.17, C.dark).circle(x * 2 - 0.075, -0.77, 0.05, C.metalLight).circle(x * 2 + 0.075, -0.77, 0.05, C.metalLight);
     b.circle(x * 2, -0.66, 0.06, C.metalDark);
@@ -303,7 +317,7 @@ export function player(b, { kind = 'soldier', team = 'red', arms = 0, left = arm
 }
 
 // Saxton Hale stands for every boss. arms goes from 0, down, to 1, up. crouch goes from 0 to 1
-export function boss(b, { arms = 0, left = arms, right = arms, crouch = 0, look = 0, step = 0, hold, aim = 0 } = {}) {
+export function boss(b, { arms = 0, left = arms, right = arms, crouch = 0, look = 0, step = 0, reach = 0, reachLeft = 0, hold, aim = 0 } = {}) {
   const d = crouch * 0.2, x = look * 0.06;
   for (const s of [-1, 1]) {
     const lift = Math.max(0, step * s) * 0.12;
@@ -315,8 +329,9 @@ export function boss(b, { arms = 0, left = arms, right = arms, crouch = 0, look 
   b.shape([[-0.27, -0.87 + d], [0.27, -0.87 + d], [0.18, -0.62 + d], [-0.18, -0.62 + d]], C.tan, 0.06);
   b.shape([[-0.13, -0.84 + d], [0.13, -0.84 + d], [0.07, -0.72 + d], [-0.07, -0.72 + d]], C.hair, 0.025); // chest hair
   b.box(-0.2, -0.5 + d, 0.4, 0.075, '#3a2719', 0.02).box(-0.05, -0.51 + d, 0.1, 0.095, C.fireLight, 0.02);
-  for (const [s, up] of [[-1, left], [1, right]]) arm(b, s, [0.32, -0.84 + d], [mix(0.42, 0.44, up), mix(-0.46, -1.24, up) + d], 0.17, C.tan, C.tanDark);
-  inHand(b, hold, mix(0.42, 0.44, right), mix(-0.46, -1.24, right) + d, aim);
+  const hand = (up, out) => [mix(mix(0.42, 0.44, up), 0.86, out), mix(mix(-0.46, -1.24, up), -0.8, out) + d];
+  for (const [s, up, out] of [[-1, left, reachLeft], [1, right, reach]]) arm(b, s, [0.32, -0.84 + d], hand(up, out), 0.17, C.tan, C.tanDark);
+  inHand(b, hold, ...hand(right, reach), aim);
   b.circle(x, -1.05 + d, 0.17, C.tan);
   b.box(x - 0.18, -1.12 + d, 0.05, 0.13, C.hair, 0.02).box(x + 0.13, -1.12 + d, 0.05, 0.13, C.hair, 0.02);
   b.circle(x * 2 - 0.06, -1.07 + d, 0.021, '#2a2422').circle(x * 2 + 0.06, -1.07 + d, 0.021, '#2a2422');
@@ -341,17 +356,15 @@ export function sentry(b, { team = 'red', aim = 0, kick = 0 } = {}) {
 
 // ---------- Playing ----------
 
-// Draws one moment. A story fades in and out, and a loop has no seam
+// Draws one moment. The people and things of a story fade in and out on the ground, and a loop has no seam
 export function drawDemo(c, demo, t) {
   t %= demo.seconds;
-  c.fillStyle = BACKGROUND;
-  c.fillRect(0, 0, WIDTH, HEIGHT);
   const s = new Scene(c, { tiles: [5, 3], unit: 78, ...demo });
   s.ground();
   demo.draw(s, t);
   s.finish();
   const cover = demo.loop ? 0 : 1 - Math.min(part(t, 0, 0.2), 1 - part(t, demo.seconds - 0.3, demo.seconds));
-  if (cover) { c.save(); c.globalAlpha = cover; c.fillStyle = BACKGROUND; c.fillRect(0, 0, WIDTH, HEIGHT); c.restore(); }
+  if (cover) { c.save(); c.globalAlpha = cover; s.ground(); c.restore(); }
 }
 
 // Plays an animation for as long as the canvas is in the page. People who turned movement off see one moment of it, and a click

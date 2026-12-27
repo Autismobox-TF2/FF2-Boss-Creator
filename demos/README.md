@@ -4,20 +4,22 @@ Every card on the Abilities screen has a small looping scene that shows what it 
 
 The style comes from the item demos of Jojo's game Farm Slop, with Team Fortress 2 in the scenes.
 
+The animations made so far are placeholders, made with AI. The goal is to replace each of them with one made by a human. If you want to make one, you are welcome to, in your own style or in this one.
+
 ![Moments from the first five](examples.png)
 
 ## Ask for it like this
 
-> Make a small looping demo of [card] in a flat 2.5D vector style, like the Ponder scenes of the Minecraft mod Create but simpler. A continuous piece of ground seen from above at an angle, with simple shapes on it, no outlines, on a dark grey panel. Show one cause and its effect. Everything that lands or changes does a quick squash and stretch. No text. Follow `demos/README.md`.
+> Make a small looping demo of [card] in a flat 2.5D vector style, like the Ponder scenes of the Minecraft mod Create but simpler. A continuous piece of ground seen from above at an angle, with simple shapes on it, no outlines, running to the edges, with dark grey above it. Show one cause and its effect. Everything that lands or changes does a quick squash and stretch. No text. Follow `demos/README.md`.
 
 ## The look
 
 - **View:** the ground from straight in front and a bit above. Places are counted in tiles, which you don't see. A tile is 1 wide and 0.62 high on screen, so depth is squashed. Things on it stand upright and aren't squashed.
-- **Ground:** one continuous piece, without blocks or lines between them. It has slightly rounded corners, some small specks, and a 0.2 thick strip of earth at the front.
-- **Size:** a scene is 480 by 256, and shows at about 300 wide. Make things as big as fits, usually on 5 by 3 tiles with a `unit` of 78.
+- **Ground:** one continuous piece, without blocks or lines between them. It runs to the edges of the scene, so that there is no border around it, with some small specks and a 0.2 thick strip of earth at the front.
+- **Size:** a scene is 480 by 256, and shows at about 300 wide. Make things as big as fits, usually on 5 by 3 tiles with a `unit` of 78. When something goes high up, take a smaller `unit`, such as 62, so that it stays in view.
 - **Shapes:** flat color, rounded ends, no outlines and no gradients. Depth comes from two or three tones of one color: light on top, normal in front, dark behind or below.
 - **Shadows:** one black oval at 22%, only under loose things.
-- **Background:** solid dark grey, `#212326`. The scene is the only color.
+- **Background:** solid dark grey, `#212326`, only above the ground.
 - **Colors:** the ones in `COLORS` in `kit.js`. The ground is the dirt of Badlands.
 - **Things from TF2:** draw what is really in the game, such as a level 3 Sentry gun, and don't make things up. When a card is about an item of TF2, such as Jarate, use the picture of that item from the game.
 - **Who is who:** Saxton Hale is always the boss. Players are RED, and the boss's teammates and minions are BLU. Use different classes, so that players are easy to tell apart.
@@ -29,7 +31,7 @@ The style comes from the item demos of Jojo's game Farm Slop, with Team Fortress
 - **Easing:** slow in and slow out for everything that travels (`go`). Things fall faster and faster.
 - **Squash and stretch:** 22% when something lands, goes in, comes out or changes, gone within half a second (`land`). It squashes towards its foot.
 - **Small particles:** 8 to 12 drops or crumbs at the moment something happens, gone within half a second (`crumbs`).
-- **Looping:** things that never stop loop without a seam (`loop: true`). Stories fade out and in, in 0.3 and 0.2 seconds, which happens by itself.
+- **Looping:** things that never stop loop without a seam (`loop: true`). In a story, everything on the ground fades out and in, in 0.3 and 0.2 seconds, which happens by itself.
 
 ## Avoid
 

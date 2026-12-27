@@ -22,7 +22,7 @@ On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
 | --- | --- |
 | `js/app.js` | The page, undo, saving, and the Boss, Sounds and Export screens |
 | `js/blocks.js` | The Abilities screen |
-| `js/demos.js`, `demos/` | The small animations of the cards. `demos/README.md` says how to make one |
+| `js/demos.js`, `demos/` | The small animations of the cards. They are placeholders made with AI, and the goal is to replace them with ones made by humans. `demos/README.md` says how to make one |
 | `js/boss.js` | Turns a boss into a config and back, and checks it for mistakes |
 | `js/parts.js` | Turns the engine's list of parts into blocks |
 | `js/targets.js` | The cards inside a block that say who it hits and where |
