@@ -37,7 +37,7 @@ const mark = what => createHash('sha256').update(JSON.stringify(what)).digest('h
 const raw = new Map(data.parts.map(p => [`${p.plugin}/${p.name}`, p]));
 const cards = new Map([['sound', mark('Play a sound')], ['chain', mark('Run a chain')]]);
 for (const t of ['0', '-1', '4', '5', '6', '7']) cards.set(`trigger:${t}`, mark(TRIGGERS[t]));
-for (const t of Object.values(parts.targets)) cards.set(`target:${t.name}`, mark([t.title, t.about]));
+for (const t of Object.values(parts.targets ?? {})) cards.set(`target:${t.name}`, mark([t.title, t.about]));
 for (const part of parts.list.filter(p => !p.hidden)) for (const p of part.variants ?? [part]) {
   const from = raw.get(part.id);
   if (cards.has(cardName(p))) problems.push(`Two cards are called ${cardName(p)}`);
@@ -45,7 +45,7 @@ for (const part of parts.list.filter(p => !p.hidden)) for (const p of part.varia
 }
 
 // The pop-up shows a text under the name
-for (const p of [...parts.list.filter(p => !p.hidden).flatMap(p => p.variants ?? [p]), ...Object.values(parts.targets)]) if (!p.popup) problems.push(`${p.short ?? p.title} has no text in its pop-up. Add one to "popup" in data/block-looks.json`);
+for (const p of [...parts.list.filter(p => !p.hidden).flatMap(p => p.variants ?? [p]), ...Object.values(parts.targets ?? {})]) if (!p.popup) problems.push(`${p.short ?? p.title} has no text in its pop-up. Add one to "popup" in data/block-looks.json`);
 
 // ---------- The lists ----------
 
@@ -86,8 +86,9 @@ for (const [card, now] of cards) {
 }
 for (const card of missing) if (!cards.has(card)) problems.push(`demos/missing.txt has ${card}, but there is no such card`);
 // The animation of a new ability can come before the ability itself
-for (const card of Object.keys(index)) if (!cards.has(card)) notes.push(`${card} has an animation, but isn't a card (yet)`);
-const files = new Set(Object.keys(index).filter(c => !madeBy(c)).map(demoFile)), listed = new Set(Object.keys(index).map(madeBy));
+const early = Object.keys(index).filter(card => !cards.has(card));
+if (early.length) notes.push(`These have an animation, but aren't a card yet: ${early.join(', ')}`);
+const files = new Set(Object.keys(index).filter(c => !madeBy(c)).map(demoFile)), listed = new Set(Object.keys(index).map(madeBy).filter(Boolean));
 for (const f of human.values()) if (!listed.has(f)) problems.push(`demos/human/${f} isn't in demos/index.json. Run: node tools/check_demos.mjs --seen with the name of its card`);
 for (const f of readdirSync(file('demos/cards'))) if (!files.has(`demos/cards/${f}`)) problems.push(listed.has(human.get(f.replace(/\.js$/, ''))) ? `demos/cards/${f} was replaced by demos/human/${human.get(f.replace(/\.js$/, ''))}. Delete the old one` : `demos/cards/${f} isn't in demos/index.json. Run: node tools/check_demos.mjs --seen with the name of its card`);
 
