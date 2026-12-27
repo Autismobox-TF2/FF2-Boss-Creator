@@ -471,9 +471,9 @@ function drawInspector(force = false) {
   } else if (!b.run && b.on == null) {
     if (part?.about) rows.unshift(el('p', {}, linkify(`${part.about}.`)));
     const known = new Set(part?.settings.map(s => s.name)), hidden = linked(part?.links ?? []).add(part?.items?.key);
-    const title = part?.title ?? '';
+    const title = part?.title ?? '', targets = (part?.places ?? []).flatMap(p => cardsIn(p, b.values));
     part?.places.forEach(p => p.owns.forEach(k => hidden.add(k)));
-    const all = [...grouped((part?.settings ?? []).filter(s => !hidden.has(s.name) && !s.hidden && !unused(s, b.values))), ...Object.keys(b.values).filter(k => !known.has(k)).map(name => ({ name, label: name, type: 'text' }))];
+    const all = [...grouped((part?.settings ?? []).filter(s => !hidden.has(s.name) && !s.hidden && !unused(s, b.values, targets))), ...Object.keys(b.values).filter(k => !known.has(k)).map(name => ({ name, label: name, type: 'text' }))];
     // The ones in the title come first, and long lists are folded in
     const main = all.filter(s => title.includes(`{${s.name}}`)), rest = all.filter(s => !main.includes(s)), room = rest.length > 7 ? Math.max(0, 5 - main.length) : rest.length;
     rows.push([...main, ...rest.slice(0, room)].map(s => row(b.values, s, b.id)));
