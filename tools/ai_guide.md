@@ -77,7 +77,7 @@ A section per moment, with "path" "value" pairs. Paths leave out "sound/". The g
 - sound_bgm: music. Value is the length in seconds
 
 - catch_phrase: plays instead of the voice lines of the class. Value ""
-- catch_replace: plays instead of one kind of voice line. Value is a part of the line's name, such as "_pains" when hurt, "_medic0" for a Medic call or "_battlecry"
+- catch_replace: plays instead of one kind of voice line. Needs two rows per sound: "1" "path" and "vo1" with a part of the line's name, then "2" and "vo2". Names are "_pains" when hurt, "_paincr" when dying, "_medic0" for a Medic call and "_battlecry"
 
 Only use sounds that come with TF2, or files the person has. Lists of what TF2 has: {sounds}
 
