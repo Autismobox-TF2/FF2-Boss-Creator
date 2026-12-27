@@ -404,11 +404,13 @@ function drawBlock(b) {
 
 // What is wrong with the abilities, above the tree
 let notesOpen = true;
+const warningsOf = (id, all = app.checks()) => all.filter(c => c.at.blocks?.includes(id)).map(c => el('p.warning', {}, icon('hazard-sign'), el('span', {}, c.text)));
 function drawNotes() {
   const all = app.checks().filter(c => c.tab === 'abilities'), box = $('notes');
   box.hidden = !all.length;
   if (all.length) fill(box, el('details', { open: notesOpen, ontoggle: e => { notesOpen = e.target.open; } }, el('summary', {}, icon('hazard-sign'), all.length === 1 ? 'One warning' : `${all.length} warnings`),
     el('ul', {}, all.map(c => el('li', {}, el('span', {}, c.text), Object.keys(c.at).length > 0 && el('button', { onclick: () => app.reveal(c) }, 'Show'))))));
+  document.querySelectorAll('.warnings').forEach(w => fill(w, warningsOf(w.dataset.of, all)));
   const marked = new Set(all.flatMap(c => c.at.blocks ?? []));
   document.querySelectorAll('#canvas .block').forEach(b => { if (marked.has(b.dataset.id)) b.querySelector('.head').append(el('span.mark', { title: all.filter(c => c.at.blocks?.includes(b.dataset.id)).map(c => c.text).join('\n') }, icon('hazard-sign'))); });
 }
@@ -527,6 +529,6 @@ function drawInspector(force = false) {
     demoBox(b),
     el('div.acts', {}, act('Move up', swap(-1), !n, 'arrow-up'), act('Move down', swap(1), n === list.length - 1, 'plain-arrow'),
       act('Duplicate', () => { const c = copy(b); list.splice(n + 1, 0, c); selected = c.id; }, hasSingle(b), 'files'), el('button.main', { onclick: () => askRemove(b.id) }, icon('trash-can'), 'Delete')),
-    app.checks().filter(c => c.at.blocks?.includes(b.id)).map(c => el('p.warning', {}, icon('hazard-sign'), el('span', {}, c.text))),
+    el('div.warnings', { dataset: { of: b.id } }, warningsOf(b.id)),
     rows);
 }
