@@ -1,10 +1,11 @@
 // The boss rolls a die twice. What happens depends on the number
-import { boss, bomb, medkit, die, COLORS as C, go, land, part, chance } from '../kit.js';
+import { boss, COLORS as C, go, land, part, chance } from '../kit.js';
+import { bomb, medkit, die } from '../things.js';
 
 const ROLLS = [{ from: 0.5, number: 2 }, { from: 3.1, number: 5 }], TIME = 1.05, END = [2.9, 1.85];
 
 export default {
-  tiles: [5, 3], unit: 78, seconds: 6, still: 1.9,
+  seconds: 6, still: 1.9,
   draw(s, t) {
     const roll = t < ROLLS[1].from ? 0 : 1, { from, number } = ROLLS[roll], since = t - from, stop = from + TIME;
     const throwing = go(t, from - 0.3, from - 0.05) * (1 - go(t, from, from + 0.3));

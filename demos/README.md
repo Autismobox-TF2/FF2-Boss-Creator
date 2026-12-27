@@ -45,7 +45,7 @@ Text and arrows, 3D renders, black outlines, glow, camera moves, and more than o
    import { boss, player, go, land } from '../kit.js';
 
    export default {
-     tiles: [5, 3], unit: 78, seconds: 4, still: 1.4,
+     seconds: 4, still: 1.4,
      draw(s, t) {
        s.thing([1, 1.7], b => boss(b, { arms: go(t, 0.3, 0.6) }), { shadow: 0.32, squash: land(t - 0.55) });
      },
