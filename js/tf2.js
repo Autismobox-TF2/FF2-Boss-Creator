@@ -83,5 +83,5 @@ export async function hearSound(path) {
   await loadPack(ofRewrite(p) ? 'ff2r/sounds' : `sounds/${sounds.get(p)}`);
   return shelf.get(`sound/${p}`);
 }
-// Files that players and servers already have, from TF2 or from Freak Fortress 2 Rewrite. Until the list is there, nothing counts as missing
+// Files that players and servers already have, from TF2 or from Freak Fortress 2: Overtime. Until the list is there, nothing counts as missing
 export const comesWithGame = path => !names || packsOf(path).length > 0 || knowsSound(path) || names.has(tidy(path));
