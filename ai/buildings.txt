@@ -1,0 +1,93 @@
+# Abilities: Buildings
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## rage_bad_dispensers
+Dispensers hurt enemies instead of healing them.
+plugin_name "ff2r_building_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "8.0": Duration
+- damage "6.0": Damage per hit for each Dispenser
+- interval "0.1": Time between hits
+- color "0 ; 0 ; 0 ; 255": Dispenser color
+
+## rage_haywire
+Sentry guns start spinning around and firing rockets.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "3.0": Duration
+- distance "": Max distance from the boss. No max range if left blank
+- aim "0": Where the sentry guns aim (0=Random directions, 1=A random enemy of the boss, 2=Anyone)
+- turn interval "1.0": Time between turns
+- rocket interval "0.5": Time between rockets
+- rocket damage "100.0": Rocket damage
+- traitor "false": If the rockets count as the boss's and hurt the Engineer's team. Hurt the boss and the engineer if false
+- sentry particle "": Particle effect on the sentry guns
+
+## rage_sentry
+Places or throws a sentry gun.
+plugin_name "ff2r_building_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- level "1": Sentry level
+- max "0": Max sentry guns. Moves the furthest one here when at the limit. 0 means no limit
+- speed "0.0": Throw speed. 0 places it in front of the boss
+- distance "80.0": Distance in front of the boss
+- health "0": Health cost. Never kills the boss
+- sound "": Sound when it appears
+- particle "": Particle effect on the sentry gun
+- beam "": Particle beam from the boss to the sentry gun, such as "dxhr_sniper_rail_blue"
+
+## rage_sentry_boost
+Refills and upgrades the boss's sentry guns.
+plugin_name "ff2r_building_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- ammo "true": If to refill ammo
+- level "0": Level to upgrade to. Never downgrades. 0 means no change
+- particle "": Particle effect on each sentry gun
+- duration "10.0": Particle effect duration
+
+## rage_sentry_hijack
+Takes control of enemy sentry guns.
+plugin_name "ff2r_building_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- distance "740.0": Max distance from the boss. No max range if left blank
+- delay "4.0": Delay before they switch sides. Disabled and invulnerable during this
+- duration "15.0": Duration. 0 lasts the rest of the round
+
+## rage_sentry_level
+Downgrades sentry guns.
+plugin_name "ff2r_building_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- level "1": Level to downgrade to. Never upgrades
+- distance "": Max distance from the boss. No max range if left blank
+- particle "": Particle effect on each sentry gun
+
+## rage_stunsg
+Disables nearby buildings.
+plugin_name "ff2r_default_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- delay "0.1": Ability delay
+- duration "5.0": Base stun duration
+- distance "800.0": Stun radius
+- health "0.6": Building health multiplier
+- ammo "0.5": Building ammo/metal multiplier
+- rocket "0.4": Sentry rocket multiplier
+- particle "yikes_fx": Stun particle effect
+- building "1": Building types (1 = Sentry, 2 = Dispenser, 4 = Teleporter)
+- friendly "": Friendly fire (Auto detects if removed)
+- add "1.0": Duration added per building hit
+- max "10.0": Max stun duration
+- solo "5.75": Stun duration on single hit
+
+## rage_totem
+Places a Dispenser that gives conditions to nearby players until destroyed.
+plugin_name "ff2r_building_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- health "450": Dispenser health
+- duration "0.0": Lifetime (0=Unlimited)
+- distance "1000.0": Max placement distance
+- interval "0.5": Time between giving conditions
+- enemies "30 ; 0.6": Conditions and durations for enemies
+- enemy distance "800.0": Max distance of enemies
+- allies "16 ; 1.0": Conditions and durations for the boss and allies
+- ally distance "1200.0": Max distance of allies

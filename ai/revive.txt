@@ -1,0 +1,54 @@
+# Abilities: Lives and revives
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## rage_lives
+Gives the boss more lives.
+plugin_name "ff2r_status_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- amount "1": Amount of lives
+- limit "true": If capped at the starting amount of lives
+- maximum "0": Max lives. Can be higher than the starting amount. 0 uses "limit"
+- delay "0.0": Delay before gaining the lives
+- increase "0.0": Delay added after each use
+- text "": Text shown to the boss when gaining the lives
+Sound section: "sound_lives"
+
+## rage_revive_boss
+Revives dead teammate bosses.
+plugin_name "ff2r_minion_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- amount "1": Amount of bosses to revive
+- health "0.2": Fraction of their max health
+
+## special_danmaku_waves
+Players have to survive timed waves.
+plugin_name "ff2r_minion_abilities". Always on, no slot needed.
+- time "(15*w)+60": Time between waves, w being current wave ("Wave 1/5" = 0)
+- maxwaves "5": Max number of waves, if over, boss loses
+- resupply "true": Resupply bosses with danmaku souls on wave end
+- revivewave "true": If to revive players on wave end
+- revivemarkers "true": If to spawn revive markers
+- reviveshared "n": Shared number of revives for all players
+- revivepersonal "1": Max number of revives per player
+Sound section: "sound_danmaku_wave"
+Sound section: "sound_danmaku_killed"
+
+## special_respawn
+Enemies respawn a limited number of times. The round still ends when all enemies are dead.
+plugin_name "ff2r_minion_abilities". Always on, no slot needed. Works once per boss.
+- lives "2": Respawns per enemy
+- delay "10.0": Respawn time
+- place "2": Respawn location (0=Where they died, 1=At a random teammate, 2=At their spawn)
+- uber "5.0": Invulnerability duration after respawning
+- model "": Model left where they died until they respawn
+- text "You will be back in %d seconds. Lives left: %d": Text shown to the dead player
+Sound section: "sound_respawn"
+
+## special_revive_markers
+Dead enemies leave a revive marker that Medics can heal.
+plugin_name "ff2r_minion_abilities". Always on, no slot needed. Works once per boss.
+- duration "30.0": Marker duration. 0 means no limit
+- enemies "true": If enemies leave a marker
+- allies "false": If the boss's minions leave a marker
+- limit "0": Max markers per player each round (0=No limit)

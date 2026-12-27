@@ -1,0 +1,245 @@
+# Abilities: Timing and choices
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## rage_ability_management
+Gives a list of spells that cost rage and activate slots.
+plugin_name "ff2r_spellmenu_abilities". Happens when its slot is activated.
+- slot "0": Ability slot, if 0, will override "ragemode" and "ragemin" values
+- altfire "false": Can use alt-fire to activate/cycle abilities
+- reload "true": Can use reload to activate/cycle abilities
+- special "true": Can use special attack to activate/cycle abilities
+- cycler "false": Force to use a cycler regardless of other factors
+- spells (section): Spells to choose from
+  - 0 (section): Sorted in number and ABC order
+    - name "RAGE": Name. Can use "name_en", etc. Uses the section name if left blank
+    - desc "Use your magic": Description. Can use "desc_en", etc.
+    - delay "10.0": Initial cooldown
+    - cooldown "30.0": Cooldown on use
+    - cost "100.0": RAGE cost to use
+    - consume "true": Consumes RAGE on use
+    - flags "3": Casting flags
+    - cast_low "8": Lowest slot to activate on cast. Uses "cast_high" if left blank
+    - cast_high "8": Highest slot to activate on cast. Uses "cast_low" if left blank
+    - nocast_low "9": Lowest slot to activate when unable to cast. Uses "nocast_high" if left blank
+    - nocast_high "9": Highest slot to activate when unable to cast. Uses "nocast_low" if left blank
+
+## rage_button_uses
+Gives uses for a "special_button" with "limited".
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- ability "special_button_chain": Ability name of the button
+- uses "3": Amount of uses
+- add "false": If to add to the uses left. Replaces them if false
+
+## rage_change_setting
+Changes a setting of another ability for the rest of the round. Use other names for more than one.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- ability "special_mobility": Ability name
+- setting "options": Setting name. Only works for settings that are read during the round
+- value "2": New value
+
+## rage_check
+Activates slots if all requirements are met.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- condition "": Condition the boss needs. No requirement if left blank
+- without "": Condition the boss can't have. No requirement if left blank
+- target condition "": Condition the target needs. No requirement if left blank
+- lives "0": Exact amount of lives left. 0 means any
+- ground "false": If the boss has to be on the ground
+- low "11": Lowest slot to activate. Uses "high" if left blank
+- high "11": Highest slot to activate. Uses "low" if left blank
+- else low "": Lowest slot to activate if a requirement isn't met. Uses "else high" if left blank
+- else high "": Highest slot to activate if a requirement isn't met. Uses "else low" if left blank
+
+## rage_choice
+Cycle through a list with a button. Rage activates the selected slot. Use other names for up to four.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- button "13": Button to select the next one (11=M2, 13=Reload, 25=M3)
+- names "First ; Second": Names in the list
+- low "10": Slot of the first name. Each next name uses the next slot
+- costs "": Rage cost for each, such as "0 ; 25". Does nothing without enough rage
+- text "RELOAD: %s": Text with the selected name. Can use "text_en", etc.
+- y "0.68": Vertical position (0.0-1.0)
+
+## rage_command
+Runs a console command, for effects from other plugins. Use a normal ability instead if there is one.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- command "sm_freeze {player} 5": Command. {player} is replaced with each affected player
+- end "": Command to run when the duration ends
+- duration "0.0": Duration
+- as player "false": If the player runs the command. The server runs it if false
+- boss "false": If to run it for the boss. Runs once if no group is on
+- target "false": If to run it for the target
+- enemies "false": If to run it for enemies
+- allies "false": If to run it for allies
+- distance "": Max distance of enemies and allies. No max range if left blank
+
+## rage_delay
+Activates slots after a delay.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- delay "2.0": Time to wait
+- restart "true": If using it again restarts the delay. Both delays run if false
+- add "0.0": Delay added per previous use
+- low "11": Lowest slot to activate. Uses "high" if left blank
+- high "11": Highest slot to activate. Uses "low" if left blank
+- text "": Text during the delay. %d is the seconds left, %t is a timer such as 2:05
+- everyone "false": If everyone sees the text. Only the boss if false
+
+## rage_dice
+Activates a random slot. "special_rerolls" allows rerolls.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- low "10": Lowest slot
+- high "15": Highest slot
+- names "Snake eyes ; Nothing ; Full house": Name of each slot, from lowest to highest. Shown to the boss
+- enemies "false": If every enemy gets their own roll and becomes the target. Can't be rerolled
+- allies "false": If every ally gets their own roll. Use a second "rage_dice" for the boss
+
+## rage_hold_button
+Activates slots based on how long a button is held. Start it with a "special_button" on the same button.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- button "0": Button (0=Attack, 11=Alt-fire, 13=Reload, 25=Special attack)
+- low "10": Slot for a short hold
+- half "0.75": Hold time for "half low"
+- half low "": Slot for a medium hold. Same as "low" if left blank
+- full "2.0": Hold time for "full low"
+- full low "": Slot for a long hold. Same as "half low" if left blank
+- maximum "0.0": Max hold time. Counts as a release after this. 0.0 means no limit
+- sound delay "1.0": Delay before "sound_hold_button"
+- loop delay "3.9": Delay before "sound_hold_button_loop"
+- loop interval "1.35": Time between loops
+Sound section: "sound_hold_button"
+Sound section: "sound_hold_button_loop"
+
+## rage_mana
+Changes the boss's mana.
+plugin_name "ff2r_spellmenu_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- mana "0": Mana number from "manas"
+- multiply "1.0": Mana multiplier. "0.0 ; 2.0" picks a random number in that range
+- add "0.0": Mana to add after multiplying. Below 0 removes mana. Can be a range too
+
+## rage_mark
+Gives enemies random marks with different effects, such as card suits.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "20.0": Duration. 0 lasts the rest of the round
+- marks "2": Amount of different marks (Max 8)
+- particles "superrare_burning1 ; superrare_burning2": Particle effect for each mark
+- texts "You're worth a lot ; You take more damage": Text shown to the marked player for each mark
+- damage "1.0 ; 2.0": Damage multiplier from the boss's team for each mark
+- blasts "100.0 ; 0.0": Explosion damage to other enemies on death for each mark
+- blast radius "300.0": Explosion radius
+- low "10": Slot to activate when a player with the first mark dies. Each next mark uses the next slot
+- alive "": Slot to activate every second for each living player with the first mark, who becomes the target. Each next mark uses the next slot
+
+## rage_menu_mode
+Changes the spells in the menu. Bosses start in mode 0.
+plugin_name "ff2r_spellmenu_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- mode "-1": Mode to switch to (-1=The next one)
+- modes "2": Amount of modes to cycle through
+- low "8": Slot to activate in mode 0. Mode 1 uses the slot after it, and so on. None if left blank
+
+## rage_nothing
+Nothing happens.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+
+## rage_power
+Activates a slot based on "special_power" and uses up power.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- levels "0.0 ; 0.5 ; 1.0": Power needed for each level
+- low "20": Slot of the first level. Each next level uses the next slot
+- use "0.0": Fraction of the power to use up (1.0=All)
+
+## rage_sequence
+Activates the next slot in a list each use.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- slots "10 ; 11 ; 12": Slots to activate
+- repeat "true": If the list starts over after the last slot. Keeps using the last slot if false
+
+## rage_target_class
+Activates a slot based on the target's class.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "10": Ability slot
+- closest "false": If to target the closest enemy first
+- scout "11": Slot for Scouts. None if left blank
+- soldier "12": Slot for Soldiers
+- pyro "13": Slot for Pyros
+- demoman "14": Slot for Demomen
+- heavy "15": Slot for Heavies
+- engineer "16": Slot for Engineers
+- medic "17": Slot for Medics
+- sniper "18": Slot for Snipers
+- spy "19": Slot for Spies
+- cooldown "0.0": Cooldown
+
+## special_rerolls
+Shows "rage_dice" rolls to the boss and allows rerolls.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- start "2": Starting rerolls
+- maximum "5": Max rerolls
+- damage "1000.0": Damage to earn a reroll (0=None)
+- button "13": Reroll button (11=M2, 13=Reload, 25=M3)
+- time "4.0": Time to reroll before the roll counts
+- cooldown "10.0": Cooldown between rerolls
+- text "{result}. Press RELOAD to roll again ({left} left)": Text shown to the boss. Can use "text_en", etc.
+- sound "": Reroll sound
+
+## special_spell_menu
+Gives a spell menu with multiple types of mana.
+plugin_name "ff2r_spellmenu_abilities". Always on. Keep the slot below.
+- slot "0": Ability slot to count for refresh rage flag
+- tickrate "0.1": Menu tick rate
+- weapon "-1": Weapon slot (0-9) or weapon index (10+)
+- limit "-1": Max amount of spells to choose from at once
+- refresh "0": When to refresh spell list if limit is enabled
+- jarate "0.0": Time without spells after getting hit by Jarate
+- hud "false": If to show mana and spells as text instead of a menu. Spells need a "button"
+- x "-1.0": Horizontal position of the text (-1.0=Center)
+- y "0.72": Vertical position of the text
+- color "255 ; 255 ; 255": Red ; Green ; Blue of the text
+- manas (section): Types of mana
+  - 0 (section): Ability slot, e.g. 0 syncs with the RAGE meter. Don't use slots 1, 2, 3 or you're going to have a bad time.
+    - name "MP": Name. Can use "name_en", etc. Uses the section name if left blank
+    - start "0.0": Starting amount
+    - maximum "100.0": Maximum amount
+    - display "0.0": Starting display amount. Uses "start" if left blank
+    - rolling "0.0": Rolling animation speed. Doesn't work with "hud"
+    - hidden "false": If to show it as charges next to its spells instead of on its own
+    - mode "-1": Mode to show and gain this mana in (-1=Always). See "rage_menu_mode"
+    - ontick "0.0": Gain every menu tick
+    - onkill "0.0": Gain on a kill
+    - ondeath "0.0": Gain when any player dies
+    - onallydeath "0.0": Gain when a teammate dies
+    - onbossdeath "0.0": Gain when a boss dies
+    - onhurt "0.0": Gain for every point of damage taken
+    - ondamage "0.0": Gain for every point of damage dealt
+    - onhit "0.0": Gain per hit
+    - onairblast "0.0": Gain when airblasted
+    - full "": Slot to activate the first time it's full
+- spells (section): Spells in the menu
+  - 0 (section): Sorted in number and ABC order
+    - name "RAGE": Name. Can use "name_en", etc. Uses the section name if left blank
+    - delay "10.0": Initial cooldown
+    - cooldown "30.0": Cooldown on use
+    - global cooldown "30.0": Like 'cooldown', but applies to all spells
+    - low "8": Lowest slot to activate. Uses "high" if left blank
+    - high "8": Highest slot to activate. Uses "low" if left blank
+    - flags "1": Casting flags
+    - button "": Button to cast it (attack, jump, duck, alt-fire, reload, special, medic)
+    - mode "-1": Mode to show this spell in (-1=Always). See "rage_menu_mode". Can be a list, such as "1 ; 2"
+    - cost (section): Contains two different methods
+      - 0 "100.0": Cost of Mana 0
+      - 0 (section): 
+        - cost "100.0": Cost of Mana 0
+        - consume "1": Consumes mana cost

@@ -1,0 +1,59 @@
+# FF2 Boss Creator
+
+A website for making bosses for [Freak Fortress 2 Rewrite](https://github.com/Autismobox-TF2/Freak-Fortress-2-Rewrite). Fill in the boss's name and stats, drop in a TF2 model, or a .fbx, .obj, .glb or other 3D model, and look at it in 3D, drag abilities together, add sounds, and download a folder for your server.
+
+Everything happens in the browser. Files you add are kept on your own computer and are never uploaded.
+
+**This is a first version to look at.** One boss with a converted model has been played on a server so far.
+
+## Running it
+
+There is nothing to build. Serve this folder with any web server, for example:
+
+```
+npx http-server
+```
+
+On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
+
+## Where things are
+
+| File | What it does |
+| --- | --- |
+| `js/app.js` | The page, undo, saving, and the Boss, Sounds and Export screens |
+| `js/blocks.js` | The Abilities screen |
+| `js/boss.js` | Turns a boss into a config and back, and checks it for mistakes |
+| `js/parts.js` | Turns the engine's list of parts into blocks |
+| `js/mdl.js`, `js/vtf.js`, `js/materials.js`, `js/viewer.js` | Read and show TF2 models and textures |
+| `js/convert/` | Turns models from other programs into models of TF2: `read.js` opens them, `fit.js` gives them the skeleton of a class, `write.js` makes the files and `dialog.js` is the window |
+| `js/settings.js` | How each setting of an ability looks |
+| `js/stage.js` | The piece of koth_badlands behind the model |
+| `js/anim.js` | Reads and plays the animations inside a model |
+| `js/tf2.js`, `tf2/` | TF2's own models, animations and sounds, each loaded only when someone picks it |
+| `ff2r/`, `examples/` | The normal Saxton Hale, the boss that opens first. A new boss gets his abilities |
+| `tools/pack_tf2.py`, `tools/pack_map.py`, `tools/pack_ff2r.py` | Make the files in `tf2/` and `ff2r/` |
+| `js/keyvalues.js`, `js/zip.js`, `js/formula.js`, `js/files.js` | Config text, zip files, health formulas and dropped files |
+| `data/parts.json` | A copy of `docs/parts.json` in the engine repository. Do not edit it here |
+| `data/block-looks.json` | The category, name and icon of each ability |
+| `data/setting-looks.json`, `data/conditions.json` | Names, units and choices of settings where the engine's list isn't clear enough, and TF2's conditions |
+| `llms.txt`, `ai/` | How to write a boss, as plain text for AI assistants. `tools/make_ai_pages.mjs` makes them from `data/`, `tools/ai_guide.md` and `tools/ai_example.cfg`. Run it after changing any of those |
+| `icons.svg` | All icons |
+
+A new ability shows up automatically once it is in the engine's list. Add a line to `data/block-looks.json` to give it a name and an icon.
+
+Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. Saxton Hale in `ff2r/` is the only model made by others here, see `ff2r/README.md`. Do not add more of those.
+
+## Issues and pull requests
+
+When an issue or pull request is about something you can see, such as the look of a page or how a model shows up, end its text with a `## Proof` section:
+
+- An issue shows the problem. A pull request shows the same moment without and with the change, with a label on each. Something new only needs the new picture.
+- Use a screenshot when one moment shows it, and a short video for movement or timing. Record the real page, no mock-ups. Cropping is fine.
+- Use Saxton Hale or TF2's own models, not other models made by others. Leave out names and other personal details.
+- Upload the files with the text on GitHub. Do not commit them.
+
+Leave the section out when there is nothing to see.
+
+## License
+
+AGPL-3.0, see `LICENSE`. [three.js](https://threejs.org) with its model readers, [fflate](https://github.com/101arrowz/fflate) and [meshoptimizer](https://github.com/zeux/meshoptimizer) are under the MIT license. The fonts Cabin and Changa One are under the SIL Open Font License. The icons are from [game-icons.net](https://game-icons.net), made by Lorc, Delapouite and others, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The files in `ff2r/` belong to their makers, see `ff2r/README.md`. Everything in `tf2/` comes from Team Fortress 2 and belongs to Valve. This project is not made by or connected to Valve.

@@ -1,0 +1,614 @@
+// The boss being edited, and how it turns into a config file and back.
+//
+// boss = {
+//   file, props: { name, class, ... }, weapons: [{ name, nodes }],
+//   scripts: [{ id, trigger, name?, blocks }],
+//   sounds: [{ event, path, note?, nodes? }], downloads: [nodes], extras: [nodes]
+// }
+// trigger is an ability slot number ("0" is the rage), "always" for parts that are always on, or "chain".
+// block = { id, part, name, values, mouths: { key: [blocks] }, rows: { key: [[blocks]] }, items: [{ values, mouths }] }
+// The keys come from the connections of the part, see linksOf in parts.js. A row has one list for each option.
+// A chain can have a slot of its own (slot), when something refers to it by number.
+// Three blocks are not abilities: { sound: [paths] }, { run: script id } and { on: trigger, lasts, mouths }.
+// The last one is a trigger inside another one. It works from then on, for "lasts" seconds or the rest of the round.
+// A passive block inside another one is that too, with "lasts" of its own.
+
+import { parseKV, writeKV, find, get } from './keyvalues.js';
+import { findPart, partById, partOf, linksOf, linked } from './parts.js';
+import { titleBits, whoOf } from './settings.js';
+
+export const TRIGGERS = {
+  '0': 'When the boss uses their rage',
+  '-1': 'When the boss loses a life',
+  '4': 'When the boss kills someone',
+  '5': 'When the boss dies',
+  '6': 'When the boss is backstabbed',
+  '7': 'When the boss is market gardened',
+  '1': 'Five times a second, slot 1',
+  '2': 'Five times a second, slot 2',
+  '3': 'Five times a second, slot 3',
+};
+export const PROPS = ['name', 'class', 'model', 'health_formula', 'lives', 'ragedamage', 'ragemax', 'maxspeed', 'sound_block_vo', 'fversion', 'triple', 'crits', 'knockback', 'healing'];
+const FIRST_FREE_SLOT = 10;
+const MOST_BONES = 128, MOST_VERTICES = 65536; // MAXSTUDIOBONES and MAXSTUDIOVERTS in studio.h of the Source SDK
+
+let ids = 0;
+export const newId = () => `b${Date.now().toString(36)}${(ids++).toString(36)}`;
+const isOn = v => /^(true|1|yes|on)$/i.test(v ?? '');
+const set = (nodes, k, v) => { const n = nodes.find(x => x.k === k); if (n) n.v = v; else nodes.push({ k, v }); };
+const isNumber = s => /^-?\d+$/.test(String(s ?? '').trim());
+
+// What FF2R takes a section for, by its name (GetSectionType in core/stocks.sp)
+function sectionType(name) {
+  if (/^(sound_|catch_)/.test(name)) return 'sound';
+  if (name === 'download') return 'download';
+  if (/^(precache|mod_download|mod_precache|mat_download|creator)$/.test(name) || /^(filenet|map_)/.test(name)) return 'extra';
+  if (/^(weapon|wearable|tf_|tf2c_)/.test(name) || name === 'saxxy') return 'weapon';
+  return 'ability';
+}
+
+export function emptyBoss() {
+  return {
+    file: '', props: { name: '', class: 'heavy', model: '', health_formula: '(((760.8 + n) * (n - 1)) ^ 1.0341) + 2046', ragedamage: '1900', maxspeed: '340', sound_block_vo: '1', fversion: '2', triple: '1', crits: '0', knockback: '0', healing: '0', description_en: '' },
+    weapons: [{ name: 'tf_weapon_fists', nodes: [{ k: 'index', v: '5' }, { k: 'show', v: 'true' }, { k: 'attributes', v: '2 ; 3.1' }] }],
+    scripts: [{ id: newId(), trigger: '0', blocks: [] }, { id: newId(), trigger: 'always', blocks: [] }],
+    sounds: [], downloads: [], extras: [],
+  };
+}
+
+export function newBlock(part) {
+  const b = { id: newId(), part: part.id, name: part.name, values: {}, mouths: {} };
+  const skip = linked(part.links);
+  for (const s of part.settings) {
+    if (s.type === 'section' || skip.has(s.name) || (s.type === 'slot' && part.kind === 'action')) continue;
+    const v = s.start ?? s.example;
+    if (v != null && v !== '') b.values[s.name] = String(v);
+  }
+  addLinks(b, part);
+  if (part.items) b.items = [newItem(part, 0)];
+  return b;
+}
+function addLinks(b, part) {
+  for (const l of part.links) {
+    if (l.type === 'row' || l.type === 'list') (b.rows ??= {})[l.key] ??= [[], []];
+    else b.mouths[l.key] ??= [];
+  }
+}
+
+// How many options a row has, when another setting of the block says so
+export function rowCount(b, link) {
+  const v = link.count && b.values[link.count];
+  if (typeof v !== 'string' || !v.trim()) return undefined;
+  return Math.min(isNumber(v) ? Math.max(+v, 1) : v.split(';').length, 24);
+}
+export function rowOf(b, link) {
+  const row = b.rows[link.key], count = rowCount(b, link);
+  while (row.length < count) row.push([]);
+  return count ? row.slice(0, count) : row;
+}
+export const rowName = (b, link, n) => (typeof b.values[link.names] === 'string' && b.values[link.names].split(';')[n]?.trim()) || `option ${n + 1}`;
+
+// A boss that was saved with an earlier list of parts
+export function upgrade(boss) {
+  eachBlock(boss, b => {
+    if (b.branches) { b.rows = { '': b.branches }; delete b.branches; }
+    const part = b.part && partById(b.part);
+    if (part) { b.part = part.id; addLinks(b, part); }
+  });
+  return boss;
+}
+export function newItem(part, n) {
+  const item = { key: String(n), values: {}, mouths: {} };
+  for (const l of part.items.links) item.mouths[l.key] = [];
+  for (const s of part.items.settings) if (!['slot to activate', 'section'].includes(s.type) && (s.start ?? s.example) != null) item.values[s.name] = String(s.start ?? s.example);
+  item.values.name = `Spell ${n + 1}`;
+  return item;
+}
+
+// Every list of blocks below a block
+export const lists = b => [...Object.values(b.mouths ?? {}), ...Object.values(b.rows ?? {}).flat(), ...(b.items ?? []).flatMap(i => Object.values(i.mouths))];
+export function eachBlock(boss, fn) {
+  const walk = (list, script) => list.forEach(b => { fn(b, script); lists(b).forEach(l => walk(l, script)); });
+  boss.scripts.forEach(s => walk(s.blocks, s));
+}
+
+// ---------- Config to boss ----------
+
+export function readConfig(text, file = '') {
+  const root = parseKV(text).find(n => n.c);
+  if (!root) throw new Error('There is no boss in this file');
+  newPlugins(root);
+  openGates(root);
+  if (root.c.some(n => /^ability\d+$/i.test(n.k)) || get(root.c, 'fversion') !== '2')
+    throw new Error('This boss was made for an older Freak Fortress 2. It has to be ported to Rewrite before it can be edited here');
+
+  const boss = { file: file.replace(/^.*\//, '').replace(/(\.cfg)?(\.txt)?$/i, ''), props: {}, weapons: [], scripts: [], sounds: [], downloads: [], extras: [] };
+  const bySlot = new Map(), always = [], slotSounds = new Map(), refs = new Map();
+
+  const refer = (nodes, links) => links.forEach(l => slots(nodes, l).forEach(s => refs.set(s, (refs.get(s) ?? 0) + 1)));
+  // Parts that are not in the list still have "low" and "high" most of the time
+  const guess = nodes => linksOf(nodes.filter(x => !x.c).map(x => ({ name: x.k, type: /(^|_)(low|high)$/.test(x.k) ? 'slot to activate' : '' })));
+  let pinned = new Set(), pinAll = false;
+  for (const n of root.c) {
+    if (!n.c) { boss.props[n.k] = n.v; continue; }
+    if (n.gate) {
+      const part = n.gate.node && findPart(n.gate.node.k, get(n.gate.node.c, 'plugin_name'));
+      refer(n.gate.node?.c ?? n.c, part ? part.links : [ANY]);
+      bySlot.set(n.gate.slot, [...(bySlot.get(n.gate.slot) ?? []), [n, part]]);
+      continue;
+    }
+    const type = sectionType(n.k);
+    if (type === 'weapon') boss.weapons.push({ name: n.k, nodes: n.c });
+    else if (type === 'download') boss.downloads.push(...n.c);
+    else if (type === 'extra') boss.extras.push(n);
+    else if (type === 'sound') for (const s of n.c) {
+      if (n.k === 'sound_ability' && !s.c && (!s.v || isNumber(s.v)) && !['1', '2', '3'].includes(s.v)) {
+        const slot = s.v || '0';
+        slotSounds.set(slot, [...(slotSounds.get(slot) ?? []), s.k]);
+      } else boss.sounds.push(s.c ? { event: n.k, path: s.k, nodes: s.c } : { event: n.k, path: s.k, note: s.v });
+    } else {
+      const part = findPart(n.k, get(n.c, 'plugin_name'));
+      refer(n.c, part ? part.links : guess(n.c));
+      if (part?.items) (find(n.c, part.items.key)?.c ?? []).forEach(i => refer(i.c ?? [], part.items.links));
+      // Slot numbers in other places can't follow along, so those slots keep their number
+      if (part?.name === 'rage_change_setting' && /(^|[ _])(low|high|slots?)$/.test(get(n.c, 'setting', ''))) pinAll = true;
+      for (const m of find(n.c, 'manas')?.c ?? []) if (m.c && isNumber(get(m.c, 'full'))) pinned.add(get(m.c, 'full'));
+      const slot = get(n.c, 'slot') ?? '0';
+      if (part?.kind === 'passive') always.push([n, part]);
+      else bySlot.set(slot, [...(bySlot.get(slot) ?? []), [n, part]]);
+    }
+  }
+  for (const s of slotSounds.keys()) if (!bySlot.has(s)) bySlot.set(s, []);
+
+  // A slot used from one place goes inside that block. A slot used from more places becomes a chain with a name
+  const scriptOf = new Map();
+  const keep = slot => pinAll || pinned.has(slot);
+  const script = (slot, trigger) => {
+    const s = { id: newId(), trigger, blocks: [] };
+    if (trigger === 'chain') s.name = `Chain ${slot}`;
+    if (trigger === 'chain' && keep(slot)) s.slot = +slot;
+    scriptOf.set(slot, s);
+    boss.scripts.push(s);
+    s.blocks = content(slot);
+    return s;
+  };
+  const content = slot => [
+    ...(slotSounds.has(slot) ? [{ id: newId(), sound: slotSounds.get(slot) }] : []),
+    // The writer below makes these to run a chain. They become a "Run" block again
+    ...(bySlot.get(slot) ?? []).flatMap(([n, part]) => (n.gate ? [{ ...(part ? block(n.gate.node, part) : { id: newId(), on: n.gate.on, mouths: { '': slots(n.c, ANY).flatMap(connect) } }), lasts: n.gate.lasts }] : (/^rage_(check|delay)_chain(_\d+)?$/.test(n.k) && part ? slots(n.c, part.links[0]).flatMap(connect) : [block(n, part)]))),
+  ];
+  const connect = slot => {
+    if (!bySlot.has(slot)) return [];
+    if (!scriptOf.has(slot) && refs.get(slot) === 1 && !(slot in TRIGGERS) && !keep(slot)) { scriptOf.set(slot, null); return content(slot); }
+    const s = scriptOf.get(slot) ?? script(slot, slot in TRIGGERS ? slot : 'chain');
+    return [{ id: newId(), run: s.id }];
+  };
+  const block = (n, part) => {
+    const b = { id: newId(), part: part?.id ?? null, name: n.k, values: {}, mouths: {}, ...bareLinks(part, part?.links ?? [], n.c) };
+    const hidden = new Set(['plugin_name']);
+    if (part?.kind !== 'passive') hidden.add('slot');
+    if (!part) b.plugin = get(n.c, 'plugin_name', '');
+    const links = part ? part.links : guess(n.c);
+    linked(links).forEach(k => hidden.add(k));
+    for (const l of links) {
+      if (l.type === 'row' || l.type === 'list') (b.rows ??= {})[l.key] = slots(n.c, l).map(connect);
+      else b.mouths[l.key] = slots(n.c, l).flatMap(connect);
+    }
+    if (!part) b.links = links;
+    if (part?.items) {
+      hidden.add(part.items.key);
+      b.items = (find(n.c, part.items.key)?.c ?? []).filter(i => i.c).map(i => {
+        const item = { key: i.k, values: {}, mouths: {}, ...bareLinks(part, part.items.links, i.c) }, own = linked(part.items.links);
+        for (const l of part.items.links) item.mouths[l.key] = slots(i.c, l).flatMap(connect);
+        for (const x of i.c) if (!own.has(x.k)) item.values[x.k] = x.c ?? x.v;
+        return item;
+      });
+    }
+    for (const x of n.c) if (!hidden.has(x.k)) b.values[x.k] = x.c ?? x.v;
+    return b;
+  };
+
+  for (const slot of Object.keys(TRIGGERS)) if (bySlot.has(slot) && !scriptOf.has(slot)) script(slot, slot);
+  if (always.length) {
+    const s = { id: newId(), trigger: 'always', blocks: [] };
+    boss.scripts.push(s);
+    s.blocks = always.map(([n, part]) => block(n, part));
+  }
+  for (const slot of bySlot.keys()) if (!scriptOf.has(slot)) script(slot, 'chain');
+  for (const t of ['always', '0']) if (!boss.scripts.some(s => s.trigger === t)) boss.scripts.push({ id: newId(), trigger: t, blocks: [] });
+  const rank = s => (s.trigger === '0' ? 0 : s.trigger === 'chain' ? 2 : s.trigger === 'always' ? 3 : 1);
+  boss.scripts.sort((a, b) => rank(a) - rank(b));
+  return boss;
+}
+
+// ---------- Triggers inside other triggers ----------
+//
+// FF2R has no such thing, so the config gets a gate: "rage_check_while_1" stands between the trigger and what it does,
+// and only lets it through with 99 lives left, so never. "rage_change_setting_while_1" runs when the outer trigger does,
+// and takes that rule away. With a time limit, "rage_delay_while_1" puts it back.
+// "special_button" has a switch of its own for this, which also hides its text.
+
+const ANY = { key: '', low: 'low', high: 'high', type: 'range' };
+const SHUT = '99';
+
+// Finds the gates in a config, and puts one node with { gate: { slot, on or node, lasts } } in their place
+function openGates(root) {
+  const gates = new Map(), of = n => { const m = n.c && /^rage_(check|change_setting|delay)_while_(\d+)(_off)?(?:_\d+)?$/.exec(n.k); return m && { kind: m[1], id: m[2], off: m[3] }; };
+  for (const n of root.c) { const g = of(n); if (g) { if (!gates.has(g.id)) gates.set(g.id, { all: [], check: [], change_setting: [], delay: [] }); const x = gates.get(g.id); x.all.push(n); if (!g.off) x[g.kind].push(n); } }
+  for (const { all, check, change_setting: [open], delay: [delay] } of gates.values()) {
+    if (!open) continue;
+    const gate = { slot: get(open.c, 'slot', '0'), lasts: delay ? get(delay.c, 'delay', '') : '' }, through = new Map(check.map(n => [get(n.c, 'slot'), n])), node = { k: 'gate', c: [], gate };
+    if (!check.length) gate.node = root.c.find(n => n.c && n.k === get(open.c, 'ability'));
+    else if (check.length === 1 && get(check[0].c, 'slot') in TRIGGERS) { gate.on = get(check[0].c, 'slot'); node.c = check[0].c; }
+    else gate.node = root.c.find(n => n.c && !all.includes(n) && findPart(n.k, get(n.c, 'plugin_name'))?.links.some(l => through.has(get(n.c, l.low))));
+    if (!gate.on && !gate.node) continue;
+    if (gate.node) {
+      const part = findPart(gate.node.k, get(gate.node.c, 'plugin_name'));
+      if (!part) continue;
+      for (const l of part.links) {
+        const to = through.get(get(gate.node.c, l.low));
+        if (to) gate.node.c = gate.node.c.flatMap(x => (x.k === l.low ? ['low', 'high'].filter(k => find(to.c, k)).map(k => ({ k: k === 'low' ? l.low : l.high, v: get(to.c, k) })) : [x]));
+      }
+      if (!check.length) gate.node.c = gate.node.c.filter(x => x.k !== 'limited');
+    }
+    root.c = root.c.flatMap(n => (n === open ? [node] : all.includes(n) || n === gate.node ? [] : [n]));
+  }
+}
+
+// Puts abilities in the plugins where they are now, also those of a boss inside another boss
+function newPlugins(section) {
+  for (const n of section.c) if (n.c) {
+    const plugin = n.c.find(x => x.k === 'plugin_name');
+    if (plugin) plugin.v = findPart(n.k, plugin.v)?.plugin ?? plugin.v;
+    newPlugins(n);
+  }
+}
+
+function slots(nodes, link) {
+  let low = get(nodes, link.low, ''), high = link.high ? get(nodes, link.high, '') : '';
+  if (link.type === 'list') return low.split(';').map(s => s.trim()).filter(isNumber);
+  if (link.off && +low < 0) return [];
+  if (link.type === 'row' && !link.high && isNumber(low)) {
+    const count = rowCount({ values: Object.fromEntries(nodes.map(n => [n.k, n.v])) }, link) ?? 1;
+    return Array.from({ length: count }, (_, n) => String(+low + n));
+  }
+  if (!isNumber(low)) low = high;
+  if (!isNumber(high)) high = low;
+  if (!isNumber(low)) return [];
+  const out = [];
+  for (let s = +low; s <= +high && out.length < 100; s++) out.push(String(s));
+  return out;
+}
+
+// ---------- Boss to config ----------
+
+// FF2R starts slot 0 (the whole rage), 10 or 20 when these have no slot to start. So with nothing connected they get a slot
+// without abilities. A config that leaves the slot out on purpose keeps it that way ("bare")
+const NEVER_BARE = new Set(['rage_sequence:slots', 'rage_choice:', 'rage_dice:', 'rage_random_slot:', 'rage_hold_button:', 'rage_power:', 'special_power:', 'special_interval:', 'special_menu_manager:', 'special_spell_menu:', 'rage_ability_management:cast_']);
+const neverBare = (part, link) => NEVER_BARE.has(`${part?.name}:${link.key}`);
+const bareLinks = (part, links, nodes) => { const l = links.filter(x => neverBare(part, x) && !find(nodes, x.low) && !find(nodes, x.high ?? '')).map(x => x.key); return l.length ? { bare: l } : {}; };
+
+const linksOfBlock = b => partById(b.part)?.links ?? b.links ?? Object.keys(b.mouths ?? {}).map(m => ({ key: m, low: m + 'low', high: m + 'high', type: 'range' }));
+
+export function writeConfig(boss, files = []) {
+  const taken = new Set(), abilities = [], sounds = [], names = new Set(), summary = [];
+  eachBlock(boss, b => { if (isNumber(b.values?.slot)) taken.add(+b.values.slot); });
+  for (const s of boss.scripts) if (s.slot != null) taken.add(s.slot);
+  let last = FIRST_FREE_SLOT - 1, whiles = 0;
+  const free = (count = 1) => {
+    let s = last + 1;
+    for (let n = 0; n < count; n++) if (taken.has(s + n)) { s += n + 1; n = -1; }
+    last = s + count - 1;
+    return s;
+  };
+
+  // A list with blocks of its own and one chain needs two slots side by side, because a block can only
+  // activate a row of slots. The first two such lists get the slots next to the chain
+  const runs = list => list.filter(b => b.run);
+  const own = list => list.filter(b => !b.run);
+  const neighbours = new Map();
+  const visit = list => list.forEach(b => {
+    const inner = lists(b), row = new Set(Object.values(b.rows ?? {}).flat());
+    for (const l of inner) {
+      const r = runs(l);
+      if (row.has(l) || linksOfBlock(b).some(x => x.type === 'one' && b.mouths[x.key] === l)) continue;
+      if (r.length === 1 && own(l).length) neighbours.set(r[0].run, [...(neighbours.get(r[0].run) ?? []), l]);
+    }
+    inner.forEach(visit);
+  });
+  boss.scripts.forEach(s => visit(s.blocks));
+
+  const slotOf = new Map(), listSlot = new Map();
+  for (const s of boss.scripts) if (s.trigger !== 'chain' && s.trigger !== 'always') slotOf.set(s.id, +s.trigger);
+  for (const s of boss.scripts) if (s.slot != null) slotOf.set(s.id, s.slot);
+  for (const s of boss.scripts) if (s.trigger === 'chain' && s.slot == null) {
+    const near = (neighbours.get(s.id) ?? []).slice(0, 2);
+    const at = free(near.length + 1) + (near.length ? 1 : 0);
+    slotOf.set(s.id, at);
+    if (near[0]) listSlot.set(near[0], at - 1);
+    if (near[1]) listSlot.set(near[1], at + 1);
+  }
+
+  const unique = name => {
+    let n = name;
+    for (let i = 2; names.has(n.toLowerCase()); i++) n = `${name}_${i}`;
+    names.add(n.toLowerCase());
+    return n;
+  };
+  const toNode = (k, v) => (Array.isArray(v) ? { k, c: v } : { k, v });
+  // "rage_check" with nothing to check runs the other slot at once. An older list of parts only has "rage_delay"
+  const relayPart = findPart('rage_check') ?? findPart('rage_delay');
+  const relay = (slot, target) => abilities.push({
+    slot, node: { k: unique(`${relayPart.name}_chain`), c: [{ k: 'slot', v: String(slot) }, ...(relayPart.name === 'rage_delay' ? [{ k: 'delay', v: '0.0' }] : []), { k: 'low', v: String(target) }, { blank: true }, { k: 'plugin_name', v: relayPart.plugin }] },
+  });
+  const inOrder = list => list.every((s, n) => !n || s === list[n - 1] + 1);
+
+  // Writes a list of blocks and returns the first and last slot that run it
+  function connect(list, label, one = false) {
+    const mine = own(list), chains = runs(list).filter(r => slotOf.has(r.run));
+    if (!mine.length && !chains.length) return null;
+    const at = chains.map(r => slotOf.get(r.run));
+    if (!mine.length && (at.length === 1 || (!one && inOrder(at)))) return [at[0], at.at(-1)];
+    const near = listSlot.has(list), slot = near ? listSlot.get(list) : free();
+    summary.push([slot, label]);
+    emit(mine, slot);
+    chains.forEach((r, n) => { if (!near || n) relay(slot, slotOf.get(r.run)); });
+    return near ? [slot, slotOf.get(chains[0].run)].sort((a, b) => a - b) : [slot, slot];
+  }
+  const nothing = () => { const s = free(); summary.push([s, 'nothing']); return s; };
+  const needsSlot = (part, link, bare) => neverBare(part, link) && !bare?.includes(link.key);
+  const range = (link, r) => (!r ? [] : r[0] === r[1] ? [{ k: link.low, v: String(r[0]) }] : [{ k: link.low, v: String(r[0]) }, { k: link.high, v: String(r[1]) }]);
+
+  // One slot for each option. An empty option keeps its place, and nothing happens for it
+  function connectRow(b, link, title) {
+    const row = rowOf(b, link), label = n => `${title}: ${rowName(b, link, n)}`;
+    if (!row.some(l => l.length)) {
+      if (!needsSlot(partById(b.part), link, b.bare)) return [];
+      if (!row.length) return [{ k: link.low, v: String(nothing()) }];
+    }
+    if (link.type === 'list') return [{ k: link.low, v: row.map((l, n) => (connect(l, label(n), true) ?? [nothing()])[0]).join(' ; ') }];
+    const chains = row.map(l => (l.length === 1 && l[0].run ? slotOf.get(l[0].run) : undefined));
+    let first = chains[0];
+    if (chains.includes(undefined) || !inOrder(chains)) {
+      first = free(row.length);
+      row.forEach((l, n) => { summary.push([first + n, l.length ? label(n) : `${label(n)}, nothing`]); emit(l, first + n); });
+    }
+    return [{ k: link.low, v: String(first) }, ...(link.high ? [{ k: link.high, v: String(first + row.length - 1) }] : [])];
+  }
+
+  // Lets a trigger inside another one work from "slot" on. ability is what has to change, setting the rule that stops it
+  function open(slot, id, abilitiesToOpen, setting, [on, off], lasts) {
+    const { plugin } = findPart('rage_change_setting'), put = (at, name, value) => abilitiesToOpen.forEach(ability => abilities.push({
+      slot: at, node: { k: unique(name), c: [{ k: 'slot', v: String(at) }, { k: 'ability', v: ability }, { k: 'setting', v: setting }, { k: 'value', v: value }, { blank: true }, { k: 'plugin_name', v: plugin }] },
+    }));
+    put(slot, `rage_change_setting_while_${id}`, on);
+    if (!(parseFloat(lasts) > 0)) return;
+    const end = free(), delay = findPart('rage_delay');
+    summary.push([end, 'the end of a trigger inside another one']);
+    abilities.push({ slot, node: { k: unique(`rage_delay_while_${id}`), c: [{ k: 'slot', v: String(slot) }, { k: 'delay', v: String(lasts) }, { k: 'low', v: String(end) }, { blank: true }, { k: 'plugin_name', v: delay.plugin }] } });
+    put(end, `rage_change_setting_while_${id}_off`, off);
+  }
+  function gate(id, slot, r) {
+    const k = unique(`rage_check_while_${id}`), { plugin } = findPart('rage_check');
+    abilities.push({ slot, node: { k, c: [{ k: 'slot', v: String(slot) }, { k: 'lives', v: SHUT }, ...range(ANY, r), { blank: true }, { k: 'plugin_name', v: plugin }] } });
+    return k;
+  }
+
+  function emit(list, slot, always = false) {
+    for (const b of list) {
+      if (b.sound) { b.sound.filter(Boolean).forEach(path => sounds.push({ event: 'sound_ability', path, note: String(slot) })); continue; }
+      if (b.run) { if (slotOf.has(b.run)) relay(slot, slotOf.get(b.run)); continue; }
+      if (b.on != null) {
+        const r = connect(b.mouths[''], describe(b, boss));
+        if (r) { const id = ++whiles; open(slot, id, [gate(id, +b.on, r)], 'lives', ['0', SHUT], b.lasts); }
+        continue;
+      }
+      const part = partById(b.part), c = [], node = { k: unique(b.name || part?.name), c };
+      const title = describe(b, boss), inside = part?.kind === 'passive' && !always, id = inside && ++whiles, shut = [];
+      const button = inside && part.name === 'special_button' && !isOn(b.values.limited);
+      abilities.push({ slot: inside ? 0 : slot, node });
+      if (part?.kind !== 'passive') c.push({ k: 'slot', v: String(slot) });
+      for (const [k, v] of Object.entries(b.values)) c.push(toNode(k, v));
+      for (const l of linksOfBlock(b)) {
+        if (l.type === 'row' || l.type === 'list') { if (b.rows?.[l.key]) c.push(...connectRow(b, l, title)); }
+        else if (b.mouths[l.key]) {
+          const r = connect(b.mouths[l.key], `${title}${l.key ? ` (${l.key.replace(/_/g, ' ').trim()})` : ''}`, l.type === 'one' && !inside) ?? (needsSlot(part, l, b.bare) ? Array(2).fill(nothing()) : null);
+          if (!r || !inside || button) { c.push(...range(l, r)); continue; }
+          const between = free();
+          summary.push([between, `${title}, only once it is turned on`]);
+          shut.push(gate(id, between, r));
+          c.push({ k: l.low, v: String(between) });
+        }
+      }
+      if (button) { set(c, 'limited', 'true'); open(slot, id, [node.k], 'limited', ['false', 'true'], b.lasts); } else if (shut.length) open(slot, id, shut, 'lives', ['0', SHUT], b.lasts);
+      if (b.items) c.push({
+        k: part.items.key,
+        c: b.items.map((item, n) => ({
+          k: item.key ?? String(n),
+          c: [...Object.entries(item.values).map(([k, v]) => toNode(k, v)),
+            ...part.items.links.flatMap(l => range(l, connect(item.mouths[l.key] ?? [], `${item.values.name ?? title}${l.key === 'nocast_' ? " can't be used" : ''}`) ?? (needsSlot(part, l, item.bare) ? Array(2).fill(nothing()) : null)))],
+        })),
+      });
+      c.push({ blank: true }, { k: 'plugin_name', v: part?.plugin ?? b.plugin ?? '' });
+    }
+  }
+  for (const s of boss.scripts) {
+    if (s.trigger === 'chain') summary.push([slotOf.get(s.id), s.name || 'Chain']);
+    emit(s.blocks, s.trigger === 'always' ? 0 : slotOf.get(s.id), s.trigger === 'always');
+  }
+
+  const out = [], p = { ...boss.props, fversion: '2' };
+  for (const k of PROPS) if (p[k] != null && p[k] !== '') out.push({ k, v: p[k] });
+  for (const [k, v] of Object.entries(p)) if (!PROPS.includes(k) && v !== '') out.push({ k, v });
+  for (const w of boss.weapons) out.push({ blank: true }, { k: w.name, c: w.nodes });
+  if (summary.length) {
+    out.push({ blank: true }, { comment: 'Ability slots made by the boss creator' });
+    summary.sort((a, b) => a[0] - b[0]).forEach(([s, text]) => out.push({ comment: `${s}: ${text}` }));
+  }
+  for (const a of abilities) out.push({ blank: true }, a.node);
+  const events = new Map();
+  for (const s of [...sounds, ...boss.sounds]) if (s.path) events.set(s.event, [...(events.get(s.event) ?? []), s.nodes ? { k: s.path, c: s.nodes } : { k: s.path, v: s.note ?? '' }]);
+  for (const [event, c] of events) out.push({ blank: true }, { k: event, c });
+  for (const n of boss.extras) out.push({ blank: true }, n);
+  const downloads = downloadList(boss, files);
+  if (downloads.length) out.push({ blank: true }, { k: 'download', c: downloads });
+  return writeKV([{ k: 'character', c: out }]);
+}
+
+// Keeps what the config already had and adds the files that were dropped in
+export function downloadList(boss, files) {
+  const list = new Map();
+  for (const n of boss.downloads) if (n.v || n.c || !list.has(n.k.toLowerCase())) list.set(n.k.toLowerCase(), n);
+  const have = new Set(files.map(f => f.toLowerCase()));
+  for (const f of files) {
+    const [, base, ext] = /^(.*?)((?:\.dx90)?\.\w+)$/.exec(f) ?? [];
+    if (!base || !/^(models|materials|sound)\//i.test(f)) continue;
+    const pair = { '.vtf': '.vmt', '.vmt': '.vtf' }[ext.toLowerCase()];
+    if (/^models\//i.test(f)) {
+      if (ext.toLowerCase() === '.mdl') list.set(base.toLowerCase(), { k: base, v: 'mdl' });
+    } else if (pair && have.has((base + pair).toLowerCase())) list.set(base.toLowerCase(), { k: base, v: 'mat' });
+    else if (!list.has(base.toLowerCase())) list.set(f.toLowerCase(), { k: f, v: '' });
+  }
+  return [...list.values()];
+}
+
+export const slug = boss => (boss.file || boss.props.name || 'boss').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'boss';
+
+// ---------- Checks ----------
+
+// Cards that only do something to the target, which another card has to pick first
+export function needsTarget(b) {
+  const part = b.part && partById(b.part);
+  if (!part || part.kind === 'passive') return false;
+  if (/^rage_(target_(swap|boss|sound|copy_weapons)|steal_conditions)$/.test(part.name)) return true;
+  return whoOf(part.settings, b.values).join() === 'target';
+}
+// What some abilities can't do without. They do nothing until it is there
+const flat = (values, names, none) => names.every(n => !values[n] || +values[n] === none);
+const NEEDS = {
+  rage_class_damage: v => flat(v, ['scout', 'soldier', 'pyro', 'demoman', 'heavy', 'engineer', 'medic', 'sniper', 'spy'], 1) && 'changes nothing while everything is 1',
+  rage_mana: v => flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet',
+  rage_quake_machine: v => !v.model && 'needs a model',
+  rage_button_uses: (_v, boss) => { let any = false; eachBlock(boss, b => { if (isOn(b.values?.limited)) any = true; }); return !any && 'needs a button that only works with uses'; },
+};
+// If a target has been picked by the time this block runs. When that can't be known, the answer is yes
+export function hasTarget(boss, block) {
+  const picks = b => { const p = b.part && partById(b.part); return p ? /targets? |becomes the target/i.test(p.description) || !['when', 'flow'].includes(p.category) : b.on != null && !['0', '-1'].includes(b.on); };
+  const look = (list, had) => {
+    for (const b of list) {
+      if (b === block) return had;
+      for (const l of lists(b)) { const hit = look(l, had || picks(b)); if (hit !== undefined) return hit; }
+      if (b.run || partById(b.part)?.category === 'aim') had = true;
+    }
+  };
+  for (const s of boss.scripts) { const hit = look(s.blocks, !['0', '-1', 'always'].includes(s.trigger)); if (hit !== undefined) return hit; }
+  return true;
+}
+
+// known(path) says whether a file comes with the game. counts has the bones and vertices of models: Map(path -> { bones, vertices }).
+// at says what to point at: { ids } on the page, { blocks }, { sounds } or { files }
+export function check(boss, files, known = () => false, counts = new Map()) {
+  const out = [], bad = (text, tab, at) => out.push({ level: 'bad', text, tab, at }), warn = (text, tab, at) => out.push({ level: 'warn', text, tab, at });
+  const have = new Set(files.map(f => f.toLowerCase())), p = boss.props, gone = f => !have.has(f.toLowerCase()) && !known(f);
+  if (!p.name) bad('The boss has no name.', 'boss', { ids: ['f-name'] });
+  if (p.model && gone(p.model)) warn('The model is not among your files.', 'boss', { ids: ['f-model'] });
+  if (!boss.weapons.length) bad('The boss has no weapon.', 'boss', { ids: ['add-weapon'] });
+  boss.weapons.forEach((w, n) => { const m = get(w.nodes, 'worldmodel'); if (m && gone(m)) warn(`The model of weapon ${n + 1} is not among your files.`, 'boss', { ids: [`w${n}-worldmodel`] }); });
+  if (!Object.entries(p).some(([k, v]) => k.startsWith('description') && v)) warn('The boss has no description.', 'boss', { ids: ['f-description_en'] });
+  if (!boss.scripts.find(s => s.trigger === '0')?.blocks.length) warn('Nothing happens when the boss uses their rage.', 'abilities', { script: '0' });
+  const run = new Set(), once = new Map(), inBlocks = new Map(), late = [], lost = [];
+  eachBlock(boss, (b, script) => {
+    const here = { blocks: [b.id] };
+    if (b.run) run.add(b.run);
+    if (b.sound && !b.sound.some(Boolean)) warn('A "Play a sound" block has no sound.', 'abilities', here);
+    for (const s of b.sound ?? []) if (s && gone(soundFile(s))) inBlocks.set(s, [...(inBlocks.get(s) ?? []), b.id]);
+    if (b.part === undefined || b.sound || b.run) return;
+    const part = partOf(b);
+    if (needsTarget(b) && !hasTarget(boss, b)) lost.push(b.id);
+    if (part && NEEDS[part.name]?.(b.values, boss)) warn(`"${title(part)}" ${NEEDS[part.name](b.values, boss)}.`, 'abilities', here);
+    if (!part) warn(`"${b.name}" is an unknown ability. It is exported unchanged.`, 'abilities', here);
+    if (part?.name === 'rage_delay' && script.trigger === '5') late.push(b.id);
+    if (part?.single) once.set(part, [...(once.get(part) ?? []), b.id]);
+    for (const l of part?.links ?? []) if (b.rows?.[l.key]) {
+      const row = rowOf(b, l), empty = row.filter(x => !x.length).length;
+      if (empty && empty < row.length && l.type !== 'list') warn(`${title(part)}: ${empty === 1 ? 'one option does' : `${empty} options do`} nothing.`, 'abilities', here);
+    }
+    for (const s of part?.settings ?? []) {
+      const v = b.values[s.name];
+      if (s.type === 'number' && !s.options && typeof v === 'string' && v && !/^-?\d*\.?\d+$/.test(v.trim())) bad(`${title(part)}: "${s.label}" should be a number.`, 'abilities', here);
+    }
+  });
+  for (const [part, blocks] of once) if (blocks.length > 1) bad(`"${title(part)}" is there ${blocks.length} times. It only works once.`, 'abilities', { blocks });
+  if (lost.length) warn(`${lost.length === 1 ? 'One card affects' : `${lost.length} cards affect`} a target, but no target has been chosen.`, 'abilities', { blocks: lost });
+  if (late.length) warn('"Wait" does not work after the boss dies.', 'abilities', { blocks: late });
+  for (const s of boss.scripts) if (s.trigger === 'chain' && !run.has(s.id)) warn(`The chain "${s.name}" is never used.`, 'abilities', { script: s.id });
+  const several = (list, tab, at) => list.length && warn(`${list.length === 1 ? 'One sound is' : `${list.length} sounds are`} not among your files.`, tab, at);
+  const missing = [...new Set(boss.sounds.map(s => s.path).filter(s => s && gone(soundFile(s))))];
+  several(missing, 'sounds', { sounds: missing });
+  several([...inBlocks.keys()], 'abilities', { blocks: [...inBlocks.values()].flat() });
+  const upper = files.filter(f => /[A-Z ]/.test(f));
+  if (upper.length) warn(`${upper.length} file ${upper.length === 1 ? 'name has' : 'names have'} capital letters or spaces. Linux servers often can't find those.`, 'files', { files: upper });
+  for (const f of files) if (/\.mdl$/i.test(f)) for (const e of ['.vvd', '.dx90.vtx']) if (!have.has(f.slice(0, -4).toLowerCase() + e)) bad(`${f.replace(/^.*\//, '')} needs its ${e} file.`, 'files', { files: [f] });
+  for (const [f, { bones, vertices }] of counts) {
+    const name = f.replace(/^.*\//, '');
+    if (bones > MOST_BONES) bad(`${name} has ${bones} bones. TF2 allows ${MOST_BONES} at most.`, 'files', { files: [f] });
+    if (vertices > MOST_VERTICES) bad(`${name} has ${vertices.toLocaleString('en')} vertices. TF2 allows ${MOST_VERTICES.toLocaleString('en')} at most.`, 'files', { files: [f] });
+  }
+  return out;
+}
+export function describe(b, boss) {
+  if (b.sound) return 'Play a sound';
+  if (b.run) return `Run ${boss.scripts.find(s => s.id === b.run)?.name ?? 'another list'}`;
+  const part = b.on == null && partOf(b), text = b.on != null ? TRIGGERS[b.on] : part ? titleBits(part, b.values).map(t => t.value ?? t).join('').replace(/\s+/g, ' ').trim() : b.name;
+  return b.lasts ? `${text}, for ${b.lasts} seconds` : text;
+}
+export const title = part => part.short;
+export const soundFile = s => 'sound/' + s.replace(/^[#)*!@<>^~]+/, '');
+export function allSounds(boss) {
+  const all = boss.sounds.map(s => s.path);
+  eachBlock(boss, b => b.sound && all.push(...b.sound));
+  return [...new Set(all.filter(Boolean))];
+}
+
+// ---------- BOSS.md, the document every boss folder needs ----------
+
+export function writeBossMd(boss) {
+  const p = boss.props, rows = [], cell = s => String(s).replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+  const walk = (list, how) => list.forEach(b => {
+    rows.push([how, describe(b, boss)]);
+    for (const [m, l] of Object.entries(b.mouths ?? {})) walk(l, `${how}, then`);
+    for (const link of b.rows ? linksOfBlock(b) : []) if (b.rows[link.key]) rowOf(b, link).forEach((l, n) => walk(l, `${how}, ${rowName(b, link, n)}`));
+    (b.items ?? []).forEach(i => walk(i.mouths.cast_ ?? i.mouths[''] ?? [], i.values.name));
+  });
+  for (const s of boss.scripts) walk(s.blocks, s.trigger === 'chain' ? s.name : s.trigger === 'always' ? 'Always on' : TRIGGERS[s.trigger]);
+  const weapon = boss.weapons.map(w => `${w.name} ${get(w.nodes, 'index', '')}`.trim()).join(', ');
+  const table = r => r.map(([a, b]) => `| ${cell(a)} | ${cell(b)} | |`).join('\n');
+  return `# ${p.name || 'Unnamed boss'}
+
+${(p.description_en ?? '').replace(/\\n/g, '\n\n')}
+
+- **Author:**
+- **License:**
+- **Made with:** FF2 Boss Creator
+
+## Abilities
+
+| Used by | What it does |
+| --- | --- |
+${rows.map(r => `| ${cell(r[0])} | ${cell(r[1])} |`).join('\n')}
+
+## Tests
+
+Tested on FF2R version, SourceMod version, date.
+
+| Test | Passed | Tested by |
+| --- | --- | --- |
+| Loads with no errors in SourceMod's error log | | |
+| Class ${p.class}, speed ${p.maxspeed}, weapon ${weapon} and model are right | | |
+${rows.map(r => `| ${cell(r[0])}: ${cell(r[1])} | | |`).join('\n')}
+| Dies and ends the round normally | | |
+| The next round, with another boss, shows nothing left over | | |
+| Sounds and music play | | |
+| A new player downloads every file | | |
+`;
+}

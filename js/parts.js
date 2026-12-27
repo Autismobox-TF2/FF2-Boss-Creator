@@ -1,0 +1,106 @@
+// Turns the engine's list of parts (data/parts.json) into blocks for the editor.
+// parts.json is made by the engine repository. Do not edit it here.
+
+import { iconOf } from './dom.js';
+import { prepareSetting, setConditions, shortTitle } from './settings.js';
+
+export const parts = { list: [], categories: {} };
+let looks, details = {};
+
+const LIVE = 'https://raw.githubusercontent.com/Autismobox-TF2/Freak-Fortress-2-Rewrite/main/docs/parts.json';
+
+// FF2R ignores an ability that no plugin knows. This one says in the config that nothing is what should happen
+const NOTHING = { name: 'rage_nothing', plugin: 'ff2r_trigger_abilities', kind: 'action', description: 'Nothing happens', settings: [] };
+
+export async function loadParts() {
+  const json = url => fetch(url).then(r => (r.ok ? r.json() : Promise.reject(new Error(url))));
+  const [look, about, conditions] = await Promise.all(['block-looks', 'setting-looks', 'conditions'].map(n => json(`data/${n}.json`)));
+  let data;
+  // The newest list comes from the engine repository. The copy in this site is the fallback
+  try { data = await fetch(LIVE, { signal: AbortSignal.timeout(2500) }).then(r => (r.ok ? r.json() : Promise.reject())); } catch { /* use the copy */ }
+  if (data?.format !== 1) data = await json('data/parts.json');
+  setParts(data, look, about, conditions);
+}
+
+export function setParts(data, look, about = {}, conditions = {}) {
+  looks = look;
+  details = about.settings ?? {};
+  setConditions(conditions);
+  parts.categories = { ...looks.categories, other: 'Other' };
+  parts.list = [...data.parts, NOTHING].map(prepare);
+  Object.assign(iconOf, looks.icons);
+}
+
+// Settings that hold ability slots are connections to other blocks. This finds them:
+// { key, low, high } names the settings. "low" and "high" are one connection, and "hit_low" and "hit_high" another.
+// type "range" runs every slot from low to high, "one" is a single slot, "row" has one slot for each option,
+// side by side, and "list" is a text such as "10 ; 11 ; 12".
+// special comes from "links" in block-looks.json, for parts where the names alone don't tell.
+export function linksOf(settings, special = {}) {
+  const has = name => settings.some(s => s.name === name), out = [];
+  for (const s of settings) {
+    const own = special[s.name], prefix = /(^|[ _])low$/.test(s.name) && s.name.slice(0, -3);
+    if (own) out.push({ key: s.name === 'low' ? '' : s.name, low: s.name, ...own });
+    else if (prefix !== false && (s.type === 'slot to activate' || /slot/i.test(s.description ?? ''))) {
+      const high = has(prefix + 'high') ? prefix + 'high' : undefined;
+      // An example of -1 means that it is not used, and not the slot for losing a life
+      out.push({ key: prefix, low: s.name, high, type: high ? 'range' : 'one', off: s.example === '-1' });
+    }
+  }
+  return out;
+}
+export const linked = links => new Set(links.flatMap(l => [l.low, l.high]).filter(Boolean));
+
+function prepare(p) {
+  const [category, title, icon] = looks.parts[p.name] ?? [looks.plugins[p.plugin] ?? 'other', p.name.replace(/^(rage|special)_/, '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())];
+  const links = linksOf(p.settings, p.pick ? { low: { type: 'row', high: 'high' } } : looks.links[p.name]);
+  const part = { ...p, id: `${p.plugin}/${p.name}`, category, title, icon: icon ?? category, links, hidden: looks.hidden.includes(`${p.plugin}/${p.name}`) };
+  part.short = looks.short[p.name] ?? shortTitle(title);
+  // What a description calls "cooldown" is called what its own box says
+  const named = (list, own) => name => { const s = list.find(x => x.name === name), other = looks.parts[name]; return s ? `"${prepareSetting(s, own?.[name], () => undefined).label}"` : other && `"${looks.short[name] ?? shortTitle(other[1])}"`; };
+  const all = (list, own) => list.map(s => prepareSetting(s, own?.[s.name], named(list, own)));
+  part.settings = all(p.settings, details[p.name]);
+  // Slots are how it works in the config, and nothing to know here
+  const about = looks.about_card ?? {};
+  const says = p.description.split(/\. (?=[A-Z])/).filter(t => !/slot|Use other names|Overridden/i.test(t));
+  // One short sentence only says what the title says already
+  part.about = (about[p.name] ?? (says.length > 1 || category === 'when' || says[0]?.split(' ').length > 6 ? says.join('. ') : '')).replace(/"([\w ]+)"/g, (all, n) => named(p.settings, details[p.name])(n) ?? all);
+  // A section holding numbered sections with connections of their own is a list, such as spells
+  for (const s of p.settings) {
+    const item = s.type === 'section' && s.settings?.find(x => x.name === '0' && x.type === 'section');
+    const inner = item && linksOf(item.settings ?? []);
+    if (inner?.length) part.items = { key: s.name, settings: all(item.settings, details[`${p.name}/item`]), links: inner };
+  }
+  // A trigger can go inside another one, unless it needs the whole round or has a row of slots
+  part.nests = p.kind === 'passive' && category === 'when' && !looks.alone.includes(p.name) && !part.items && links.every(l => ['range', 'one'].includes(l.type));
+  const split = looks.variants[p.name];
+  if (split) part.variants = Object.entries(split).filter(([v]) => v !== 'by').map(([v, [t, sign, off]]) => ({
+    ...part, about: about[`${p.name}:${v}`] ?? part.about, title: t, short: shortTitle(t), icon: sign, by: split.by, value: v,
+    settings: part.settings.map(s => ({ ...s, start: s.name === split.by ? v : s.start, hidden: s.hidden || s.name === split.by || off.includes(s.name) })),
+  }));
+  return part;
+}
+
+// The part of a block. One ability can be several cards, by the value of one setting
+export function partOf(b) {
+  const part = partById(b.part);
+  return part?.variants?.find(v => v.value === b.values?.[v.by]) ?? part;
+}
+
+export const mouthLabel = (part, key) => looks.mouths[`${part.name}:${key}`] ?? looks.mouths[key] ?? (key.replace(/_/g, ' ').trim() || 'then');
+
+// Abilities that were in these plugins are now in plugins named after what they do
+const OLD = /^ff2r_(basic|extra|spell|special|epic|gray|danmaku)_abilities$/;
+
+// Abilities can carry a suffix, such as rage_stun_2, so the longest name that fits wins
+export function findPart(name, plugin) {
+  name = name.toLowerCase();
+  const fits = parts.list
+    .filter(p => name.startsWith(p.name.toLowerCase()))
+    .sort((a, b) => b.name.length - a.name.length);
+  return fits.find(p => !plugin || p.plugin === plugin) ?? (OLD.test(plugin) ? fits.find(p => !p.hidden) : undefined);
+}
+export function partById(id) {
+  const [plugin, name] = (id ?? '').split('/');
+  return parts.list.find(p => p.id === id) ?? (OLD.test(plugin) ? parts.list.find(p => p.name === name) : undefined);
+}

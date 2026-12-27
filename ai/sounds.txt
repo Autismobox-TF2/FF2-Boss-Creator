@@ -1,0 +1,45 @@
+# Abilities: Sounds
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## rage_action_sounds
+Turns on "special_action_sounds" for a while.
+plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "8.0": Duration
+Sound section: "sound_action_jump"
+Sound section: "sound_action_attack"
+Sound section: "sound_action_kill"
+
+## rage_music
+Changes the music for everyone.
+plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- path "ui/gamestartup1.mp3": File path without "sound"
+- time "60.0": Music length. Loops after this
+- name "": Music name shown in chat
+- artist "": Artist shown in chat
+- duration "0.0": Time before the boss's own music returns (0=Not until the round ends)
+
+## rage_target_sound
+Plays a sound from the target.
+plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
+- slot "0": Ability slot. Also the value of the sound in "sound_target"
+- count "1": Times to play the sound at once. Raise it for quiet sounds
+Sound section: "sound_target"
+
+## special_action_sounds
+Plays the sounds below when the boss jumps, attacks and kills.
+plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
+- start "true": If it's on from the start. Needs "rage_action_sounds" if false
+
+## special_announcer
+Plays the Mann vs. Machine announcer's lines.
+plugin_name "ff2r_minion_abilities". Always on, no slot needed.
+
+## special_robot
+Gives the boss robot sounds.
+plugin_name "ff2r_minion_abilities". Always on, no slot needed.
+- giant "0": If to use giant sound variants (2 for Sentry Buster)
+- vip "0": Announce their arrival (1 is Engineer, 2 is Spy, 3 is Sentry Buster, 4 is Boss Bot)
+Sound section: "sound_mega_spawn"

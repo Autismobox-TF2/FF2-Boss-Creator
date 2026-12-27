@@ -1,0 +1,384 @@
+// The Abilities screen: the palette, the blocks and the settings of the selected block.
+import { $, el, fill, icon, draggable, toast } from './dom.js';
+import { parts, partById, partOf, linked, mouthLabel } from './parts.js';
+import { group as grouped, settingRow, titleBits } from './settings.js';
+import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowCount, describe, needsTarget, hasTarget } from './boss.js';
+
+let app, selected = null, chosen = null, search = '', group = 'trigger';
+const TRIGGER_ICONS = { 0: 'rage', '-1': 'life', 4: 'kill', 5: 'death', 6: 'stab', 7: 'market', 1: 'tick', 2: 'tick', 3: 'tick', always: 'always', chain: 'chain' };
+
+export function initBlocks(a) {
+  app = a;
+  addEventListener('keydown', e => {
+    if ((e.key === 'Delete' || e.key === 'Backspace') && selected && !$('abilities').hidden && !e.target.closest('input,select,textarea,dialog')) {
+      e.preventDefault();
+      askRemove(selected);
+    }
+  });
+}
+
+// Opens the settings of the first of these blocks
+export function showBlocks(ids) { select(ids[0]); }
+
+// The list that the next clicked card goes to, for people and assistants that don't drag
+function choose(list) {
+  selected = null;
+  chosen = list;
+  drawBlocks();
+}
+const stillThere = list => { let hit = false; const look = l => { if (l === list) hit = true; l.forEach(b => lists(b).forEach(look)); }; app.boss.scripts.forEach(s => look(s.blocks)); return hit; };
+
+// A small tree to look at, for the guide
+export function showTree(blocks) {
+  return el('div.example', { inert: true }, el('div.script', {}, el('div.hat', {}, icon('rage'), el('span', {}, TRIGGERS[0])), drawList(blocks, '')));
+}
+
+export function drawBlocks() {
+  drawPalette();
+  drawCanvas();
+  drawInspector();
+}
+
+// ---------- Finding things ----------
+
+const passive = b => partById(b.part)?.kind === 'passive';
+// Some parts only work once on a boss
+function used(part) {
+  let n = 0;
+  if (part?.single) eachBlock(app.boss, b => { if (partById(b.part)?.id === part.id) n++; });
+  return n > 0;
+}
+// The triggers that a list is in, and if a card or anything in it is one of those
+function triggersOf(list) {
+  const look = (l, on) => {
+    if (l === list) return on;
+    for (const b of l) for (const x of lists(b)) { const hit = look(x, b.on != null ? [...on, b.on] : on); if (hit) return hit; }
+  };
+  for (const s of app.boss.scripts) { const hit = look(s.blocks, [s.trigger]); if (hit) return hit; }
+  return [];
+}
+const hasOn = (b, on) => (b.on != null && on.includes(b.on)) || lists(b).flat().some(x => hasOn(x, on));
+const alwaysOn = () => app.boss.scripts.find(s => s.trigger === 'always');
+// A part that is always on belongs under "Always on", or inside another trigger if it is one itself. Everything else goes anywhere but there
+function fits(b, list) {
+  if (list === alwaysOn()?.blocks) return passive(b);
+  // A trigger inside the same trigger would already run the first time
+  if (hasOn(b, triggersOf(list))) return false;
+  if (b.on != null) return true;
+  return !passive(b) || partById(b.part).nests;
+}
+// A new card that only works on a target goes to all enemies, where nothing picks a target
+function place(b) {
+  if (needsTarget(b) && !hasTarget(app.boss, b) && b.values.enemies != null) Object.assign(b.values, { target: 'false', enemies: 'true' });
+}
+
+function locate(id) {
+  const look = list => {
+    for (let n = 0; n < list.length; n++) {
+      if (list[n].id === id) return { list, n, block: list[n] };
+      for (const l of lists(list[n])) { const hit = look(l); if (hit) return hit; }
+    }
+  };
+  for (const s of app.boss.scripts) { const hit = look(s.blocks); if (hit) return hit; }
+}
+
+function copy(b) {
+  const c = structuredClone(b);
+  const renew = x => { x.id = newId(); lists(x).flat().forEach(renew); };
+  renew(c);
+  return c;
+}
+
+function remove(id) {
+  const at = locate(id);
+  if (!at) return;
+  app.change(() => at.list.splice(at.n, 1));
+  selected = null;
+  drawBlocks();
+}
+
+function askRemove(id) {
+  const at = locate(id);
+  if (!at) return;
+  const inside = lists(at.block).flat().length;
+  app.confirm(`Delete "${nameOf(at.block)}"?`, inside ? 'Everything connected to it is deleted too.' : '', 'Delete', () => remove(id));
+}
+
+function select(id) {
+  if (chosen) { chosen = null; drawCanvas(); }
+  selected = id;
+  document.querySelectorAll('#canvas .block').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  drawInspector();
+}
+
+// ---------- Dragging ----------
+
+const listOf = new WeakMap(); // the page's list elements -> arrays of blocks
+let target = null;
+
+function dragBlock(node, make, from) {
+  draggable(node, {
+    start() {
+      const b = make();
+      node.classList.add('lifted');
+      const g = drawBlock(b);
+      g.dragged = b;
+      dragBlock.now = b;
+      return g;
+    },
+    move(e) { aim(e, dragBlock.now, from ? node : null); },
+    drop(e) {
+      node.classList.remove('lifted');
+      const b = dragBlock.now, t = target;
+      clearAim();
+      if (!e) return;
+      const over = document.elementFromPoint(e.clientX, e.clientY);
+      if (t) {
+        app.change(() => {
+          let { list, n } = t;
+          if (from) {
+            const old = locate(b.id);
+            old.list.splice(old.n, 1);
+            if (old.list === list && old.n < n) n--;
+          }
+          list.splice(n, 0, b);
+          if (!from) place(b);
+        });
+        selected = b.id;
+        drawBlocks();
+      } else if (from && over?.closest('#palette')) remove(b.id);
+      else if (!from && b.on != null && over?.closest('#canvas')) addTrigger(b.on);
+    },
+  });
+}
+
+function clearAim() {
+  document.querySelector('.gap')?.remove();
+  $('palette').classList.remove('bin');
+  target = null;
+}
+
+function aim(e, b, lifted) {
+  clearAim();
+  const canvas = $('canvas'), view = canvas.getBoundingClientRect();
+  if (lifted && document.elementFromPoint(e.clientX, e.clientY)?.closest('#palette')) return $('palette').classList.add('bin');
+  if (e.clientX < view.left || e.clientX > view.right || e.clientY < view.top || e.clientY > view.bottom) return;
+  if (e.clientY < view.top + 50) canvas.scrollTop -= 14;
+  if (e.clientY > view.bottom - 50) canvas.scrollTop += 14;
+  if (e.clientX < view.left + 40) canvas.scrollLeft -= 14;
+  if (e.clientX > view.right - 40) canvas.scrollLeft += 14;
+  let best = null;
+  for (const node of canvas.querySelectorAll('.list')) {
+    if (lifted?.contains(node) || !fits(b, listOf.get(node))) continue;
+    const r = node.getBoundingClientRect(), dx = Math.max(r.left - 24 - e.clientX, 0, e.clientX - r.right - 40), dy = Math.max(r.top - 14 - e.clientY, 0, e.clientY - r.bottom - 26);
+    const score = Math.hypot(dx, dy) * 1000 + r.width * r.height / 1e4; // the closest one, and the innermost of those
+    if (dx + dy < 90 && (!best || score < best.score)) best = { node, score };
+  }
+  if (!best) return;
+  const kids = [...best.node.children].filter(c => c.classList.contains('block'));
+  let n = kids.findIndex(k => { const r = k.getBoundingClientRect(); return e.clientY < r.top + Math.min(r.height / 2, 24); });
+  if (n < 0) n = kids.length;
+  best.node.insertBefore(el('div.gap'), kids[n] ?? null);
+  target = { list: listOf.get(best.node), n };
+}
+
+// ---------- Palette ----------
+
+function add(b) {
+  const at = selected && locate(selected), always = alwaysOn(), to = chosen && stillThere(chosen) && chosen;
+  if (to && !fits(b, to)) { toast(to === always.blocks ? 'This card can\'t be always on. Choose another place.' : 'This card can\'t go there.'); return; }
+  app.change(() => {
+    if (to) to.push(b);
+    else if (passive(b)) always.blocks.push(b);
+    else if (at && fits(b, at.list)) at.list.splice(at.n + 1, 0, b);
+    else app.boss.scripts.find(s => s.trigger === '0').blocks.push(b);
+    place(b);
+  });
+  selected = b.id;
+  chosen = null;
+  drawBlocks();
+  document.querySelector('#canvas .block.on')?.scrollIntoView({ block: 'nearest' });
+}
+
+// A trigger of its own. The boss has each of them at most once
+function addTrigger(t) {
+  const { boss } = app;
+  if (!boss.scripts.some(s => s.trigger === t)) app.change(() => boss.scripts.splice(boss.scripts.findLastIndex(s => !['always', 'chain'].includes(s.trigger)) + 1, 0, { id: newId(), trigger: t, blocks: [] }));
+  drawBlocks();
+  document.querySelector(`[data-trigger="${t}"]`)?.scrollIntoView({ block: 'nearest' });
+}
+
+function paletteItem(cat, sign, text, help, make, click = () => add(make())) {
+  const b = el(`button.piece.${cat}`, { type: 'button', title: help, onclick: click }, icon(sign), el('span', {}, text));
+  dragBlock(b, make, false);
+  return b;
+}
+
+// [category, name, blocks] for everything that can be added
+function groups() {
+  const match = (...t) => search.toLowerCase().split(/\s+/).every(w => t.join(' ').toLowerCase().includes(w)), { boss } = app;
+  const all = Object.entries(parts.categories).map(([cat, name]) => [cat, name, [
+    cat === 'trigger' && ['0', '-1', '4', '5', '6', '7'].filter(t => match('trigger', TRIGGERS[t])).map(t => paletteItem('trigger', TRIGGER_ICONS[t], TRIGGERS[t], 'Can also go inside another trigger', () => ({ id: newId(), on: t, mouths: { '': [] } }), () => addTrigger(t))),
+    cat === 'sounds' && match('play a sound') && paletteItem('sounds', 'sounds', 'Play a sound', 'Plays one of the sounds you list', () => ({ id: newId(), sound: [''] })),
+    ...parts.list.filter(p => (p.category === 'when' ? 'trigger' : p.category) === cat && !p.hidden).flatMap(p => p.variants ?? [p]).filter(p => match(p.title, p.short, p.name, p.description, name)).map(p => (
+      used(p) ? el(`button.piece.${p.category}`, { type: 'button', disabled: true, title: p.by ? 'The boss has one of these already, and can only have one' : 'The boss already has this. It only works once' }, icon(p.icon), el('span', {}, p.short)) : paletteItem(p.category, p.icon, p.short, p.about, () => newBlock(p))
+    )).sort((a, b) => a.textContent.localeCompare(b.textContent)),
+  ].flat().filter(Boolean)]);
+  all.push(['chain', 'Chains', [
+    ...boss.scripts.filter(s => s.trigger === 'chain' && match('run', s.name)).map(s => paletteItem('chain', 'chain', `Run ${s.name}`, 'Runs the blocks of this chain', () => ({ id: newId(), run: s.id }))),
+    match('new chain') && el('button.piece.chain', { type: 'button', title: 'Blocks to use from more than one place', onclick: () => {
+      const n = boss.scripts.filter(s => s.trigger === 'chain').length + 1, s = { id: newId(), trigger: 'chain', name: `Chain ${n}`, blocks: [] };
+      app.change(() => boss.scripts.splice(boss.scripts.findIndex(x => x.trigger === 'always'), 0, s));
+      drawBlocks();
+      document.querySelector(`[data-script="${s.id}"] input`)?.select();
+    } }, icon('chain'), el('span', {}, 'New chain')),
+  ].filter(Boolean)]);
+  return all.filter(g => g[2].length);
+}
+
+function drawPalette() {
+  const box = $('palette'), typing = document.activeElement?.id === 'find', at = typing && document.activeElement.selectionStart, all = groups();
+  const find = el('input', { id: 'find', type: 'search', value: search, placeholder: 'Search', ariaLabel: 'Search abilities', oninput: e => { search = e.target.value; drawPalette(); } });
+  if (!all.some(g => g[0] === group)) group = search ? all[0]?.[0] ?? group : group;
+  const tab = ([cat, name]) => el(`button.tab.${cat}`, { type: 'button', ariaPressed: cat === group, onclick: () => { group = cat; search = ''; drawPalette(); } }, icon(cat), el('span', {}, name));
+  const left = box.querySelector('.tabs')?.scrollLeft ?? 0, now = all.filter(g => search || g[0] === group);
+  fill(box, el('div.tabs', {}, all.map(tab)), el('div.shelf', {}, find, el('div.pieces', {}, now.map(g => g[2]))));
+  box.querySelector('.tabs').scrollLeft = left;
+  if (typing) { $('find').focus(); $('find').setSelectionRange(at, at); }
+}
+
+// ---------- Canvas ----------
+
+function drawList(array, empty) {
+  const l = el(`div.list${array === chosen ? '.chosen' : ''}`, {}, array.map(b => {
+    const node = drawBlock(b);
+    dragBlock(node, () => b, true);
+    return node;
+  }));
+  if (!array.length || array === chosen) l.append(el('button.empty', { type: 'button', ariaPressed: array === chosen, onclick: e => { e.stopPropagation(); choose(array === chosen ? null : array); } }, array === chosen ? 'Click a card below to put it here' : empty));
+  listOf.set(l, array);
+  return l;
+}
+
+function drawBlock(b) {
+  const part = partOf(b), pick = e => { e.stopPropagation(); if (selected !== b.id) select(b.id); };
+  const shell = (cat, sign, head, ...rest) => el(`div.block.${cat}${selected === b.id ? '.on' : ''}${rest.some(Boolean) ? '.has' : ''}`, { onclick: pick, dataset: { id: b.id } }, el('div.head', { tabIndex: 0, role: 'button', onkeydown: e => { if (e.target === e.currentTarget && e.key === 'Enter') select(b.id); } }, icon(sign), el('span', {}, head)), ...rest);
+  if (b.sound) return shell('sounds', 'sounds', ['Play ', el('b', {}, b.sound.filter(Boolean).length > 1 ? `one of ${b.sound.length} sounds` : b.sound[0]?.replace(/^.*\//, '') || 'a sound')]);
+  if (b.run) return shell('chain', 'chain', ['Run ', el('b.name', {}, app.boss.scripts.find(s => s.id === b.run)?.name ?? 'a chain that is gone')]);
+  const lasts = b.lasts ? [', for ', el('b', {}, b.lasts), ' seconds'] : [];
+  const head = b.on != null ? [TRIGGERS[b.on], lasts] : part ? [titleBits(part, b.values).map(t => (t.value != null ? el('b', {}, t.value) : t)), lasts] : b.name;
+  const mouths = [];
+  const mouth = (label, list) => mouths.push(el('div.mouth', {}, label && el('div.say', {}, label), drawList(list, 'Drop here')));
+  for (const [m, l] of Object.entries(b.mouths)) mouth(b.on != null ? '' : part ? mouthLabel(part, m) : m || 'then', l);
+  for (const l of part?.links ?? []) if (b.rows?.[l.key]) rowOf(b, l).forEach((list, n) => mouth((l.key && l.type === 'row' ? `${mouthLabel(part, l.key)}: ` : '') + rowName(b, l, n), list));
+  (b.items ?? []).forEach(i => {
+    for (const [m, l] of Object.entries(i.mouths)) {
+      if (m === 'nocast_' && !l.length) continue;
+      const cost = typeof i.values.cost === 'string' ? `, ${parseFloat(i.values.cost)}% rage` : '';
+      mouth(m === 'nocast_' ? `${i.values.name}: when it can't be used` : `${i.values.name ?? 'Spell'}${cost}`, l);
+    }
+  });
+  return shell(b.on != null ? 'trigger' : part?.category ?? 'other', b.on != null ? TRIGGER_ICONS[b.on] : part?.icon ?? 'other', head, mouths.length ? el('div.mouths', {}, mouths) : null);
+}
+
+// What is wrong with the abilities, above the tree
+let notesOpen = true;
+function drawNotes() {
+  const all = app.checks().filter(c => c.tab === 'abilities'), box = $('notes');
+  box.hidden = !all.length;
+  if (all.length) fill(box, el('details', { open: notesOpen, ontoggle: e => { notesOpen = e.target.open; } }, el('summary', {}, icon('hazard-sign'), all.length === 1 ? 'One warning' : `${all.length} warnings`),
+    el('ul', {}, all.map(c => el('li', {}, el('span', {}, c.text), el('button', { onclick: () => app.reveal(c) }, 'Show'))))));
+  const marked = new Set(all.flatMap(c => c.at.blocks ?? []));
+  document.querySelectorAll('#canvas .block').forEach(b => { if (marked.has(b.dataset.id)) b.querySelector('.head').append(el('span.mark', { title: all.filter(c => c.at.blocks?.includes(b.dataset.id)).map(c => c.text).join('\n') }, icon('hazard-sign'))); });
+}
+
+const folded = new Set(); // scripts that are closed
+function drawCanvas() {
+  const c = $('canvas'), top = c.scrollTop, left = c.scrollLeft, { boss } = app;
+  fill(c, boss.scripts.map(s => {
+    const always = s.trigger === 'always', chain = s.trigger === 'chain', closed = folded.has(s.id);
+    const name = always ? 'Always on' : chain ? el('input', { value: s.name, ariaLabel: 'Name of the chain', oninput: e => {
+      app.change(() => { s.name = e.target.value; }, s.id);
+      drawPalette();
+      document.querySelectorAll('.block.chain').forEach(n => { const b = locate(n.dataset.id)?.block; if (b?.run === s.id) n.querySelector('.name').textContent = s.name; });
+    } }) : TRIGGERS[s.trigger];
+    const inUse = JSON.stringify(boss.scripts).includes(`"run":"${s.id}"`);
+    const removable = !always && s.trigger !== '0' && !s.blocks.length && !inUse;
+    return el(`div.script${closed ? '.closed' : ''}`, { dataset: { script: s.id, trigger: s.trigger } },
+      el(`div.hat${always ? '.always' : chain ? '.chain' : ''}`, {}, icon(TRIGGER_ICONS[s.trigger] ?? 'trigger'), chain ? el('span', {}, name) : el('button.name', { type: 'button', title: 'Add a card here', onclick: () => { folded.delete(s.id); choose(s.blocks === chosen ? null : s.blocks); } }, name),
+        removable ? el('button.x', { title: 'Remove', onclick: () => { app.change(() => boss.scripts.splice(boss.scripts.indexOf(s), 1)); drawBlocks(); } }, '×')
+          : s.blocks.length > 0 && el('button.fold', { ariaExpanded: !closed, title: closed ? 'Open' : 'Close', onclick: () => { folded[closed ? 'delete' : 'add'](s.id); drawCanvas(); } }, closed ? `${s.blocks.length} hidden` : '–')),
+      !closed && drawList(s.blocks, always ? 'Drop movement and other passive abilities here' : 'Drop abilities here'));
+  }));
+  drawNotes();
+  c.scrollTop = top;
+  c.scrollLeft = left;
+}
+
+// ---------- Settings of the selected block ----------
+
+const hasSingle = b => partById(b.part)?.single || lists(b).flat().some(hasSingle);
+
+// The box for a setting. Typing in the same box counts as one step for Undo
+const row = (values, s, key) => settingRow(values, s, (edits, again, merge) => {
+  app.change(() => { for (const [k, v] of Object.entries(edits)) if (v == null) delete values[k]; else values[k] = v; }, merge && `${key}/${merge}`);
+  drawCanvas();
+  if (again) drawInspector(true);
+}, app.files());
+
+// Text with web addresses as links
+const linkify = text => text.split(/(https:\/\/[^\s,]+)/).map((t, n) => (n % 2 ? el('a', { href: t, target: '_blank', rel: 'noopener' }, 'the list on the TF2 Wiki') : t));
+
+let moreOpen = false;
+const nameOf = b => { const part = partOf(b); return part ? part.short : describe({ ...b, lasts: '' }, app.boss); };
+// The sounds that go with an ability, such as "sound_freeze". They are sounds of the boss, so they are in the Sounds screen too
+function cardSounds(part) {
+  const events = (part?.sounds ?? []).map(s => s.name).filter(n => n !== 'sound_ability');
+  return events.map((event, n) => {
+    const mine = app.boss.sounds.filter(s => s.event === event), again = () => drawInspector(true);
+    return el('fieldset.rows', {}, el('legend', {}, events.length > 1 ? app.eventName(event) : 'Sound'),
+      mine.map(s => el('div.line', {}, app.soundInput(s.path, v => app.change(() => { s.path = v; }, `${event}/${app.boss.sounds.indexOf(s)}`)), el('button.x', { title: 'Remove', onclick: () => { app.change(() => app.boss.sounds.splice(app.boss.sounds.indexOf(s), 1)); again(); } }, '×'))),
+      app.soundAdder(path => { app.change(() => app.boss.sounds.push({ event, path, note: '' })); again(); }));
+  });
+}
+function drawInspector(force = false) {
+  const box = $('inspector'), at = selected && locate(selected);
+  if (!force && box.contains(document.activeElement) && document.activeElement.matches('input:not([type=checkbox]),textarea')) return; // being typed in
+  box.hidden = !at;
+  if (!at) return;
+  const { block: b, list, n } = at, part = partOf(b), rows = [];
+  const inside = b.on != null || (passive(b) && list !== alwaysOn()?.blocks);
+  if (inside) rows.push(row(b, { name: 'lasts', type: 'number', label: 'How long this works after it starts', unit: 'seconds', blank: 'The rest of the round', hint: '' }, b.id));
+  const act = (text, run, off, sign) => el('button', { disabled: off, onclick: () => { app.change(run); drawBlocks(); } }, sign && icon(sign), text);
+  if (b.sound) {
+    rows.push(b.sound.length > 1 && el('p', {}, 'The game picks one of these.'), b.sound.map((path, i) => el('label', {}, `Sound ${i + 1}`, app.soundInput(path, v => { app.change(() => { b.sound[i] = v; }, `${b.id}/${i}`); drawCanvas(); }))),
+      app.soundAdder(path => { app.change(() => b.sound.push(path)); drawBlocks(); }, 'Add another sound'));
+  } else if (!b.run && b.on == null) {
+    if (part?.about) rows.unshift(el('p', {}, linkify(`${part.about}.`)));
+    const known = new Set(part?.settings.map(s => s.name)), hidden = linked(part?.links ?? []).add(part?.items?.key);
+    const title = part?.title ?? '', who = ['{who}', '{each}'].some(t => title.includes(t));
+    const all = [...grouped((part?.settings ?? []).filter(s => !hidden.has(s.name) && !s.hidden)), ...Object.keys(b.values).filter(k => !known.has(k)).map(name => ({ name, label: name, type: 'text' }))];
+    // The ones in the title come first, and long lists are folded in
+    const main = all.filter(s => title.includes(`{${s.name}}`) || (who && ['who', 'boss', 'target', 'enemies', 'allies'].includes(s.name))), rest = all.filter(s => !main.includes(s)), room = rest.length > 7 ? Math.max(0, 5 - main.length) : rest.length;
+    rows.push([...main, ...rest.slice(0, room)].map(s => row(b.values, s, b.id)));
+    if (rest.length > room) rows.push(el('details.more', { open: moreOpen, ontoggle: e => { moreOpen = e.target.open; } }, el('summary', {}, `${rest.length - room} more settings`), el('div', {}, rest.slice(room).map(s => row(b.values, s, b.id)))));
+    for (const l of part?.links ?? []) if (b.rows?.[l.key] && !rowCount(b, l)) {
+      const options = b.rows[l.key];
+      rows.push(el('div.row', {}, act('Add an option', () => options.push([])), act('Remove the last option', () => options.pop(), options.length < 2 || options.at(-1).length > 0)));
+    }
+    rows.push(cardSounds(part));
+    if (b.items) {
+      b.items.forEach((item, i) => rows.push(el('details.item', { open: b.items.length < 3 }, el('summary', {}, item.values.name || `Spell ${i + 1}`),
+        grouped(part.items.settings.filter(s => s.type !== 'slot to activate' && !s.hidden)).map(s => row(item.values, s, `${b.id}/${i}`)),
+        el('button', { onclick: () => { app.change(() => b.items.splice(i, 1)); drawBlocks(); } }, 'Remove this spell'))));
+      rows.push(el('button', { onclick: () => { app.change(() => b.items.push(newItem(part, b.items.length))); drawBlocks(); } }, 'Add a spell'));
+    }
+  }
+  const swap = d => () => { list.splice(n, 1); list.splice(n + d, 0, b); };
+  fill(box, el('h2', { title: part ? `${b.name}, ${part.plugin}` : b.name ?? '' }, icon(b.on != null ? TRIGGER_ICONS[b.on] : part?.icon ?? (b.sound ? 'sounds' : b.run ? 'chain' : 'other')), nameOf(b)),
+    el('button.x', { title: 'Close', onclick: () => { selected = null; drawBlocks(); } }, '×'),
+    el('div.acts', {}, act('Move up', swap(-1), !n, 'arrow-up'), act('Move down', swap(1), n === list.length - 1, 'plain-arrow'),
+      act('Duplicate', () => { const c = copy(b); list.splice(n + 1, 0, c); selected = c.id; }, hasSingle(b), 'files'), el('button.main', { onclick: () => askRemove(b.id) }, icon('trash-can'), 'Delete')),
+    app.checks().filter(c => c.at.blocks?.includes(b.id)).map(c => el('p.warning', {}, icon('hazard-sign'), el('span', {}, c.text))),
+    rows);
+}

@@ -1,0 +1,192 @@
+# Abilities: Triggers
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## rage_gaze
+Activates slots for every enemy who looks at the boss. That enemy becomes the target.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "15.0": Duration
+- angle "45.0": Max angle from the enemy's crosshair, in degrees
+- distance "0.0": Max distance (0=No limit)
+- reverse "false": If it checks which enemies the boss looks at instead
+- cooldown "6.0": Cooldown per enemy
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## rage_next_hit
+The boss's next hits activate slots. The hurt enemy becomes the target.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- hits "1": Amount of hits
+- add "false": If to add to the hits left
+- duration "10.0": Time limit. 0 means no limit
+- melee "true": If only melee hits count
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## special_airblast
+Activates slots when the boss airblasts an enemy, who becomes the target.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## special_button
+Activates slots with a button. Use other names for up to four, such as "special_button_slam".
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed.
+- button "13": Button (11=M2, 13=Reload, 25=M3)
+- cost "20.0": Rage cost
+- cooldown "10.0": Cooldown
+- charges "0": Max stored uses. "cooldown" becomes the time between two uses. 0 disables charges
+- recharge "5.0": Time to regain a use with "charges"
+- hold "0.0": Time to hold the button. Activates on release
+- repeat "false": If it repeats while the button is held. Limited by "cooldown"
+- look "0.0": Minimum upward angle on release with "hold", in degrees. Super Jump uses 45
+- ground "true": If it works on the ground
+- air "true": If it works in midair
+- water "false": If it works in water
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+- text "": Text shown to the boss. Red when unavailable. Can use "text_en", etc.
+- y "0.62": Vertical position of all button texts. Only read from the first button
+- limited "false": If it needs uses from "rage_button_uses". Hides the text when out of uses
+
+## special_countdown
+A countdown for everyone that activates slots at the end.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- time "180": Time in seconds
+- text "%s": Text with the timer. Can use "text_en", etc.
+- y "0.25": Vertical position (0.0-1.0)
+- win "": Who wins at the end. "boss", "enemies" or "draw". Nobody if left blank
+- low "": Lowest slot to activate at the end. Uses "high" if left blank
+- high "": Highest slot to activate at the end. Uses "low" if left blank
+
+## special_hazard
+Activates slots when the map hurts the boss, such as falling in a pit.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- damage "50.0": Minimum damage
+- cooldown "1.0": Cooldown
+- block "false": If to block the damage
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## special_hit
+Activates slots when the boss hurts an enemy, who becomes the target. Use other names for up to four, such as "special_hit_freeze".
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed.
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+- melee "true": If only melee hits count
+- ranged "false": If only non-melee hits count
+- cooldown "0.0": Cooldown between hits that count
+- chance "1.0": Chance per hit (0.0 to 1.0)
+- condition "": Condition the boss needs. No requirement if left blank
+- target condition "": Condition the enemy needs before the hit. No requirement if left blank
+- target without "": Condition the enemy can't have before the hit. No requirement if left blank
+- weapons "": Item indexes of weapons that count, such as "5 ; 1105". All weapons count if left blank
+- every "1": Hits needed to activate, such as 3 for every third hit
+- within "0.0": Max time between hits with "every" before the count resets. 0 means no limit
+
+## special_jar
+Activates slots for each player hit by the boss's thrown jar, who becomes the target. Needs a "tf_weapon_jar".
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- low "10": Lowest slot to activate per enemy hit. Uses "high" if left blank
+- high "10": Highest slot to activate per enemy hit. Uses "low" if left blank
+- ally_low "": Lowest slot to activate per ally hit, including the boss. Uses "ally_high" if left blank
+- ally_high "": Highest slot to activate per ally hit, including the boss. Uses "ally_low" if left blank
+- radius "200.0": Splash radius
+- usual "false": If enemies also get the jar's normal effect
+- model "": Model of the thrown jar. Uses the default model if left blank
+
+## special_kill_streak
+Activates slots on a killstreak.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- kills "3": Kills needed
+- time "8.0": Max time between kills
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## special_players_left
+Activates slots when only a few enemies are left.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- players "3": Enemies left
+- repeat "false": If it activates again for each death after that
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## special_power
+Dead enemies raise the boss's power from 0.0 to 1.0. Each power level activates a slot.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- half "0.5": Fraction of dead enemies needed for 0.5 power
+- full "0.85": Fraction of dead enemies needed for 1.0 power
+- levels "0.0 ; 0.5 ; 1.0": Power needed for each level (Max 16 levels)
+- low "10": Slot of the first level, also used at the start. Each next level uses the next slot
+- text "Power: %d%": Text with the power. Can use "text_en", etc.
+- y "0.02": Vertical position (0.0-1.0)
+
+## special_round_end
+Activates slots when the round ends, even if the boss is dead.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed.
+- win_low "": Lowest slot to activate when the boss wins. Uses "win_high" if left blank
+- win_high "": Highest slot to activate when the boss wins. Uses "win_low" if left blank
+- lose_low "": Lowest slot to activate when the boss loses. Uses "lose_high" if left blank
+- lose_high "": Highest slot to activate when the boss loses. Uses "lose_low" if left blank
+
+## special_sense
+Activates slots when a nearby enemy does something dangerous. That enemy becomes the target.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- decloak "800.0": Max distance of a decloaking Spy. 0 to disable
+- sentry "800.0": Max distance of an Engineer building a sentry gun. 0 to disable
+- uber "800.0": Max distance of a player who becomes invulnerable. 0 to disable
+- banner "800.0": Max distance of a Soldier using a banner or a charging Demoman. 0 to disable
+- aim "2000.0": Max distance of a scoped Sniper aiming at the boss. 0 to disable
+- cooldown "10.0": Cooldown per player
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## special_sentry
+Activates slots when the boss builds or shoots. For use with "rage_sentry".
+plugin_name "ff2r_building_abilities". Always on, no slot needed. Works once per boss.
+- build low "-1": Lowest slot to activate when the boss takes out the construction PDA. -1 to disable
+- build high "-1": Highest slot to activate when the boss takes out the construction PDA. Same as the lowest if left blank
+- projectile "": Projectile to replace with the slots below, such as "tf_projectile_pipe"
+- shoot low "-1": Lowest slot to activate when the projectile is fired
+- shoot high "-1": Highest slot to activate when the projectile is fired. Same as the lowest if left blank
+
+## special_stabbed
+Activates slots when a Spy backstabs the boss. The Spy becomes the target.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## special_start
+Activates slots when the round starts or the boss joins later. Use other names for more than one, such as "special_start_late".
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed.
+- delay "0.0": Delay after the start
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## special_swing
+Activates slots when the boss attacks. Can cost rage.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- weapon slot "2": Weapon slot (0=Primary, 1=Secondary, 2=Melee, -1=All)
+- cost "0.0": Rage cost per attack. The weapon doesn't work without enough rage
+- cooldown "0.0": Cooldown for the slots. Attacks still cost rage during this
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## special_timer
+Repeatedly activates slots during the round. Use other names for up to four, such as "special_timer_slow".
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed.
+- interval "10.0": Time between activations
+- max interval "": Max time with random intervals. "interval" is the minimum. Not random if left blank
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## special_water
+Repeatedly activates slots while the boss is in water.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- interval "1.0": Time between activations
+- depth "1": Minimum depth (1=Feet, 2=Half, 3=Under water)
+- damage "0.0": Damage to the boss each time
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
