@@ -66,7 +66,7 @@ main > section { height: 100%; }
 #view { position: relative; flex: 1; min-height: 240px; overflow: hidden; }
 #view canvas { position: absolute; inset: 0; touch-action: none; cursor: grab; }
 #view-hint { position: absolute; top: 14px; left: 16px; margin: 0 16px 0 0; padding: 8px 12px; background: var(--cream); border-radius: var(--r); }
-#view-hint:empty { display: none; }
+#view-hint:empty, .no-swing:empty { display: none; }
 .playbar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 16px; background: var(--tan); min-height: 56px; }
 .playbar label { display: flex; align-items: center; gap: 8px; }
 .playbar select { width: auto; max-width: 13rem; }

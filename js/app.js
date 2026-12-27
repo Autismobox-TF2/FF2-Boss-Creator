@@ -131,6 +131,7 @@ function drawWeapon(w, n) {
   if (hasTf2()) loadWeapons().then(list => { const x = weaponOf(w, list); if (x) name.textContent = x.name; });
   return el('details.weapon', { open: open.get(key('')) ?? n === 0, ontoggle: e => open.set(key(''), e.target.open), dataset: { weapon: n } }, name, el('div', {},
     hasTf2() && weaponPicker(w),
+    el('p.no-swing', { dataset: { of: n } }),
     el('div.pair', {},
       el('label', {}, 'Item number', el('input', { id: `w${n}-index`, value: get(w.nodes, 'index', ''), inputMode: 'numeric', oninput: e => { put('index', e.target.value); holdWeapon(); } })),
       el('label', {}, 'Weapon class', el('input', { id: `w${n}-name`, value: w.name, spellcheck: false, oninput: e => { change(() => { w.name = e.target.value; }, key('name')); holdWeapon(); } }))),
@@ -166,9 +167,18 @@ function weaponPicker(w) {
   });
   return el('label', {}, 'Weapon', pick);
 }
+// In first person, the Heavy's hands can only punch or swing the melee weapons that all classes share. Every other class has a swing of its own
+async function warnSwing() {
+  const all = await loadWeapons();
+  for (const p of document.querySelectorAll('.no-swing')) {
+    const w = app.boss.weapons[p.dataset.of], x = w && weaponOf(w, all), kind = typeof x?.kind === 'object' ? x.kind.heavy ?? x.kind[''] : x?.kind;
+    p.textContent = app.boss.props.class === 'heavy' && kind === 'melee' && w.name !== 'tf_weapon_fists' ? 'A Heavy doesn’t swing this in first person, because TF2 has no animation for it. Hits still work. Fists and weapons for all classes, such as the Frying Pan, do swing.' : '';
+  }
+}
 // Shows the first weapon that is visible in the boss's hands
 let holding = 0;
 async function holdWeapon() {
+  if (hasTf2()) warnSwing();
   const turn = ++holding, w = app.boss.weapons.find(x => truthy(get(x.nodes, 'show', '')));
   const x = w && hasTf2() ? weaponOf(w, await loadWeapons()) : null, custom = w && get(w.nodes, 'worldmodel', '');
   const path = custom && findFile(custom) ? custom : x?.model ?? '', cls = app.boss.props.class;

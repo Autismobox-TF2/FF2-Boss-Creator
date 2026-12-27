@@ -4,7 +4,7 @@ A website for making bosses for [Freak Fortress 2 Rewrite](https://github.com/Au
 
 Everything happens in the browser. Files you add are kept on your own computer and are never uploaded.
 
-**This is a first version to look at.** Bosses made with it have not been tested on a server yet.
+**This is a first version to look at.** One boss with a converted model has been played on a server so far.
 
 ## Running it
 
