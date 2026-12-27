@@ -65,6 +65,8 @@ function prepare(p) {
   const says = p.description.split(/\. (?=[A-Z])/).filter(t => !/slot|Use other names|Overridden/i.test(t));
   // One short sentence only says what the title says already
   part.about = (about[p.name] ?? (says.length > 1 || category === 'when' || says[0]?.split(' ').length > 6 ? says.join('. ') : '')).replace(/"([\w ]+)"/g, (all, n) => named(p.settings, details[p.name])(n) ?? all);
+  // The pop-up of a card always says something
+  part.popup = looks.popup?.[p.name] ?? (part.about || says.join('. '));
   // A section holding numbered sections with connections of their own is a list, such as spells
   for (const s of p.settings) {
     const item = s.type === 'section' && s.settings?.find(x => x.name === '0' && x.type === 'section');
@@ -75,7 +77,7 @@ function prepare(p) {
   part.nests = p.kind === 'passive' && category === 'when' && !looks.alone.includes(p.name) && !part.items && links.every(l => ['range', 'one'].includes(l.type));
   const split = looks.variants[p.name];
   if (split) part.variants = Object.entries(split).filter(([v]) => v !== 'by').map(([v, [t, sign, off]]) => ({
-    ...part, about: about[`${p.name}:${v}`] ?? part.about, title: t, short: shortTitle(t), icon: sign, by: split.by, value: v,
+    ...part, about: about[`${p.name}:${v}`] ?? part.about, popup: looks.popup?.[`${p.name}:${v}`] ?? (about[`${p.name}:${v}`] || part.popup), title: t, short: shortTitle(t), icon: sign, by: split.by, value: v,
     settings: part.settings.map(s => ({ ...s, start: s.name === split.by ? v : s.start, hidden: s.hidden || s.name === split.by || off.includes(s.name) })),
   }));
   return part;
