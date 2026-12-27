@@ -8,13 +8,13 @@ The style comes from the item demos of Jojo's game Farm Slop, with Team Fortress
 
 ## Ask for it like this
 
-> Make a small looping demo of [card] in a flat 2.5D vector style, like the Ponder scenes of the Minecraft mod Create but simpler. A few square tiles seen from above at an angle, with simple shapes on them, no outlines, on a dark grey panel. Show one cause and its effect. Everything that lands or changes does a quick squash and stretch. No text. Follow `demos/README.md`.
+> Make a small looping demo of [card] in a flat 2.5D vector style, like the Ponder scenes of the Minecraft mod Create but simpler. A continuous piece of ground seen from above at an angle, with simple shapes on it, no outlines, on a dark grey panel. Show one cause and its effect. Everything that lands or changes does a quick squash and stretch. No text. Follow `demos/README.md`.
 
 ## The look
 
-- **View:** tiles from straight in front and a bit above. A tile is 1 wide and 0.62 high on screen, so depth is squashed. Things on it stand upright and aren't squashed.
-- **Tiles:** rounded corners (5% of a tile), a hairline gap between them, and the front row shows a 0.2 thick strip of earth.
-- **Size:** a scene is 480 by 256, and shows at about 300 wide. Make the tiles as big as fits, usually 5 by 3 tiles with a `unit` of 78.
+- **View:** the ground from straight in front and a bit above. Places are counted in tiles, which you don't see. A tile is 1 wide and 0.62 high on screen, so depth is squashed. Things on it stand upright and aren't squashed.
+- **Ground:** one continuous piece, without blocks or lines between them. It has slightly rounded corners, some small specks, and a 0.2 thick strip of earth at the front.
+- **Size:** a scene is 480 by 256, and shows at about 300 wide. Make things as big as fits, usually on 5 by 3 tiles with a `unit` of 78.
 - **Shapes:** flat color, rounded ends, no outlines and no gradients. Depth comes from two or three tones of one color: light on top, normal in front, dark behind or below.
 - **Shadows:** one black oval at 22%, only under loose things.
 - **Background:** solid dark grey, `#212326`. The scene is the only color.
@@ -52,7 +52,7 @@ Text and arrows, 3D renders, black outlines, glow, camera moves, and more than o
    };
    ```
 
-   `t` is the time in seconds, and the same `t` always draws the same. `still` is the moment that people see who turned movement off. A place is `[x, y, z]` in tiles: to the right, to the front and up.
+   `t` is the time in seconds, and the same `t` always draws the same. `still` is the moment that people see who turned movement off. A click in the details plays it for them. A place is `[x, y, z]` in tiles: to the right, to the front and up.
 3. Put things that more cards can use in `kit.js`. Look there first.
 4. Run `node tools/check_demos.mjs --seen NAME`, with `:1` instead of `-1` for a value. It adds the animation to `index.json`.
 5. Watch it on the site, in the pop-up and in the details. A check can't see if it is clear or looks good.

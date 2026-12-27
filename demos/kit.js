@@ -4,7 +4,7 @@
 // and up as negative y. Everything follows from the time, so the same moment always looks the same.
 
 export const WIDTH = 480, HEIGHT = 256, BACKGROUND = '#212326';
-const DEPTH = 0.62, EARTH = 0.2; // how high a tile and the strip of earth in front of it are
+const DEPTH = 0.62, EARTH = 0.2; // how high a tile of ground and the strip of earth at the front are
 
 export const COLORS = {
   ground: '#b58a5e', groundLight: '#c79d70', groundDark: '#97693f', earth: '#74502f',
@@ -80,16 +80,18 @@ export class Scene {
   }
   spot([x, y, z = 0]) { return [this.left + x * this.unit, this.top + (y * DEPTH - z) * this.unit]; }
 
-  tiles() {
-    const { brush: b, c, unit } = this, gap = 0.012;
+  // One piece of ground, with a strip of earth at the front
+  ground() {
+    const { brush: b, c, unit, cols, rows } = this, high = rows * DEPTH;
     c.save();
     c.translate(this.left, this.top); c.scale(unit, unit);
-    for (let y = 0; y < this.rows; y++) for (let x = 0; x < this.cols; x++) {
-      const front = y === this.rows - 1, n = x * 7 + y * 31, top = y * DEPTH;
-      if (front) b.box(x + gap, top + 0.2, 1 - gap * 2, DEPTH - 0.2 + EARTH, C.earth, 0.05);
-      b.box(x + gap, top + gap, 1 - gap * 2, DEPTH + (front ? 0.05 : -gap), C.groundDark, 0.05);
-      b.box(x + gap, top + gap, 1 - gap * 2, DEPTH - gap - (front ? 0 : 0.03), C.ground, 0.05);
-      for (let i = 0; i < 3; i++) { const px = x + 0.15 + chance(n + i) * 0.65, py = top + 0.1 + chance(n + i + 50) * 0.4; b.line([[px, py], [px + 0.05, py]], 0.02, C.groundLight); }
+    b.box(0, high - 0.2, cols, 0.2 + EARTH, C.earth, 0.06);
+    b.box(0, 0, cols, high + 0.05, C.groundDark, 0.06);
+    b.box(0, 0, cols, high, C.ground, 0.06);
+    for (let i = 0; i < cols * rows * 3; i++) {
+      // Spread evenly, and not in rows
+      const x = 0.1 + ((i * 0.618 + chance(i) * 0.08) % 1) * (cols - 0.3), y = 0.08 + (i + chance(i + 50)) / (cols * rows * 3) * (high - 0.16);
+      b.line([[x, y], [x + 0.05 + chance(i + 90) * 0.05, y]], 0.02, i % 4 ? C.groundLight : C.groundDark);
     }
     c.restore();
   }
@@ -257,25 +259,26 @@ export function drawDemo(c, demo, t) {
   c.fillStyle = BACKGROUND;
   c.fillRect(0, 0, WIDTH, HEIGHT);
   const s = new Scene(c, demo);
-  s.tiles();
+  s.ground();
   demo.draw(s, t);
   s.finish();
   const cover = demo.loop ? 0 : 1 - Math.min(part(t, 0, 0.2), 1 - part(t, demo.seconds - 0.3, demo.seconds));
   if (cover) { c.save(); c.globalAlpha = cover; c.fillStyle = BACKGROUND; c.fillRect(0, 0, WIDTH, HEIGHT); c.restore(); }
 }
 
-// Plays an animation for as long as the canvas is in the page. People who turned movement off see one moment of it
-export function play(canvas, demo) {
+// Plays an animation for as long as the canvas is in the page. People who turned movement off see one moment of it, and a click
+// plays it. "always" plays it for them too
+export function play(canvas, demo, { always = false } = {}) {
   const c = canvas.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
-  const start = performance.now();
-  let shown = false;
+  let start = performance.now(), shown = false, asked = always;
+  canvas.addEventListener('click', () => { if (still.matches && !always) { asked = !asked; start = performance.now(); } });
   const frame = now => {
     if (canvas.isConnected) shown = true;
     else if (shown) return;
     const scale = Math.min(devicePixelRatio || 1, 2) * (canvas.clientWidth || WIDTH) / WIDTH, w = Math.round(WIDTH * scale), h = Math.round(HEIGHT * scale);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     c.setTransform(scale, 0, 0, scale, 0, 0);
-    drawDemo(c, demo, still.matches ? demo.still : Math.max(0, now - start) / 1000);
+    drawDemo(c, demo, still.matches && !asked ? demo.still : Math.max(0, now - start) / 1000);
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
