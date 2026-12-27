@@ -139,3 +139,8 @@ export function boxes(b, list, chosen = -1, { size = 0.5 } = {}) {
     if (draw) b.at(x, 0, draw, { size: size * 1.3 });
   });
 }
+
+// A picture, 1 wide. For what covers someone's screen
+export function painting(b, color = C.blu) { b.box(-0.5, -0.32, 1, 0.64, C.white, 0.02).box(-0.46, -0.28, 0.92, 0.56, blend(color, '#ffffff', 0.35), 0.01).circle(0.24, -0.12, 0.09, C.fireLight).shape([[-0.44, 0.26], [-0.16, -0.1], [0.12, 0.26]], blend(color, '#000000', 0.35), 0.01).shape([[-0.08, 0.26], [0.16, 0.04], [0.42, 0.26]], blend(color, '#000000', 0.15), 0.01); }
+// Lines that stand for a text, because a scene has no real letters
+export function lines(b, widths = [1, 0.6], color = C.white, high = 0.1) { widths.forEach((w, i) => b.line([[-w / 2, i * high * 2.2], [w / 2, i * high * 2.2]], high, color)); }
