@@ -1,6 +1,6 @@
 # FF2 Boss Creator
 
-A website for making bosses for [Freak Fortress 2: Overtime](https://github.com/Autismobox-TF2/Freak-Fortress-2-Rewrite). Fill in the boss's name and stats, drop in a TF2 model, or a .fbx, .obj, .glb or other 3D model, and look at it in 3D, drag abilities together, add sounds, and download a folder for your server.
+A website for making bosses for [Freak Fortress 2: Overtime](https://github.com/Autismobox-TF2/Freak-Fortress-2-Rewrite). Fill in the boss's name and stats, drop in a TF2 model, or a .fbx, .obj, .glb or other 3D model, and look at it in 3D and through its own eyes, drag abilities together, add sounds, and download a folder for your server.
 
 Everything happens in the browser. Files you add are kept on your own computer and are never uploaded.
 
@@ -29,6 +29,7 @@ On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
 | `js/mdl.js`, `js/vtf.js`, `js/materials.js`, `js/viewer.js` | Read and show TF2 models and textures |
 | `js/convert/` | Turns models from other programs into models of TF2: `read.js` opens them, `fit.js` gives them the skeleton of a class, `write.js` makes the files and `dialog.js` is the window |
 | `js/settings.js` | How each setting of an ability looks |
+| `js/firstperson.js` | The first-person view: which animation plays when, walking, the hands and the weapon. It follows Valve's code, so check that before you change something |
 | `js/stage.js` | The piece of koth_badlands behind the model |
 | `js/anim.js` | Reads and plays the animations inside a model |
 | `js/tf2.js`, `tf2/` | TF2's own models, animations and sounds, each loaded only when someone picks it |

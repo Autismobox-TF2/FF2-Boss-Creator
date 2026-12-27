@@ -4,7 +4,7 @@ import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, em
 import { SOURCES, PICTURES } from './convert/kinds.js';
 import { files, unpack, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
-import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classModel, classOfModel, classOfAnimations, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames } from './tf2.js';
+import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classModel, classOfModel, classOfAnimations, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames, loadFirstPerson, handsModel } from './tf2.js';
 import { createViewer } from './viewer.js';
 import { evaluate } from './formula.js';
 import { writeKV, parseKV, get, find } from './keyvalues.js';
@@ -178,17 +178,71 @@ function weaponPicker(w) {
   });
   return el('label', {}, 'Weapon', pick);
 }
-// In first person, the Heavy's hands can only punch or swing the melee weapons that all classes share. Every other class has a swing of its own
+// Shotguns and weapons for all classes have another name for every class, as FF2 gives them
+const SHARED = {
+  saxxy: { scout: 'bat', pyro: 'fireaxe', heavy: 'fireaxe', demo: 'bottle', engineer: 'wrench', medic: 'bonesaw', sniper: 'club', spy: 'knife', soldier: 'shovel' },
+  tf_weapon_shotgun: { pyro: 'shotgun_pyro', heavy: 'shotgun_hwg', engineer: 'shotgun_primary' },
+};
+const classNow = () => (app.boss.props.class === 'demoman' ? 'demo' : app.boss.props.class);
+// The attributes of a weapon that change its speed, as { fire: 0.5 }. FF2 leaves out those of the item itself, unless "preserve" is on
+function speedsOf(w, item, rules) {
+  const out = truthy(get(w.nodes, 'preserve', '')) ? { ...item?.speeds } : {}, a = find(w.nodes, 'attributes'), v = (a?.v ?? '').split(';').map(t => t.trim());
+  const pairs = a?.c ? a.c.filter(n => n.v != null).map(n => [n.k, n.v]) : v.flatMap((t, n) => (n % 2 ? [] : [[t, v[n + 1]]]));
+  for (const [k, x] of pairs) { const kind = rules.speeds[rules.names[k.toLowerCase()] ?? k], n = parseFloat(x); if (kind && n >= 0) out[kind] = (out[kind] ?? 1) * n; }
+  return out;
+}
+let arming = 0, firstWeapon = 0;
+// Puts the hands of the boss in view, with the chosen weapon
+async function armFirst() {
+  if (!viewer.first?.on) return;
+  const turn = ++arming, cls = classNow(), all = await loadWeapons(), list = app.boss.weapons.map((w, n) => ({ w, n })).filter(({ w }) => /^(tf_weapon_|saxxy)/.test(w.name));
+  const rules = await loadFirstPerson().catch(() => null);
+  if (!rules) { toast('This file from TF2 did not load. Try again later.'); return; }
+  const { w, n } = list.find(x => x.n === firstWeapon) ?? list[0] ?? {}, x = w && weaponOf(w, all), item = x && rules.items[x.index];
+  fill($('first-weapon'), list.map(o => el('option', { value: o.n, selected: o.n === n }, weaponOf(o.w, all)?.name ?? o.w.name)));
+  $('first-weapon-box').hidden = list.length < 2;
+  const speeds = w ? speedsOf(w, item, rules) : {}, shared = w && Object.entries(SHARED).find(([k]) => (k === 'saxxy' ? w.name.startsWith(k) : w.name === k))?.[1];
+  const name = !w ? '' : shared ? `tf_weapon_${shared[cls] ?? 'shotgun_soldier'}` : w.name;
+  const other = app.boss.scripts.flatMap(s => s.blocks).find(b => b.name === 'special_arms' && b.values.model && (!b.values.classname || b.values.classname === name))?.values.model;
+  const own = other && (findFile(other) || packsOf(other).length) ? other : '', hands = own || handsModel(speeds.gunslinger ? 'gunslinger' : cls), weapon = item?.none ? '' : [item?.models?.[cls], x?.model].find(m => m && packsOf(m).length) ?? '';
+  // Hands of another class bring their own moves
+  const classes = [...new Set([cls, ...(speeds.gunslinger ? ['engineer', 'gunslinger'] : []), ...(/c_(\w+)_arms\.mdl$/.exec(own) ? [/c_(\w+)_arms\.mdl$/.exec(own)[1]] : [])])];
+  if (!await fetchPacks([...classes.map(c => `hands/${c}`), ...packsOf(weapon)]) || turn !== arming || !viewer.first.on) return;
+  viewer.first.arm({
+    hands, weapon, cls, name, item: item || undefined, slot: x?.slot, speeds, skin: +$('skin').value === 1 ? 1 : 0, crits: truthy(app.boss.props.crits),
+    rules: rules.classes[name] ?? { role: 'melee' }, speed: parseFloat(app.boss.props.maxspeed), custom: !!(w && get(w.nodes, 'worldmodel', '')), arms: !!other && !own, version,
+  });
+}
+function firstInfo({ moves, chosen, note, play }) {
+  if (play) $('play').click();
+  $('anim-box').hidden = $('time-box').hidden = !moves.length;
+  $('time').disabled = false;
+  fill($('anim'), el('option', { value: '' }, 'As in the game'), moves.map(m => el('option', { value: m.name, selected: m.name === chosen }, m.label)));
+  $('view-hint').textContent = note;
+  $('view-hint').className = '';
+}
+function showFirst(on) {
+  if (!viewer.first) return;
+  $('first').setAttribute('aria-pressed', on);
+  $('first-box').hidden = !on;
+  if (!on) $('first-weapon-box').hidden = true;
+  viewer.first.show(on);
+  modelInfo(info);
+  armFirst();
+}
+
+// In first person, the Heavy's hands have no normal swing for melee weapons, only for fists and weapons that all classes share. Every other class has one
 async function warnSwing() {
   const all = await loadWeapons();
   for (const p of document.querySelectorAll('.no-swing')) {
     const w = app.boss.weapons[p.dataset.of], x = w && weaponOf(w, all), kind = typeof x?.kind === 'object' ? x.kind.heavy ?? x.kind[''] : x?.kind;
-    p.textContent = app.boss.props.class === 'heavy' && kind === 'melee' && w.name !== 'tf_weapon_fists' ? 'A Heavy doesn’t swing this in first person, because TF2 has no animation for it. Hits still work. Fists and weapons for all classes, such as the Frying Pan, do swing.' : '';
+    p.textContent = app.boss.props.class === 'heavy' && kind === 'melee' && w.name !== 'tf_weapon_fists' ? 'In first person, a Heavy only swings this on a critical hit, because TF2 has no animation for normal hits. They still work. Fists and weapons for all classes, such as the Frying Pan, always swing.' : '';
   }
 }
 // Shows the first weapon that is visible in the boss's hands
 let holding = 0;
 async function holdWeapon() {
+  armFirst();
   if (hasTf2()) warnSwing();
   const turn = ++holding, w = app.boss.weapons.find(x => truthy(get(x.nodes, 'show', '')));
   const x = w && hasTf2() ? weaponOf(w, await loadWeapons()) : null, custom = w && get(w.nodes, 'worldmodel', '');
@@ -226,7 +280,8 @@ async function drawModel() {
 }
 function modelInfo(i) {
   info = i;
-  const hint = $('view-hint'), box = $('model-info'), path = app.boss.props.model;
+  if (viewer.first?.on) { drawInfo(i); return; }
+  const hint = $('view-hint'), path = app.boss.props.model;
   $('skin-box').hidden = !(i?.skins > 1);
   $('anim-box').hidden = $('time-box').hidden = !i?.anims?.length;
   if (i?.anims?.length) fill($('anim'), el('option', { value: '' }, 'Resting pose'), [['From the model', false], ['From TF2', true]].map(([label, tf2]) => { const l = i.anims.filter(a => a.tf2 === tf2).map(a => el('option', { value: a.name, selected: a.name === i.anim }, a.label)); return l.length > 0 && (i.anims.some(a => a.tf2 !== tf2) ? el('optgroup', { label }, l) : l); }));
@@ -234,6 +289,10 @@ function modelInfo(i) {
   $('time').disabled = !i?.anim;
   hint.textContent = i?.error ?? (i?.unknown ? `The ${capital(app.boss.props.class)} has no animations for this weapon in TF2.` : !i && path && !findFile(path) && !packsOf(path).length ? 'Drop in the files of this model to see it.' : '');
   hint.className = i?.error ? 'error' : '';
+  drawInfo(i);
+}
+function drawInfo(i) {
+  const box = $('model-info');
   if (!box) return;
   if (!i || i.error) { fill(box); return; }
   const other = i.borrowed.filter(f => !classOfAnimations(f) && !/\/\w+_(user|workshop)_animations\.mdl$/i.test(f)); // those are more of TF2's own
@@ -598,14 +657,24 @@ async function start() {
   if (!app.boss?.scripts) app.boss = examples[0] ? readConfig(await example(examples[0].file), examples[0].file) : emptyBoss();
 
   initBlocks(app);
-  viewer = createViewer($('view'), modelInfo, t => { $('time').value = t; });
+  viewer = createViewer($('view'), modelInfo, t => { $('time').value = t; }, firstInfo);
   document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => go(b.dataset.tab); });
-  $('skin').onchange = e => viewer.set('skin', +e.target.value);
-  $('anim').onchange = e => viewer.set('anim', e.target.value);
+  $('skin').onchange = e => (viewer.first?.on ? viewer.first.skin(+e.target.value) : viewer.set('skin', +e.target.value));
+  $('anim').onchange = e => (viewer.first?.on ? viewer.first.choose(e.target.value) : viewer.set('anim', e.target.value));
+  $('first').hidden = !hasTf2() || !viewer.first;
+  $('first').onclick = () => showFirst(!viewer.first.on);
+  $('first-weapon').onchange = e => { firstWeapon = +e.target.value; armFirst(); };
+  $('first-attack').onpointerdown = () => viewer.first.press(0, true);
+  for (const e of ['pointerup', 'pointerleave', 'pointercancel']) $('first-attack').addEventListener(e, () => viewer.first?.press(0, false));
+  $('first-attack').onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) viewer.first.press(0, true); };
+  $('first-attack').onkeyup = $('first-attack').onblur = () => viewer.first?.press(0, false);
+  $('first-reload').onclick = () => viewer.first.reload();
+  for (const k of ['world', 'near']) $(`fov-${k}`).oninput = e => { viewer.first.fov[k] = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; viewer.first.zoom(); };
+  $('first-keys').textContent = matchMedia('(pointer: coarse)').matches ? 'Drag to look around. Tap to attack.' : 'Click to look around, then attack with the mouse. W A S D to walk, R to reload, F to inspect, Esc to stop.';
   const play = on => { viewer.set('paused', !on); fill($('play'), icon(on ? 'pause-button' : 'play-button')); $('play').setAttribute('aria-label', on ? 'Pause' : 'Play'); };
   play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
   $('play').onclick = () => play(viewer.options.paused);
-  $('time').oninput = () => { play(false); viewer.seek(+$('time').value); };
+  $('time').oninput = () => { play(false); viewer.first?.on ? viewer.first.seek(+$('time').value) : viewer.seek(+$('time').value); };
   $('form').onsubmit = e => e.preventDefault();
   $('undo').onclick = () => step(undo, redo);
   $('redo').onclick = () => step(redo, undo);
