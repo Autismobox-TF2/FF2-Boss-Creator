@@ -7,7 +7,7 @@ The light that Valve baked into the map comes along as one picture.
 Usage: python3 tools/pack_map.py koth_badlands.bsp FOLDER [all]
 FOLDER has the game's "models" and "materials" folders. With "all", nothing is left out: use that to make a new list.
 
-Needs numpy and Pillow. The result belongs to Valve, see tf2/README.md.
+Needs numpy and Pillow. The result comes from TF2 and is not ours, see tf2/README.md.
 """
 import io
 import json
