@@ -63,7 +63,7 @@ function prepare(p) {
   // What a description calls "cooldown" is called what its own box says
   const named = (list, own) => name => { const s = list.find(x => x.name === name), other = looks.parts[name]; return s ? `"${prepareSetting(s, own?.[name], () => undefined).label}"` : other && `"${looks.short[name] ?? shortTitle(other[1])}"`; };
   const all = (list, own) => list.map(s => prepareSetting(s, own?.[s.name], named(list, own)));
-  part.settings = all(p.settings, details[p.name]);
+  part.settings = all(p.settings, { ...details['*'], ...details[p.name] }); // * is for every ability
   // Slots are how it works in the config, and nothing to know here
   const about = looks.about_card ?? {};
   const says = p.description.split(/\. (?=[A-Z])/).filter(t => !/slot|Use other names|Overridden/i.test(t));

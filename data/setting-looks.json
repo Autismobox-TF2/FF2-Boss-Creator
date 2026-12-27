@@ -1,6 +1,7 @@
 {
   "about": "Texts and kinds of settings, where the engine's own description needs more. A text alone replaces the description: the first sentence is the name of the box, the rest is a hint, and \"X if left blank\" shows X in the empty box. t is that text, y the kind of box, o the choices, u the unit, n what a new card starts with, hide leaves it out, old only shows it for a boss that uses it, and with only shows it with that target card.",
   "settings": {
+    "*": {"where distance": "Max distance. No max range if left blank"},
     "rage_target_aim": {"width": "Aim help. How far next to the crosshair still counts", "friendly": "Teammates can be picked"},
     "rage_target_near": {"random": "Pick at random instead of the nearest", "count": "Amount of enemies. Everything inside happens for each of them"},
     "rage_bad_dispensers": {"interval": "Time between hits"},
