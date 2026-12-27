@@ -6,7 +6,7 @@ const SHOTS = [[1.25, 1.35, 1.5], [1.8, 3.7, 1.6], [2.35, 6.5, 1.75], [2.9, 9.6,
 const START = 0.15, X = 2.9, Y = 1.55;
 
 export default {
-  tiles: [5, 3], unit: 78, seconds: 5, still: 1.5,
+  seconds: 5, still: 1.5,
   draw(s, t) {
     let turn = START, kick = 0;
     for (const [when, to] of SHOTS) { turn = turn + (to - turn) * go(t, when - 0.42, when - 0.05); if (t >= when) kick = clamp(1 - (t - when) / 0.25); }

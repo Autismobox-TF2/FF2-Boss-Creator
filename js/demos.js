@@ -6,23 +6,55 @@ import { partOf } from './parts.js';
 // that value behind it, such as "special_mobility:1"
 export const cardName = part => part.name + (part.value != null ? `:${part.value}` : '');
 export const demoOf = b => (b.target ? `target:${b.target}` : b.on != null ? `trigger:${b.on}` : b.sound ? 'sound' : b.run ? 'chain' : partOf(b) ? cardName(partOf(b)) : null);
-export const demoFile = card => `demos/cards/${card.replace(/[: ]/g, '-')}.js`;
+export const fileName = card => card.replace(/[: ]/g, '-');
+export const demoFile = card => `demos/cards/${fileName(card)}.js`;
+// Animations made by humans can be any of these, in any style and size
+export const VIDEOS = ['webm', 'mp4'], IMAGES = ['gif', 'webp', 'png', 'svg'];
 
 let list;
 const known = () => (list ??= fetch('demos/index.json').then(r => (r.ok ? r.json() : {})).catch(() => ({})));
 
 // A box with the animation, which stays hidden when a card has none. Nothing is loaded before this is called
 export function demo(card) {
-  const canvas = el('canvas', { ariaHidden: 'true' }), box = el('div.demo', { hidden: true }, canvas);
+  const box = el('div.demo', { hidden: true });
   const load = async () => {
     if (!card || !(card in await known())) return;
-    const [kit, { default: scene }] = await Promise.all([import('../demos/kit.js'), import(`../${demoFile(card)}`)]);
-    box.hidden = false;
-    kit.play(canvas, scene);
+    // The list has the file of a human-made animation behind the letters of the card
+    const human = (await known())[card].split(' ')[1], type = human?.split('.').pop();
+    if (human && type !== 'js') {
+      box.classList.add('own');
+      box.append(await (VIDEOS.includes(type) ? video : image)(`demos/human/${human}`));
+      box.hidden = false;
+    } else {
+      const [kit, { default: scene }] = await Promise.all([import('../demos/kit.js'), import(human ? `../demos/human/${human}` : `../${demoFile(card)}`)]);
+      const canvas = el('canvas', { ariaHidden: 'true' });
+      box.append(canvas);
+      box.hidden = false;
+      kit.play(canvas, scene);
+    }
     box.dispatchEvent(new Event('ready'));
   };
   load().catch(() => { /* the card works without its animation */ });
   return box;
+}
+
+// People who turned movement off see the first moment of these, and a click plays them
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function video(src) {
+  const node = el('video', { src, muted: true, loop: true, playsInline: true, autoplay: !still(), ariaHidden: 'true' });
+  await new Promise((done, fail) => { node.onloadeddata = done; node.onerror = fail; node.load(); });
+  if (still()) node.addEventListener('click', () => (node.paused ? node.play() : node.pause()));
+  return node;
+}
+async function image(src) {
+  const node = el('img', { src, alt: '' });
+  await node.decode();
+  if (!still()) return node;
+  const first = el('canvas', { width: node.naturalWidth || 480, height: node.naturalHeight || 256, ariaHidden: 'true' });
+  first.getContext('2d').drawImage(node, 0, 0, first.width, first.height);
+  first.addEventListener('click', () => first.replaceWith(node));
+  node.addEventListener('click', () => node.replaceWith(first));
+  return first;
 }
 
 // ---------- The pop-up of a card ----------

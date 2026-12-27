@@ -319,13 +319,13 @@ function newChain() {
 function groups() {
   const match = (...t) => search.toLowerCase().split(/\s+/).every(w => t.join(' ').toLowerCase().includes(w)), { boss } = app;
   // Target cards, and the rules of spells
-  const small = (cat, name) => Object.values(parts.targets).filter(t => t.category === cat && match(cat === 'aim' ? 'target' : 'rule', t.title, t.about, name)).map(t => paletteItem(cat, t.icon, t.title, t.about, () => ({ target: t.name }), () => addTarget(t.name)));
+  const small = (cat, name) => Object.values(parts.targets).filter(t => t.category === cat && match(cat === 'aim' ? 'target' : 'rule', t.title, t.about, name)).map(t => paletteItem(cat, t.icon, t.title, t.popup, () => ({ target: t.name }), () => addTarget(t.name)));
   const all = Object.entries(parts.categories).map(([cat, name]) => [cat, name, [
     cat === 'aim' && small(cat, name),
     cat === 'trigger' && ['0', '-1', '4', '5', '6', '7'].filter(t => match('trigger', TRIGGERS[t])).map(t => paletteItem('trigger', TRIGGER_ICONS[t], TRIGGERS[t], 'Can also go inside another trigger', () => ({ id: newId(), on: t, mouths: { '': [] } }), () => addTrigger(t))),
     cat === 'sounds' && match('play a sound') && paletteItem('sounds', 'sounds', 'Play a sound', 'Plays one of the sounds you list', () => ({ id: newId(), sound: [''] })),
     ...parts.list.filter(p => (p.category === 'when' ? 'trigger' : p.category) === cat && !p.hidden).flatMap(p => p.variants ?? [p]).filter(p => match(p.title, p.short, p.name, p.description, name)).map(p => (
-      paletteItem(p.category, p.icon, p.short, p.about, () => newBlock(p), undefined, used(p) && (p.value ? 'The boss has one of these already, and can only have one' : 'The boss already has this. It only works once'))
+      paletteItem(p.category, p.icon, p.short, p.popup, () => newBlock(p), undefined, used(p) && (p.value ? 'The boss has one of these already, and can only have one' : 'The boss already has this. It only works once'))
     )).sort((a, b) => a.textContent.localeCompare(b.textContent)),
     cat !== 'aim' && small(cat, name),
   ].flat().filter(Boolean)]);

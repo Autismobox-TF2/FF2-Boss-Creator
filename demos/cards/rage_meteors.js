@@ -6,7 +6,7 @@ const HITS = [[0.8, 2.2], [4.1, 0.6], [1.5, 0.5], [4.2, 2.3], [0.5, 1.2], [3.4, 
 const PLAYERS = [{ kind: 'soldier', x: 4.05, y: 2.25 }, { kind: 'pyro', x: 0.8, y: 1.05 }, { kind: 'heavy', x: 4.2, y: 0.55 }];
 
 export default {
-  tiles: [5, 3], unit: 78, seconds: 4.8, still: 2.4,
+  seconds: 4.8, still: 2.4,
   draw(s, t) {
     const up = go(t, 0.3, 0.6) * (1 - go(t, 3.7, 4.1));
     s.thing([2.5, 1.7], b => boss(b, { arms: up }), { shadow: 0.32, squash: land(t - 0.55) * 0.7 });

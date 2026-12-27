@@ -16,7 +16,7 @@ function bolt(s, from, to, since, width, seed) {
 }
 
 export default {
-  tiles: [5, 3], unit: 78, seconds: 4, still: 1.4,
+  seconds: 4, still: 1.4,
   draw(s, t) {
     const up = go(t, 0.45, 0.75) * (1 - go(t, 2.1, 2.5)), hand = [1.09, 1.75, 1.18];
     s.thing([0.65, 1.75], b => boss(b, { right: up, look: 0.8 }), { shadow: 0.32, squash: land(t - 0.7) * 0.6 });

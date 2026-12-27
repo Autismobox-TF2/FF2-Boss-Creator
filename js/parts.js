@@ -23,7 +23,7 @@ export function setParts(data, look, about = {}, conditions = {}) {
   details = about.settings ?? {};
   setConditions(conditions);
   parts.categories = { ...looks.categories, other: 'Other' };
-  const cards = (list, category) => Object.entries(list).map(([name, [title, icon, about]]) => [name, { name, title, icon, about: about ?? '', category }]);
+  const cards = (list, category) => Object.entries(list).map(([name, [title, icon, about]]) => [name, { name, title, icon, about: about ?? '', popup: about || looks.popup?.[`target:${name}`], category }]);
   parts.targets = Object.fromEntries([...cards(looks.targets, 'aim'), ...cards(looks.rules, 'mana')]);
   parts.list = [...data.parts, NOTHING].map(prepare);
   // Not the cards that nothing accepts in this version of the engine
@@ -68,6 +68,8 @@ function prepare(p) {
   const says = p.description.split(/\. (?=[A-Z])/).filter(t => !/slot|Use other names|Overridden/i.test(t));
   // One short sentence only says what the title says already
   part.about = (about[p.name] ?? (says.length > 1 || category === 'when' || says[0]?.split(' ').length > 6 ? says.join('. ') : '')).replace(/"([\w ]+)"/g, (all, n) => named(p.settings, details[p.name])(n) ?? all);
+  // The pop-up of a card always says something
+  part.popup = looks.popup?.[p.name] ?? (part.about || says.join('. '));
   // A section holding numbered sections with connections of their own is a list, such as spells
   for (const s of p.settings) {
     const item = s.type === 'section' && s.settings?.find(x => x.name === '0' && x.type === 'section');
@@ -83,7 +85,7 @@ function prepare(p) {
   const split = looks.variants[p.name];
   if (split) part.variants = Object.entries(split).map(([value, { title: t, icon: sign, hide = [], is, start = {} }]) => {
     const settings = part.settings.map(s => ({ ...s, start: start[s.name] ?? (is[s.name]?.[0] === '!' ? undefined : is[s.name]) ?? s.start, hidden: s.hidden || hide.includes(s.name) || (s.name in is && is[s.name][0] !== '!') }));
-    return { ...part, about: about[`${p.name}:${value}`] ?? part.about, title: t, short: looks.short[`${p.name}:${value}`] ?? shortTitle(t), icon: sign, value, is, settings, unlinked: links.filter(l => hide.includes(l.low)).map(l => l.key), places: placesOf(settings, looks.places[p.name]) };
+    return { ...part, about: about[`${p.name}:${value}`] ?? part.about, popup: looks.popup?.[`${p.name}:${value}`] ?? (about[`${p.name}:${value}`] || part.popup), title: t, short: looks.short[`${p.name}:${value}`] ?? shortTitle(t), icon: sign, value, is, settings, unlinked: links.filter(l => hide.includes(l.low)).map(l => l.key), places: placesOf(settings, looks.places[p.name]) };
   });
   return part;
 }
