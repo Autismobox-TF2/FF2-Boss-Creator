@@ -1,6 +1,7 @@
 // The Abilities screen: the palette, the blocks and the settings of the selected block.
 import { $, el, fill, icon, draggable, toast } from './dom.js';
 import { parts, partById, partOf, linked, mouthLabel } from './parts.js';
+import { demo, demoOf, tip } from './demos.js';
 import { group as grouped, settingRow, titleBits } from './settings.js';
 import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowCount, describe, needsTarget, hasTarget } from './boss.js';
 
@@ -208,9 +209,22 @@ function addTrigger(t) {
   document.querySelector(`[data-trigger="${t}"]`)?.scrollIntoView({ block: 'nearest' });
 }
 
-function paletteItem(cat, sign, text, help, make, click = () => add(make())) {
-  const b = el(`button.piece.${cat}`, { type: 'button', title: help, onclick: click }, icon(sign), el('span', {}, text));
-  dragBlock(b, make, false);
+// off is for a card that can't be added again. It can still be looked at
+function paletteItem(cat, sign, text, help, make, click = () => add(make()), off = '') {
+  const b = el(`button.piece.${cat}`, { type: 'button', ariaDisabled: off ? 'true' : null, onclick: off ? null : click }, icon(sign), el('span', {}, text));
+  if (!off) dragBlock(b, make, false);
+  tip(b, () => ({ title: text, icon: sign, about: help, off, card: demoOf(make()) }));
+  return b;
+}
+
+function newChain() {
+  const { boss } = app, b = el('button.piece.chain', { type: 'button', onclick: () => {
+    const n = boss.scripts.filter(s => s.trigger === 'chain').length + 1, s = { id: newId(), trigger: 'chain', name: `Chain ${n}`, blocks: [] };
+    app.change(() => boss.scripts.splice(boss.scripts.findIndex(x => x.trigger === 'always'), 0, s));
+    drawBlocks();
+    document.querySelector(`[data-script="${s.id}"] input`)?.select();
+  } }, icon('chain'), el('span', {}, 'New chain'));
+  tip(b, () => ({ title: 'New chain', icon: 'chain', about: 'Blocks to use from more than one place', card: 'chain' }));
   return b;
 }
 
@@ -221,17 +235,12 @@ function groups() {
     cat === 'trigger' && ['0', '-1', '4', '5', '6', '7'].filter(t => match('trigger', TRIGGERS[t])).map(t => paletteItem('trigger', TRIGGER_ICONS[t], TRIGGERS[t], 'Can also go inside another trigger', () => ({ id: newId(), on: t, mouths: { '': [] } }), () => addTrigger(t))),
     cat === 'sounds' && match('play a sound') && paletteItem('sounds', 'sounds', 'Play a sound', 'Plays one of the sounds you list', () => ({ id: newId(), sound: [''] })),
     ...parts.list.filter(p => (p.category === 'when' ? 'trigger' : p.category) === cat && !p.hidden).flatMap(p => p.variants ?? [p]).filter(p => match(p.title, p.short, p.name, p.description, name)).map(p => (
-      used(p) ? el(`button.piece.${p.category}`, { type: 'button', disabled: true, title: p.by ? 'The boss has one of these already, and can only have one' : 'The boss already has this. It only works once' }, icon(p.icon), el('span', {}, p.short)) : paletteItem(p.category, p.icon, p.short, p.about, () => newBlock(p))
+      paletteItem(p.category, p.icon, p.short, p.popup, () => newBlock(p), undefined, used(p) && (p.by ? 'The boss has one of these already, and can only have one' : 'The boss already has this. It only works once'))
     )).sort((a, b) => a.textContent.localeCompare(b.textContent)),
   ].flat().filter(Boolean)]);
   all.push(['chain', 'Chains', [
     ...boss.scripts.filter(s => s.trigger === 'chain' && match('run', s.name)).map(s => paletteItem('chain', 'chain', `Run ${s.name}`, 'Runs the blocks of this chain', () => ({ id: newId(), run: s.id }))),
-    match('new chain') && el('button.piece.chain', { type: 'button', title: 'Blocks to use from more than one place', onclick: () => {
-      const n = boss.scripts.filter(s => s.trigger === 'chain').length + 1, s = { id: newId(), trigger: 'chain', name: `Chain ${n}`, blocks: [] };
-      app.change(() => boss.scripts.splice(boss.scripts.findIndex(x => x.trigger === 'always'), 0, s));
-      drawBlocks();
-      document.querySelector(`[data-script="${s.id}"] input`)?.select();
-    } }, icon('chain'), el('span', {}, 'New chain')),
+    match('new chain') && newChain(),
   ].filter(Boolean)]);
   return all.filter(g => g[2].length);
 }
@@ -329,6 +338,14 @@ const row = (values, s, key) => settingRow(values, s, (edits, again, merge) => {
 // Text with web addresses as links
 const linkify = text => text.split(/(https:\/\/[^\s,]+)/).map((t, n) => (n % 2 ? el('a', { href: t, target: '_blank', rel: 'noopener' }, 'the list on the TF2 Wiki') : t));
 
+// The animation of the selected block. It is kept while its settings change, so that it doesn't start over
+let shownDemo = {};
+function demoBox(b) {
+  const card = demoOf(b);
+  if (shownDemo.id !== b.id || shownDemo.card !== card) shownDemo = { id: b.id, card, box: demo(card) };
+  return shownDemo.box;
+}
+
 let moreOpen = false;
 const nameOf = b => { const part = partOf(b); return part ? part.short : describe({ ...b, lasts: '' }, app.boss); };
 // The sounds that go with an ability, such as "sound_freeze". They are sounds of the boss, so they are in the Sounds screen too
@@ -377,6 +394,7 @@ function drawInspector(force = false) {
   const swap = d => () => { list.splice(n, 1); list.splice(n + d, 0, b); };
   fill(box, el('h2', { title: part ? `${b.name}, ${part.plugin}` : b.name ?? '' }, icon(b.on != null ? TRIGGER_ICONS[b.on] : part?.icon ?? (b.sound ? 'sounds' : b.run ? 'chain' : 'other')), nameOf(b)),
     el('button.x', { title: 'Close', onclick: () => { selected = null; drawBlocks(); } }, '×'),
+    demoBox(b),
     el('div.acts', {}, act('Move up', swap(-1), !n, 'arrow-up'), act('Move down', swap(1), n === list.length - 1, 'plain-arrow'),
       act('Duplicate', () => { const c = copy(b); list.splice(n + 1, 0, c); selected = c.id; }, hasSingle(b), 'files'), el('button.main', { onclick: () => askRemove(b.id) }, icon('trash-can'), 'Delete')),
     app.checks().filter(c => c.at.blocks?.includes(b.id)).map(c => el('p.warning', {}, icon('hazard-sign'), el('span', {}, c.text))),
