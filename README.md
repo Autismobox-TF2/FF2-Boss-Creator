@@ -22,6 +22,7 @@ On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
 | --- | --- |
 | `js/app.js` | The page, undo, saving, and the Boss, Sounds and Export screens |
 | `js/blocks.js` | The Abilities screen |
+| `js/demos.js`, `demos/` | The small animations of the cards. `demos/README.md` says how to make one |
 | `js/boss.js` | Turns a boss into a config and back, and checks it for mistakes |
 | `js/parts.js` | Turns the engine's list of parts into blocks |
 | `js/mdl.js`, `js/vtf.js`, `js/materials.js`, `js/viewer.js` | Read and show TF2 models and textures |
@@ -37,9 +38,10 @@ On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
 | `data/block-looks.json` | The category, name and icon of each ability |
 | `data/setting-looks.json`, `data/conditions.json` | Names, units and choices of settings where the engine's list isn't clear enough, and TF2's conditions |
 | `llms.txt`, `ai/` | How to write a boss, as plain text for AI assistants. `tools/make_ai_pages.mjs` makes them from `data/`, `tools/ai_guide.md` and `tools/ai_example.cfg`. Run it after changing any of those |
+| `tools/check_demos.mjs` | Checks that every card has an animation, and that it was looked at after the ability changed. Runs on every pull request |
 | `icons.svg` | All icons |
 
-A new ability shows up automatically once it is in the engine's list. Add a line to `data/block-looks.json` to give it a name and an icon.
+A new ability shows up automatically once it is in the engine's list. Add a line to `data/block-looks.json` to give it a name and an icon, and make its animation, see `demos/README.md`. The animation can be added here before the ability is in the engine.
 
 Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. Saxton Hale in `ff2r/` is the only model made by others here, see `ff2r/README.md`. Do not add more of those.
 
