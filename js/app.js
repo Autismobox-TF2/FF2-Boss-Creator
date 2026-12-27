@@ -10,7 +10,7 @@ import { writeKV, parseKV, get, find } from './keyvalues.js';
 import { writeZip } from './zip.js';
 
 const KEY = 'ff2-boss-creator';
-const app = { boss: null, change, soundInput };
+const app = { boss: null, change, soundInput, files: () => [...files.keys()] };
 let undo = [], redo = [], lastKey = null, viewer, tab = 'boss';
 
 // ---------- Changes, undo and autosave ----------
