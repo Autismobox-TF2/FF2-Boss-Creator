@@ -339,7 +339,7 @@
     },
     "special_condition": {
       "always": {"title": "Conditions for the whole round: {always}", "icon": "aura", "hide": ["start", "hold", "minimum", "cost", "drain", "drain from", "drain to", "cooldown", "low", "end_low"], "is": {"button": "0", "start": ""}},
-      "button": {"title": "Conditions while holding {button}: {always}", "icon": "click", "hide": ["start"], "is": {"button": "!0", "start": ""}, "start": {"button": "11"}}
+      "button": {"title": "Conditions with {button}: {always}", "icon": "click", "hide": ["start"], "is": {"button": "!0", "start": ""}, "start": {"button": "11"}}
     },
     "rage_minions": {
       "dead": {"title": "Bring back {amount} players as minions", "icon": "minions", "is": {"sentry": "false"}},
@@ -452,7 +452,7 @@
     "special_damage_multi:players": "Multiply damage against players",
     "special_damage_multi:buildings": "Multiply damage against buildings",
     "special_condition:always": "Conditions for the whole round",
-    "special_condition:button": "Conditions while holding a button",
+    "special_condition:button": "Conditions with a button",
     "rage_minions:dead": "Bring back players as minions",
     "rage_sentry:throw": "Throw a Sentry gun",
     "rage_repeat": "Repeat",

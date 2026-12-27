@@ -228,13 +228,13 @@ function dragBlock(node, make, from) {
       if (b.target) { if (t) putTarget(t.b, t.place, b.target, b.from); else if (b.from && over?.closest('#palette')) removeTarget(b.from.id, { key: b.from.key, name: b.target }); } else if (t) {
         app.change(() => {
           let { list, n } = t;
+          const always = alwaysOn()?.blocks, old = from && locate(b.id);
           if (from) {
-            const old = locate(b.id);
             old.list.splice(old.n, 1);
             if (old.list === list && old.n < n) n--;
           }
           list.splice(n, 0, b);
-          if (!from) settle(b); else settleAlways(b, list === alwaysOn()?.blocks);
+          if (!from) settle(b); else settleAlways(b, list === always, old.list === always);
         });
         selected = b.id;
         drawBlocks();

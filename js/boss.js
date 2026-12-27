@@ -191,7 +191,7 @@ export function readConfig(text, file = '') {
       if (part?.name === 'rage_change_setting' && /(^|[ _])(low|high|slots?)$/.test(get(n.c, 'setting', ''))) pinAll = true;
       for (const m of find(n.c, 'manas')?.c ?? []) if (m.c && isNumber(get(m.c, 'full'))) pinned.add(get(m.c, 'full'));
       const slot = get(n.c, 'slot') ?? '0';
-      if (part && ON_START.test(n.k)) starts.push(n);
+      if (part && ON_START.test(n.k) && n.c.every(c => !c.k || ['low', 'high', 'plugin_name'].includes(c.k))) starts.push(n);
       else if (part?.kind === 'passive') always.push([n, part]);
       else bySlot.set(slot, [...(bySlot.get(slot) ?? []), [n, part]]);
     }
@@ -266,14 +266,18 @@ export function readConfig(text, file = '') {
 
 const ON_START = /^special_start_always(_\d+)?$/i;
 export const startsWithRound = b => !!(b.sound || b.run || b.on != null || partById(b.part)?.kind === 'action');
-// What changes for a card that gets under "Always on" (into), or leaves it
-export function settleAlways(b, into) {
+// What changes for a card that gets under "Always on" (into), or comes from there
+export function settleAlways(b, into, from = false) {
   const part = b.values && partOf(b), of = n => part?.settings.find(s => s.name === n);
   if (part?.kind !== 'action') return;
-  if (!into) { if (b.values.duration === ALWAYS) b.values.duration = of('duration').start ?? of('duration').example; return; }
+  const usual = n => of(n).start ?? of(n).example, near = part.places.some(p => ['who', 'amount'].includes(p.kind) && p.more?.['*']?.includes('distance'));
+  if (!into) {
+    if (b.values.duration === ALWAYS) b.values.duration = usual('duration');
+    if (from && near && b.values.distance == null && usual('distance')) b.values.distance = usual('distance');
+    return;
+  }
   if (of('duration')?.type === 'number' && !of('duration').hidden) b.values.duration = ALWAYS;
-  // Nobody is near yet when the round starts
-  if (part.places.some(p => ['who', 'amount'].includes(p.kind) && p.more?.['*']?.includes('distance'))) delete b.values.distance;
+  if (near) delete b.values.distance; // Nobody is near yet when the round starts
 }
 
 // ---------- Triggers inside other triggers ----------
@@ -590,7 +594,7 @@ const NEEDS = {
   rage_mana: (v, boss) => needsMenu(v, boss) || (flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet'),
   rage_menu_mode: needsMenu,
   special_projectile_model: noList('a projectile'),
-  special_condition: v => !v.always && !v.start && 'needs a condition',
+  special_condition: (v, boss, b) => !v.always && !v.start && !Object.values(b.mouths ?? {}).some(m => m.length) && 'needs a condition',
   special_kill_icon: noList('an icon', 'icons'),
   special_danmaku_changes: noList('a weapon'),
   rage_class_damage: v => flat(v, ['scout', 'soldier', 'pyro', 'demoman', 'heavy', 'engineer', 'medic', 'sniper', 'spy'], 1) && 'changes nothing while everything is 1',
@@ -653,7 +657,7 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     const part = partOf(b);
     if (needsTarget(b) && !hasTarget(boss, b)) lost.push(b.id);
     if (part?.places.some(p => p.kind !== 'where' && !p.none && !cardsIn(p, b.values).length)) nobody.push(b.id);
-    if (part && NEEDS[part.name]?.(b.values, boss)) warn(`"${title(part)}" ${NEEDS[part.name](b.values, boss)}.`, 'abilities', here);
+    if (part && NEEDS[part.name]?.(b.values, boss, b)) warn(`"${title(part)}" ${NEEDS[part.name](b.values, boss, b)}.`, 'abilities', here);
     if (!part) {
       const known = findPart(b.name);
       warn(known && b.plugin && !OLD.test(b.plugin) ? `"${b.name}" is not in ${b.plugin}. It belongs to ${known.plugin}.` : `"${b.name}" is an unknown ability. It is exported unchanged.`, 'abilities', here);
