@@ -1,4 +1,4 @@
-# Sounds of TF2, voice of the sniper
+# Sounds of TF2, voice of the sniper, part 1 of 2
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
@@ -291,31 +291,3 @@ vo/sniper_specialcompleted43.mp3
 vo/sniper_specialcompleted44.mp3
 vo/sniper_specialcompleted45.mp3
 vo/sniper_specialcompleted46.mp3
-vo/sniper_specialweapon04.mp3
-vo/sniper_specialweapon06.mp3
-vo/sniper_specialweapon08.mp3
-vo/sniper_specialweapon09.mp3
-vo/sniper_standonthepoint01.mp3
-vo/sniper_standonthepoint02.mp3
-vo/sniper_thanks01.mp3
-vo/sniper_thanks02.mp3
-vo/sniper_thanksfortheheal01.mp3
-vo/sniper_thanksfortheheal02.mp3
-vo/sniper_thanksfortheheal03.mp3
-vo/sniper_thanksfortheteleporter01.mp3
-vo/sniper_thanksfortheteleporter02.mp3
-vo/sniper_thanksfortheteleporter03.mp3
-vo/sniper_yes01.mp3
-vo/sniper_yes02.mp3
-vo/sniper_yes03.mp3
-vo/taunts/sniper_taunts02.mp3
-vo/taunts/sniper_taunts05.mp3
-vo/taunts/sniper_taunts11.mp3
-vo/taunts/sniper_taunts12.mp3
-vo/taunts/sniper_taunts13.mp3
-vo/taunts/sniper_taunts15.mp3
-vo/taunts/sniper_taunts16.mp3
-vo/taunts/sniper_taunts17.mp3
-vo/taunts/sniper_taunts19.mp3
-vo/taunts/sniper_taunts21.mp3
-vo/taunts/sniper_taunts23.mp3

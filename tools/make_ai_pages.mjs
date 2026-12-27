@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Makes llms.txt and ai/: what an AI assistant needs to write a boss, as plain text, because most of them can't run scripts.
-// Every file stays under about 20,000 characters, since some assistants cut off longer pages.
+// Every file stays under about 10,000 characters, since some assistants cut off or summarize longer pages.
 // Usage: node tools/make_ai_pages.mjs    Run it again after data/ or tf2/ changes.
 import { readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { parts, setParts, partById } from '../js/parts.js';
 
-const root = new URL('../', import.meta.url), site = 'https://autismobox-tf2.github.io/FF2-Boss-Creator/', MOST = 18000;
+const root = new URL('../', import.meta.url), site = 'https://autismobox-tf2.github.io/FF2-Boss-Creator/', MOST = 9000;
 const json = f => JSON.parse(readFileSync(new URL(f, root), 'utf8'));
 const conditions = json('data/conditions.json');
 setParts(json('data/parts.json'), json('data/block-looks.json'), json('data/setting-looks.json'), conditions);
@@ -35,21 +35,22 @@ const usable = parts.list.filter(p => !p.hidden), one = t => String(t ?? '').rep
 const setting = s => {
   if (s.settings || s.type === 'section') return `- ${s.name} (section): ${one(s.description)}${(s.settings ?? []).map(x => `\n  ${setting(x).replace(/\n/g, '\n  ')}`).join('')}`;
   const v = s.start ?? s.example;
-  return `- ${s.name} "${one(v)}": ${one(s.description)}`;
+  const more = [s.options?.length && s.type !== 'suggest' && !/\d ?=/.test(s.description ?? '') && `${s.type === 'flags' ? 'Add up' : 'One of'}: ${s.options.map(o => `${o.value} ${o.text}`).join(', ')}`, s.blank && !/blank/.test(s.description ?? '') && `Empty means: ${s.blank}`, s.type === 'model' && 'A path that ends in .mdl'].filter(Boolean);
+  return `- ${s.name} "${one(v)}": ${[one(s.description).replace(/\.$/, ''), ...more].join('. ')}`;
 };
 const raw = Object.fromEntries(json('data/parts.json').parts.map(p => [`${p.plugin}/${p.name}`, p]));
 const detail = p => {
-  const from = raw[p.id] ?? p, start = Object.fromEntries(p.settings.map(s => [s.name, s.start]));
+  const from = raw[p.id] ?? p, shown = Object.fromEntries(p.settings.map(s => [s.name, s]));
   return [`## ${p.name}`, `${one(from.description)}.`, `plugin_name "${p.plugin}". ${p.kind === 'passive' ? (from.settings.some(s => s.type === 'slot') ? 'Always on. Keep the slot below.' : 'Always on, no slot needed.') : 'Happens when its slot is activated.'}${p.single ? ' Works once per boss.' : ''}`,
-    ...from.settings.map(s => setting({ ...s, start: start[s.name] })),
-    ...(p.sounds ?? []).map(s => `Sound section: "${s.name}"`)].join('\n');
+    ...from.settings.map(s => setting({ ...s, ...(({ start, options, blank, type }) => ({ start, options, blank, type }))(shown[s.name] ?? s) })),
+    ...(p.sounds ?? []).map(s => `- Sound: a section "${s.name}" of the boss, like sound_begin. Optional`)].join('\n');
 };
 const list = [];
 for (const [cat, name] of Object.entries(parts.categories)) {
   const mine = usable.filter(p => (p.category === 'when' ? 'trigger' : p.category) === cat).sort((a, b) => a.name.localeCompare(b.name));
   if (!mine.length) continue;
   const texts = new Map(mine.map(p => [detail(p), p]));
-  for (const { url, list: l } of pages(cat, `Abilities: ${name}`, [...texts.keys()], '\n\n')) list.push(`## ${name}\nAll settings: ${url}\n${l.map(t => { const p = texts.get(t); return `- ${p.name}: ${one(raw[p.id]?.description ?? p.description)}`; }).join('\n')}`);
+  for (const { url, list: l } of pages(`abilities-${cat}`, `Abilities: ${name}`, [...texts.keys()], '\n\n')) list.push(`## ${name}\nAll settings: ${url}\n${l.map(t => { const p = texts.get(t); return `- ${p.name}: ${one(raw[p.id]?.description ?? p.description)}`; }).join('\n')}`);
 }
 const index = pages('abilities', 'All abilities', list, '\n\n');
 

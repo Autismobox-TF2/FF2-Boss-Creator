@@ -1,4 +1,4 @@
-# Sounds of TF2, voice of the engineer
+# Sounds of TF2, voice of the engineer, part 1 of 2
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
@@ -249,31 +249,3 @@ vo/mvm/norm/engineer_mvm_dominationsoldier03.mp3
 vo/mvm/norm/engineer_mvm_dominationsoldier05.mp3
 vo/mvm/norm/engineer_mvm_dominationsoldier06.mp3
 vo/mvm/norm/engineer_mvm_dominationsoldier07.mp3
-vo/mvm/norm/engineer_mvm_dominationsoldier08.mp3
-vo/mvm/norm/engineer_mvm_dominationspy01.mp3
-vo/mvm/norm/engineer_mvm_dominationspy02.mp3
-vo/mvm/norm/engineer_mvm_dominationspy03.mp3
-vo/mvm/norm/engineer_mvm_dominationspy06.mp3
-vo/mvm/norm/engineer_mvm_dominationspy07.mp3
-vo/mvm/norm/engineer_mvm_dominationspy08.mp3
-vo/mvm/norm/engineer_mvm_dominationspy09.mp3
-vo/mvm/norm/engineer_mvm_dominationspy10.mp3
-vo/mvm/norm/engineer_mvm_dominationspy11.mp3
-vo/mvm/norm/engineer_mvm_dominationspy12.mp3
-vo/mvm/norm/engineer_mvm_dominationspy13.mp3
-vo/mvm/norm/engineer_mvm_gunslingerpunch01.mp3
-vo/mvm/norm/engineer_mvm_gunslingerpunch02.mp3
-vo/mvm/norm/engineer_mvm_gunslingerpunch03.mp3
-vo/mvm/norm/engineer_mvm_gunslingertriplepunchfinal01.mp3
-vo/mvm/norm/engineer_mvm_helpme01.mp3
-vo/mvm/norm/engineer_mvm_helpme02.mp3
-vo/mvm/norm/engineer_mvm_helpme03.mp3
-vo/mvm/norm/engineer_mvm_littlesentry01.mp3
-vo/mvm/norm/engineer_mvm_littlesentry02.mp3
-vo/mvm/norm/engineer_mvm_littlesentry03.mp3
-vo/mvm/norm/engineer_mvm_positivevocalization01.mp3
-vo/mvm/norm/engineer_mvm_sentryplanting01.mp3
-vo/taunts/engineer_taunts04.mp3
-vo/taunts/engineer_taunts08.mp3
-vo/taunts/engineer_taunts11.mp3
-vo/taunts/engineer_taunts12.mp3

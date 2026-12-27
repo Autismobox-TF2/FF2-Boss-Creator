@@ -1,9 +1,9 @@
-# All abilities
+# All abilities, part 1 of 2
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
 ## Triggers
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/trigger.txt
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-trigger.txt
 - rage_gaze: Activates slots for every enemy who looks at the boss. That enemy becomes the target
 - rage_next_hit: The boss's next hits activate slots. The hurt enemy becomes the target
 - special_airblast: Activates slots when the boss airblasts an enemy, who becomes the target
@@ -19,18 +19,21 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/trigger.txt
 - special_sense: Activates slots when a nearby enemy does something dangerous. That enemy becomes the target
 - special_sentry: Activates slots when the boss builds or shoots. For use with "rage_sentry"
 - special_stabbed: Activates slots when a Spy backstabs the boss. The Spy becomes the target
+
+## Triggers
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-trigger-2.txt
 - special_start: Activates slots when the round starts or the boss joins later. Use other names for more than one, such as "special_start_late"
 - special_swing: Activates slots when the boss attacks. Can cost rage
 - special_timer: Repeatedly activates slots during the round. Use other names for up to four, such as "special_timer_slow"
 - special_water: Repeatedly activates slots while the boss is in water
 
 ## Aim
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/aim.txt
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-aim.txt
 - rage_target_aim: Targets the enemy under the crosshair
 - rage_target_near: Targets the nearest enemy
 
 ## Timing and choices
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/flow.txt
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-flow.txt
 - rage_ability_management: Gives a list of spells that cost rage and activate slots
 - rage_button_uses: Gives uses for a "special_button" with "limited"
 - rage_change_setting: Changes a setting of another ability for the rest of the round. Use other names for more than one
@@ -46,12 +49,15 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/flow.txt
 - rage_nothing: Nothing happens
 - rage_power: Activates a slot based on "special_power" and uses up power
 - rage_sequence: Activates the next slot in a list each use
+
+## Timing and choices
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-flow-2.txt
 - rage_target_class: Activates a slot based on the target's class
 - special_rerolls: Shows "rage_dice" rolls to the boss and allows rerolls
 - special_spell_menu: Gives a spell menu with multiple types of mana
 
 ## Attacks
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/damage.txt
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-damage.txt
 - rage_attack: The boss attacks automatically
 - rage_beam: A piercing beam from the boss's eyes
 - rage_blink_ball: A slow piercing ball the boss can teleport to
@@ -63,6 +69,9 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/damage.txt
 - rage_explosive_dance: Explosions around the boss
 - rage_light_cross: Beams of light to the left, right and top of the boss
 - rage_lightning_orb: A ball of lightning in front of or on the boss
+
+## Attacks
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-damage-2.txt
 - rage_meteors: Rockets rain down around the boss
 - rage_parasite: A parasite that hurts enemies and spreads when they touch each other
 - rage_pierce: The boss's hits remove protective conditions, such as an ÜberCharge
@@ -71,11 +80,11 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/damage.txt
 - rage_rocket_ring: A ring of rockets that spirals away from the boss
 - rage_rockets: The boss fires a series of rockets without a weapon
 - rage_sentry_buster: Explodes like a Sentry Buster
-- rage_spell: Casts a Halloween spell
-- rage_strike: A delayed beam from the sky that damages an area
 
 ## Attacks
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/damage-2.txt
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-damage-3.txt
+- rage_spell: Casts a Halloween spell
+- rage_strike: A delayed beam from the sky that damages an area
 - rage_touch: Hurts players the boss walks into
 - rage_trap: A trap that hurts enemies who touch it, such as a saw blade
 - special_black_hole: The boss's rockets leave a black hole that pulls enemies in
@@ -87,7 +96,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/damage-2.txt
 - special_rockets: Changes the rockets of the boss's weapon. Use other names for more than one, such as "special_rockets_split"
 
 ## Control players
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/control.txt
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-control.txt
 - rage_abduct: Beams around the boss that stun and lift players
 - rage_bad_pickups: Turns random health and ammo packs into traps that hurt the next enemy
 - rage_charm: Forces players to look at and walk to the boss
@@ -102,6 +111,9 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/control.txt
 - rage_lock_up: A homing trap that flies after enemies and locks up the first one it touches
 - rage_pull: Pulls players to the boss. Use "rage_target_aim" first to pull the player the boss looks at
 - rage_reverse: Reverses the movement keys of players
+
+## Control players
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-control-2.txt
 - rage_scramble: Randomly interrupts the controls of players
 - rage_shuffle: Shuffles the positions of players
 - rage_slow_time: Slows down the whole game
@@ -111,136 +123,3 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/control.txt
 - rage_time_stop: Freezes enemies, projectiles and buildings in time. Use "rage_overlay" for a visual effect
 - special_late_kill: Enemies the boss kills freeze for a moment before dying
 - special_water_arena: The whole map is underwater
-
-## Conditions and health
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/status.txt
-- rage_attributes: Gives players attributes for a while, see https://wiki.teamfortress.com/wiki/List_of_item_attributes. Most weapon attributes affect all their weapons
-- rage_charge: Adds or removes rage
-- rage_condition: Gives conditions, see https://wiki.teamfortress.com/wiki/Cheats#addcond. 22 ignites players and 25 makes them bleed. A duration of 0 removes the condition
-- rage_danmaku_condition: Gives conditions and a damage boost
-- rage_disguise: Disguises the boss as an enemy
-- rage_dodge_hitscan: Slows down time and lets the boss dodge attacks
-- rage_feign: The next hit fakes the boss's death and turns the boss invisible
-- rage_heal: Heals players
-- rage_meters: Randomizes player meters, such as cloak and ÜberCharge
-- rage_shield: A shield that reduces or blocks damage
-- rage_steal_conditions: Steals conditions from the target, such as Mannpower powerups
-- rage_uber: Makes the boss invulnerable
-- special_class_damage: Changes how much damage each class deals to the boss
-- special_condition: Permanent conditions, or conditions toggled with a button for rage. Use other names for up to four, such as "special_condition_fast"
-- special_immune: Makes the boss immune to conditions
-- special_rage_gain: Passive rage gain that increases with fewer enemies left
-- special_rage_regen: Regenerates rage when the boss hasn't used any for a while
-- special_razorback_shield: A Razorback that absorbs damage until it breaks
-- special_water_weakness: Water hurts the boss
-
-## Weapons
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/weapons.txt
-- rage_ammo: Sets the ammo and metal of players
-- rage_block_weapon: Blocks a weapon slot for a while
-- rage_danmaku_resupply: Gives new weapons and can raise the difficulty
-- rage_disarm: Removes weapons
-- rage_give_weapon: Gives players a weapon
-- rage_restore_loadout: Resets the boss's class, model and weapons to the config. Keeps health and lives
-- rage_target_copy_weapons: Copies the target's weapons
-- rage_weapon_steal: Lets the boss pick up and use dropped weapons
-- special_cbs_multimelee: Switches to a random melee weapon on kill
-- special_danmaku_changes: Changes the weapon attributes of players
-- special_danmaku_killtrack: Tracks the boss's kills between rounds
-- special_danmaku_soul: Changes class and weapons during the round. For projectile bosses
-
-## Movement
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/move.txt
-- rage_danmaku_teleport: Gives the boss teleport charges
-- rage_gravity: Changes the gravity for a while
-- rage_instant_teleport: Teleports to a random player
-- rage_lunge: Dashes in the direction the boss looks. Use "rage_touch" in the same slot to hurt players
-- rage_matrix_attack: Slows down time. Attacks dash to an enemy and hit them
-- rage_noclip: Lets the boss fly through walls. Returns to the last free spot if stuck
-- rage_place: Saves positions and teleports the boss back to them. All positions start at the boss's spawn
-- rage_sky_dive: The boss drops from the sky as a steerable bomb, then returns
-- rage_slam: The boss rises and slams down. Use "rage_strike" in the landing slot to hurt players
-- rage_speed: Sets the movement speed. Scouts have 400, most classes 300. "* 0.5" halves the current speed, "+ 100" adds to it
-- rage_target_swap: Swaps the positions of the boss and the target
-- rage_teleport_aim: Teleports the boss to where it looks
-- special_anchor: Crouching gives the boss knockback resistance
-- special_bhop: Hold jump to bunny hop without losing speed
-- special_climb: Hold a button in midair to cling to walls. Look up or down and walk to climb. Jump to leap off
-- special_democharge: Shield charge that uses rage
-- special_flap: Hold jump in midair to fly up. Costs rage
-- special_flight: Hold a button to fly up. Uses fuel
-- special_glide: Jump in midair to glide
-- special_gravity: Sets the boss's gravity permanently
-- special_mobility: Super Jump or teleport by holding and releasing a button
-- special_rolling: Constantly rolls forward and hurts enemies on contact, such as a boulder minion. Steered with A and D or the mouse
-- special_rope: A grappling rope thrown in midair. Forward and back to swing, crouch to go down, jump to let go
-- special_speed: Changes the boss's speed based on health. Replaces "maxspeed". Overridden by "rage_speed"
-- special_steady: Removes knockback on the boss
-- special_wall_hit: Climb walls by hitting them with a melee weapon
-- special_wall_jump: Jump off walls
-- special_weighdown: Look down and crouch in midair to fall fast
-
-## Looks and text
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/looks.txt
-- rage_color: Colors players or makes them transparent, including weapons and cosmetics
-- rage_fog: Covers the map in fog
-- rage_model: Changes the model
-- rage_outline: Shows players through walls to everyone
-- rage_particle: Shows a particle effect on players
-- rage_picture: Shows an overlay to players
-- rage_prop: Puts a prop on players. Use "rage_hold" and "hide" to turn them into it
-- rage_scale: Changes the size. Players can get stuck when growing in a tight space
-- rage_skin: Changes the skin of the model
-- rage_text: Shows a text
-- rage_tradespam: Covers enemy screens with pictures at an increasing speed
-- spawn_many_objects_on_death: Drops pickups when the boss dies
-- spawn_many_objects_on_kill: Drops pickups from players the boss kills
-- special_arms: Changes the boss's viewmodel arms
-- special_color: Default color of the boss. Overridden by "rage_color"
-- special_dissolve: Killed players dissolve
-- special_dropprop: Killed players drop a prop
-- special_footsteps: The boss's footsteps shake the ground. Custom footstep sounds go in "sound_footstep"
-- special_hud_text: Always shows a text to the boss
-- special_kill_icon: Changes the kill feed icon
-- special_noanims: Changes how a custom model is animated
-- special_projectile_effect: Adds a particle effect to the boss's projectiles
-- special_projectile_model: Changes the model of the boss's projectiles
-- special_ragdoll: Changes the ragdolls of players the boss kills
-- special_scale: Default size of the boss. Overridden by "rage_scale"
-
-## Sounds
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds.txt
-- rage_action_sounds: Turns on "special_action_sounds" for a while
-- rage_music: Changes the music for everyone
-- rage_target_sound: Plays a sound from the target
-- special_action_sounds: Plays the sounds below when the boss jumps, attacks and kills
-- special_announcer: Plays the Mann vs. Machine announcer's lines
-- special_robot: Gives the boss robot sounds
-
-## Minions and other bosses
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/minions.txt
-- rage_minions: Brings dead players back as minions
-- rage_switch_team: Makes players fight for the boss for a while. Ends on death. The last enemy never switches
-- rage_target_boss: Turns the target into a boss on the same team as this boss
-- special_bomb_point: A bomb that can be carried to the control point
-- special_minion_master: Stuns minions when the boss dies
-- special_mvm_teleporter: Minions spawn at the Engineer minion's teleporter
-
-## Lives and revives
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/revive.txt
-- rage_lives: Gives the boss more lives
-- rage_revive_boss: Revives dead teammate bosses
-- special_danmaku_waves: Players have to survive timed waves
-- special_respawn: Enemies respawn a limited number of times. The round still ends when all enemies are dead
-- special_revive_markers: Dead enemies leave a revive marker that Medics can heal
-
-## Buildings
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/buildings.txt
-- rage_bad_dispensers: Dispensers hurt enemies instead of healing them
-- rage_haywire: Sentry guns start spinning around and firing rockets
-- rage_sentry: Places or throws a sentry gun
-- rage_sentry_boost: Refills and upgrades the boss's sentry guns
-- rage_sentry_hijack: Takes control of enemy sentry guns
-- rage_sentry_level: Downgrades sentry guns
-- rage_stunsg: Disables nearby buildings
-- rage_totem: Places a Dispenser that gives conditions to nearby players until destroyed

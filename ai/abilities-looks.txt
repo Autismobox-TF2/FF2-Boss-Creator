@@ -1,4 +1,4 @@
-# Abilities: Looks and text
+# Abilities: Looks and text, part 1 of 2
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
@@ -12,7 +12,7 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - target "false": If to color the target
 - enemies "false": If to color enemies
 - allies "false": If to color allies
-- distance "": Max distance of enemies and allies
+- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_fog
 Covers the map in fog.
@@ -31,14 +31,14 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 Changes the model.
 plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- model "models/player/saxton_hale/w_easteregg.mdl": Filepath
+- model "models/player/saxton_hale/w_easteregg.mdl": Filepath. A path that ends in .mdl
 - animations "true": If the model uses the class animations
 - duration "10.0": Duration. 0 keeps the model
 - boss "true": If to change the boss
 - target "false": If to change the target
 - enemies "false": If to change enemies
 - allies "false": If to change allies
-- distance "": Max distance of enemies and allies
+- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_outline
 Shows players through walls to everyone.
@@ -49,7 +49,7 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - target "false": If to outline the target
 - enemies "true": If to outline enemies
 - allies "false": If to outline allies
-- distance "": Max distance of enemies and allies
+- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_particle
 Shows a particle effect on players.
@@ -63,7 +63,7 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - target "false": If to show it on the target
 - enemies "false": If to show it on enemies
 - allies "false": If to show it on allies
-- distance "": Max distance of enemies and allies
+- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_picture
 Shows an overlay to players.
@@ -75,17 +75,17 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - target "false": If the target sees it at any distance. The target is the killed player in slot 4
 - enemies "true": If enemies see the overlay
 - allies "false": If allies see the overlay
-- distance "": Max distance of enemies and allies
+- distance "": Max distance of enemies and allies. Empty means: No max range
 - blind "false": If the rest of the screen goes black. For overlays with transparent parts
 - muffle "false": If affected players can't see other players during this
 - killed "false": If to only show it to players the boss kills. Ignores "slot" and the groups. Only plays the sound if the path is blank
-Sound section: "sound_picture"
+- Sound: a section "sound_picture" of the boss, like sound_begin. Optional
 
 ## rage_prop
 Puts a prop on players. Use "rage_hold" and "hide" to turn them into it.
 plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- model "models/props_gameplay/resupply_locker.mdl": Model. "player" copies the player's model and pose
+- model "models/props_gameplay/resupply_locker.mdl": Model. "player" copies the player's model and pose. A path that ends in .mdl
 - duration "5.0": Duration
 - scale "1.0": Size
 - skin "0": Skin number. "team" uses 0 on RED and 1 on BLU
@@ -101,16 +101,16 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - enemies "true": If to affect enemies
 - allies "false": If to affect allies
 - distance "800.0": Max distance of enemies and allies
-Sound section: "sound_prop"
+- Sound: a section "sound_prop" of the boss, like sound_begin. Optional
 
 ## rage_scale
 Changes the size. Players can get stuck when growing in a tight space.
 plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - boss "1.5": Size of the boss
-- target "": Size of the target
-- enemies "0.5": Size of enemies
-- allies "": Size of allies
+- target "": Size of the target. Empty means: No change
+- enemies "0.5": Size of enemies. Empty means: No change
+- allies "": Size of allies. Empty means: No change
 - distance "500.0": Max distance of enemies and allies
 - duration "10.0": Duration
 
@@ -127,7 +127,7 @@ Shows a text.
 plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - text "HELLO": Text. Can use "text_en", etc. {boss} is the boss's player name, {target} is the target's
-- type "hud": Text type. "hud", "center", "hint" or "chat". Chat supports colors such as {olive}
+- type "hud": Text type. "hud", "center", "hint" or "chat". Chat supports colors such as {olive}. One of: hud On the screen, center In the center, hint Hint box, chat Chat
 - duration "5.0": Duration of "hud" text
 - x "-1.0": Horizontal position of "hud" text (-1.0=Center)
 - y "0.3": Vertical position of "hud" text
@@ -137,7 +137,7 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - enemies "true": If enemies see the text
 - allies "true": If allies see the text
 - dead "true": If dead players and spectators see the text
-- distance "": Max distance of enemies and allies
+- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_tradespam
 Covers enemy screens with pictures at an increasing speed.
@@ -150,12 +150,12 @@ plugin_name "ff2r_default_abilities". Happens when its slot is activated.
 - distance "600.0": Max distance. No max range if removed, but Batfoxkid's version reaches nobody then
 - count "12": Amount of phases
 - delay "1.0 / n": Delay between phases (n is phase here)
-Sound section: "sound_tradespam"
+- Sound: a section "sound_tradespam" of the boss, like sound_begin. Optional
 
 ## spawn_many_objects_on_death
 Drops pickups when the boss dies.
 plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
-- model "models/player/saxton_hale/w_easteregg.mdl": Pickup model
+- model "models/player/saxton_hale/w_easteregg.mdl": Pickup model. A path that ends in .mdl
 - skin "1": Model skin
 - amount "4": Pickup count
 - distance "30.0": Spawn position offset upwards
@@ -163,7 +163,7 @@ plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per 
 ## spawn_many_objects_on_kill
 Drops pickups from players the boss kills.
 plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
-- model "models/player/saxton_hale/w_easteregg.mdl": Pickup model
+- model "models/player/saxton_hale/w_easteregg.mdl": Pickup model. A path that ends in .mdl
 - skin "1": Model skin
 - amount "n / 3": Pickup count
 - distance "30.0": Spawn position offset upwards
@@ -171,7 +171,7 @@ plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per 
 ## special_arms
 Changes the boss's viewmodel arms.
 plugin_name "ff2r_weapon_abilities". Always on, no slot needed. Works once per boss.
-- model "models/weapons/c_models/c_scout_arms.mdl": Arms model
+- model "models/weapons/c_models/c_scout_arms.mdl": Arms model. A path that ends in .mdl
 - classname "": Weapon classname that uses these arms. All weapons if left blank
 
 ## special_color
@@ -186,63 +186,6 @@ plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per 
 ## special_dropprop
 Killed players drop a prop.
 plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
-- model "models/freak_fortress_2/demopan/giant_shako.mdl": Model
+- model "models/freak_fortress_2/demopan/giant_shako.mdl": Model. A path that ends in .mdl
 - remove ragdolls "true": Remove ragdoll
 - duration "120.0": Prop lifetime
-
-## special_footsteps
-The boss's footsteps shake the ground. Custom footstep sounds go in "sound_footstep".
-plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
-- distance "500.0": Shake radius
-- strength "15.0": Shake strength near the boss. 0 means no shake
-- level "75": Sound range (75=Normal, 90=Far, 150=Everywhere)
-
-## special_hud_text
-Always shows a text to the boss.
-plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
-- text "HELLO": Text. Can use "text_en", etc.
-- x "-1.0": Horizontal position (0.0 to 1.0). -1.0 is the center
-- y "0.78": Vertical position (0.0 to 1.0). -1.0 is the center
-- red "255": Text color
-- green "255": Text green
-- blue "255": Text blue
-
-## special_kill_icon
-Changes the kill feed icon.
-plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
-- icons (section): Item index or weapon name. "*" means any
-  - 5 "fists": Icon for item index 5
-  - tribalkukri "sandman": Icon for the Tribalman's Shiv
-  - * "saw_kill": Icon for everything else
-
-## special_noanims
-Changes how a custom model is animated.
-plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
-- custom model animation "false": Playermodel plays animations
-- custom model rotates "true": Playermodel rotates
-
-## special_projectile_effect
-Adds a particle effect to the boss's projectiles.
-plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
-- particle "superrare_burning1": Particle effect
-- count "1": Amount. Raise it for thin effects
-
-## special_projectile_model
-Changes the model of the boss's projectiles.
-plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
-- tf_projectile_pipe (section): Classname of a projectile
-  - model "models/player/saxton_hale/w_easteregg.mdl": Model
-  - hitbox "true": If to replace hitbox
-  - scale "1.0": Size
-- all (section): All other projectiles
-  - model "models/props_halloween/eyeball_projectile.mdl": 
-
-## special_ragdoll
-Changes the ragdolls of players the boss kills.
-plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
-- type "ice": Ragdoll type. "ice", "gold", "ash", "fire", "electro", "gibs", "cloak" or "none"
-
-## special_scale
-Default size of the boss. Overridden by "rage_scale".
-plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
-- scale "0.7": Size

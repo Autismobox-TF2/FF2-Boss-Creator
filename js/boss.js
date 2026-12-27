@@ -14,7 +14,7 @@
 // A passive block inside another one is that too, with "lasts" of its own.
 
 import { parseKV, writeKV, find, get } from './keyvalues.js';
-import { findPart, partById, partOf, linksOf, linked } from './parts.js';
+import { OLD, findPart, partById, partOf, linksOf, linked } from './parts.js';
 import { titleBits, whoOf } from './settings.js';
 
 export const TRIGGERS = {
@@ -483,12 +483,41 @@ export function needsTarget(b) {
   if (/^rage_(target_(swap|boss|sound|copy_weapons)|steal_conditions)$/.test(part.name)) return true;
   return whoOf(part.settings, b.values).join() === 'target';
 }
+// Settings that an ability doesn't have, such as a typing mistake. Some abilities take more names than the list has:
+// names of projectiles, numbered ones and other languages
+const strangeSettings = (part, values) => (part ? Object.keys(values).filter(k => !['override', 'preserve', 'weapons_rage'].includes(k) && !/^tf_|^(\w+ )?\d+$|_[a-z]{2,3}$/i.test(k) && !part.settings.some(s => s.name.toLowerCase() === k.toLowerCase())) : []);
+
+// What only shows in the text of a config, because a boss that is open has no slot numbers: slots that are started and have nothing in them
+export function emptySlots(text) {
+  const root = parseKV(text).find(n => n.c), full = new Set(), out = [];
+  const abilities = root.c.filter(n => n.c && sectionType(n.k) === 'ability');
+  for (const n of abilities) full.add(get(n.c, 'slot') || '0');
+  for (const s of find(root.c, 'sound_ability')?.c ?? []) if (!s.c) full.add(s.v || '0');
+  for (const n of abilities) for (const l of findPart(n.k, get(n.c, 'plugin_name'))?.links ?? []) {
+    if (['row', 'list'].includes(l.type)) continue; // an empty option is fine there
+    const low = get(n.c, l.low) || (l.high && get(n.c, l.high)), high = (l.high && get(n.c, l.high)) || low;
+    if (!isNumber(low) || !isNumber(high) || (l.off && +low < 0)) continue;
+    const empty = [];
+    for (let s = +low; s <= +high && s < +low + 100; s++) if (!full.has(String(s))) empty.push(s);
+    if (empty.length) out.push(`"${n.k}" activates slot ${empty.join(', ')}, but nothing has that slot.`);
+  }
+  return out;
+}
+
 // What some abilities can't do without. They do nothing until it is there
 const flat = (values, names, none) => names.every(n => !values[n] || +values[n] === none);
 const NEEDS = {
   rage_class_damage: v => flat(v, ['scout', 'soldier', 'pyro', 'demoman', 'heavy', 'engineer', 'medic', 'sniper', 'spy'], 1) && 'changes nothing while everything is 1',
   rage_mana: v => flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet',
   rage_quake_machine: v => !v.model && 'needs a model',
+  rage_command: v => !v.command && 'needs a command',
+  rage_change_setting: (v, boss) => {
+    if (!v.ability) return 'needs the name of an ability';
+    const [name] = v.ability.toLowerCase().split(' ');
+    let any = false;
+    eachBlock(boss, b => { if ((b.name || partById(b.part)?.name || '').toLowerCase() === name) any = true; });
+    return !any && `changes "${v.ability}", but the boss doesn't have that ability`;
+  },
   rage_button_uses: (_v, boss) => { let any = false; eachBlock(boss, b => { if (isOn(b.values?.limited)) any = true; }); return !any && 'needs a button that only works with uses'; },
 };
 // If a target has been picked by the time this block runs. When that can't be known, the answer is yes
@@ -526,7 +555,11 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     const part = partOf(b);
     if (needsTarget(b) && !hasTarget(boss, b)) lost.push(b.id);
     if (part && NEEDS[part.name]?.(b.values, boss)) warn(`"${title(part)}" ${NEEDS[part.name](b.values, boss)}.`, 'abilities', here);
-    if (!part) warn(`"${b.name}" is an unknown ability. It is exported unchanged.`, 'abilities', here);
+    if (!part) {
+      const known = findPart(b.name);
+      warn(known && b.plugin && !OLD.test(b.plugin) ? `"${b.name}" is not in ${b.plugin}. It belongs to ${known.plugin}.` : `"${b.name}" is an unknown ability. It is exported unchanged.`, 'abilities', here);
+    }
+    for (const k of strangeSettings(part, b.values)) warn(`"${title(part)}" has no setting called "${k}".`, 'abilities', here);
     if (part?.name === 'rage_delay' && script.trigger === '5') late.push(b.id);
     if (part?.single) once.set(part, [...(once.get(part) ?? []), b.id]);
     for (const l of part?.links ?? []) if (b.rows?.[l.key]) {

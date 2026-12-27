@@ -1,6 +1,6 @@
 import { $, el, fill, icon, toast } from './dom.js';
 import { parts, loadParts } from './parts.js';
-import { emptyBoss, newBlock, upgrade, readConfig, writeConfig, writeBossMd, check, slug, allSounds, soundFile } from './boss.js';
+import { emptyBoss, newBlock, upgrade, readConfig, writeConfig, writeBossMd, check, emptySlots, slug, allSounds, soundFile } from './boss.js';
 import { SOURCES, PICTURES } from './convert/kinds.js';
 import { files, unpack, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
@@ -13,6 +13,7 @@ import { writeZip } from './zip.js';
 const KEY = 'ff2-boss-creator', GUIDED = 'ff2-boss-creator-guide';
 const SITE = 'https://autismobox-tf2.github.io/FF2-Boss-Creator/';
 const app = { boss: null, change, soundInput, soundAdder, confirm, reveal, checks, eventName: e => EVENTS[e] ?? capital(e.replace(/^sound_/, '').replace(/_/g, ' ')), files: () => [...files.keys()] };
+let opened = []; // what is wrong with the text of the config that was just opened, until the first change
 let undo = [], redo = [], lastKey = null, viewer, tab = 'boss';
 
 // ---------- Changes, undo and autosave ----------
@@ -28,6 +29,7 @@ function change(run, key = null) {
   lastKey = key;
   redo = [];
   store(after);
+  opened = [];
   status();
 }
 function store(text) { try { localStorage.setItem(KEY, text); } catch { /* the editor works without saving */ } }
@@ -39,6 +41,7 @@ function step(from, to) {
 function load(boss) {
   app.boss = boss;
   lastKey = null;
+  opened = [];
   store(JSON.stringify(boss));
   status();
   draw();
@@ -49,7 +52,7 @@ function counts() {
   for (const [f, data] of files) if (/\.mdl$/i.test(f)) out.set(f, { bones: at(data, 156), vertices: at(findFile(`${f.slice(0, -4)}.vvd`), 16) });
   return out;
 }
-function checks() { return check(app.boss, [...files.keys()], comesWithGame, counts()); }
+function checks() { return [...check(app.boss, [...files.keys()], comesWithGame, counts()), ...opened.map(text => ({ level: 'warn', text, tab: 'abilities', at: {} }))]; }
 function status() {
   $('undo').disabled = !undo.length;
   $('redo').disabled = !redo.length;
@@ -326,13 +329,14 @@ function drawFiles() {
 const exported = () => writeConfig(app.boss, [...files.keys()]);
 function drawExport() {
   const problems = checks(), name = slug(app.boss);
-  fill($('checks'), problems.length ? problems.map(c => el(`li.${c.level}`, {}, el('span', {}, c.text), el('button', { onclick: () => reveal(c) }, 'Show'))) : el('li.good', {}, 'No problems found. Test the boss on a server before you share it.'));
+  fill($('checks'), problems.length ? problems.map(c => el(`li.${c.level}`, {}, el('span', {}, c.text), Object.keys(c.at).length > 0 && el('button', { onclick: () => reveal(c) }, 'Show'))) : el('li.good', {}, 'No problems found. Test the boss on a server before you share it.'));
   if (document.activeElement !== $('file')) $('file').value = app.boss.file || name;
   $('listname').textContent = `"${name}" ""`;
 }
 // Goes to what a check is about, and marks it until the next click
 function reveal({ tab: where, at }) {
   if (where) go(where);
+  if (!Object.keys(at).length) return;
   const all = (attribute, names) => [...document.querySelectorAll(`[data-${attribute}]`)].filter(e => names.includes(e.dataset[attribute]));
   const found = at.ids ? at.ids.map($) : at.blocks ? (showBlocks(at.blocks), all('id', at.blocks)) : at.script ? [...all('trigger', [at.script]), ...all('script', [at.script])] : at.sounds ? all('sound', at.sounds) : all('file', at.files);
   for (const e of found.filter(Boolean)) {
@@ -373,7 +377,11 @@ async function download() {
 function openConfig(text, name, more = '') {
   try {
     const boss = readConfig(text, name);
-    replaceBoss(boss, `Opened ${boss.props.name || name}.`);
+    replaceBoss(boss, `Opened ${boss.props.name || name || 'the boss'}.`);
+    opened = emptySlots(text);
+    $('hello').hidden = true;
+    draw();
+    status();
     return true;
   } catch (e) { toast(`${name}: ${e.message}.${more}`); return false; }
 }
@@ -477,13 +485,16 @@ async function readLink() {
     }
     const name = readConfig(text).props.name || 'this boss';
     confirm(`Open ${name}?`, 'The link has a boss in it. It replaces the one you have open. Look it over before you put it on a server.', 'Open', () => openConfig(text, ''));
+    waiting = name;
+    $('dialog').addEventListener('close', () => { waiting = ''; }, { once: true });
   } catch (e) { toast(`The boss in this link does not open: ${e.message}. Paste the config instead.`); }
 }
 
 // The same for assistants that run scripts on the page, and as tools in browsers with WebMCP
-const texts = () => checks().map(c => c.text);
+let waiting = ''; // the name of a boss in a link, until someone opens it or not
+const texts = () => [...(waiting ? [`${waiting} from the link is not open yet. Press Open in the question on the page. These warnings are about the boss that is open now.`] : []), ...checks().map(c => c.text)];
 function offerTools() {
-  const open = text => { const boss = readConfig(text); replaceBoss(boss, `Opened ${boss.props.name || 'a boss'}.`); return texts(); };
+  const open = text => { readConfig(text); openConfig(text, ''); return texts(); }; // the first one throws when the text is wrong
   globalThis.bossCreator = { open, config: exported, warnings: texts };
   const tool = (name, description, properties, execute, readOnlyHint) => document.modelContext?.registerTool({
     name, description, inputSchema: { type: 'object', properties, required: Object.keys(properties) }, annotations: { readOnlyHint },
@@ -587,7 +598,8 @@ async function start() {
   go('boss');
   status();
   try { $('hello').hidden = !!localStorage.getItem(GUIDED); } catch { /* no guide */ }
-  const under = () => { const r = $('tab-guide').getBoundingClientRect(); $('hello').style.cssText = `top: ${r.bottom + 10}px; left: ${Math.max(8, Math.min(r.left, innerWidth - 300))}px`; };
+  // Ends where the tab ends, so that it covers the model and not the settings
+  const under = () => { const r = $('tab-guide').getBoundingClientRect(), left = Math.max(8, Math.min(r.right, innerWidth - 38) - $('hello').offsetWidth); $('hello').style.cssText = `top: ${r.bottom + 10}px; left: ${left}px; --tip: ${Math.min(r.left, innerWidth - 100) + 28 - left}px`; };
   under();
   addEventListener('resize', under);
   offerTools();

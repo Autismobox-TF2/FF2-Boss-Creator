@@ -1,0 +1,95 @@
+# Weapons: item number, name, section name in the config, slot, part 2 of 2
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+811 Huo-Long Heater, tf_weapon_minigun, primary
+812 Flying Guillotine, tf_weapon_cleaver, secondary
+813 Neon Annihilator, tf_weapon_breakable_sign, melee
+831 Red-Tape Recorder, tf_weapon_sapper, building
+832 Huo-Long Heater, tf_weapon_minigun, primary
+833 Flying Guillotine, tf_weapon_cleaver, secondary
+834 Neon Annihilator, tf_weapon_breakable_sign, melee
+850 Deflector, tf_weapon_minigun, primary
+851 AWPer Hand, tf_weapon_sniperrifle, primary
+863 Robo-Sandvich, tf_weapon_lunchbox, secondary
+880 Freedom Staff, saxxy, melee
+902 Carbonado Botkiller Wrench Mk.I, tf_weapon_wrench, melee
+911 Diamond Botkiller Wrench Mk.I, tf_weapon_wrench, melee
+933 Ap-Sap, tf_weapon_sapper, building
+939 Bat Outta Hell, saxxy, melee
+947 Quäckenbirdt, tf_weapon_invis, pda2
+954 Memory Maker, saxxy, melee
+967 Gold Botkiller Minigun Mk.II, tf_weapon_minigun, primary
+973 Gold Botkiller Scattergun Mk.II, tf_weapon_scattergun, primary
+974 Gold Botkiller Rocket Launcher Mk.II, tf_weapon_rocketlauncher, primary
+996 Loose Cannon, tf_weapon_cannon, primary
+997 Rescue Ranger, tf_weapon_shotgun_building_rescue, primary
+998 Vaccinator, tf_weapon_medigun, secondary
+999 Festive Holy Mackerel, tf_weapon_bat_fish, melee
+1003 Festive Übersaw, tf_weapon_bonesaw, melee
+1004 Festive Frontier Justice, tf_weapon_sentry_revenge, primary
+1005 Festive Huntsman, tf_weapon_compound_bow, primary
+1006 Festive Ambassador, tf_weapon_revolver, secondary
+1007 Festive Grenade Launcher, tf_weapon_grenadelauncher, primary
+1013 Ham Shank, saxxy, melee
+1017 Vox Diabolus, tf_wearable, head
+1069 Fancy Spellbook, tf_weapon_spellbook, action
+1070 Spellbook Magazine, tf_weapon_spellbook, action
+1071 Golden Frying Pan, saxxy, melee
+1078 Festive Force-a-Nature, tf_weapon_scattergun, primary
+1081 Festive Flare Gun, tf_weapon_flaregun, secondary
+1082 Festive Eyelander, tf_weapon_sword, melee
+1083 Festive Jarate, tf_weapon_jar, secondary
+1085 Festive Black Box, tf_weapon_rocketlauncher, primary
+1086 Festive Wrangler, tf_weapon_laser_pointer, secondary
+1092 Fortified Compound, tf_weapon_compound_bow, primary
+1098 Classic, tf_weapon_sniperrifle_classic, primary
+1100 Bread Bite, tf_weapon_fists, melee
+1101 B.A.S.E. Jumper, tf_weapon_parachute, secondary
+1102 Snack Attack, tf_weapon_sapper, building
+1103 Back Scatter, tf_weapon_scattergun, primary
+1104 Air Strike, tf_weapon_rocketlauncher_airstrike, primary
+1105 Self-Aware Beauty Mark, tf_weapon_jar, secondary
+1121 Mutated Milk, tf_weapon_jar_milk, secondary
+1123 Necro Smasher, saxxy, melee
+1127 Crossing Guard, saxxy, melee
+1132 Spellbook Magazine, tf_weapon_spellbook, action
+1133 Powerup: Strength, saxxy, null
+1134 Powerup: Haste, saxxy, null
+1135 Powerup: Regeneration, saxxy, null
+1136 Powerup: Resistance, saxxy, null
+1137 Powerup: Vampire, saxxy, null
+1138 Powerup: Reflect, saxxy, null
+1139 Powerup: Precision, saxxy, null
+1140 Powerup: Agility, saxxy, null
+1143 Festive Bonesaw, tf_weapon_bonesaw, melee
+1146 Festive Backburner, tf_weapon_flamethrower, primary
+1149 Festive SMG, tf_weapon_smg, secondary
+1150 Quickiebomb Launcher, tf_weapon_pipebomblauncher, secondary
+1151 Iron Bomber, tf_weapon_grenadelauncher, primary
+1152 Grappling Hook, tf_weapon_grapplinghook, action
+1153 Panic Attack, tf_weapon_shotgun, primary
+1154 Powerup: Knockout, saxxy, null
+1159 Powerup: King, saxxy, null
+1160 Powerup: Plague, saxxy, null
+1161 Powerup: Supernova, saxxy, null
+1179 Thermal Thruster, tf_weapon_rocketpack, secondary
+1180 Gas Passer, tf_weapon_jar_gas, secondary
+1181 Hot Hand, tf_weapon_slap, melee
+1184 Gloves of Running Urgently, tf_weapon_fists, melee
+1190 Second Banana, tf_weapon_lunchbox, secondary
+1202 Reissued Lugermorph, tf_weapon_pistol, secondary
+1205 Reissued Enthusiast's Timepiece, tf_weapon_invis, pda2
+1206 Reissued Iron Curtain, tf_weapon_minigun, primary
+5605 Fireproof Secret Diary, tf_weapon_spellbook, action
+15002 Scattergun, tf_weapon_scattergun, primary
+15012 Stickybomb Launcher, tf_weapon_pipebomblauncher, secondary
+15027 Revolver, tf_weapon_revolver, secondary
+15045 Stickybomb Launcher, tf_weapon_pipebomblauncher, secondary
+15047 Shotgun, tf_weapon_shotgun, primary
+30474 Nostromo Napalmer, tf_weapon_flamethrower, primary
+30665 Shooting Star, tf_weapon_sniperrifle, primary
+30666 C.A.P.P.E.R, tf_weapon_pistol, secondary
+30667 Batsaber, tf_weapon_bat, melee
+30668 Giger Counter, tf_weapon_laser_pointer, secondary
+30758 Prinny Machete, saxxy, melee

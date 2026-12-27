@@ -28,7 +28,7 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 Places or throws a sentry gun.
 plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- level "1": Sentry level
+- level "1": Sentry level. One of: 1 1, 2 2, 3 3
 - max "0": Max sentry guns. Moves the furthest one here when at the limit. 0 means no limit
 - speed "0.0": Throw speed. 0 places it in front of the boss
 - distance "80.0": Distance in front of the boss
@@ -42,7 +42,7 @@ Refills and upgrades the boss's sentry guns.
 plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - ammo "true": If to refill ammo
-- level "0": Level to upgrade to. Never downgrades. 0 means no change
+- level "0": Level to upgrade to. Never downgrades. 0 means no change. One of: 0 No upgrade, 2 2, 3 3
 - particle "": Particle effect on each sentry gun
 - duration "10.0": Particle effect duration
 
@@ -58,7 +58,7 @@ plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 Downgrades sentry guns.
 plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- level "1": Level to downgrade to. Never upgrades
+- level "1": Level to downgrade to. Never upgrades. One of: 1 1, 2 2
 - distance "": Max distance from the boss. No max range if left blank
 - particle "": Particle effect on each sentry gun
 
@@ -74,7 +74,7 @@ plugin_name "ff2r_default_abilities". Happens when its slot is activated.
 - rocket "0.4": Sentry rocket multiplier
 - particle "yikes_fx": Stun particle effect
 - building "1": Building types (1 = Sentry, 2 = Dispenser, 4 = Teleporter)
-- friendly "": Friendly fire (Auto detects if removed)
+- friendly "": Friendly fire (Auto detects if removed). Empty means: Follows the server's friendly fire
 - add "1.0": Duration added per building hit
 - max "10.0": Max stun duration
 - solo "5.75": Stun duration on single hit

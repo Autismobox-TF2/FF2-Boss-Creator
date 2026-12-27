@@ -1,0 +1,60 @@
+# Abilities: Looks and text, part 2 of 2
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## special_footsteps
+The boss's footsteps shake the ground. Custom footstep sounds go in "sound_footstep".
+plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
+- distance "500.0": Shake radius
+- strength "15.0": Shake strength near the boss. 0 means no shake
+- level "75": Sound range (75=Normal, 90=Far, 150=Everywhere)
+
+## special_hud_text
+Always shows a text to the boss.
+plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
+- text "HELLO": Text. Can use "text_en", etc
+- x "-1.0": Horizontal position (0.0 to 1.0). -1.0 is the center
+- y "0.78": Vertical position (0.0 to 1.0). -1.0 is the center
+- red "255": Text color
+- green "255": Text green
+- blue "255": Text blue
+
+## special_kill_icon
+Changes the kill feed icon.
+plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
+- icons (section): Item index or weapon name. "*" means any
+  - 5 "fists": Icon for item index 5
+  - tribalkukri "sandman": Icon for the Tribalman's Shiv
+  - * "saw_kill": Icon for everything else
+
+## special_noanims
+Changes how a custom model is animated.
+plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
+- custom model animation "false": Playermodel plays animations
+- custom model rotates "true": Playermodel rotates
+
+## special_projectile_effect
+Adds a particle effect to the boss's projectiles.
+plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
+- particle "superrare_burning1": Particle effect
+- count "1": Amount. Raise it for thin effects
+
+## special_projectile_model
+Changes the model of the boss's projectiles.
+plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
+- tf_projectile_pipe (section): Classname of a projectile
+  - model "models/player/saxton_hale/w_easteregg.mdl": Model. A path that ends in .mdl
+  - hitbox "true": If to replace hitbox
+  - scale "1.0": Size
+- all (section): All other projectiles
+  - model "models/props_halloween/eyeball_projectile.mdl": . A path that ends in .mdl
+
+## special_ragdoll
+Changes the ragdolls of players the boss kills.
+plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
+- type "ice": Ragdoll type. "ice", "gold", "ash", "fire", "electro", "gibs", "cloak" or "none". One of: ice Turns to ice, gold Turns to gold, ash Turns to ash, fire Burns, electro Electrocuted, gibs Falls apart, cloak Fades away, none Disappears
+
+## special_scale
+Default size of the boss. Overridden by "rage_scale".
+plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
+- scale "0.7": Size

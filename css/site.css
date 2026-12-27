@@ -188,6 +188,7 @@ dd { margin: 0; font-weight: 700; }
 .say { background: var(--tan); border-radius: 14px; padding: 4px 12px; margin-top: 5px; max-width: 170px; position: relative; }
 .mouth:not(:has(.say)) > .list { margin-left: 0; }
 .empty { min-height: 40px; background: none; }
+.list > .empty::before { left: -14px; top: 17px; } /* counted from inside its border */
 .chosen > .empty { border-color: var(--orange); background: var(--orange); color: var(--ink); font-weight: 700; }
 .hat .name { font: inherit; text-align: left; padding: 0; }
 .hat .name:hover:not(:disabled) { background: none; color: inherit; text-decoration: underline; }
@@ -275,7 +276,7 @@ ol li { margin-bottom: 8px; }
 .example { background: var(--cream); border-radius: var(--r); padding: 14px; max-width: 100%; overflow-x: auto; }
 .example .script { margin: 0; }
 #hello { position: fixed; z-index: 60; display: flex; background: var(--orange); border-radius: var(--r); box-shadow: 0 3px 12px #0005; }
-#hello::before { content: ""; position: absolute; top: -8px; left: 28px; border: 8px solid transparent; border-top: 0; border-bottom-color: var(--orange); }
+#hello::before { content: ""; position: absolute; top: -8px; left: var(--tip); border: 8px solid transparent; border-top: 0; border-bottom-color: var(--orange); }
 #hello button { background: none; }
 #hello-go { font-weight: 700; }
 

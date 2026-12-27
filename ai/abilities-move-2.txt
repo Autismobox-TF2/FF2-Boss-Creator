@@ -1,0 +1,157 @@
+# Abilities: Movement, part 2 of 2
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## special_democharge
+Shield charge that uses rage.
+plugin_name "ff2r_default_abilities". Always on. Keep the slot below. Works once per boss.
+- slot "0": Charge slot
+- button "13": Button type (11=M2, 13=Reload, 25=M3)
+- minimum "10.0": Minimum charge amount
+- maximum "90.0": Maximum charge amount
+- rage "1.0": Charge to drain if within minimum and maximum
+
+## special_flap
+Hold jump in midair to fly up. Costs rage.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
+- upward "750.0": Upward speed per flap
+- forward "50.0": Speed added in the direction the boss looks
+- interval "0.5": Time between flaps
+- cost "5.0": Rage cost per flap
+- Sound: a section "sound_flap" of the boss, like sound_begin. Optional
+
+## special_flight
+Hold a button to fly up. Uses fuel.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
+- button "1": Button (1=Jump, 11=M2, 13=Reload, 25=M3)
+- lift "1000.0": Upward speed added per second. Normal gravity is 800
+- duration "3.0": Flight time of a full tank
+- refill "10.0": Time to refill an empty tank
+- delay "3.0": Delay after flying before refilling
+- start "1.0": Starting fuel (0.0 to 1.0)
+- text "Fuel: %d%% (JUMP)": Text shown to the boss. Can use "text_en", etc
+- y "0.7": Vertical position of the text. Rage text is at 0.78, jump text at 0.88, button texts at 0.62. Overlaps the TF2 HUD above 0.9
+- sound "weapons/flame_thrower_dg_loop.wav": Sound while flying
+- end sound "weapons/flame_thrower_end.wav": Sound after flying
+
+## special_glide
+Jump in midair to glide.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
+- speed "50.0": Falling speed. 0.0 to disable, unless "decay" is below 0
+- decay "0.0": Falling speed added per second. Below 0.0 makes the boss rise
+- duration "5.0": Max duration. 0 means no limit
+- cooldown "2.0": Cooldown after gliding
+- hold "false": If jump has to be held. Jumping again stops the glide if false
+- Sound: a section "sound_glide" of the boss, like sound_begin. Optional
+
+## special_gravity
+Sets the boss's gravity permanently.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
+- gravity "0.5": Gravity (1.0=Normal)
+
+## special_mobility
+Super Jump or teleport by holding and releasing a button.
+plugin_name "ff2r_default_abilities". Always on. Keep the slot below. Works once per boss.
+- slot "1": Charge slot (Only used for sound_ability)
+- options "1": Mobility flags (1=Super Jump, 2=Teleport)
+- button "11": Button type (11=M2, 13=Reload, 25=M3)
+- charge "1.5": Time to fully charge
+- cooldown "5.0": Cooldown after use
+- delay "5.0": Delay before first use
+- upward "750 + (n * 3.25)": Super Jump upward velocity set (n=0.0 ~ 100.0)
+- forward "1.0 + (n * 0.00275)": Super Jump forward velocity multi (n=0.0 ~ 100.0)
+- emergency "2000.0": Super Jump upward velocity added when touching a hazard
+- stun "2.0": Teleport stun duration
+- flags "97": Teleport stun flags. Add up: 1 Slows movement, 2 Bonk stun, with stars, 4 Limits movement, 8 Cheer sound, 32 No sound or effect, 64 Third person view and no weapon, 128 Ghost effect, 256 Stun sound
+- slowdown "1.0": Teleport stun slowdown
+- sound "false": Teleport stun sound
+- particle "": Teleport stun particle effect
+- reset on attack "false": Reset charge on attack
+- targets "3": Teleport targets (1=Teammates, 2=Enemies)
+- Sound: a section "sound_ability" of the boss, like sound_begin. Optional
+
+## special_rolling
+Constantly rolls forward and hurts enemies on contact, such as a boulder minion. Steered with A and D or the mouse.
+plugin_name "ff2r_minion_abilities". Always on, no slot needed. Works once per boss.
+- minimum speed "440.0": Minimum random speed on the ground. Halved in midair
+- maximum speed "600.0": Maximum random speed on the ground. Capped by "maxspeed"
+- turn "120.0": Turn speed in degrees per second
+- damage "40.0": Damage to enemies
+- push "3.0": Knockback multiplier based on speed
+- interval "12.0": Time before the same enemy can get hurt again
+- reach "70.0": Hit radius
+- height "103.0": Hit height
+- buildings "true": If it destroys buildings
+- max damage "50.0": Max damage taken per hit. 0 means no limit
+- particle "": Particle effect on hit
+- Sound: a section "sound_rolling_hit" of the boss, like sound_begin. Optional
+- Sound: a section "sound_rolling_land" of the boss, like sound_begin. Optional
+
+## special_rope
+A grappling rope thrown in midair. Forward and back to swing, crouch to go down, jump to let go.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
+- button "11": Button to throw the rope. Hold it to climb (11=Alt-fire, 13=Reload, 25=Special attack)
+- cost "0.0": Rage cost per throw
+- cooldown "1.5": Cooldown after the rope ends
+- duration "10.0": Max duration per rope
+- steepest "-45.0": Minimum upward aim to throw it, in degrees. -90.0 is straight up, 90.0 allows any direction
+- up "400.0": Climbing speed
+- down "400.0": Descending speed
+- swing "600.0": Max swing speed
+- sway "0.7": Swing force towards the hook, based on rope length
+- pull "1.0": Pull force when the rope is too long
+- fall "0.65": Fraction of the falling speed kept when the rope gets tight, 20 times per second
+- model "models/weapons/c_models/c_grapple_proj/c_grapple_proj.mdl": Hook model. A path that ends in .mdl
+- material "materials/cable/rope.vmt": Rope material
+- width "1.0": Rope width
+- text "Rope: ALT-FIRE in midair": Text when the rope is ready. Can use "text_en", etc
+- rope text "ALT-FIRE: up CROUCH: down JUMP: let go": Text while on the rope
+- y "0.7": Vertical position of both texts. Rage text is at 0.78, button texts at 0.62
+- Sound: a section "sound_rope" of the boss, like sound_begin. Optional
+
+## special_speed
+Changes the boss's speed based on health. Replaces "maxspeed". Overridden by "rage_speed".
+plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
+- full health "340.0": Speed at full health
+- no health "410.0": Speed near death. Scales with health
+- watched "": Speed while enemies look at the boss. No change if left blank
+- watchers "1": Amount of watching enemies needed for the full speed change. Scales with fewer
+- watch angle "90.0": Max horizontal angle from their crosshair in degrees. Vertical is half of this
+- while "": Condition the boss needs for this to work, such as 4 for cloaked. Always works if left blank
+
+## special_steady
+Removes knockback on the boss.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
+- sentries "true": If it works against sentry guns
+- players "false": If it works against players
+
+## special_wall_hit
+Climb walls by hitting them with a melee weapon.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
+- upward "600.0": Upward speed
+- distance "100.0": Max distance to the wall
+- limit "0": Max climbs before touching the ground. 0 means no limit
+- cooldown "0.0": Attack cooldown after a climb. 0 uses the weapon's own
+- Sound: a section "sound_wall_hit" of the boss, like sound_begin. Optional
+
+## special_wall_jump
+Jump off walls.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed.
+- walljumps "true": If to allow wall jumps
+- stale "false": Wall jump cooldown increases each jump until landed
+- wall_jump "2.0": Jump height multiplier
+- wall_speed "1.3": Jump speed multiplier (Capped at 520 HU/s by default TF2)
+- wall_air "10.0": Air control multiplier that decays over time
+- double "true": Restore double jumps after wall jump
+- double_jump "1.0": Jump height multiplier
+- double_speed "1.3": Jump speed multiplier (Capped at 520 HU/s by default TF2)
+- double_air "5.0": Air control multiplier that decays over time
+
+## special_weighdown
+Look down and crouch in midair to fall fast.
+plugin_name "ff2r_default_abilities". Always on. Keep the slot below. Works once per boss.
+- slot "2": Charge slot (Only used for sound_ability)
+- delay "3.0": Airtime before being able to use
+- gravity "6.0": Weighdown gravity
+- velocity "1000.0": Downward velocity
+- Sound: a section "sound_ability" of the boss, like sound_begin. Optional

@@ -7,9 +7,9 @@ Turns on "special_action_sounds" for a while.
 plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - duration "8.0": Duration
-Sound section: "sound_action_jump"
-Sound section: "sound_action_attack"
-Sound section: "sound_action_kill"
+- Sound: a section "sound_action_jump" of the boss, like sound_begin. Optional
+- Sound: a section "sound_action_attack" of the boss, like sound_begin. Optional
+- Sound: a section "sound_action_kill" of the boss, like sound_begin. Optional
 
 ## rage_music
 Changes the music for everyone.
@@ -26,7 +26,7 @@ Plays a sound from the target.
 plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - slot "0": Ability slot. Also the value of the sound in "sound_target"
 - count "1": Times to play the sound at once. Raise it for quiet sounds
-Sound section: "sound_target"
+- Sound: a section "sound_target" of the boss, like sound_begin. Optional
 
 ## special_action_sounds
 Plays the sounds below when the boss jumps, attacks and kills.
@@ -40,6 +40,6 @@ plugin_name "ff2r_minion_abilities". Always on, no slot needed.
 ## special_robot
 Gives the boss robot sounds.
 plugin_name "ff2r_minion_abilities". Always on, no slot needed.
-- giant "0": If to use giant sound variants (2 for Sentry Buster)
-- vip "0": Announce their arrival (1 is Engineer, 2 is Spy, 3 is Sentry Buster, 4 is Boss Bot)
-Sound section: "sound_mega_spawn"
+- giant "0": If to use giant sound variants (2 for Sentry Buster). One of: 0 Normal, 1 Giant, 2 Sentry Buster
+- vip "0": Announce their arrival (1 is Engineer, 2 is Spy, 3 is Sentry Buster, 4 is Boss Bot). One of: 0 No, 1 As an Engineer, 2 As a Spy, 3 As a Sentry Buster, 4 As a boss robot
+- Sound: a section "sound_mega_spawn" of the boss, like sound_begin. Optional

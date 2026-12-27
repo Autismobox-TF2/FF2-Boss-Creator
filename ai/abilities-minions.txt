@@ -30,7 +30,7 @@ plugin_name "ff2r_minion_abilities". Happens when its slot is activated.
 - enemies "true": If enemies switch
 - distance "800.0": Max distance of enemies
 - back "false": If to return everyone who switched instead
-Sound section: "sound_switch_team"
+- Sound: a section "sound_switch_team" of the boss, like sound_begin. Optional
 
 ## rage_target_boss
 Turns the target into a boss on the same team as this boss.
@@ -44,7 +44,7 @@ plugin_name "ff2r_minion_abilities". Happens when its slot is activated.
 A bomb that can be carried to the control point.
 plugin_name "ff2r_minion_abilities". Always on, no slot needed.
 - minions "true": If only minions can pick up the bomb
-Sound section: "sound_bomb_spawn"
+- Sound: a section "sound_bomb_spawn" of the boss, like sound_begin. Optional
 
 ## special_minion_master
 Stuns minions when the boss dies.

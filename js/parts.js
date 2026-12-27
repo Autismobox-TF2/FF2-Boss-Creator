@@ -90,7 +90,7 @@ export function partOf(b) {
 export const mouthLabel = (part, key) => looks.mouths[`${part.name}:${key}`] ?? looks.mouths[key] ?? (key.replace(/_/g, ' ').trim() || 'then');
 
 // Abilities that were in these plugins are now in plugins named after what they do
-const OLD = /^ff2r_(basic|extra|spell|special|epic|gray|danmaku)_abilities$/;
+export const OLD = /^ff2r_(basic|extra|spell|special|epic|gray|danmaku)_abilities$/;
 
 // Abilities can carry a suffix, such as rage_stun_2, so the longest name that fits wins
 export function findPart(name, plugin) {
