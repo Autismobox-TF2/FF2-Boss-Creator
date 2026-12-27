@@ -2,7 +2,7 @@
 
 The normal Saxton Hale, so that the site has a real boss to start with. The files come from `custom/ff2r_defaults` in the [engine repository](https://github.com/Autismobox-TF2/Freak-Fortress-2-Rewrite), and every server with Freak Fortress 2: Overtime has the originals. These are smaller copies, only to see and hear in the browser.
 
-The config names who made them: the model is by Maxxy, the voice by Druoxtheshredder, and vasya and Lizard of Oz made the first version. They are not covered by the license of this repository.
+The config names who made them: the model is by Maxxy, the voice by Druoxtheshredder. It also credits vasya and Lizard of Oz, as "OG". They are not covered by the license of this repository.
 
 | File | What it holds |
 | --- | --- |

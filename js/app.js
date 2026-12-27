@@ -576,13 +576,14 @@ function draw() {
 
 // ---------- Guide screen ----------
 
-// Who made what is on the site. The README has the same
+// Who made what is on the site. The README names the libraries and fonts too
 function aboutSite() {
   const link = (href, text) => el('a', { href, target: '_blank', rel: 'noopener' }, text), repo = 'https://github.com/Autismobox-TF2/FF2-Boss-Creator';
   return el('div', { id: 'about' }, el('h2', {}, 'About this site'),
-    el('p', {}, 'Most of the code of this site and the animations of the cards were made with AI (Claude).'),
-    el('p', {}, 'The models, animations, weapons, sounds and map of Team Fortress 2 belong to Valve. This site is not made by or connected to Valve.'),
-    el('p', {}, 'Saxton Hale: model by Maxxy, voice by Druoxtheshredder, first version by vasya and Lizard of Oz.'),
+    el('p', {}, 'The code of this site and the animations of the cards were made with AI (Claude). Three.js, fflate and meshoptimizer, which it uses, were not.'),
+    el('p', {}, 'The abilities come from ', link('https://github.com/Autismobox-TF2/Freak-Fortress-2-Rewrite', 'Freak Fortress 2: Overtime'), ', which is based on ', link('https://github.com/Batfoxkid/Freak-Fortress-2-Rewrite', 'Freak Fortress 2 Rewrite'), ' by Batfoxkid and others.'),
+    el('p', {}, 'The other models, animations, weapons, sounds and the map come from Team Fortress 2. They belong to Valve, and some weapons to the community members who made them for the Steam Workshop. This site is not made by or connected to Valve.'),
+    el('p', {}, 'Saxton Hale: model by Maxxy, voice by Druoxtheshredder. His config also credits vasya and Lizard of Oz.'),
     el('p', {}, 'Icons by Lorc, Delapouite and others, from ', link('https://game-icons.net', 'game-icons.net'), ', under ', link('https://creativecommons.org/licenses/by/3.0/', 'CC BY 3.0'), '.'),
     el('p', {}, link(repo, 'Source code'), ', under the AGPL-3.0. Something wrong, or is something here yours? ', link(`${repo}/issues`, 'Open an issue'), '.'));
 }

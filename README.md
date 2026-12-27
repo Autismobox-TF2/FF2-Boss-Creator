@@ -4,7 +4,7 @@ A website for making bosses for [Freak Fortress 2: Overtime](https://github.com/
 
 Everything happens in the browser. Files you add are kept on your own computer and are never uploaded.
 
-Most of the code and the animations of the cards were made with AI (Claude), under the direction of Autismobox.
+The code and the animations of the cards were made with AI (Claude), under the direction of Autismobox. The libraries, fonts and icons under License were not.
 
 **This is a first version to look at.** One boss with a converted model has been played on a server so far.
 
@@ -61,4 +61,4 @@ Leave the section out when there is nothing to see.
 
 ## License
 
-AGPL-3.0, see `LICENSE`. [three.js](https://threejs.org) with its model readers, [fflate](https://github.com/101arrowz/fflate) and [meshoptimizer](https://github.com/zeux/meshoptimizer) are under the MIT license. The fonts Cabin and Changa One are under the SIL Open Font License. The icons are from [game-icons.net](https://game-icons.net), made by Lorc, Delapouite and others, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The files in `ff2r/` belong to their makers, see `ff2r/README.md`. Everything in `tf2/` comes from Team Fortress 2 and belongs to Valve. This project is not made by or connected to Valve.
+AGPL-3.0, see `LICENSE`. [three.js](https://threejs.org) with its model readers, [fflate](https://github.com/101arrowz/fflate) and [meshoptimizer](https://github.com/zeux/meshoptimizer) are under the MIT license. The fonts Cabin and Changa One are under the SIL Open Font License. The icons are from [game-icons.net](https://game-icons.net), made by Lorc, Delapouite and others, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The files in `ff2r/` belong to their makers, see `ff2r/README.md`. Everything in `tf2/` comes from Team Fortress 2. It belongs to Valve, and some weapons to the community members who made them for the Steam Workshop. This project is not made by or connected to Valve.

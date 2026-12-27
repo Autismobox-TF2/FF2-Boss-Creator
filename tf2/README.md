@@ -1,6 +1,6 @@
 # Files from Team Fortress 2
 
-Everything in this folder comes from Team Fortress 2 and belongs to Valve. It is not covered by the license of this repository. The files are here so that people can see and hear their boss in the browser. They are made smaller than the originals and are not meant for use in the game, which has its own.
+Everything in this folder comes from Team Fortress 2. It belongs to Valve, and some weapons to the community members who made them for the Steam Workshop. It is not covered by the license of this repository. The files are here so that people can see and hear their boss in the browser. They are made smaller than the originals and are not meant for use in the game, which has its own.
 
 The site works without this folder: delete it, and the choices that need it disappear.
 
