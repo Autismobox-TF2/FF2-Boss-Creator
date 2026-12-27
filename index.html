@@ -9,6 +9,7 @@
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="css/site.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<link rel="alternate" type="text/plain" title="Guide for AI assistants" href="llms.txt">
 </head>
 <body>
 <header>
@@ -28,6 +29,7 @@
     <button id="open"><svg class="icon" aria-hidden="true"><use href="icons.svg#open-folder"/></svg><span>Open</span></button>
   </div>
 </header>
+<noscript><p>This page needs JavaScript. AI assistants can make a boss without it, see <a href="https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt">https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt</a>.</p></noscript>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#ef9849"/><path d="M20 4a16 16 0 0 1 15.4 11.6L25 18.4A5.5 5.5 0 0 0 20 14.5zM35.9 19A16 16 0 0 1 24 35.5L21.6 25.3A5.5 5.5 0 0 0 25.5 20.5zM20 36A16 16 0 0 1 4.3 23L14.7 20.7A5.5 5.5 0 0 0 18.4 25.3zM4.2 19A16 16 0 0 1 16.5 4.4L18.7 14.7A5.5 5.5 0 0 0 14.6 18z" fill="#f5e7de"/></symbol></svg>
 
 <main>
@@ -55,14 +57,17 @@
 
   <section id="files" role="tabpanel" aria-labelledby="tab-files" hidden><div id="files-list"></div></section>
 
-  <section id="guide" role="tabpanel" aria-labelledby="tab-guide" hidden></section>
+  <section id="guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <h2>FF2 Boss Creator</h2>
+    <p>Make a boss for Freak Fortress 2 Rewrite in your browser. AI assistants can read <a href="https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt">llms.txt</a>. It has the format of a boss, an example and all abilities.</p>
+  </section>
 
   <section id="export" role="tabpanel" aria-labelledby="tab-export" hidden>
     <div>
       <h2>Export</h2>
       <ul id="checks"></ul>
       <label>Name of the folder and config <input id="file" spellcheck="false"></label>
-      <div class="row"><button id="zip" class="main">Download boss</button><button id="copy">Copy config</button><span id="saved" role="status"></span></div>
+      <div class="row"><button id="zip" class="main">Download boss</button><button id="copy">Copy config</button><button id="link">Copy link</button><span id="saved" role="status"></span></div>
       <details class="part">
         <summary>Installing it on a server</summary>
         <ol>

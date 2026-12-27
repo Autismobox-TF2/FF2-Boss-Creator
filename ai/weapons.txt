@@ -1,0 +1,293 @@
+# Weapons: item number, name, section name in the config, slot
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+0 Bat, tf_weapon_bat, melee
+1 Bottle, tf_weapon_bottle, melee
+2 Fire Axe, tf_weapon_fireaxe, melee
+3 Kukri, tf_weapon_club, melee
+4 Knife, tf_weapon_knife, melee
+5 Fists, tf_weapon_fists, melee
+6 Shovel, tf_weapon_shovel, melee
+7 Wrench, tf_weapon_wrench, melee
+8 Bonesaw, tf_weapon_bonesaw, melee
+9 Shotgun, tf_weapon_shotgun, primary
+10 Shotgun, tf_weapon_shotgun, secondary
+11 Shotgun, tf_weapon_shotgun, secondary
+12 Shotgun, tf_weapon_shotgun, secondary
+13 Scattergun, tf_weapon_scattergun, primary
+14 Sniper Rifle, tf_weapon_sniperrifle, primary
+15 Minigun, tf_weapon_minigun, primary
+16 SMG, tf_weapon_smg, secondary
+17 Syringe Gun, tf_weapon_syringegun_medic, primary
+18 Rocket Launcher, tf_weapon_rocketlauncher, primary
+19 Grenade Launcher, tf_weapon_grenadelauncher, primary
+20 Stickybomb Launcher, tf_weapon_pipebomblauncher, secondary
+21 Flame Thrower, tf_weapon_flamethrower, primary
+22 Pistol, tf_weapon_pistol, secondary
+23 Pistol, tf_weapon_pistol, secondary
+24 Revolver, tf_weapon_revolver, secondary
+25 Construction PDA, tf_weapon_pda_engineer_build, pda
+26 Destruction PDA, tf_weapon_pda_engineer_destroy, pda2
+27 Disguise Kit, tf_weapon_pda_spy, pda
+28 PDA, tf_weapon_builder, building
+29 Medi Gun, tf_weapon_medigun, secondary
+30 Invis Watch, tf_weapon_invis, pda2
+35 Kritzkrieg, tf_weapon_medigun, secondary
+36 Blutsauger, tf_weapon_syringegun_medic, primary
+37 Übersaw, tf_weapon_bonesaw, melee
+38 Axtinguisher, tf_weapon_fireaxe, melee
+39 Flare Gun, tf_weapon_flaregun, secondary
+40 Backburner, tf_weapon_flamethrower, primary
+41 Natascha, tf_weapon_minigun, primary
+42 Sandvich, tf_weapon_lunchbox, secondary
+43 Killing Gloves of Boxing, tf_weapon_fists, melee
+44 Sandman, tf_weapon_bat_wood, melee
+45 Force-a-Nature, tf_weapon_scattergun, primary
+46 Bonk! Atomic Punch, tf_weapon_lunchbox_drink, secondary
+56 Huntsman, tf_weapon_compound_bow, primary
+58 Jarate, tf_weapon_jar, secondary
+59 Dead Ringer, tf_weapon_invis, pda2
+60 Cloak and Dagger, tf_weapon_invis, pda2
+61 Ambassador, tf_weapon_revolver, secondary
+110 Master's Yellow Belt, tf_wearable, head
+127 Direct Hit, tf_weapon_rocketlauncher_directhit, primary
+128 Equalizer, tf_weapon_shovel, melee
+129 Buff Banner, tf_weapon_buff_item, secondary
+130 Scottish Resistance, tf_weapon_pipebomblauncher, secondary
+132 Eyelander, tf_weapon_sword, melee
+140 Wrangler, tf_weapon_laser_pointer, secondary
+141 Frontier Justice, tf_weapon_sentry_revenge, primary
+142 Gunslinger, tf_weapon_robot_arm, melee
+153 Homewrecker, tf_weapon_fireaxe, melee
+154 Pain Train, tf_weapon_shovel, melee
+155 Southern Hospitality, tf_weapon_wrench, melee
+159 Dalokohs Bar, tf_weapon_lunchbox, secondary
+160 Lugermorph, tf_weapon_pistol, secondary
+161 Big Kill, tf_weapon_revolver, secondary
+163 Crit-a-Cola, tf_weapon_lunchbox_drink, secondary
+169 Golden Wrench, tf_weapon_wrench, melee
+171 Tribalman's Shiv, tf_weapon_club, melee
+172 Scotsman's Skullcutter, tf_weapon_sword, melee
+173 Vita-Saw, tf_weapon_bonesaw, melee
+190 Bat, tf_weapon_bat, melee
+191 Bottle, tf_weapon_bottle, melee
+192 Fire Axe, tf_weapon_fireaxe, melee
+193 Kukri, tf_weapon_club, melee
+194 Knife, tf_weapon_knife, melee
+195 Fists, tf_weapon_fists, melee
+196 Shovel, tf_weapon_shovel, melee
+197 Wrench, tf_weapon_wrench, melee
+198 Bonesaw, tf_weapon_bonesaw, melee
+199 Shotgun, tf_weapon_shotgun, primary
+200 Scattergun, tf_weapon_scattergun, primary
+201 Sniper Rifle, tf_weapon_sniperrifle, primary
+202 Minigun, tf_weapon_minigun, primary
+203 SMG, tf_weapon_smg, secondary
+204 Syringe Gun, tf_weapon_syringegun_medic, primary
+205 Rocket Launcher, tf_weapon_rocketlauncher, primary
+206 Grenade Launcher, tf_weapon_grenadelauncher, primary
+207 Stickybomb Launcher, tf_weapon_pipebomblauncher, secondary
+208 Flame Thrower, tf_weapon_flamethrower, primary
+209 Pistol, tf_weapon_pistol, secondary
+210 Revolver, tf_weapon_revolver, secondary
+211 Medi Gun, tf_weapon_medigun, secondary
+212 Invis Watch, tf_weapon_invis, pda2
+213 Attendant, tf_wearable, head
+214 Powerjack, tf_weapon_fireaxe, melee
+220 Shortstop, tf_weapon_handgun_scout_primary, primary
+221 Holy Mackerel, tf_weapon_bat_fish, melee
+222 Mad Milk, tf_weapon_jar_milk, secondary
+224 L'Étranger, tf_weapon_revolver, secondary
+225 Your Eternal Reward, tf_weapon_knife, melee
+226 Battalion's Backup, tf_weapon_buff_item, secondary
+228 Black Box, tf_weapon_rocketlauncher, primary
+230 Sydney Sleeper, tf_weapon_sniperrifle, primary
+232 Bushwacka, tf_weapon_club, melee
+237 Rocket Jumper, tf_weapon_rocketlauncher, primary
+239 Gloves of Running Urgently, tf_weapon_fists, melee
+264 Frying Pan, saxxy, melee
+265 Sticky Jumper, tf_weapon_pipebomblauncher, secondary
+266 Horseless Headless Horsemann's Headtaker, tf_weapon_sword, melee
+294 Lugermorph, tf_weapon_pistol, secondary
+297 Enthusiast's Timepiece, tf_weapon_invis, pda2
+298 Iron Curtain, tf_weapon_minigun, primary
+304 Amputator, tf_weapon_bonesaw, melee
+305 Crusader's Crossbow, tf_weapon_crossbow, primary
+307 Ullapool Caber, tf_weapon_stickbomb, melee
+308 Loch-n-Load, tf_weapon_grenadelauncher, primary
+310 Warrior's Spirit, tf_weapon_fists, melee
+311 Buffalo Steak Sandvich, tf_weapon_lunchbox, secondary
+312 Brass Beast, tf_weapon_minigun, primary
+317 Candy Cane, tf_weapon_bat, melee
+325 Boston Basher, tf_weapon_bat, melee
+326 Back Scratcher, tf_weapon_fireaxe, melee
+327 Claidheamh Mòr, tf_weapon_sword, melee
+329 Jag, tf_weapon_wrench, melee
+331 Fists of Steel, tf_weapon_fists, melee
+348 Sharpened Volcano Fragment, tf_weapon_fireaxe, melee
+349 Sun-on-a-Stick, tf_weapon_bat, melee
+351 Detonator, tf_weapon_flaregun, secondary
+354 Concheror, tf_weapon_buff_item, secondary
+355 Fan O'War, tf_weapon_bat, melee
+356 Conniver's Kunai, tf_weapon_knife, melee
+357 Half-Zatoichi, tf_weapon_katana, melee
+401 Shahanshah, tf_weapon_club, melee
+402 Bazaar Bargain, tf_weapon_sniperrifle_decap, primary
+404 Persian Persuader, tf_weapon_sword, melee
+406 Splendid Screen, tf_wearable_demoshield, secondary
+411 Quick-Fix, tf_weapon_medigun, secondary
+412 Overdose, tf_weapon_syringegun_medic, primary
+413 Solemn Vow, tf_weapon_bonesaw, melee
+414 Liberty Launcher, tf_weapon_rocketlauncher, primary
+415 Reserve Shooter, tf_weapon_shotgun, secondary
+416 Market Gardener, tf_weapon_shovel, melee
+423 Saxxy, saxxy, melee
+424 Tomislav, tf_weapon_minigun, primary
+425 Family Business, tf_weapon_shotgun, secondary
+426 Eviction Notice, tf_weapon_fists, melee
+433 Fishcake, tf_weapon_lunchbox, secondary
+441 Cow Mangler 5000, tf_weapon_particle_cannon, primary
+442 Righteous Bison, tf_weapon_raygun, secondary
+444 Mantreads, tf_wearable, secondary
+447 Disciplinary Action, tf_weapon_shovel, melee
+448 Soda Popper, tf_weapon_soda_popper, primary
+449 Winger, tf_weapon_handgun_scout_secondary, secondary
+450 Atomizer, tf_weapon_bat, melee
+452 Three-Rune Blade, tf_weapon_bat, melee
+457 Postal Pummeler, tf_weapon_fireaxe, melee
+460 Enforcer, tf_weapon_revolver, secondary
+461 Big Earner, tf_weapon_knife, melee
+466 Maul, tf_weapon_fireaxe, melee
+474 Conscientious Objector, saxxy, melee
+482 Nessie's Nine Iron, tf_weapon_sword, melee
+513 Original, tf_weapon_rocketlauncher, primary
+525 Diamondback, tf_weapon_revolver, secondary
+526 Machina, tf_weapon_sniperrifle, primary
+527 Widowmaker, tf_weapon_shotgun_primary, primary
+528 Short Circuit, tf_weapon_mechanical_arm, secondary
+572 Unarmed Combat, tf_weapon_bat_fish, melee
+574 Wanga Prick, tf_weapon_knife, melee
+587 Apoco-Fists, tf_weapon_fists, melee
+588 Pomson 6000, tf_weapon_drg_pomson, primary
+589 Eureka Effect, tf_weapon_wrench, melee
+593 Third Degree, tf_weapon_fireaxe, melee
+594 Phlogistinator, tf_weapon_flamethrower, primary
+595 Manmelter, tf_weapon_flaregun_revenge, secondary
+609 Scottish Handshake, tf_weapon_bottle, melee
+638 Sharp Dresser, tf_weapon_knife, melee
+648 Wrap Assassin, tf_weapon_bat_giftwrap, melee
+649 Spy-Cicle, tf_weapon_knife, melee
+654 Festive Minigun, tf_weapon_minigun, primary
+656 Holiday Punch, tf_weapon_fists, melee
+658 Festive Rocket Launcher, tf_weapon_rocketlauncher, primary
+662 Festive Wrench, tf_weapon_wrench, melee
+663 Festive Medi Gun, tf_weapon_medigun, secondary
+664 Festive Sniper Rifle, tf_weapon_sniperrifle, primary
+665 Festive Knife, tf_weapon_knife, melee
+669 Festive Scattergun, tf_weapon_scattergun, primary
+727 Black Rose, tf_weapon_knife, melee
+730 Beggar's Bazooka, tf_weapon_rocketlauncher, primary
+735 Sapper, tf_weapon_builder, building
+736 Sapper, tf_weapon_builder, building
+737 Construction PDA, tf_weapon_pda_engineer_build, pda
+739 Lollichop, tf_weapon_fireaxe, melee
+740 Scorch Shot, tf_weapon_flaregun, secondary
+741 Rainblower, tf_weapon_flamethrower, primary
+751 Cleaner's Carbine, tf_weapon_charged_smg, secondary
+752 Hitman's Heatmaker, tf_weapon_sniperrifle, primary
+772 Baby Face's Blaster, tf_weapon_pep_brawler_blaster, primary
+773 Pretty Boy's Pocket Pistol, tf_weapon_handgun_scout_secondary, secondary
+775 Escape Plan, tf_weapon_shovel, melee
+810 Red-Tape Recorder, tf_weapon_sapper, building
+811 Huo-Long Heater, tf_weapon_minigun, primary
+812 Flying Guillotine, tf_weapon_cleaver, secondary
+813 Neon Annihilator, tf_weapon_breakable_sign, melee
+831 Red-Tape Recorder, tf_weapon_sapper, building
+832 Huo-Long Heater, tf_weapon_minigun, primary
+833 Flying Guillotine, tf_weapon_cleaver, secondary
+834 Neon Annihilator, tf_weapon_breakable_sign, melee
+850 Deflector, tf_weapon_minigun, primary
+851 AWPer Hand, tf_weapon_sniperrifle, primary
+863 Robo-Sandvich, tf_weapon_lunchbox, secondary
+880 Freedom Staff, saxxy, melee
+902 Carbonado Botkiller Wrench Mk.I, tf_weapon_wrench, melee
+911 Diamond Botkiller Wrench Mk.I, tf_weapon_wrench, melee
+933 Ap-Sap, tf_weapon_sapper, building
+939 Bat Outta Hell, saxxy, melee
+947 Quäckenbirdt, tf_weapon_invis, pda2
+954 Memory Maker, saxxy, melee
+967 Gold Botkiller Minigun Mk.II, tf_weapon_minigun, primary
+973 Gold Botkiller Scattergun Mk.II, tf_weapon_scattergun, primary
+974 Gold Botkiller Rocket Launcher Mk.II, tf_weapon_rocketlauncher, primary
+996 Loose Cannon, tf_weapon_cannon, primary
+997 Rescue Ranger, tf_weapon_shotgun_building_rescue, primary
+998 Vaccinator, tf_weapon_medigun, secondary
+999 Festive Holy Mackerel, tf_weapon_bat_fish, melee
+1003 Festive Übersaw, tf_weapon_bonesaw, melee
+1004 Festive Frontier Justice, tf_weapon_sentry_revenge, primary
+1005 Festive Huntsman, tf_weapon_compound_bow, primary
+1006 Festive Ambassador, tf_weapon_revolver, secondary
+1007 Festive Grenade Launcher, tf_weapon_grenadelauncher, primary
+1013 Ham Shank, saxxy, melee
+1017 Vox Diabolus, tf_wearable, head
+1069 Fancy Spellbook, tf_weapon_spellbook, action
+1070 Spellbook Magazine, tf_weapon_spellbook, action
+1071 Golden Frying Pan, saxxy, melee
+1078 Festive Force-a-Nature, tf_weapon_scattergun, primary
+1081 Festive Flare Gun, tf_weapon_flaregun, secondary
+1082 Festive Eyelander, tf_weapon_sword, melee
+1083 Festive Jarate, tf_weapon_jar, secondary
+1085 Festive Black Box, tf_weapon_rocketlauncher, primary
+1086 Festive Wrangler, tf_weapon_laser_pointer, secondary
+1092 Fortified Compound, tf_weapon_compound_bow, primary
+1098 Classic, tf_weapon_sniperrifle_classic, primary
+1100 Bread Bite, tf_weapon_fists, melee
+1101 B.A.S.E. Jumper, tf_weapon_parachute, secondary
+1102 Snack Attack, tf_weapon_sapper, building
+1103 Back Scatter, tf_weapon_scattergun, primary
+1104 Air Strike, tf_weapon_rocketlauncher_airstrike, primary
+1105 Self-Aware Beauty Mark, tf_weapon_jar, secondary
+1121 Mutated Milk, tf_weapon_jar_milk, secondary
+1123 Necro Smasher, saxxy, melee
+1127 Crossing Guard, saxxy, melee
+1132 Spellbook Magazine, tf_weapon_spellbook, action
+1133 Powerup: Strength, saxxy, null
+1134 Powerup: Haste, saxxy, null
+1135 Powerup: Regeneration, saxxy, null
+1136 Powerup: Resistance, saxxy, null
+1137 Powerup: Vampire, saxxy, null
+1138 Powerup: Reflect, saxxy, null
+1139 Powerup: Precision, saxxy, null
+1140 Powerup: Agility, saxxy, null
+1143 Festive Bonesaw, tf_weapon_bonesaw, melee
+1146 Festive Backburner, tf_weapon_flamethrower, primary
+1149 Festive SMG, tf_weapon_smg, secondary
+1150 Quickiebomb Launcher, tf_weapon_pipebomblauncher, secondary
+1151 Iron Bomber, tf_weapon_grenadelauncher, primary
+1152 Grappling Hook, tf_weapon_grapplinghook, action
+1153 Panic Attack, tf_weapon_shotgun, primary
+1154 Powerup: Knockout, saxxy, null
+1159 Powerup: King, saxxy, null
+1160 Powerup: Plague, saxxy, null
+1161 Powerup: Supernova, saxxy, null
+1179 Thermal Thruster, tf_weapon_rocketpack, secondary
+1180 Gas Passer, tf_weapon_jar_gas, secondary
+1181 Hot Hand, tf_weapon_slap, melee
+1184 Gloves of Running Urgently, tf_weapon_fists, melee
+1190 Second Banana, tf_weapon_lunchbox, secondary
+1202 Reissued Lugermorph, tf_weapon_pistol, secondary
+1205 Reissued Enthusiast's Timepiece, tf_weapon_invis, pda2
+1206 Reissued Iron Curtain, tf_weapon_minigun, primary
+5605 Fireproof Secret Diary, tf_weapon_spellbook, action
+15002 Scattergun, tf_weapon_scattergun, primary
+15012 Stickybomb Launcher, tf_weapon_pipebomblauncher, secondary
+15027 Revolver, tf_weapon_revolver, secondary
+15045 Stickybomb Launcher, tf_weapon_pipebomblauncher, secondary
+15047 Shotgun, tf_weapon_shotgun, primary
+30474 Nostromo Napalmer, tf_weapon_flamethrower, primary
+30665 Shooting Star, tf_weapon_sniperrifle, primary
+30666 C.A.P.P.E.R, tf_weapon_pistol, secondary
+30667 Batsaber, tf_weapon_bat, melee
+30668 Giger Counter, tf_weapon_laser_pointer, secondary
+30758 Prinny Machete, saxxy, melee

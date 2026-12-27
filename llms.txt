@@ -1,0 +1,193 @@
+# FF2 Boss Creator
+
+> A website for making bosses for Freak Fortress 2 Rewrite (FF2R), a Team Fortress 2 mode where everyone fights one player who is the boss. This file tells AI assistants how to make a boss for someone. A boss is one text file, its config.
+
+## What to do
+
+1. Ask what the boss should be like, or use what the person said.
+2. Pick abilities from the list: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities.txt. It has one line per ability, and links to pages with every setting. Read the page of each ability you use. Don't invent abilities, settings or plugin names. FF2R ignores what it doesn't know.
+3. Write the config.
+4. Give it to the person in one of these ways:
+   - As text in a code block. They open https://autismobox-tf2.github.io/FF2-Boss-Creator/, press Open, then "Paste a config". This always works.
+   - As a link that opens the boss: https://autismobox-tf2.github.io/FF2-Boss-Creator/#config= followed by the config, percent-encoded like encodeURIComponent does. If you can run code, use https://autismobox-tf2.github.io/FF2-Boss-Creator/#config64= followed by the config as base64url, plain or compressed with zlib. Only give a link that was made by code or that is short.
+   - If you control their browser, see "In a browser" below.
+5. Tell them to look at the warnings in the Abilities and Export tabs, and to test the boss on a server.
+
+## The config
+
+Pairs of "name" "value" and sections in braces, everything in double quotes. Write \n for a new line in a description. Comments start with //.
+
+"character"
+{
+	"name"				"Frost Major"
+	"class"				"soldier"
+	"model"				""
+	"health_formula"	"(((760.8 + n) * (n - 1)) ^ 1.0341) + 2046"
+	"ragedamage"		"1900"
+	"maxspeed"			"340"
+	"sound_block_vo"	"0"
+	"fversion"			"2"
+	"triple"			"1"
+	"crits"				"0"
+	"knockback"			"0"
+	"healing"			"0"
+	"description_en"	"Frost Major:\nSuper Jump: alt-fire and look up.\nRage: look at someone to freeze them. After 3 seconds, everyone near you is stunned."
+
+	"tf_weapon_shovel"
+	{
+		"index"			"6"
+		"show"			"true"
+		"attributes"	"2 ; 3.1"
+	}
+
+	"special_mobility"
+	{
+		"slot"			"1"
+		"options"		"1"
+		"button"		"11"
+		"charge"		"1.5"
+		"cooldown"		"5.0"
+		"delay"			"5.0"
+		"upward"		"750 + (n * 3.25)"
+		"forward"		"1.0 + (n * 0.00275)"
+		"emergency"		"2000.0"
+		"plugin_name"	"ff2r_default_abilities"
+	}
+
+	"rage_target_aim"
+	{
+		"slot"			"0"
+		"distance"		"2000.0"
+		"low"			"10"
+		"high"			"10"
+		"plugin_name"	"ff2r_trigger_abilities"
+	}
+	"rage_freeze"
+	{
+		"slot"			"10"
+		"duration"		"4.0"
+		"target"		"true"
+		"enemies"		"false"
+		"plugin_name"	"ff2r_control_abilities"
+	}
+	"rage_delay"
+	{
+		"slot"			"0"
+		"delay"			"3.0"
+		"low"			"11"
+		"high"			"11"
+		"plugin_name"	"ff2r_trigger_abilities"
+	}
+	"rage_stun"
+	{
+		"slot"			"11"
+		"delay"			"0.1"
+		"duration"		"3.0"
+		"distance"		"600.0"
+		"flags"			"97"
+		"slowdown"		"0.34"
+		"plugin_name"	"ff2r_default_abilities"
+	}
+
+	"sound_begin"
+	{
+		"vo/soldier_battlecry01.mp3"	""
+	}
+	"sound_ability"
+	{
+		"vo/soldier_battlecry03.mp3"	"0"
+	}
+	"sound_kill"
+	{
+		"vo/soldier_laughevil01.mp3"	""
+	}
+}
+
+What this boss does: the rage (slot 0) looks for the enemy under the crosshair. If there is one, slot 10 freezes them. At the same time, rage_delay waits 3 seconds and then slot 11 stuns everyone nearby.
+
+### The boss itself
+
+- name, description_en: other languages can be added, such as name_ru and description_ru. The description is what players read, so say how to use each ability
+- class: scout, soldier, pyro, demoman, heavy, engineer, medic, sniper or spy
+- model: path of a .mdl file, such as "models/player/heavy.mdl". Empty is the normal model of the class. Don't make up a path
+- health_formula: n is the number of enemies. + - * / ^ and brackets work
+- ragedamage: damage the boss has to take for a full rage meter. Can be a formula
+- maxspeed: a Scout has 400, a Heavy 230. 340 is usual
+- lives: usually 1
+- sound_block_vo: 1 mutes the normal voice lines of the class
+- fversion: always 2
+- triple: 1 does extra damage against players. crits: 1 allows random crits. knockback: 0 is no rocket jumping, 1 is without self-damage, 2 is with self-damage
+
+### Weapons
+
+A section named after the weapon class, with "index" (the item number), "show" "true" to make it visible, and "attributes" as "number ; value" pairs. "2 ; 3.1" is 3.1 times the damage, which is usual for a boss. All weapons: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/weapons.txt. All attributes: https://wiki.teamfortress.com/wiki/List_of_item_attributes
+
+### Abilities and slots
+
+An ability is a section named after it, with its settings and its "plugin_name". Without the right plugin_name it does nothing.
+
+"slot" says when an ability happens. Several abilities can have the same slot, and then all of them happen.
+
+- 0: the boss uses their rage, by calling for a Medic with a full meter
+- -1: the boss loses a life
+- 4: the boss kills someone
+- 5: the boss dies
+- 6: the boss is backstabbed
+- 7: the boss is market gardened
+- 1, 2 and 3: five times a second, only for abilities that say so, such as special_mobility
+- 10 and higher: yours. Nothing happens until another ability activates the slot
+
+Abilities with "low" and "high" activate every slot from low to high. That is how things follow each other: rage_delay waits first, rage_target_aim looks for a target first, special_button waits for a button, special_timer goes again and again. Other names that end in low and high are for other outcomes, such as "miss_low" when nobody was found. Always fill in both, and give them slots that have abilities.
+
+Abilities that are always on start with "special_" and need no slot, unless their page lists one.
+
+To use an ability twice, add a suffix to the second one: "rage_stun" and "rage_stun_2".
+
+Some abilities ask who they are for with "boss", "target", "enemies" and "allies", each "true" or "false". "target" only works after another ability picked one, such as rage_target_aim, in the slot that it activates. Without one, use "enemies" where the ability has it.
+
+Conditions, such as an ÜberCharge, are numbers: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/conditions.txt
+
+Distances are in units. A Soldier is 82 units tall. The rage of Saxton Hale reaches 800.
+
+### Sounds
+
+A section per moment, with "path" "value" pairs. Paths leave out "sound/". The game picks one of them.
+
+- sound_begin, sound_win, sound_death, sound_lastman, sound_kspree, sound_lifeloss, sound_stabbed, sound_marketed, sound_hit, sound_full_rage: value ""
+- sound_kill: value "" or a class, for a kill of that class
+- sound_ability: value is the slot. "0" plays with the rage, "1" with the jump
+- sound_bgm: music. Value is the length in seconds
+
+Only use sounds from these lists, or files the person has. These all come with TF2:
+
+- voice of the scout: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-scout.txt
+- voice of the soldier: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-soldier.txt
+- voice of the pyro: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-pyro.txt
+- voice of the demoman: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-demoman.txt
+- voice of the heavy: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-heavy.txt
+- voice of the engineer: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-engineer.txt
+- voice of the medic: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-medic.txt
+- voice of the sniper: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-sniper.txt
+- voice of the spy: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-spy.txt
+- other voices: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-voices.txt
+- weapons: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-weapons.txt
+- everything else: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-other.txt
+
+### Common mistakes
+
+- An ability that isn't on the list, or a wrong plugin_name
+- "low" pointing to a slot without abilities, or a slot of 10 or higher that nothing activates
+- "target" "true" without an ability that picks a target
+- No weapon. Every boss needs at least one
+- Too much at once. Most good bosses have a jump, one or two more abilities and one clear rage
+
+## In a browser
+
+Everything works with clicks, without dragging.
+
+- New starts a boss with a jump, a weigh-down and a stun rage. Open has "Paste a config", which is the fastest way in
+- Abilities: click a trigger, or an empty place that says "Drop here", then click a card at the bottom. The card goes there. Click a card in the tree for its settings
+- Warnings are listed at the top of Abilities, and all of them in Export
+- Export has "Download boss", "Copy config" and "Copy link"
+
+With scripts, `bossCreator.open(text)` opens a config, `bossCreator.config()` returns the current one, and `bossCreator.warnings()` returns the warnings as a list of texts. In browsers with WebMCP, the same three are there as tools.

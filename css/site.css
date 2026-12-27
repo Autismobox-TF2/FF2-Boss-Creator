@@ -187,7 +187,10 @@ dd { margin: 0; font-weight: 700; }
 .mouth:not(:last-child)::after { content: ""; position: absolute; left: 11px; top: 19px; bottom: -31px; width: 2px; background: var(--grey); }
 .say { background: var(--tan); border-radius: 14px; padding: 4px 12px; margin-top: 5px; max-width: 170px; position: relative; }
 .mouth:not(:has(.say)) > .list { margin-left: 0; }
-.empty { min-height: 40px; }
+.empty { min-height: 40px; background: none; }
+.chosen > .empty { border-color: var(--orange); background: var(--orange); color: var(--ink); font-weight: 700; }
+.hat .name { font: inherit; text-align: left; padding: 0; }
+.hat .name:hover:not(:disabled) { background: none; color: inherit; text-decoration: underline; }
 
 #inspector { width: 320px; padding: 14px; position: relative; }
 #inspector > * { margin-bottom: 14px; }
@@ -267,6 +270,7 @@ ol li { margin-bottom: 8px; }
 #guide > div { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
 #guide ol { list-style: none; padding: 0; }
 #guide li { display: flex; flex-direction: column; align-items: start; gap: 10px; background: var(--tan); border-radius: var(--r); padding: 14px; }
+#guide li textarea { width: 100%; }
 #guide li h3 { display: flex; gap: 10px; align-items: center; }
 .example { background: var(--cream); border-radius: var(--r); padding: 14px; max-width: 100%; overflow-x: auto; }
 .example .script { margin: 0; }

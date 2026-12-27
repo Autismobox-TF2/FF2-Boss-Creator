@@ -1,10 +1,10 @@
 // The Abilities screen: the palette, the blocks and the settings of the selected block.
-import { $, el, fill, icon, draggable } from './dom.js';
+import { $, el, fill, icon, draggable, toast } from './dom.js';
 import { parts, partById, partOf, linked, mouthLabel } from './parts.js';
 import { group as grouped, settingRow, titleBits } from './settings.js';
 import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowCount, describe, needsTarget, hasTarget } from './boss.js';
 
-let app, selected = null, search = '', group = 'trigger';
+let app, selected = null, chosen = null, search = '', group = 'trigger';
 const TRIGGER_ICONS = { 0: 'rage', '-1': 'life', 4: 'kill', 5: 'death', 6: 'stab', 7: 'market', 1: 'tick', 2: 'tick', 3: 'tick', always: 'always', chain: 'chain' };
 
 export function initBlocks(a) {
@@ -19,6 +19,14 @@ export function initBlocks(a) {
 
 // Opens the settings of the first of these blocks
 export function showBlocks(ids) { select(ids[0]); }
+
+// The list that the next clicked card goes to, for people and assistants that don't drag
+function choose(list) {
+  selected = null;
+  chosen = list;
+  drawBlocks();
+}
+const stillThere = list => { let hit = false; const look = l => { if (l === list) hit = true; l.forEach(b => lists(b).forEach(look)); }; app.boss.scripts.forEach(s => look(s.blocks)); return hit; };
 
 // A small tree to look at, for the guide
 export function showTree(blocks) {
@@ -97,6 +105,7 @@ function askRemove(id) {
 }
 
 function select(id) {
+  if (chosen) { chosen = null; drawCanvas(); }
   selected = id;
   document.querySelectorAll('#canvas .block').forEach(b => b.classList.toggle('on', b.dataset.id === id));
   drawInspector();
@@ -176,14 +185,17 @@ function aim(e, b, lifted) {
 // ---------- Palette ----------
 
 function add(b) {
-  const at = selected && locate(selected), always = alwaysOn();
+  const at = selected && locate(selected), always = alwaysOn(), to = chosen && stillThere(chosen) && chosen;
+  if (to && !fits(b, to)) { toast(to === always.blocks ? 'This card can\'t be always on. Choose another place.' : 'This card can\'t go there.'); return; }
   app.change(() => {
-    if (passive(b)) always.blocks.push(b);
+    if (to) to.push(b);
+    else if (passive(b)) always.blocks.push(b);
     else if (at && fits(b, at.list)) at.list.splice(at.n + 1, 0, b);
     else app.boss.scripts.find(s => s.trigger === '0').blocks.push(b);
     place(b);
   });
   selected = b.id;
+  chosen = null;
   drawBlocks();
   document.querySelector('#canvas .block.on')?.scrollIntoView({ block: 'nearest' });
 }
@@ -238,19 +250,19 @@ function drawPalette() {
 // ---------- Canvas ----------
 
 function drawList(array, empty) {
-  const l = el('div.list', {}, array.map(b => {
+  const l = el(`div.list${array === chosen ? '.chosen' : ''}`, {}, array.map(b => {
     const node = drawBlock(b);
     dragBlock(node, () => b, true);
     return node;
   }));
-  if (!array.length) l.append(el('span.empty', {}, empty));
+  if (!array.length || array === chosen) l.append(el('button.empty', { type: 'button', ariaPressed: array === chosen, onclick: e => { e.stopPropagation(); choose(array === chosen ? null : array); } }, array === chosen ? 'Click a card below to put it here' : empty));
   listOf.set(l, array);
   return l;
 }
 
 function drawBlock(b) {
   const part = partOf(b), pick = e => { e.stopPropagation(); if (selected !== b.id) select(b.id); };
-  const shell = (cat, sign, head, ...rest) => el(`div.block.${cat}${selected === b.id ? '.on' : ''}${rest.some(Boolean) ? '.has' : ''}`, { onclick: pick, dataset: { id: b.id } }, el('div.head', { tabIndex: 0, onkeydown: e => { if (e.target === e.currentTarget && e.key === 'Enter') select(b.id); } }, icon(sign), el('span', {}, head)), ...rest);
+  const shell = (cat, sign, head, ...rest) => el(`div.block.${cat}${selected === b.id ? '.on' : ''}${rest.some(Boolean) ? '.has' : ''}`, { onclick: pick, dataset: { id: b.id } }, el('div.head', { tabIndex: 0, role: 'button', onkeydown: e => { if (e.target === e.currentTarget && e.key === 'Enter') select(b.id); } }, icon(sign), el('span', {}, head)), ...rest);
   if (b.sound) return shell('sounds', 'sounds', ['Play ', el('b', {}, b.sound.filter(Boolean).length > 1 ? `one of ${b.sound.length} sounds` : b.sound[0]?.replace(/^.*\//, '') || 'a sound')]);
   if (b.run) return shell('chain', 'chain', ['Run ', el('b.name', {}, app.boss.scripts.find(s => s.id === b.run)?.name ?? 'a chain that is gone')]);
   const lasts = b.lasts ? [', for ', el('b', {}, b.lasts), ' seconds'] : [];
@@ -293,7 +305,7 @@ function drawCanvas() {
     const inUse = JSON.stringify(boss.scripts).includes(`"run":"${s.id}"`);
     const removable = !always && s.trigger !== '0' && !s.blocks.length && !inUse;
     return el(`div.script${closed ? '.closed' : ''}`, { dataset: { script: s.id, trigger: s.trigger } },
-      el(`div.hat${always ? '.always' : chain ? '.chain' : ''}`, {}, icon(TRIGGER_ICONS[s.trigger] ?? 'trigger'), el('span', {}, name),
+      el(`div.hat${always ? '.always' : chain ? '.chain' : ''}`, {}, icon(TRIGGER_ICONS[s.trigger] ?? 'trigger'), chain ? el('span', {}, name) : el('button.name', { type: 'button', title: 'Add a card here', onclick: () => { folded.delete(s.id); choose(s.blocks === chosen ? null : s.blocks); } }, name),
         removable ? el('button.x', { title: 'Remove', onclick: () => { app.change(() => boss.scripts.splice(boss.scripts.indexOf(s), 1)); drawBlocks(); } }, '×')
           : s.blocks.length > 0 && el('button.fold', { ariaExpanded: !closed, title: closed ? 'Open' : 'Close', onclick: () => { folded[closed ? 'delete' : 'add'](s.id); drawCanvas(); } }, closed ? `${s.blocks.length} hidden` : '–')),
       !closed && drawList(s.blocks, always ? 'Drop movement and other passive abilities here' : 'Drop abilities here'));

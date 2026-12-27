@@ -1,0 +1,57 @@
+# Abilities: Minions and other bosses
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## rage_minions
+Brings dead players back as minions.
+plugin_name "ff2r_minion_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- amount "n/3 + 1": Amount of minions (Can be a formula)
+- limit "0": Spawns nobody while this many minions are alive on the boss's team. 0 means no limit (Can be a formula)
+- killed "false": If to only revive the player the boss just killed, where they died. For a kill slot
+- killed within "0.0": Max time since the last kill with "killed" in other slots. Each kill works once. 0 means no limit
+- sentry "false": If a dead player spawns at each of the boss's upgraded sentry guns. Uses up the sentry gun and ignores the slot
+- die on boss death "true": If they die when the boss dies
+- allow bosses "false": If dead bosses can become minions too
+- rival "false": If they join the other team
+- move to spawn "false": If they start in the spawn room. Start at the boss if false
+- low prio "false": If they can turn into another kind of minion later, even while alive
+- high prio "false": If they count as real players instead of minions
+- weapons only "false": If the character is only used for weapons and looks. They don't count as bosses
+- character (section): Boss config of the minions
+
+## rage_switch_team
+Makes players fight for the boss for a while. Ends on death. The last enemy never switches.
+plugin_name "ff2r_minion_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "8.0": Duration. 0 lasts the rest of the round
+- uber "1.0": Invulnerability duration after switching
+- target "false": If the target switches
+- enemies "true": If enemies switch
+- distance "800.0": Max distance of enemies
+- back "false": If to return everyone who switched instead
+Sound section: "sound_switch_team"
+
+## rage_target_boss
+Turns the target into a boss on the same team as this boss.
+plugin_name "ff2r_minion_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- minion "false": If the new boss doesn't need to die for the round to end
+- allow bosses "false": If it works on targets who are already a boss
+- character (section): Boss config of the new boss
+
+## special_bomb_point
+A bomb that can be carried to the control point.
+plugin_name "ff2r_minion_abilities". Always on, no slot needed.
+- minions "true": If only minions can pick up the bomb
+Sound section: "sound_bomb_spawn"
+
+## special_minion_master
+Stuns minions when the boss dies.
+plugin_name "ff2r_minion_abilities". Always on, no slot needed.
+- stun on death "20.0": Time to stun team's minions on death
+- boss refund "40.0": RAGE refund for killing a boss minion
+
+## special_mvm_teleporter
+Minions spawn at the Engineer minion's teleporter.
+plugin_name "ff2r_minion_abilities". Always on, no slot needed.

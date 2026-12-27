@@ -1,0 +1,321 @@
+# Abilities: Control players
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## rage_abduct
+Beams around the boss that stun and lift players.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- count "15": Amount of beams
+- interval "0.25": Time between new beams
+- distance "600.0": Max distance from the boss
+- duration "8.0": Beam duration
+- width "100.0": Beam width
+- height "1000.0": Beam height
+- speed "30.0": Lift speed
+- stun "2.0": Stun duration, refreshed every second. 0 means no stun
+- damage "12.0": Damage per second at the top. Lower further down
+- kill "0.95": Height at which players die, as a fraction of the beam. 0 never kills
+- particle "teleported_mvm_bot": Particle effect at the bottom
+Sound section: "sound_abduct"
+
+## rage_bad_pickups
+Turns random health and ammo packs into traps that hurt the next enemy.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- count "8": Amount of packs
+- duration "8.0": Duration. 0 lasts until picked up
+- health "1.0": Damage of health packs, as a fraction of their healing
+- ammo "1.0": Fraction of ammo a small pack takes
+- color "0 ; 0 ; 0 ; 255": Pack color
+
+## rage_charm
+Forces players to look at and walk to the boss.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "5.0": Duration
+- walk "true": If they walk to the boss. Only look if false
+- free "false": If they can still move and attack when "walk" is off
+- target "false": If to affect the target
+- enemies "true": If to affect enemies
+- distance "800.0": Max distance of enemies
+
+## rage_class
+Changes the class of players. Keeps their health. Bosses and minions keep their weapons.
+plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- class "heavy": Class name
+- duration "0.0": Duration. Restores their class, and weapons if they aren't bosses (0=Never)
+- boss "true": If to change the boss
+- target "false": If to change the target
+- enemies "false": If to change enemies
+- allies "false": If to change allies
+- distance "": Max distance of enemies and allies
+
+## rage_daze
+Stuns players for an exact duration.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "3.0": Duration
+- slowdown "0.34": Movement slowdown. 0.0 means no slowdown, 1.0 means they can't move
+- flags "98": Stun flags
+- uber "false": If it works on ÜberCharged players
+- particle "yikes_fx": Particle effect above their heads
+- target "true": If to stun the target
+- enemies "false": If to stun enemies
+- allies "false": If to stun allies
+- distance "": Max distance of enemies and allies
+
+## rage_dizzy
+Makes the view of players sway.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "10.0": Duration
+- sway "42.0": Sway strength
+- tilt "0.0": View tilt in degrees. 180 is upside down
+- aim "true": If the sway also moves their aim
+- fov "160": Field of view (0=Don't change)
+- flash "true": If the screen flashes in random colors
+- boss "false": If to affect the boss
+- target "false": If to affect the target
+- enemies "true": If to affect enemies
+- allies "false": If to affect allies
+- distance "": Max distance of enemies and allies
+
+## rage_drown
+Enemies drown as if they are underwater.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "15.0": Duration
+- boss "false": If to affect the boss
+- target "false": If to affect the target
+- enemies "true": If to affect enemies
+- allies "false": If to affect allies
+- distance "1000.0": Max distance of enemies and allies
+
+## rage_freeze
+Freezes players in a block of ice. Players in midair freeze after landing.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "7.5": Freeze duration
+- medic duration "": Freeze duration for Medics. Same as "duration" if left blank
+- model "": Ice model. No model if left blank
+- alpha "90": Ice alpha (0 to 255). 255 is solid
+- health "350": Ice health. Players can shoot it to free someone. 0 means it can't break
+- presses "0": Key presses needed to break free. 0 means they can't
+- breaks "0": Other ways to break free, added together
+- boss "false": If to freeze the boss
+- target "true": If to freeze the target
+- enemies "false": If to freeze enemies
+- allies "false": If to freeze allies
+- distance "": Max distance of enemies and allies
+Sound section: "sound_freeze"
+
+## rage_friendly_fire
+Enables friendly fire.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "10.0": Duration
+
+## rage_grab
+The boss can grab and throw players.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- holds "4": Number of grabs
+- throws "4": Number of throws
+- hold button "25": Button to hold a player (11=M2, 13=Reload, 25=M3)
+- throw button "13": Button to throw the held player or the one in front of the boss
+- distance "300.0": Distance in front of the boss to hold players
+- range "2000.0": Max grab distance
+- width "40.0": Max distance from the crosshair
+- speed "3000.0": Throw speed
+- damage "125.0": Throw damage
+- text "Hold: SPECIAL ATTACK (%d)\nThrow: RELOAD (%d)": Text shown to the boss
+Sound section: "sound_grab_hold"
+Sound section: "sound_grab_throw"
+
+## rage_hold
+Stops players from moving, aiming and attacking.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "2.0": Hold duration
+- boss "true": If to hold the boss
+- target "true": If to hold the target
+- enemies "false": If to hold enemies
+- allies "false": If to hold allies
+- distance "": Max distance of enemies and allies
+- attack "false": If they can still aim and attack
+- color "": Color of rings around held players, such as "80 ; 255 ; 90 ; 255". No rings if left blank
+Sound section: "sound_hold"
+
+## rage_lock_up
+A homing trap that flies after enemies and locks up the first one it touches.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- speed "600.0": Flying speed
+- turn "150.0": Turn speed in degrees per second
+- duration "20.0": Total duration
+- reach "40.0": Distance to catch enemies
+- damage "3.0": Damage per hit inside
+- interval "0.5": Time between hits
+- heal "false": If trapped players can be healed
+- hurt "false": If trapped players can take other damage
+- uber "true": If an ÜberCharge ends it
+- hide "true": If trapped players are invisible
+- model "models/props_halloween/halloween_gift.mdl": Model while chasing
+- trap model "": Model with someone inside. Same as "model" if left blank
+- sound interval "1.0": Time between sounds with someone inside
+Sound section: "sound_trap"
+Sound section: "sound_trap_loop"
+
+## rage_pull
+Pulls players to the boss. Use "rage_target_aim" first to pull the player the boss looks at.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- multiply "1.5": Pull speed per unit of distance. Below 0 pushes away
+- speed "0.0": Extra pull speed at any distance
+- upward "300.0": Upward speed
+- weightless "0.25": Duration without gravity
+- beam "": Beam material between players and the boss, such as "materials/swamp/cable/rope_swamp.vmt"
+- target "true": If to pull the target
+- enemies "false": If to pull enemies
+- allies "false": If to pull allies
+- distance "": Max distance of enemies and allies
+- angle "0.0": Max angle from the boss's crosshair, in degrees. Needs line of sight. 0 pulls from all around the boss
+
+## rage_reverse
+Reverses the movement keys of players.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "5.0": Duration
+- boss "false": If to reverse the boss
+- target "false": If to reverse the target
+- enemies "true": If to reverse enemies
+- allies "false": If to reverse allies
+- distance "": Max distance of enemies and allies
+
+## rage_scramble
+Randomly interrupts the controls of players.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "8.0": Duration
+- chance "0.5": Chance to lose control (0.0 to 1.0)
+- target "false": If to affect the target
+- enemies "true": If to affect enemies
+- allies "false": If to affect allies
+- distance "800.0": Max distance of enemies and allies
+
+## rage_shuffle
+Shuffles the positions of players.
+plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- keep speed "true": If players take over the speed of the player they swap with
+- particle "": Particle effect on shuffled players
+- boss "false": If to shuffle the boss
+- enemies "true": If to shuffle enemies
+- allies "false": If to shuffle allies
+- distance "": Max distance of enemies and allies
+
+## rage_slow_time
+Slows down the whole game.
+plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- timescale "0.5": Game speed
+- duration "1.5": Duration in real time
+Sound section: "sound_slow_time"
+Sound section: "sound_slow_time_end"
+
+## rage_stun
+Stuns nearby enemies.
+plugin_name "ff2r_default_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- delay "0.1": Ability delay
+- duration "2.25": Base stun duration
+- distance "800.0": Stun radius
+- flags "97": Stun flags
+- slowdown "0.34": Stun slowdown
+- sound "false": Stun sound
+- particle "yikes_fx": Stun particle effect
+- uber "0": Penerate Uber (1 = Uber, 2 = Quick-Fix, 3 = Both)
+- friendly "": Friendly fire (Auto detects if removed)
+- basejumper "false": Removes base jumper effect
+- add "0.75": Duration added per player hit
+- max "6.0": Max stun duration
+- solo "2.5": Stun duration on single hit
+
+## rage_swallow
+The boss inhales enemies, swallows them, and spits them out.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "5.0": Duration. 0 lasts until "end" is used
+- end "false": If this only ends the current swallow
+- radius "1000.0": Pull radius
+- pull "750.0": Pull speed next to the boss, added ten times per second. Lower further away
+- speed "1500.0": Max pull speed
+- reach "48.0": Distance to swallow enemies
+- damage "7.0": Damage per second inside, dealt when spat out
+- max damage "120.0": Max damage
+- throw "900.0": Spit speed in the direction they look
+- safe "5.0": Duration of map damage protection after being spat out. Pits teleport them back
+- overlay "": Overlay while inside
+- sound interval "5.0": Time between sounds
+Sound section: "sound_swallow"
+
+## rage_taunt
+Makes players taunt.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- through uber "false": If invulnerable players also taunt
+- thriller "false": If to force the Thriller taunt
+- repeat "0": Extra times to repeat the taunt. Affects everyone in range at that moment
+- interval "3.0": Time between repeats
+- boss "false": If the boss taunts
+- target "false": If the target taunts
+- enemies "true": If enemies taunt
+- allies "false": If allies taunt
+- distance "": Max distance of enemies and allies. No max range if left blank
+
+## rage_time_stop
+Freezes enemies, projectiles and buildings in time. Use "rage_overlay" for a visual effect.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "4.0": Duration
+- distance "0.0": Max distance (0=Everywhere)
+- enemies "true": If to stop enemies
+- allies "false": If to stop allies
+- projectiles "true": If to stop projectiles, including new ones
+- buildings "true": If to stop buildings
+- conditions "": Players with any of these conditions are immune
+- damage "later": Damage to stopped players. "later" deals it all at the end, "none" blocks it, "normal" changes nothing
+- max damage "0.0": Max damage dealt at the end (0=No limit)
+- turn "false": If projectiles turn to where the boss looks at the end and switch to the boss's side
+- low "10": Lowest slot to activate at the end. Uses "high" if left blank
+- high "10": Highest slot to activate at the end. Uses "low" if left blank
+Sound section: "sound_time_stop"
+Sound section: "sound_time_start"
+
+## special_late_kill
+Enemies the boss kills freeze for a moment before dying.
+plugin_name "ff2r_control_abilities". Always on, no slot needed. Works once per boss.
+- delay "3.0": Delay before they die
+- particle "": Particle effect on them
+- hit duration "0.0": Particle effect duration on enemies who survive
+- gib "true": If they gib
+- minimum "1.0": Minimum random damage multiplier of each hit
+- maximum "1.0": Maximum random damage multiplier of each hit
+- crit chance "0.0": Crit chance in percent
+Sound section: "sound_late_kill"
+
+## special_water_arena
+The whole map is underwater.
+plugin_name "ff2r_control_abilities". Always on, no slot needed. Works once per boss.
+- overlay "effects/water_warp": Overlay for everyone
+- sound "": Sound loop for the boss's team. Replaces the default underwater sound
+- sound interval "4.75": Time between loops
+- pyro secondary "1.75": Damage multiplier of Pyro secondaries. Fire doesn't work underwater
+- pyro melee "1.5": Damage multiplier of Pyro melee weapons
+- minicrits "true": If Soldier rocket launchers mini-crit
+- no minicrits "237 ; 441": Item indexes of launchers that don't mini-crit
+- replace "true": If to replace flare guns, jetpacks and bows with shotguns and sniper rifles
+- sandvich "300": Sandvich healing
+- chocolate "100": Dalokohs Bar healing. Can overheal by 50

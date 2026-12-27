@@ -11,6 +11,7 @@ import { writeKV, parseKV, get, find } from './keyvalues.js';
 import { writeZip } from './zip.js';
 
 const KEY = 'ff2-boss-creator', GUIDED = 'ff2-boss-creator-guide';
+const SITE = 'https://autismobox-tf2.github.io/FF2-Boss-Creator/';
 const app = { boss: null, change, soundInput, soundAdder, confirm, reveal, checks, eventName: e => EVENTS[e] ?? capital(e.replace(/^sound_/, '').replace(/_/g, ' ')), files: () => [...files.keys()] };
 let undo = [], redo = [], lastKey = null, viewer, tab = 'boss';
 
@@ -261,7 +262,7 @@ async function playSound(path) {
 }
 function soundInput(value, put) {
   const list = el('datalist', { id: `sounds-${Math.random().toString(36).slice(2)}` }, [...files.keys()].filter(f => f.startsWith('sound/')).map(f => el('option', { value: f.slice(6) })));
-  const input = el('input', { value, placeholder: 'folder/sound.mp3', spellcheck: false, oninput: e => { put(e.target.value.trim().replace(/^sound\//, '')); play.disabled = !canPlay(e.target.value); } });
+  const input = el('input', { value, ariaLabel: 'Sound file', placeholder: 'folder/sound.mp3', spellcheck: false, oninput: e => { put(e.target.value.trim().replace(/^sound\//, '')); play.disabled = !canPlay(e.target.value); } });
   input.setAttribute('list', list.id);
   const play = el('button', { type: 'button', disabled: !canPlay(value), title: 'Play', onclick: () => playSound(input.value) }, 'Play');
   if (hasTf2() && value && play.disabled) loadSounds().then(() => { play.disabled = !canPlay(input.value); });
@@ -447,11 +448,60 @@ function ask(title, ...buttons) {
 }
 const example = file => fetch(`examples/${file}`).then(r => (r.ok ? r.text() : Promise.reject(new Error('The example did not load'))));
 
+// ---------- Pasting and links ----------
+
+function pasteConfig() {
+  const d = $('dialog'), box = el('textarea', { rows: 14, spellcheck: false, ariaLabel: 'Config', placeholder: '"character"\n{\n\t"name"  "Saxton Hale"\n}' });
+  fill(d, el('h2', {}, 'Paste a config'), box, el('div.two', {}, el('button', { onclick: () => d.close() }, 'Cancel'), el('button.main', { onclick: () => { if (openConfig(box.value, '')) d.close(); } }, 'Open')));
+  d.showModal();
+  box.focus();
+}
+
+// The whole boss in a link: #config= with the text as it is, or #config64= with base64url, compressed or not
+const stream = async (bytes, by) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(by)).arrayBuffer());
+async function makeLink() {
+  const bytes = await stream(new TextEncoder().encode(exported()), new CompressionStream('deflate'));
+  return `${globalThis.claude ? SITE : location.href.split('#')[0]}#config64=${btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+}
+async function readLink() {
+  const [, kind, data] = /^#(config|config64)=(.+)$/s.exec(location.hash) ?? [];
+  if (!data) return;
+  history.replaceState(null, '', location.pathname + location.search); // so that a reload keeps later changes
+  let text;
+  try {
+    if (kind === 'config') text = decodeURIComponent(data);
+    else {
+      let bytes = Uint8Array.from(atob(decodeURIComponent(data).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+      if (bytes[0] === 0x78) bytes = await stream(bytes, new DecompressionStream('deflate'));
+      text = new TextDecoder().decode(bytes);
+    }
+    const name = readConfig(text).props.name || 'this boss';
+    confirm(`Open ${name}?`, 'The link has a boss in it. It replaces the one you have open. Look it over before you put it on a server.', 'Open', () => openConfig(text, ''));
+  } catch (e) { toast(`The boss in this link does not open: ${e.message}. Paste the config instead.`); }
+}
+
+// The same for assistants that run scripts on the page, and as tools in browsers with WebMCP
+const texts = () => checks().map(c => c.text);
+function offerTools() {
+  const open = text => { const boss = readConfig(text); replaceBoss(boss, `Opened ${boss.props.name || 'a boss'}.`); return texts(); };
+  globalThis.bossCreator = { open, config: exported, warnings: texts };
+  const tool = (name, description, properties, execute, readOnlyHint) => document.modelContext?.registerTool({
+    name, description, inputSchema: { type: 'object', properties, required: Object.keys(properties) }, annotations: { readOnlyHint },
+    execute: async x => ({ content: [{ type: 'text', text: execute(x) }] }),
+  })?.catch?.(() => { /* only a help */ });
+  const list = l => l.join('\n') || 'No warnings';
+  try {
+    tool('open_boss', 'Opens a Freak Fortress 2 Rewrite boss config on this page, in place of the open boss. Returns the warnings. llms.txt on this site explains the format', { config: { type: 'string', description: 'The whole config file' } }, x => list(open(x.config)), false);
+    tool('get_boss', 'Returns the config of the open boss', {}, () => exported(), true);
+    tool('get_warnings', 'Returns what is wrong with the open boss', {}, () => list(texts()), true);
+  } catch { /* only a help */ }
+}
+
 // ---------- Page ----------
 
 function go(name) {
   tab = name;
-  if (name === 'guide') { $('hello').hidden = true; try { localStorage.setItem(GUIDED, '1'); } catch { /* shown again next time */ } }
+  if (name !== 'boss') { $('hello').hidden = true; try { localStorage.setItem(GUIDED, '1'); } catch { /* shown again next time */ } }
   for (const b of document.querySelectorAll('[data-tab]')) {
     b.setAttribute('aria-selected', b.dataset.tab === name);
     $(b.dataset.tab).hidden = b.dataset.tab !== name;
@@ -472,12 +522,14 @@ function draw() {
 function drawGuide() {
   const make = (name, values, mouths) => { const b = newBlock(parts.list.find(p => p.name === name)); Object.assign(b.values, values); for (const [m, l] of Object.entries(mouths ?? {})) b.mouths[m] = l; return b; };
   const tree = [make('rage_target_aim', { distance: '1000' }, { '': [make('rage_freeze', { duration: '3' })], miss_: [make('rage_stun', { duration: '2' })] })];
+  const prompt = `Read ${SITE}llms.txt and make a Freak Fortress 2 boss with it: `;
   const step = (name, title, sign, ...text) => el('li', {}, el('h3', {}, icon(sign), title), ...text, el('button', { onclick: () => go(name) }, `Go to ${title}`));
   fill($('guide'), el('div', {}, el('h2', {}, 'How to make a boss'), el('p', {}, 'Saxton Hale is open the first time. Change him, or press New for a boss that only has his abilities.'), el('ol', {},
     step('boss', 'Boss', 'crown', el('p', {}, 'Fill in the name, class, health and weapons. Drop a model on the page to see it move.')),
     step('abilities', 'Abilities', 'lightning-trio', el('p', {}, 'Drag cards from the bottom to a trigger. A card connected to another card happens after it. Click a card for its settings.'), showTree(tree), el('p', {}, 'This rage freezes the enemy the boss looks at. If there is nobody, the other card happens.')),
     step('sounds', 'Sounds', 'sound-on', el('p', {}, 'Pick sounds from TF2 or drop in your own.')),
-    step('export', 'Export', 'chest', el('p', {}, 'Fix what is on the list, then download the boss and put it on your server.')))));
+    step('export', 'Export', 'chest', el('p', {}, 'Fix what is on the list, then download the boss and put it on your server.')),
+    el('li', {}, el('h3', {}, icon('talk'), 'With an AI assistant'), el('p', {}, 'Claude, ChatGPT and others can make a boss for you. Send them this and add what you want.'), el('textarea', { readOnly: true, rows: 2, ariaLabel: 'Text for an AI assistant', value: prompt }), el('button', { onclick: () => navigator.clipboard.writeText(prompt).then(() => toast('Copied the text.'), () => toast('Your browser refused to copy.')) }, 'Copy'), el('p', {}, 'Open their config with Open, then Paste a config.')))));
 }
 
 async function start() {
@@ -505,10 +557,11 @@ async function start() {
   $('new').onclick = () => confirm('Start a new boss?', 'It starts with the abilities of Saxton Hale. Your files are removed.', 'Start', async () => { const boss = await fresh().catch(emptyBoss); clearFiles(); version++; replaceBoss(boss, 'Started a new boss.'); });
   $('hello-go').onclick = () => go('guide');
   $('hello-close').onclick = () => { $('hello').hidden = true; try { localStorage.setItem(GUIDED, '1'); } catch { /* shown again next time */ } };
-  $('open').onclick = () => ask('Open a boss', ['From your computer', 'A Rewrite config or a zip', () => pick()],
+  $('open').onclick = () => ask('Open a boss', ['From your computer', 'A Rewrite config or a zip', () => pick()], ['Paste a config', 'Such as one from an AI assistant', pasteConfig],
     ...examples.map(x => [x.name, x.about, async () => openConfig(await example(x.file), x.file)]));
   $('zip').onclick = download;
   $('copy').onclick = () => navigator.clipboard.writeText(exported()).then(() => toast('Copied the config.'), () => toast('Your browser refused to copy.'));
+  $('link').onclick = () => makeLink().then(l => navigator.clipboard.writeText(l)).then(() => toast('Copied a link that opens this boss. Your own files are not in it.'), () => toast('Your browser refused to copy.'));
   $('file').oninput = e => change(() => { app.boss.file = e.target.value; }, 'file');
   $('picker').onchange = async e => { const list = [...e.target.files].map(f => [f.name, f]); e.target.value = ''; await take(list, { weapon: pickFor }).catch(fail); };
 
@@ -537,9 +590,12 @@ async function start() {
   const under = () => { const r = $('tab-guide').getBoundingClientRect(); $('hello').style.cssText = `top: ${r.bottom + 10}px; left: ${Math.max(8, Math.min(r.left, innerWidth - 300))}px`; };
   under();
   addEventListener('resize', under);
+  offerTools();
+  addEventListener('hashchange', readLink);
+  readLink();
   // The list of names is only for the warnings, so nothing waits for it
   await loadNames();
-  draw();
+  if (tab === 'abilities' || tab === 'export') draw();
   status();
 }
 start().catch(e => { document.querySelector('main').replaceChildren(el('p.fatal', {}, `The boss creator could not start: ${e.message}`)); });

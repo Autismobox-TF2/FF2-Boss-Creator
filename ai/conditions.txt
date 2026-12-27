@@ -1,0 +1,116 @@
+# Conditions of TF2, by number
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+0 Slowed, like revving up
+1 Scoped in
+3 Disguised
+4 Cloaked
+5 ÜberCharge
+6 Teleporter trail
+7 Taunting
+8 ÜberCharge running out
+9 Cloak flicker
+11 Kritzkrieg crits
+13 Dead Ringer
+14 Bonk! (dodges everything)
+15 Stunned
+16 Buff Banner
+17 Shield charge
+18 Eyelander glow
+19 Crit-a-Cola
+20 Healing ring
+22 On fire
+23 Overhealed
+24 Jarate
+25 Bleeding
+26 Battalion's Backup
+27 Mad Milk
+28 Quick-Fix charge (no knockback)
+29 Concheror
+30 Marked for death
+31 Mini-crits without healing
+32 Speed boost
+33 Crits (pumpkin)
+34 Crits (canteen)
+35 Crits (shield charge)
+36 Soda Popper jumps
+37 Crits (first blood)
+38 Crits (end of the round)
+39 Crits (intelligence)
+40 Crits (after a kill)
+41 Melee only
+42 Battalion's Backup, but crits still hurt
+44 Crits (Phlogistinator)
+45 Phlogistinator defense
+46 Hitman's Heatmaker focus
+48 Marked for death, silent
+49 Disguised as a Dispenser
+50 Sapped
+51 ÜberCharge, hidden
+52 ÜberCharge (canteen)
+53 Bomb head
+54 Thriller dance
+55 Heals people nearby
+56 Crits
+57 ÜberCharge, no expiry effect
+58 Vaccinator charge, bullets
+59 Vaccinator charge, explosions
+60 Vaccinator charge, fire
+61 Vaccinator, bullets
+62 Vaccinator, explosions
+63 Vaccinator, fire
+64 Invisible until the next attack
+66 Invisible, shows when attacking
+67 Immune to bullets
+68 Immune to explosions
+69 Immune to fire
+70 Survives one deadly hit
+71 Robot radio stun
+72 Halloween speed boost
+73 Halloween healing
+74 Giant
+75 Tiny
+76 In hell
+77 Ghost
+78 Mini-crits (after a kill)
+79 Dodges 75% of attacks
+80 Parachute open
+81 Blast jumping
+82 Bumper kart
+83 Bumper kart dash
+84 Balloon head
+85 Melee only, tiny and fast
+86 Swims in the air
+87 Can't press any keys
+88 Bumper kart cage
+90 Powerup: Strength
+91 Powerup: Haste
+92 Powerup: Regeneration
+93 Powerup: Resistance
+94 Powerup: Vampire
+95 Powerup: Reflect
+96 Powerup: Precision
+97 Powerup: Agility
+101 Grappling hook bleeding
+102 Immune to afterburn
+103 Powerup: Knockout
+104 Can't get crits or ÜberCharge powerups
+105 Crits (powerup)
+107 Swims in the air, no effects
+108 Escaped the underworld
+109 Powerup: King
+110 Powerup: Plague
+111 Powerup: Supernova
+112 Plagued
+113 King's team bonus
+114 Outline for teammates
+115 Airblasted
+118 Less healing
+119 Marked for death (PASS Time)
+123 Covered in gas
+124 Afterburn on Pyros
+125 Thermal Thruster
+126 Slippery
+127 Less air control
+130 Immune to pushback

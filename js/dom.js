@@ -13,6 +13,7 @@ export function el(tag, props = {}, ...children) {
     else if (k in e && k !== 'list') e[k] = v;
     else e.setAttribute(k, v === true ? '' : v);
   }
+  if (name === 'button' && props.title && classes.includes('x')) e.setAttribute('aria-label', props.title); // these only show a ×
   e.append(...children.flat(9).filter(c => c != null && c !== false));
   return e;
 }

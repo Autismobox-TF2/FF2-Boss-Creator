@@ -36,6 +36,7 @@ On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
 | `data/parts.json` | A copy of `docs/parts.json` in the engine repository. Do not edit it here |
 | `data/block-looks.json` | The category, name and icon of each ability |
 | `data/setting-looks.json`, `data/conditions.json` | Names, units and choices of settings where the engine's list isn't clear enough, and TF2's conditions |
+| `llms.txt`, `ai/` | How to write a boss, as plain text for AI assistants. `tools/make_ai_pages.mjs` makes them from `data/`, `tools/ai_guide.md` and `tools/ai_example.cfg`. Run it after changing any of those |
 | `icons.svg` | All icons |
 
 A new ability shows up automatically once it is in the engine's list. Add a line to `data/block-looks.json` to give it a name and an icon.
