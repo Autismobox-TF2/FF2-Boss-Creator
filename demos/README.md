@@ -1,0 +1,70 @@
+# Animations of the cards
+
+Every card on the Abilities screen has a small looping scene that shows what it does, without a word of text. It plays in the pop-up of the card, and under its title in the details on the right.
+
+The style comes from the item demos of Jojo's game Farm Slop, with Team Fortress 2 in the scenes.
+
+![Moments from the first five](examples.png)
+
+## Ask for it like this
+
+> Make a small looping demo of [card] in a flat 2.5D vector style, like the Ponder scenes of the Minecraft mod Create but simpler. A few square tiles seen from above at an angle, with simple shapes on them, no outlines, on a dark grey panel. Show one cause and its effect. Everything that lands or changes does a quick squash and stretch. No text. Follow `demos/README.md`.
+
+## The look
+
+- **View:** tiles from straight in front and a bit above. A tile is 1 wide and 0.62 high on screen, so depth is squashed. Things on it stand upright and aren't squashed.
+- **Tiles:** rounded corners (5% of a tile), a hairline gap between them, and the front row shows a 0.2 thick strip of earth.
+- **Size:** a scene is 480 by 256, and shows at about 300 wide. Make the tiles as big as fits, usually 5 by 3 tiles with a `unit` of 78.
+- **Shapes:** flat color, rounded ends, no outlines and no gradients. Depth comes from two or three tones of one color: light on top, normal in front, dark behind or below.
+- **Shadows:** one black oval at 22%, only under loose things.
+- **Background:** solid dark grey, `#212326`. The scene is the only color.
+- **Colors:** the ones in `COLORS` in `kit.js`. The ground is the dirt of Badlands.
+- **Things from TF2:** draw what is really in the game, such as a level 3 Sentry gun, and don't make things up. When a card is about an item of TF2, such as Jarate, use the picture of that item from the game.
+- **Who is who:** Saxton Hale is always the boss. Players are RED, and the boss's teammates and minions are BLU. Use different classes, so that players are easy to tell apart.
+
+## The motion
+
+- **Length:** 3 to 9 seconds, one idea per scene. Show the cause, then what it leads to. When the boss does it on purpose, the boss moves first.
+- **Pace:** the real thing sped up a lot. A rage of 10 seconds takes about 3.
+- **Easing:** slow in and slow out for everything that travels (`go`). Things fall faster and faster.
+- **Squash and stretch:** 22% when something lands, goes in, comes out or changes, gone within half a second (`land`). It squashes towards its foot.
+- **Small particles:** 8 to 12 drops or crumbs at the moment something happens, gone within half a second (`crumbs`).
+- **Looping:** things that never stop loop without a seam (`loop: true`). Stories fade out and in, in 0.3 and 0.2 seconds, which happens by itself.
+
+## Avoid
+
+Text and arrows, 3D renders, black outlines, glow, camera moves, and more than one thing to follow at a time.
+
+## Making one
+
+1. Read what the ability does in the code of its plugin, not only its description. The scene has to be true: who gets hurt, where things come from and what sets it off.
+2. Make `demos/cards/NAME.js`. NAME is the name of the ability, such as `rage_chain`. When one ability is several cards, the value comes behind it, such as `special_mobility-1.js`. Start from one that looks like it:
+
+   ```js
+   // What happens, in one line
+   import { boss, player, go, land } from '../kit.js';
+
+   export default {
+     tiles: [5, 3], unit: 78, seconds: 4, still: 1.4,
+     draw(s, t) {
+       s.thing([1, 1.7], b => boss(b, { arms: go(t, 0.3, 0.6) }), { shadow: 0.32, squash: land(t - 0.55) });
+     },
+   };
+   ```
+
+   `t` is the time in seconds, and the same `t` always draws the same. `still` is the moment that people see who turned movement off. A place is `[x, y, z]` in tiles: to the right, to the front and up.
+3. Put things that more cards can use in `kit.js`. Look there first.
+4. Run `node tools/check_demos.mjs --seen NAME`, with `:1` instead of `-1` for a value. It adds the animation to `index.json`.
+5. Watch it on the site, in the pop-up and in the details. A check can't see if it is clear or looks good.
+
+## When an ability changes
+
+`index.json` remembers what a card said when its animation was last looked at: its title, its description and its settings. When one of those changes, the check fails. Watch the animation, change it if it's wrong, and run `node tools/check_demos.mjs --seen NAME`. Don't run that without watching it.
+
+An ability can also start to work differently while its description stays the same. The check can't see that, so whoever changes the ability looks at its animation.
+
+## The check
+
+`node tools/check_demos.mjs` runs on every pull request. It fails when a card has no animation or changed since it was looked at, and when an animation doesn't draw, stands still, has text, glow or gradients, or has a seam. Every day it also runs on the newest abilities of the engine, because those reach the site by themselves.
+
+Cards in `missing.txt` still wait for their first animation. Cards may only go off that list. The file goes away when it is empty.

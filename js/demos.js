@@ -1,0 +1,73 @@
+// The small animations of the cards: in the pop-up of a card, and in the details of a block. demos/README.md is about making them.
+import { el, fill, icon } from './dom.js';
+import { partOf } from './parts.js';
+
+// The name of the card of a block, which is also the name of its animation. A card made out of one value of an ability has
+// that value behind it, such as "special_mobility:1"
+export const cardName = part => part.name + (part.value != null ? `:${part.value}` : '');
+export const demoOf = b => (b.on != null ? `trigger:${b.on}` : b.sound ? 'sound' : b.run ? 'chain' : partOf(b) ? cardName(partOf(b)) : null);
+export const demoFile = card => `demos/cards/${card.replace(':', '-')}.js`;
+
+let list;
+const known = () => (list ??= fetch('demos/index.json').then(r => (r.ok ? r.json() : {})).catch(() => ({})));
+
+// A box with the animation, which stays hidden when a card has none. Nothing is loaded before this is called
+export function demo(card) {
+  const canvas = el('canvas', { ariaHidden: 'true' }), box = el('div.demo', { hidden: true }, canvas);
+  const load = async () => {
+    if (!card || !(card in await known())) return;
+    const [kit, { default: scene }] = await Promise.all([import('../demos/kit.js'), import(`../${demoFile(card)}`)]);
+    box.hidden = false;
+    kit.play(canvas, scene);
+    box.dispatchEvent(new Event('ready'));
+  };
+  load().catch(() => { /* the card works without its animation */ });
+  return box;
+}
+
+// ---------- The pop-up of a card ----------
+
+let pop, timer, owner, clicked;
+function hide() {
+  clearTimeout(timer);
+  pop?.remove();
+  owner?.removeAttribute('aria-describedby');
+  pop = owner = null;
+}
+
+function show(node, { title, icon: sign, about, off, card }) {
+  hide();
+  if (!node.isConnected) return;
+  const moving = demo(card);
+  pop = el('div.tip', { id: 'tip', role: 'tooltip' });
+  fill(pop, moving, el('h3', {}, icon(sign), title), about && el('p', {}, about.replace(/\s*See https:\S+/, '')), off && el('p.off', {}, off));
+  document.body.append(pop);
+  owner = node;
+  node.setAttribute('aria-describedby', 'tip');
+  const place = () => {
+    if (!pop?.contains(moving)) return;
+    const n = node.getBoundingClientRect(), p = pop.getBoundingClientRect(), above = n.top - p.height - 8;
+    pop.style.left = `${Math.max(8, Math.min(n.left, innerWidth - p.width - 8))}px`;
+    pop.style.top = `${above >= 8 ? above : Math.min(n.bottom + 8, innerHeight - p.height - 8)}px`;
+  };
+  place();
+  moving.addEventListener('ready', place);
+}
+
+// Shows a pop-up when the mouse rests on a card or the keyboard gets to it. On a touchscreen the details have the same
+export function tip(node, what) {
+  node.addEventListener('pointerenter', e => {
+    // Clicking a card draws the cards again. The new one under the mouse shouldn't open a pop-up by itself
+    if (clicked && Math.hypot(e.clientX - clicked.x, e.clientY - clicked.y) < 2) return;
+    if (e.pointerType === 'touch' || document.body.classList.contains('dragging')) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => show(node, what()), pop ? 60 : 250);
+  });
+  node.addEventListener('focus', () => { if (node.matches(':focus-visible')) show(node, what()); });
+  for (const over of ['pointerleave', 'pointerdown', 'blur']) node.addEventListener(over, hide);
+  node.addEventListener('click', e => { clicked = { x: e.clientX, y: e.clientY }; hide(); });
+}
+if (typeof addEventListener === 'function') {
+  addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  addEventListener('scroll', hide, true);
+}
