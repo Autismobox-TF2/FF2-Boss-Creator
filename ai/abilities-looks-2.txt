@@ -2,43 +2,6 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-## spawn_many_objects_on_kill
-Drops pickups from players the boss kills.
-plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
-- model "models/player/saxton_hale/w_easteregg.mdl": Pickup model. A path that ends in .mdl
-- skin "1": Model skin
-- amount "n / 3": Pickup count
-- distance "30.0": Spawn position offset upwards
-
-## special_arms
-Changes the boss's viewmodel arms.
-plugin_name "ff2r_weapon_abilities". Always on, no slot needed. Works once per boss.
-- model "models/weapons/c_models/c_scout_arms.mdl": Arms model. A path that ends in .mdl
-- classname "": Weapon classname that uses these arms. All weapons if left blank
-
-## special_color
-Default color of the boss. Overridden by "rage_color".
-plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
-- color "255 ; 0 ; 0 ; 255": Red, green, blue and alpha
-
-## special_dissolve
-Killed players dissolve.
-plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
-
-## special_dropprop
-Killed players drop a prop.
-plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
-- model "models/freak_fortress_2/demopan/giant_shako.mdl": Model. A path that ends in .mdl
-- remove ragdolls "true": Remove ragdoll
-- duration "120.0": Prop lifetime
-
-## special_footsteps
-The boss's footsteps shake the ground. Custom footstep sounds go in "sound_footstep".
-plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
-- distance "500.0": Shake radius
-- strength "15.0": Shake strength near the boss. 0 means no shake
-- level "75": Sound range (75=Normal, 90=Far, 150=Everywhere)
-
 ## special_hud_text
 Always shows a text to the boss.
 plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.

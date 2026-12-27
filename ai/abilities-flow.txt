@@ -55,9 +55,6 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - target "false": If to run it for the target
 - enemies "false": If to run it for enemies
 - allies "false": If to run it for allies
-- aimed enemy "false": If to run it for the enemy under the crosshair
-- nearest enemy "false": If to run it for the nearest enemy
-- random enemy "false": If to run it for a random enemy
 - distance "": Max distance of enemies and allies. No max range if left blank
 
 ## rage_delay
@@ -124,16 +121,6 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - levels "0.0 ; 0.5 ; 1.0": Power needed for each level
 - low "20": Slot of the first level. Each next level uses the next slot
 - use "0.0": Fraction of the power to use up (1.0=All)
-
-## rage_repeat
-Activates slots several times.
-plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- count "3": Amount of times
-- interval "1.0": Time between them
-- restart "false": If using it again stops the earlier series. Both continue if false
-- low "10": Lowest slot to activate. Uses "high" if left blank
-- high "10": Highest slot to activate. Uses "low" if left blank
 
 ## rage_sequence
 Activates the next slot in a list each use.

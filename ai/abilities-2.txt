@@ -16,12 +16,12 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-sta
 - rage_steal_conditions: Steals conditions from the target, such as Mannpower powerups
 - rage_uber: Makes the boss invulnerable
 - special_class_damage: Changes how much damage each class deals to the boss
-
-## Conditions and health
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-status-2.txt
 - special_condition: Permanent conditions, or conditions toggled with a button for rage. Use other names for up to four, such as "special_condition_fast"
 - special_immune: Makes the boss immune to conditions
 - special_rage_gain: Passive rage gain that increases with fewer enemies left
+
+## Conditions and health
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-status-2.txt
 - special_rage_regen: Regenerates rage when the boss hasn't used any for a while
 - special_razorback_shield: A Razorback that absorbs damage until it breaks
 - special_water_weakness: Water hurts the boss
@@ -45,6 +45,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-wea
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-move.txt
 - rage_danmaku_teleport: Gives the boss teleport charges
 - rage_gravity: Changes the gravity for a while
+- rage_instant_teleport: Teleports to a random player
 - rage_lunge: Dashes in the direction the boss looks. Use "rage_touch" in the same slot to hurt players
 - rage_matrix_attack: Slows down time. Attacks dash to an enemy and hit them
 - rage_noclip: Lets the boss fly through walls. Returns to the last free spot if stuck
@@ -56,10 +57,10 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-mov
 - rage_teleport_aim: Teleports the boss to where it looks
 - special_anchor: Crouching gives the boss knockback resistance
 - special_bhop: Hold jump to bunny hop without losing speed
+- special_climb: Hold a button in midair to cling to walls. Look up or down and walk to climb. Jump to leap off
 
 ## Movement
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-move-2.txt
-- special_climb: Hold a button in midair to cling to walls. Look up or down and walk to climb. Jump to leap off
 - special_democharge: Shield charge that uses rage
 - special_flap: Hold jump in midair to fly up. Costs rage
 - special_flight: Hold a button to fly up. Uses fuel
@@ -88,15 +89,15 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-loo
 - rage_text: Shows a text
 - rage_tradespam: Covers enemy screens with pictures at an increasing speed
 - spawn_many_objects_on_death: Drops pickups when the boss dies
-
-## Looks and text
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-looks-2.txt
 - spawn_many_objects_on_kill: Drops pickups from players the boss kills
 - special_arms: Changes the boss's viewmodel arms
 - special_color: Default color of the boss. Overridden by "rage_color"
 - special_dissolve: Killed players dissolve
 - special_dropprop: Killed players drop a prop
 - special_footsteps: The boss's footsteps shake the ground. Custom footstep sounds go in "sound_footstep"
+
+## Looks and text
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-looks-2.txt
 - special_hud_text: Always shows a text to the boss
 - special_kill_icon: Changes the kill feed icon
 - special_noanims: Changes how a custom model is animated

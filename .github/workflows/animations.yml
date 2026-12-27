@@ -2,7 +2,7 @@ name: Animations
 
 on:
   pull_request:
-  # New and changed abilities reach the site from the engine without a pull request here
+  # New and changed abilities reach the site with the next engine release
   schedule:
     - cron: '17 6 * * *'
   workflow_dispatch:

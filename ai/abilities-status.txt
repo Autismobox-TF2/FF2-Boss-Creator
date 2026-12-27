@@ -12,9 +12,6 @@ plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - target "false": If to change the target
 - enemies "false": If to change enemies
 - allies "false": If to change allies
-- aimed enemy "false": If to change the enemy under the crosshair
-- nearest enemy "false": If to change the nearest enemy
-- random enemy "false": If to change a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_charge
@@ -32,9 +29,6 @@ plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - target "": Conditions and durations for the target
 - enemies "": Conditions and durations for enemies
 - allies "": Conditions and durations for allies
-- aimed enemy "": Conditions and durations for the enemy under the crosshair
-- nearest enemy "": Conditions and durations for the nearest enemy
-- random enemy "": Conditions and durations for a random enemy
 - distance "800.0": Max distance of enemies and allies
 - chance "100.0": Chance per condition and player, in percent
 - remove "false": If to remove the conditions instead. Ignores the durations
@@ -76,10 +70,9 @@ plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - target "false": If to heal the target
 - enemies "false": If to heal enemies
 - allies "false": If to heal allies
-- aimed enemy "false": If to heal the enemy under the crosshair
-- nearest enemy "false": If to heal the nearest enemy
-- random enemy "false": If to heal a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- repeat "0": Extra times to repeat the heal. Heals everyone in range at that moment. -1 stops active repeats
+- interval "1.0": Time between repeats
 
 ## rage_meters
 Randomizes player meters, such as cloak and ÜberCharge.
@@ -94,9 +87,6 @@ plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - target "false": If to affect the target
 - enemies "true": If to affect enemies
 - allies "false": If to affect allies
-- aimed enemy "false": If to affect the enemy under the crosshair
-- nearest enemy "false": If to affect the nearest enemy
-- random enemy "false": If to affect a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_shield
@@ -129,13 +119,6 @@ plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - conditions "90 ; 91 ; 92 ; 93 ; 94 ; 95 ; 96 ; 97 ; 103 ; 109 ; 110 ; 111": Conditions to steal
 - extra "65": Conditions to steal along with the others. Not stolen on their own
 - duration "20.0": Duration on the boss
-- target "true": If to steal from the target
-- enemies "false": If to steal from a random one of the enemies in range
-- allies "false": If to steal from a random ally in range
-- aimed enemy "false": If to steal from the enemy under the crosshair
-- nearest enemy "false": If to steal from the nearest enemy
-- random enemy "false": If to steal from a random enemy
-- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_uber
 Makes the boss invulnerable.
@@ -155,3 +138,34 @@ plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per b
 - medic "": Same for Medics. Empty means: No change
 - sniper "": Same for Snipers. Empty means: No change
 - spy "": Same for Spies. Empty means: No change
+
+## special_condition
+Permanent conditions, or conditions toggled with a button for rage. Use other names for up to four, such as "special_condition_fast".
+plugin_name "ff2r_status_abilities". Always on, no slot needed.
+- start "": Conditions and durations on spawn
+- always "": Conditions without durations. Only while toggled on if "button" is set. 17 is a shield charge, which only speeds up Demomen
+- button "0": Toggle button (0=None, 11=M2, 13=Reload, 25=M3)
+- hold "true": If the button has to be held. Pressing again turns it off if false
+- minimum "20.0": Minimum rage to turn it on
+- cost "0.0": Rage cost to turn it on
+- drain "2.5": Rage cost per second
+- drain from "0.0": Minimum rage to drain. Stays on for free below this
+- drain to "0.0": Maximum rage to drain. Stays on for free above this. 0 means no limit
+- cooldown "0.0": Cooldown after turning it on
+- low "": Lowest slot to activate when turned on. Uses "high" if left blank
+- high "": Highest slot to activate when turned on. Uses "low" if left blank
+- end_low "": Lowest slot to activate when turned off. Uses "end_high" if left blank
+- end_high "": Highest slot to activate when turned off. Uses "end_low" if left blank
+
+## special_immune
+Makes the boss immune to conditions.
+plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
+- conditions "22 ; 25": 15=Stun, 22=Fire, 24=Jarate, 25=Bleeding, 27=Mad Milk
+- while "": Condition the boss needs for this to work, such as 4 for cloaked. Always works if left blank
+- outline "true": If players can see the boss's outline. Always off if false
+
+## special_rage_gain
+Passive rage gain that increases with fewer enemies left.
+plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
+- amount "2.0": Rage per second with one enemy left
+- players "5": Enemies left to start gaining rage

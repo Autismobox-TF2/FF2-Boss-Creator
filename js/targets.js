@@ -8,7 +8,8 @@
 // "where" has one setting with the name of the card, and "map" has a setting with a value for each combination in "sets".
 // "rules" has cards for when a spell can be used, which are the bits of one number.
 // one means a single card, and none is what happens without a card. more has other settings that belong to a card.
-// old has settings of earlier versions that mean the same as a card: [setting, value, card].
+// old has settings of earlier versions that mean the same as a card: [setting, value, card]. An engine that has only those
+// gets them, and "distance" names the ones for the max distance there.
 
 const FIRST = ['boss', 'target', 'enemies', 'allies'], ONE = ['aimed enemy', 'nearest enemy', 'random enemy'];
 export const WHO = [...FIRST, ...ONE];
@@ -28,6 +29,9 @@ export function whoOf(settings, values) {
   return list.filter(s => (usual.length < 2 && any ? isOn(values[s.name]) : values[s.name] ? isOn(values[s.name]) : usual.includes(s))).map(s => s.name);
 }
 
+// Which card the settings of earlier versions mean
+const cardOf = (old, values, otherwise) => old?.find(([k, v]) => (v === 'true' ? isOn(values[k]) : v === 'false' ? values[k] != null && !isOn(values[k]) : same(values[k], v)))?.[2] ?? otherwise;
+
 // The places of a part. looks is what data/block-looks.json has for it under "places"
 export function placesOf(settings, looks = {}) {
   const shown = settings.filter(s => !s.hidden && !s.old), named = names => names.map(n => shown.find(s => s.name === n)).filter(Boolean), out = [];
@@ -35,14 +39,22 @@ export function placesOf(settings, looks = {}) {
     const setting = own.sets && shown.find(s => s.name === key);
     if (setting) out.push({ key, kind: 'map', setting, names: [...new Set(Object.keys(own.sets).flatMap(k => k.split(', ')).filter(Boolean))], owns: [key], ...own });
   }
+  // An engine without "where" has other settings for the same, which only know some of the cards
+  const own = looks.where ?? {}, was = own.old?.map(([k]) => settings.find(s => s.name === k));
+  if (settings.some(s => s.name === 'where') || !was?.every(s => s && !s.hidden && !s.old)) {
+    const setting = shown.find(s => s.name === 'where');
+    if (setting) out.push({ key: 'where', kind: 'where', setting, names: [LOOK, ...WHO], one: true, label: 'At', ...own, more: { '*': ['where distance'] }, owns: ['where', 'where distance'] });
+  } else {
+    const usual = cardOf(own.old, Object.fromEntries(was.map(s => [s.name, s.example])), LOOK), far = own.distance ?? [];
+    out.push({ key: 'where', kind: 'where', setting: { example: usual }, one: true, label: 'At', ...own, names: [LOOK, ...WHO].filter(n => n === usual || own.old.some(o => o[2] === n)), more: { '*': far }, before: true, owns: [...new Set(was.map(s => s.name)), ...far] });
+  }
   const taken = out.flatMap(p => p.owns), groups = named(WHO).filter(s => !taken.includes(s.name));
   const yes = groups.filter(s => s.type === 'boolean'), distance = named(['distance']).map(s => s.name);
   if (groups.length > 1) {
-    out.push({ key: 'who', kind: yes.length === groups.length ? 'who' : 'amount', settings: groups, names: groups.map(s => s.name), more: { '*': distance }, ...looks.who });
+    // Before the place, as on the card
+    out.splice(out.at(-1)?.kind === 'where' ? -1 : out.length, 0, { key: 'who', kind: yes.length === groups.length ? 'who' : 'amount', settings: groups, names: groups.map(s => s.name), more: { '*': distance }, ...looks.who });
   }
-  const where = shown.find(s => s.name === 'where');
-  if (where) out.push({ key: 'where', kind: 'where', setting: where, names: [LOOK, ...WHO], one: true, label: 'At', ...looks.where, more: { '*': ['where distance'] } });
-  for (const p of out) p.owns ??= [...(p.kind === 'where' ? ['where'] : p.names), ...Object.values(p.more).flat()];
+  for (const p of out) p.owns ??= [...p.names, ...Object.values(p.more).flat()];
   return out;
 }
 
@@ -63,7 +75,7 @@ export function cardsIn(place, values) {
     return (Object.entries(place.sets).find(([, x]) => same(x, v))?.[0] ?? '').split(', ').filter(Boolean);
   }
   if (place.kind === 'rules') return place.names.filter(n => (place.rules[n] > 0) === !!(bitsIn(values.flags) & Math.abs(place.rules[n])));
-  const now = values.where || place.old?.find(([k, v]) => (v === 'true' ? isOn(values[k]) : v === 'false' ? values[k] != null && !isOn(values[k]) : same(values[k], v)))?.[2] || place.setting.example;
+  const now = values.where || cardOf(place.old, values, place.setting.example);
   return now ? [now] : [];
 }
 
@@ -78,7 +90,12 @@ export function settingsIn(place, name) {
 function become(place, values, names) {
   if (place.kind === 'who') return Object.fromEntries(place.settings.filter(s => names.includes(s.name) || values[s.name] != null || isOn(s.example)).map(s => [s.name, String(names.includes(s.name))]));
   if (place.kind === 'amount') return Object.fromEntries(place.settings.map(s => [s.name, !names.includes(s.name) ? null : values[s.name] || s.start || s.example || place.settings.find(x => x.name !== 'boss' && x.example)?.example || '1']));
-  if (place.kind === 'where') return { where: names[0] ?? null, ...Object.fromEntries((place.old ?? []).map(([k]) => [k, null])) };
+  if (place.kind === 'where') {
+    const empty = Object.fromEntries((place.old ?? []).map(([k]) => [k, null]));
+    if (!place.before) return { where: names[0] ?? null, ...empty };
+    const [k, v] = place.old.find(([, , card]) => card === names[0]) ?? [];
+    return { ...empty, ...(k && { [k]: v }) };
+  }
   // Bits without a card stay as they are
   if (place.kind === 'rules') return { flags: String(place.names.reduce((v, n) => ((place.rules[n] > 0) === names.includes(n) ? v | Math.abs(place.rules[n]) : v & ~Math.abs(place.rules[n])), bitsIn(values.flags))) };
   const set = place.sets[place.names.filter(n => names.includes(n)).join(', ')];

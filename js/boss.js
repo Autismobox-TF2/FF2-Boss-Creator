@@ -61,7 +61,7 @@ export function newBlock(part) {
   const b = { id: newId(), part: part.id, name: part.name, values: {}, mouths: {} };
   const skip = linked(part.links);
   for (const s of part.settings) {
-    if (s.off) b.values[s.name] = s.off;
+    if (s.off) { b.values[s.name] = s.off; continue; }
     if (s.type === 'section' || s.old || skip.has(s.name) || (s.type === 'slot' && part.kind === 'action')) continue;
     // Only the players that it is for
     if (s.type === 'boolean' && (s.start ?? s.example) === 'false' && part.places.some(p => p.kind === 'who' && p.names.includes(s.name)) && !(s.example === 'true')) continue;
@@ -327,6 +327,19 @@ const bareLinks = (part, links, nodes) => { const l = links.filter(x => neverBar
 
 const linksOfBlock = b => partById(b.part)?.links ?? b.links ?? Object.keys(b.mouths ?? {}).map(m => ({ key: m, low: m + 'low', high: m + 'high', type: 'range' }));
 
+// Two cards that are halves of one ability, which works once for each boss
+const HALVES = { special_damage_multi: ['players', 'buildings'] };
+export const isHalf = part => !!(part?.value && HALVES[part.name]);
+function joined(list) {
+  const out = [];
+  for (const b of list) {
+    const part = b.values && partOf(b), at = part?.value && HALVES[part.name] ? out.findIndex(x => x.part === b.part && partOf(x).value && partOf(x).value !== part.value) : -1;
+    if (at < 0) out.push(b);
+    else out[at] = { ...out[at], values: { ...out[at].values, [part.value]: b.values[part.value] } };
+  }
+  return out;
+}
+
 export function writeConfig(boss, files = []) {
   const taken = new Set(), abilities = [], sounds = [], names = new Set(), summary = [];
   eachBlock(boss, b => { if (isNumber(b.values?.slot)) taken.add(+b.values.slot); });
@@ -432,7 +445,7 @@ export function writeConfig(boss, files = []) {
   }
 
   function emit(list, slot, always = false) {
-    for (const b of list) {
+    for (const b of joined(list)) {
       if (b.sound) { b.sound.filter(Boolean).forEach(path => sounds.push({ event: 'sound_ability', path, note: String(slot) })); continue; }
       if (b.run) { if (slotOf.has(b.run)) relay(slot, slotOf.get(b.run)); continue; }
       if (b.on != null) {
@@ -610,7 +623,9 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     }
     for (const k of strangeSettings(part, b.values)) warn(`"${title(part)}" has no setting called "${k}".`, 'abilities', here);
     if (part?.name === 'rage_delay' && script.trigger === '5') late.push(b.id);
-    if (part?.single) once.set(part, [...(once.get(part) ?? []), b.id]);
+    // Each half of one ability can be there once
+    const all = partById(b.part);
+    if (all?.single || HALVES[all?.name]) once.set(all.single ? all : part, [...(once.get(all.single ? all : part) ?? []), b.id]);
     for (const l of part?.links ?? []) if (b.rows?.[l.key]) {
       const row = rowOf(b, l), empty = row.filter(x => !x.length).length;
       if (empty && empty < row.length && l.type !== 'list') warn(`${title(part)}: ${empty === 1 ? 'one option does' : `${empty} options do`} nothing.`, 'abilities', here);

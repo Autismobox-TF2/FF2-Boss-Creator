@@ -25,7 +25,7 @@
     "rage_swallow": {"duration": "Duration. 0 lasts until another card like this ends it", "end": "Only ends a swallow that is going on"},
     "rage_time_stop": {"distance": "Max distance. 0 is the whole map", "damage": {"t": "Damage to stopped players", "y": "choice", "o": [["later", "All at once at the end"], ["none", "Blocked"], ["normal", "Normal"]]}, "max damage": "Max damage at the end. 0 means no limit", "conditions": {"t": "Conditions that make players immune", "y": "conditionlist"}},
     "special_late_kill": {"minimum": {"old": 1}, "maximum": {"old": 1}, "crit chance": {"t": "Crit chance in percent", "old": 1}},
-    "special_water_arena": {"pyro secondary": {"off": "1.0"}, "pyro melee": {"off": "1.0"}, "minicrits": {"off": "false"}, "no minicrits": "Launchers that don't mini-crit, by item number"},
+    "special_water_arena": {"pyro secondary": {"off": "1.0"}, "pyro melee": {"off": "1.0"}, "minicrits": {"off": "false"}, "no minicrits": {"t": "Launchers that don't mini-crit, by item number", "old": 1}, "sandvich": {"old": 1}, "chocolate": {"old": 1}},
     "rage_attack": {"alternate": "Every second attack uses the other fist"},
     "rage_beam": {"freeze": {"t": "The boss can't move during the beam", "n": "false", "old": 1}, "uber": {"t": "The boss is invulnerable during the beam", "old": 1}, "duration": "Duration. 0 hits once, -1 stops another beam"},
     "rage_blink_ball": {"button": {"o": [["11", "M2"], ["13", "Reload"], ["25", "M3"], ["-1", "None"]]}},

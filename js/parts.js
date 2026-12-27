@@ -8,19 +8,14 @@ import { isOneEnemy, placesOf, rulesOf } from './targets.js';
 export const parts = { list: [], categories: {}, targets: {} };
 let looks, details = {};
 
-const LIVE = 'https://raw.githubusercontent.com/Autismobox-TF2/Freak-Fortress-2-Rewrite/main/docs/parts.json';
-
 // FF2R ignores an ability that no plugin knows. This one says in the config that nothing is what should happen
 const NOTHING = { name: 'rage_nothing', plugin: 'ff2r_trigger_abilities', kind: 'action', description: 'Nothing happens', settings: [] };
 
 export async function loadParts() {
   const json = url => fetch(url).then(r => (r.ok ? r.json() : Promise.reject(new Error(url))));
   const [look, about, conditions] = await Promise.all(['block-looks', 'setting-looks', 'conditions'].map(n => json(`data/${n}.json`)));
-  let data;
-  // The newest list comes from the engine repository. The copy in this site is the fallback
-  try { data = await fetch(LIVE, { signal: AbortSignal.timeout(2500) }).then(r => (r.ok ? r.json() : Promise.reject())); } catch { /* use the copy */ }
-  if (data?.format !== 1) data = await json('data/parts.json');
-  setParts(data, look, about, conditions);
+  // The list of the FF2 release that is out now. The engine's main can have abilities that no server has yet
+  setParts(await json('data/parts.json'), look, about, conditions);
 }
 
 export function setParts(data, look, about = {}, conditions = {}) {
@@ -31,6 +26,9 @@ export function setParts(data, look, about = {}, conditions = {}) {
   const cards = (list, category) => Object.entries(list).map(([name, [title, icon, about]]) => [name, { name, title, icon, about: about ?? '', category }]);
   parts.targets = Object.fromEntries([...cards(looks.targets, 'aim'), ...cards(looks.rules, 'mana')]);
   parts.list = [...data.parts, NOTHING].map(prepare);
+  // Not the cards that nothing accepts in this version of the engine
+  const known = new Set(parts.list.flatMap(p => [...p.places, ...(p.items?.places ?? [])].flatMap(x => x.names)));
+  for (const name of Object.keys(parts.targets)) if (!known.has(name)) delete parts.targets[name];
   Object.assign(iconOf, looks.icons);
 }
 
