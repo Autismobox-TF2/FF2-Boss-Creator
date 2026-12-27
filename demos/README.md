@@ -21,7 +21,7 @@ The animations made so far are placeholders, made with AI. The goal is to replac
 - **Shadows:** one black oval at 22%, only under loose things.
 - **Background:** solid dark grey, `#212326`, only above the ground.
 - **Colors:** the ones in `COLORS` in `kit.js`. The ground is the dirt of Badlands.
-- **Things from TF2:** draw what is really in the game, such as a level 3 Sentry gun, and don't make things up. When a card is about an item of TF2, such as Jarate, use the picture of that item from the game.
+- **Things from TF2:** draw what is really in the game, such as a level 3 Sentry gun, and don't make things up. Look at the model of an item, such as Jarate, and draw it so that players recognize it.
 - **Who is who:** Saxton Hale is always the boss. Players are RED, and the boss's teammates and minions are BLU. Use different classes, so that players are easy to tell apart.
 
 ## The motion
@@ -32,6 +32,16 @@ The animations made so far are placeholders, made with AI. The goal is to replac
 - **Squash and stretch:** 22% when something lands, goes in, comes out or changes, gone within half a second (`land`). It squashes towards its foot.
 - **Small particles:** 8 to 12 drops or crumbs at the moment something happens, gone within half a second (`crumbs`).
 - **Looping:** things that never stop loop without a seam (`loop: true`). In a story, everything on the ground fades out and in, in 0.3 and 0.2 seconds, which happens by itself.
+
+## Signs that mean the same everywhere
+
+- **An ability starts:** an orange ring on the ground with sparks, `s.effect`. Cards that say when something happens, such as "When the boss kills someone", show the moment itself and then this ring.
+- **Rage** is an orange bar above the boss, **mana** blue or purple, and **health** green, then yellow and red. `s.bar`
+- **Lives** are hearts, and **kills** are skulls.
+- **Who it works on** has a yellow outline, and the **target** has a red crosshair.
+- **A choice or a list** is a row of boxes, and the chosen one is orange. `boxes` in `things.js`
+- **A button** is a key or a mouse that goes down.
+- **A text** is a few thick lines, because scenes have no letters.
 
 ## Avoid
 
@@ -55,7 +65,7 @@ Text and arrows, 3D renders, black outlines, glow, camera moves, and more than o
    ```
 
    `t` is the time in seconds, and the same `t` always draws the same. `still` is the moment that people see who turned movement off. A click in the details plays it for them. A place is `[x, y, z]` in tiles: to the right, to the front and up.
-3. Put things that more cards can use in `kit.js`. Look there first.
+3. Look in `kit.js` and `things.js` first, and put things that more cards can use there. `kit.js` has the people, the ground and what happens to them, such as `s.boss`, `s.man`, `s.hurt`, `s.explosion` and `s.bar`. `things.js` has buildings, weapons and signs.
 4. Run `node tools/check_demos.mjs --seen NAME`, with `:1` instead of `-1` for a value. It adds the animation to `index.json`.
 5. Watch it on the site, in the pop-up and in the details. A check can't see if it is clear or looks good.
 
@@ -68,5 +78,3 @@ An ability can also start to work differently while its description stays the sa
 ## The check
 
 `node tools/check_demos.mjs` runs on every pull request. It fails when a card has no animation or changed since it was looked at, and when an animation doesn't draw, stands still, has text, glow or gradients, or has a seam. Every day it also runs on the newest abilities of the engine, because those reach the site by themselves.
-
-Cards in `missing.txt` still wait for their first animation. Cards may only go off that list. The file goes away when it is empty.
