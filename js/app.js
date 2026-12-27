@@ -1,17 +1,17 @@
 import { $, el, fill, icon, toast } from './dom.js';
-import { loadParts } from './parts.js';
-import { emptyBoss, upgrade, readConfig, writeConfig, writeBossMd, check, slug, allSounds, soundFile } from './boss.js';
+import { parts, loadParts } from './parts.js';
+import { emptyBoss, newBlock, upgrade, readConfig, writeConfig, writeBossMd, check, slug, allSounds, soundFile } from './boss.js';
 import { SOURCES, PICTURES } from './convert/kinds.js';
 import { files, unpack, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
-import { initBlocks, drawBlocks, showBlocks } from './blocks.js';
-import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classModel, classOfModel, classOfAnimations, loadWeapons, loadSounds, knowsSound, hearSound, comesWithTf2 } from './tf2.js';
+import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
+import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classModel, classOfModel, classOfAnimations, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames } from './tf2.js';
 import { createViewer } from './viewer.js';
 import { evaluate } from './formula.js';
 import { writeKV, parseKV, get, find } from './keyvalues.js';
 import { writeZip } from './zip.js';
 
-const KEY = 'ff2-boss-creator';
-const app = { boss: null, change, soundInput, files: () => [...files.keys()] };
+const KEY = 'ff2-boss-creator', GUIDED = 'ff2-boss-creator-guide';
+const app = { boss: null, change, soundInput, soundAdder, confirm, reveal, checks, eventName: e => EVENTS[e] ?? capital(e.replace(/^sound_/, '').replace(/_/g, ' ')), files: () => [...files.keys()] };
 let undo = [], redo = [], lastKey = null, viewer, tab = 'boss';
 
 // ---------- Changes, undo and autosave ----------
@@ -42,11 +42,18 @@ function load(boss) {
   status();
   draw();
 }
+// How many bones and vertices the models among the files have, from the first bytes of the .mdl and .vvd
+function counts() {
+  const out = new Map(), at = (data, p) => (data?.length >= p + 4 ? new DataView(data.buffer, data.byteOffset).getInt32(p, true) : 0);
+  for (const [f, data] of files) if (/\.mdl$/i.test(f)) out.set(f, { bones: at(data, 156), vertices: at(findFile(`${f.slice(0, -4)}.vvd`), 16) });
+  return out;
+}
+function checks() { return check(app.boss, [...files.keys()], comesWithGame, counts()); }
 function status() {
   $('undo').disabled = !undo.length;
   $('redo').disabled = !redo.length;
-  const bad = check(app.boss, [...files.keys()], comesWithTf2).filter(c => c.level === 'bad').length;
-  drawFiles();
+  const bad = checks().filter(c => c.level === 'bad').length;
+  if (tab === 'files') drawFiles();
   $('problems').hidden = !bad;
   $('problems').textContent = bad;
   if (tab === 'export') drawExport();
@@ -90,7 +97,7 @@ function drawForm() {
       text('name', 'Name', { className: 'big', placeholder: 'Name your boss' }),
       el('fieldset.classes', {}, el('legend', {}, 'Class'), CLASSES.map(c => el('label', {}, el('input', { type: 'radio', name: 'class', id: `class-${c}`, value: c, checked: p.class === c, onchange: () => { put('class', c); drawModel(); } }), el('span', {}, capital(c))))),
       el('label', {}, 'Description', el('textarea', { id: 'f-description_en', rows: 5, value: (p.description_en ?? '').replace(/\\n/g, '\n'), oninput: e => put('description_en', e.target.value.replace(/\n/g, '\\n')) })),
-      extraKeys.map(k => text(k, k))),
+      extraKeys.map(k => text(k, `${capital(k.split('_')[0])} (${k.replace(/^[a-z]+_/, '')})`))),
     part('Health and rage',
       formula('health_formula', 'Health', '(((760.8 + n) * (n - 1)) ^ 1.0341) + 2046', 'hp', 750),
       formula('ragedamage', 'Damage for a full rage meter', '1900', 'damage', 100),
@@ -191,11 +198,11 @@ async function fetchPacks(names) {
   try { await Promise.all(names.map(loadPack)); return true; } catch (e) { toast(`${e.message}.`); return false; }
 }
 function wearClass(name) {
-  ask(`Replace the model with the ${CLASS_NAMES[name]}?`, ['Replace', '', () => {
+  confirm(`Replace the model with the ${CLASS_NAMES[name]}?`, '', 'Replace', () => {
     change(() => { Object.assign(app.boss.props, { model: classModel(name), class: name === 'demo' ? 'demoman' : name }); });
     draw();
     toast(`The boss is a ${CLASS_NAMES[name]} now.`, 'Undo', () => step(undo, redo));
-  }]);
+  });
 }
 
 // Without a model of its own, the boss looks like a normal player of its class
@@ -262,6 +269,11 @@ function soundInput(value, put) {
   return el('span.sound', {}, input, play, browse, list);
 }
 
+// Two ways to add a sound: with an empty box to fill in, or from the list of TF2. put gets the path
+function soundAdder(put, label = 'Add a sound') {
+  return el('div.row', {}, el('button', { type: 'button', onclick: () => put('') }, label), hasTf2() && el('button', { type: 'button', onclick: () => browseSounds(path => { put(path); status(); }) }, 'Add from TF2'));
+}
+
 // The sounds of TF2, by who or what makes them
 async function browseSounds(choose) {
   const all = await loadSounds(), d = $('dialog');
@@ -289,23 +301,22 @@ function drawSounds() {
     const mine = boss.sounds.filter(s => s.event === event), index = s => boss.sounds.indexOf(s);
     const note = (s, label, input) => el('label.note', {}, label, input);
     const box = (s, key) => el('input', { value: s.note, inputMode: 'numeric', oninput: e => change(() => { s.note = e.target.value; }, `${key}${index(s)}`) });
-    return el('div.event', { dataset: { event } }, el('h3', {}, EVENTS[event] ?? event), el('div', {},
+    return el('div.event', { dataset: { event } }, el('h3', {}, app.eventName(event)), el('div', {},
       mine.map(s => el('div.line', { dataset: { sound: s.path } }, soundInput(s.path, v => change(() => { s.path = v; }, `sound${index(s)}`)),
         s.nodes ? el('span.note', {}, [get(s.nodes, 'name'), get(s.nodes, 'artist'), get(s.nodes, 'time') && `${get(s.nodes, 'time')} seconds`].filter(Boolean).join(', '))
           : event === 'sound_bgm' ? note(s, 'Seconds', box(s, 'time'))
           : event === 'sound_kill' ? note(s, 'Only', el('select', { onchange: e => change(() => { s.note = e.target.value; }) }, ['', ...CLASSES, 'sentry'].map(c => el('option', { value: c, selected: c === s.note }, c ? capital(c) : 'Any class'))))
           : event === 'sound_ability' ? note(s, 'Slot', box(s, 'slot')) : null,
         el('button.x', { title: 'Remove', onclick: () => { audio.pause(); change(() => boss.sounds.splice(index(s), 1)); drawSounds(); } }, '×'))),
-      el('button.add', { onclick: () => { change(() => boss.sounds.push({ event, path: '', note: event === 'sound_ability' ? '1' : '' })); drawSounds(); [...document.querySelectorAll(`[data-event="${event}"] .sound input`)].at(-1)?.focus(); } }, 'Add')));
+      soundAdder(path => { change(() => boss.sounds.push({ event, path, note: event === 'sound_ability' ? '1' : '' })); drawSounds(); if (!path) [...document.querySelectorAll(`[data-event="${event}"] .sound input`)].at(-1)?.focus(); }, 'Add')));
   })));
 }
 
-// Everything that was dropped in, behind a bar at the bottom of the screen
+// ---------- Files screen ----------
 function drawFiles() {
   const used = new Set(allSounds(app.boss).map(s => soundFile(s).toLowerCase())), size = n => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.ceil(n / 1e3)} KB`);
   const all = [...files].sort(([a], [b]) => a.localeCompare(b));
-  fill($('files-bar'), icon('file'), all.length ? `${all.length} ${all.length === 1 ? 'file' : 'files'}` : 'Files');
-  fill($('files-list'), el('div.row', {}, el('button', { onclick: () => pick() }, 'Choose files'), all.length ? '' : 'Models, materials, sounds, whole folders and zips. They stay in this browser.'),
+  fill($('files-list'), el('p', {}, 'Drop models, materials, sounds, folders or zips anywhere on this page. They stay in this browser.'), el('div.row', {}, el('button.main', { onclick: () => pick() }, 'Choose files')),
     el('ul', {}, all.map(([path, data]) => el('li', { dataset: { file: path } }, el('span', {}, path), /^sound\//.test(path) && !used.has(path.toLowerCase()) ? 'Not used' : '', el('span', {}, size(data.length)), el('button.x', { title: `Remove ${path}`, onclick: () => { removeFile(path); version++; draw(); status(); } }, '×')))));
 }
 
@@ -313,7 +324,7 @@ function drawFiles() {
 
 const exported = () => writeConfig(app.boss, [...files.keys()]);
 function drawExport() {
-  const problems = check(app.boss, [...files.keys()], comesWithTf2), name = slug(app.boss);
+  const problems = checks(), name = slug(app.boss);
   fill($('checks'), problems.length ? problems.map(c => el(`li.${c.level}`, {}, el('span', {}, c.text), el('button', { onclick: () => reveal(c) }, 'Show'))) : el('li.good', {}, 'No problems found. Test the boss on a server before you share it.'));
   if (document.activeElement !== $('file')) $('file').value = app.boss.file || name;
   $('listname').textContent = `"${name}" ""`;
@@ -321,7 +332,6 @@ function drawExport() {
 // Goes to what a check is about, and marks it until the next click
 function reveal({ tab: where, at }) {
   if (where) go(where);
-  if (at.files) $('files').open = true;
   const all = (attribute, names) => [...document.querySelectorAll(`[data-${attribute}]`)].filter(e => names.includes(e.dataset[attribute]));
   const found = at.ids ? at.ids.map($) : at.blocks ? (showBlocks(at.blocks), all('id', at.blocks)) : at.script ? [...all('trigger', [at.script]), ...all('script', [at.script])] : at.sounds ? all('sound', at.sounds) : all('file', at.files);
   for (const e of found.filter(Boolean)) {
@@ -424,6 +434,12 @@ let pickFor;
 // For the boss, or for one of its weapons
 function pick(weapon) { pickFor = weapon; $('picker').click(); }
 
+// Cancel and the thing to do, next to each other
+function confirm(title, text, action, run) {
+  const d = $('dialog');
+  fill(d, el('h2', {}, title), text && el('p', {}, text), el('div.two', {}, el('button', { onclick: () => d.close() }, 'Cancel'), el('button.main', { onclick: () => { d.close(); run(); } }, action)));
+  d.showModal();
+}
 function ask(title, ...buttons) {
   const d = $('dialog');
   fill(d, el('h2', {}, title), buttons.map(([text, help, run]) => el('button.choice', { onclick: () => { d.close(); run(); } }, el('b', {}, text), help)), el('button', { onclick: () => d.close() }, 'Cancel'));
@@ -435,6 +451,7 @@ const example = file => fetch(`examples/${file}`).then(r => (r.ok ? r.text() : P
 
 function go(name) {
   tab = name;
+  if (name === 'guide') { $('hello').hidden = true; try { localStorage.setItem(GUIDED, '1'); } catch { /* shown again next time */ } }
   for (const b of document.querySelectorAll('[data-tab]')) {
     b.setAttribute('aria-selected', b.dataset.tab === name);
     $(b.dataset.tab).hidden = b.dataset.tab !== name;
@@ -445,8 +462,22 @@ function draw() {
   if (tab === 'boss') { drawForm(); drawModel(); holdWeapon(); }
   if (tab === 'abilities') drawBlocks();
   if (tab === 'sounds') drawSounds();
+  if (tab === 'guide') drawGuide();
   if (tab === 'export') drawExport();
-  drawFiles();
+  if (tab === 'files') drawFiles();
+}
+
+// ---------- Guide screen ----------
+
+function drawGuide() {
+  const make = (name, values, mouths) => { const b = newBlock(parts.list.find(p => p.name === name)); Object.assign(b.values, values); for (const [m, l] of Object.entries(mouths ?? {})) b.mouths[m] = l; return b; };
+  const tree = [make('rage_target_aim', { distance: '1000' }, { '': [make('rage_freeze', { duration: '3' })], miss_: [make('rage_stun', { duration: '2' })] })];
+  const step = (name, title, sign, ...text) => el('li', {}, el('h3', {}, icon(sign), title), ...text, el('button', { onclick: () => go(name) }, `Go to ${title}`));
+  fill($('guide'), el('div', {}, el('h2', {}, 'How to make a boss'), el('p', {}, 'Saxton Hale is open the first time. Change him, or press New for a boss that only has his abilities.'), el('ol', {},
+    step('boss', 'Boss', 'crown', el('p', {}, 'Fill in the name, class, health and weapons. Drop a model on the page to see it move.')),
+    step('abilities', 'Abilities', 'lightning-trio', el('p', {}, 'Drag cards from the bottom to a trigger. A card connected to another card happens after it. Click a card for its settings.'), showTree(tree), el('p', {}, 'This rage freezes the enemy the boss looks at. If there is nobody, the other card happens.')),
+    step('sounds', 'Sounds', 'sound-on', el('p', {}, 'Pick sounds from TF2 or drop in your own.')),
+    step('export', 'Export', 'chest', el('p', {}, 'Fix what is on the list, then download the boss and put it on your server.')))));
 }
 
 async function start() {
@@ -469,7 +500,11 @@ async function start() {
   $('form').onsubmit = e => e.preventDefault();
   $('undo').onclick = () => step(undo, redo);
   $('redo').onclick = () => step(redo, undo);
-  $('new').onclick = () => ask('Start a new boss?', ['Start', 'Your files are removed too', () => { clearFiles(); version++; replaceBoss(emptyBoss(), 'Started a new boss.'); }]);
+  // A new boss has the normal abilities of Hale, without his voice
+  const fresh = async () => { const boss = emptyBoss(); if (examples[0]) boss.scripts = readConfig(await example(examples[0].file), '').scripts.map(s => ({ ...s, blocks: s.blocks.filter(b => !b.sound) })); return boss; };
+  $('new').onclick = () => confirm('Start a new boss?', 'It starts with the abilities of Saxton Hale. Your files are removed.', 'Start', async () => { const boss = await fresh().catch(emptyBoss); clearFiles(); version++; replaceBoss(boss, 'Started a new boss.'); });
+  $('hello-go').onclick = () => go('guide');
+  $('hello-close').onclick = () => { $('hello').hidden = true; try { localStorage.setItem(GUIDED, '1'); } catch { /* shown again next time */ } };
   $('open').onclick = () => ask('Open a boss', ['From your computer', 'A Rewrite config or a zip', () => pick()],
     ...examples.map(x => [x.name, x.about, async () => openConfig(await example(x.file), x.file)]));
   $('zip').onclick = download;
@@ -497,6 +532,14 @@ async function start() {
     if (k === 'z' && !e.shiftKey) { e.preventDefault(); step(undo, redo); } else if (k === 'y' || k === 'z') { e.preventDefault(); step(redo, undo); }
   });
   go('boss');
+  status();
+  try { $('hello').hidden = !!localStorage.getItem(GUIDED); } catch { /* no guide */ }
+  const under = () => { const r = $('tab-guide').getBoundingClientRect(); $('hello').style.cssText = `top: ${r.bottom + 10}px; left: ${Math.max(8, Math.min(r.left, innerWidth - 300))}px`; };
+  under();
+  addEventListener('resize', under);
+  // The list of names is only for the warnings, so nothing waits for it
+  await loadNames();
+  draw();
   status();
 }
 start().catch(e => { document.querySelector('main').replaceChildren(el('p.fatal', {}, `The boss creator could not start: ${e.message}`)); });

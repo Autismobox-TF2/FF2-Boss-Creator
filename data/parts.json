@@ -12688,7 +12688,7 @@
 			"name": "rage_class",
 			"plugin": "ff2r_weapon_abilities",
 			"kind": "action",
-			"description": "Changes the class of players. Keeps their health",
+			"description": "Changes the class of players. Keeps their health. Bosses and minions keep their weapons",
 			"settings": [
 				{
 					"name": "slot",

@@ -12,13 +12,18 @@ export function initBlocks(a) {
   addEventListener('keydown', e => {
     if ((e.key === 'Delete' || e.key === 'Backspace') && selected && !$('abilities').hidden && !e.target.closest('input,select,textarea,dialog')) {
       e.preventDefault();
-      remove(selected);
+      askRemove(selected);
     }
   });
 }
 
 // Opens the settings of the first of these blocks
 export function showBlocks(ids) { select(ids[0]); }
+
+// A small tree to look at, for the guide
+export function showTree(blocks) {
+  return el('div.example', { inert: true }, el('div.script', {}, el('div.hat', {}, icon('rage'), el('span', {}, TRIGGERS[0])), drawList(blocks, '')));
+}
 
 export function drawBlocks() {
   drawPalette();
@@ -35,11 +40,23 @@ function used(part) {
   if (part?.single) eachBlock(app.boss, b => { if (partById(b.part)?.id === part.id) n++; });
   return n > 0;
 }
+// The triggers that a list is in, and if a card or anything in it is one of those
+function triggersOf(list) {
+  const look = (l, on) => {
+    if (l === list) return on;
+    for (const b of l) for (const x of lists(b)) { const hit = look(x, b.on != null ? [...on, b.on] : on); if (hit) return hit; }
+  };
+  for (const s of app.boss.scripts) { const hit = look(s.blocks, [s.trigger]); if (hit) return hit; }
+  return [];
+}
+const hasOn = (b, on) => (b.on != null && on.includes(b.on)) || lists(b).flat().some(x => hasOn(x, on));
 const alwaysOn = () => app.boss.scripts.find(s => s.trigger === 'always');
 // A part that is always on belongs under "Always on", or inside another trigger if it is one itself. Everything else goes anywhere but there
 function fits(b, list) {
   if (list === alwaysOn()?.blocks) return passive(b);
-  if (b.on != null) return list !== app.boss.scripts.find(s => s.trigger === b.on)?.blocks;
+  // A trigger inside the same trigger would already run the first time
+  if (hasOn(b, triggersOf(list))) return false;
+  if (b.on != null) return true;
   return !passive(b) || partById(b.part).nests;
 }
 // A new card that only works on a target goes to all enemies, where nothing picks a target
@@ -70,6 +87,13 @@ function remove(id) {
   app.change(() => at.list.splice(at.n, 1));
   selected = null;
   drawBlocks();
+}
+
+function askRemove(id) {
+  const at = locate(id);
+  if (!at) return;
+  const inside = lists(at.block).flat().length;
+  app.confirm(`Delete "${nameOf(at.block)}"?`, inside ? 'Everything connected to it is deleted too.' : '', 'Delete', () => remove(id));
 }
 
 function select(id) {
@@ -245,6 +269,17 @@ function drawBlock(b) {
   return shell(b.on != null ? 'trigger' : part?.category ?? 'other', b.on != null ? TRIGGER_ICONS[b.on] : part?.icon ?? 'other', head, mouths.length ? el('div.mouths', {}, mouths) : null);
 }
 
+// What is wrong with the abilities, above the tree
+let notesOpen = true;
+function drawNotes() {
+  const all = app.checks().filter(c => c.tab === 'abilities'), box = $('notes');
+  box.hidden = !all.length;
+  if (all.length) fill(box, el('details', { open: notesOpen, ontoggle: e => { notesOpen = e.target.open; } }, el('summary', {}, icon('hazard-sign'), all.length === 1 ? 'One warning' : `${all.length} warnings`),
+    el('ul', {}, all.map(c => el('li', {}, el('span', {}, c.text), el('button', { onclick: () => app.reveal(c) }, 'Show'))))));
+  const marked = new Set(all.flatMap(c => c.at.blocks ?? []));
+  document.querySelectorAll('#canvas .block').forEach(b => { if (marked.has(b.dataset.id)) b.querySelector('.head').append(el('span.mark', { title: all.filter(c => c.at.blocks?.includes(b.dataset.id)).map(c => c.text).join('\n') }, icon('hazard-sign'))); });
+}
+
 const folded = new Set(); // scripts that are closed
 function drawCanvas() {
   const c = $('canvas'), top = c.scrollTop, left = c.scrollLeft, { boss } = app;
@@ -263,6 +298,7 @@ function drawCanvas() {
           : s.blocks.length > 0 && el('button.fold', { ariaExpanded: !closed, title: closed ? 'Open' : 'Close', onclick: () => { folded[closed ? 'delete' : 'add'](s.id); drawCanvas(); } }, closed ? `${s.blocks.length} hidden` : '–')),
       !closed && drawList(s.blocks, always ? 'Drop movement and other passive abilities here' : 'Drop abilities here'));
   }));
+  drawNotes();
   c.scrollTop = top;
   c.scrollLeft = left;
 }
@@ -282,6 +318,17 @@ const row = (values, s, key) => settingRow(values, s, (edits, again, merge) => {
 const linkify = text => text.split(/(https:\/\/[^\s,]+)/).map((t, n) => (n % 2 ? el('a', { href: t, target: '_blank', rel: 'noopener' }, 'the list on the TF2 Wiki') : t));
 
 let moreOpen = false;
+const nameOf = b => { const part = partOf(b); return part ? part.short : describe({ ...b, lasts: '' }, app.boss); };
+// The sounds that go with an ability, such as "sound_freeze". They are sounds of the boss, so they are in the Sounds screen too
+function cardSounds(part) {
+  const events = (part?.sounds ?? []).map(s => s.name).filter(n => n !== 'sound_ability');
+  return events.map((event, n) => {
+    const mine = app.boss.sounds.filter(s => s.event === event), again = () => drawInspector(true);
+    return el('fieldset.rows', {}, el('legend', {}, events.length > 1 ? app.eventName(event) : 'Sound'),
+      mine.map(s => el('div.line', {}, app.soundInput(s.path, v => app.change(() => { s.path = v; }, `${event}/${app.boss.sounds.indexOf(s)}`)), el('button.x', { title: 'Remove', onclick: () => { app.change(() => app.boss.sounds.splice(app.boss.sounds.indexOf(s), 1)); again(); } }, '×'))),
+      app.soundAdder(path => { app.change(() => app.boss.sounds.push({ event, path, note: '' })); again(); }));
+  });
+}
 function drawInspector(force = false) {
   const box = $('inspector'), at = selected && locate(selected);
   if (!force && box.contains(document.activeElement) && document.activeElement.matches('input:not([type=checkbox]),textarea')) return; // being typed in
@@ -290,10 +337,10 @@ function drawInspector(force = false) {
   const { block: b, list, n } = at, part = partOf(b), rows = [];
   const inside = b.on != null || (passive(b) && list !== alwaysOn()?.blocks);
   if (inside) rows.push(row(b, { name: 'lasts', type: 'number', label: 'How long this works after it starts', unit: 'seconds', blank: 'The rest of the round', hint: '' }, b.id));
-  const act = (text, run, off) => el('button', { disabled: off, onclick: () => { app.change(run); drawBlocks(); } }, text);
+  const act = (text, run, off, sign) => el('button', { disabled: off, onclick: () => { app.change(run); drawBlocks(); } }, sign && icon(sign), text);
   if (b.sound) {
     rows.push(b.sound.length > 1 && el('p', {}, 'The game picks one of these.'), b.sound.map((path, i) => el('label', {}, `Sound ${i + 1}`, app.soundInput(path, v => { app.change(() => { b.sound[i] = v; }, `${b.id}/${i}`); drawCanvas(); }))),
-      el('button', { onclick: () => { app.change(() => b.sound.push('')); drawBlocks(); } }, 'Add another sound'));
+      app.soundAdder(path => { app.change(() => b.sound.push(path)); drawBlocks(); }, 'Add another sound'));
   } else if (!b.run && b.on == null) {
     if (part?.about) rows.unshift(el('p', {}, linkify(`${part.about}.`)));
     const known = new Set(part?.settings.map(s => s.name)), hidden = linked(part?.links ?? []).add(part?.items?.key);
@@ -307,6 +354,7 @@ function drawInspector(force = false) {
       const options = b.rows[l.key];
       rows.push(el('div.row', {}, act('Add an option', () => options.push([])), act('Remove the last option', () => options.pop(), options.length < 2 || options.at(-1).length > 0)));
     }
+    rows.push(cardSounds(part));
     if (b.items) {
       b.items.forEach((item, i) => rows.push(el('details.item', { open: b.items.length < 3 }, el('summary', {}, item.values.name || `Spell ${i + 1}`),
         grouped(part.items.settings.filter(s => s.type !== 'slot to activate' && !s.hidden)).map(s => row(item.values, s, `${b.id}/${i}`)),
@@ -315,8 +363,10 @@ function drawInspector(force = false) {
     }
   }
   const swap = d => () => { list.splice(n, 1); list.splice(n + d, 0, b); };
-  fill(box, el('h2', { title: part ? `${b.name}, ${part.plugin}` : b.name ?? '' }, icon(b.on != null ? TRIGGER_ICONS[b.on] : part?.icon ?? (b.sound ? 'sounds' : b.run ? 'chain' : 'other')), part ? part.short : describe({ ...b, lasts: '' }, app.boss)),
+  fill(box, el('h2', { title: part ? `${b.name}, ${part.plugin}` : b.name ?? '' }, icon(b.on != null ? TRIGGER_ICONS[b.on] : part?.icon ?? (b.sound ? 'sounds' : b.run ? 'chain' : 'other')), nameOf(b)),
     el('button.x', { title: 'Close', onclick: () => { selected = null; drawBlocks(); } }, '×'),
-    el('div.row', {}, act('Up', swap(-1), !n), act('Down', swap(1), n === list.length - 1), act('Duplicate', () => { const c = copy(b); list.splice(n + 1, 0, c); selected = c.id; }, hasSingle(b)), el('button', { onclick: () => remove(b.id) }, 'Delete')),
+    el('div.acts', {}, act('Move up', swap(-1), !n, 'arrow-up'), act('Move down', swap(1), n === list.length - 1, 'plain-arrow'),
+      act('Duplicate', () => { const c = copy(b); list.splice(n + 1, 0, c); selected = c.id; }, hasSingle(b), 'files'), el('button.main', { onclick: () => askRemove(b.id) }, icon('trash-can'), 'Delete')),
+    app.checks().filter(c => c.at.blocks?.includes(b.id)).map(c => el('p.warning', {}, icon('hazard-sign'), el('span', {}, c.text))),
     rows);
 }

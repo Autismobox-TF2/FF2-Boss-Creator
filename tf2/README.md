@@ -11,8 +11,9 @@ The site works without this folder: delete it, and the choices that need it disa
 | `skeletons/` | The class models without their shape, one file per class, and the skeleton of a weapon. A model that someone drops in gets one of these |
 | `weapons/`, `weapons.json` | Models of the regular weapons, one file each, and the list of weapons |
 | `sounds/`, `sounds.json` | Sounds to listen to, in small groups, and the list of which sound is in which group |
+| `names.bin` | The names of all models and sounds of TF2, so that the site doesn't warn about those |
 | `map/badlands.bin` | The middle of koth_badlands, behind the model |
 | `eyes.bin` | Eye textures that many models share |
 | `soldier.webp` | The Soldier that shows player height |
 
-A `.bin` file is a zlib stream: one line of JSON with the path and size of every file, then the files one after another. `tools/pack_tf2.py` and `tools/pack_map.py` make them from TF2's own files.
+A `.bin` file is a zlib stream. `names.bin` has one name per line. The others have one line of JSON with the path and size of every file, then the files one after another. `tools/pack_tf2.py` and `tools/pack_map.py` make them from TF2's own files.

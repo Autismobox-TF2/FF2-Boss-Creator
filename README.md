@@ -30,7 +30,8 @@ On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
 | `js/stage.js` | The piece of koth_badlands behind the model |
 | `js/anim.js` | Reads and plays the animations inside a model |
 | `js/tf2.js`, `tf2/` | TF2's own models, animations and sounds, each loaded only when someone picks it |
-| `tools/pack_tf2.py`, `tools/pack_map.py` | Make the files in `tf2/` from the files of the game |
+| `ff2r/`, `examples/` | The normal Saxton Hale, the boss that opens first. A new boss gets his abilities |
+| `tools/pack_tf2.py`, `tools/pack_map.py`, `tools/pack_ff2r.py` | Make the files in `tf2/` and `ff2r/` |
 | `js/keyvalues.js`, `js/zip.js`, `js/formula.js`, `js/files.js` | Config text, zip files, health formulas and dropped files |
 | `data/parts.json` | A copy of `docs/parts.json` in the engine repository. Do not edit it here |
 | `data/block-looks.json` | The category, name and icon of each ability |
@@ -39,7 +40,7 @@ On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
 
 A new ability shows up automatically once it is in the engine's list. Add a line to `data/block-looks.json` to give it a name and an icon.
 
-Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. Do not add models and sounds made by others to this repository.
+Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. Saxton Hale in `ff2r/` is the only model made by others here, see `ff2r/README.md`. Do not add more of those.
 
 ## Issues and pull requests
 
@@ -47,11 +48,11 @@ When an issue or pull request is about something you can see, such as the look o
 
 - An issue shows the problem. A pull request shows the same moment without and with the change, with a label on each. Something new only needs the new picture.
 - Use a screenshot when one moment shows it, and a short video for movement or timing. Record the real page, no mock-ups. Cropping is fine.
-- Use the example boss or TF2's own models, not models made by others. Leave out names and other personal details.
+- Use Saxton Hale or TF2's own models, not other models made by others. Leave out names and other personal details.
 - Upload the files with the text on GitHub. Do not commit them.
 
 Leave the section out when there is nothing to see.
 
 ## License
 
-AGPL-3.0, see `LICENSE`. [three.js](https://threejs.org) with its model readers, [fflate](https://github.com/101arrowz/fflate) and [meshoptimizer](https://github.com/zeux/meshoptimizer) are under the MIT license. The fonts Cabin and Changa One are under the SIL Open Font License. The icons are from [game-icons.net](https://game-icons.net), made by Lorc, Delapouite and others, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Everything in `tf2/` comes from Team Fortress 2 and belongs to Valve. This project is not made by or connected to Valve.
+AGPL-3.0, see `LICENSE`. [three.js](https://threejs.org) with its model readers, [fflate](https://github.com/101arrowz/fflate) and [meshoptimizer](https://github.com/zeux/meshoptimizer) are under the MIT license. The fonts Cabin and Changa One are under the SIL Open Font License. The icons are from [game-icons.net](https://game-icons.net), made by Lorc, Delapouite and others, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The files in `ff2r/` belong to their makers, see `ff2r/README.md`. Everything in `tf2/` comes from Team Fortress 2 and belongs to Valve. This project is not made by or connected to Valve.

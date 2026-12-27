@@ -30,6 +30,7 @@ export const TRIGGERS = {
 };
 export const PROPS = ['name', 'class', 'model', 'health_formula', 'lives', 'ragedamage', 'ragemax', 'maxspeed', 'sound_block_vo', 'fversion', 'triple', 'crits', 'knockback', 'healing'];
 const FIRST_FREE_SLOT = 10;
+const MOST_BONES = 128, MOST_VERTICES = 65536; // MAXSTUDIOBONES and MAXSTUDIOVERTS in studio.h of the Source SDK
 
 let ids = 0;
 export const newId = () => `b${Date.now().toString(36)}${(ids++).toString(36)}`;
@@ -121,7 +122,7 @@ export function readConfig(text, file = '') {
   if (root.c.some(n => /^ability\d+$/i.test(n.k)) || get(root.c, 'fversion') !== '2')
     throw new Error('This boss was made for an older Freak Fortress 2. It has to be ported to Rewrite before it can be edited here');
 
-  const boss = { file: file.replace(/^.*\//, '').replace(/\.cfg(\.txt)?$/i, ''), props: {}, weapons: [], scripts: [], sounds: [], downloads: [], extras: [] };
+  const boss = { file: file.replace(/^.*\//, '').replace(/(\.cfg)?(\.txt)?$/i, ''), props: {}, weapons: [], scripts: [], sounds: [], downloads: [], extras: [] };
   const bySlot = new Map(), always = [], slotSounds = new Map(), refs = new Map();
 
   const refer = (nodes, links) => links.forEach(l => slots(nodes, l).forEach(s => refs.set(s, (refs.get(s) ?? 0) + 1)));
@@ -482,6 +483,14 @@ export function needsTarget(b) {
   if (/^rage_(target_(swap|boss|sound|copy_weapons)|steal_conditions)$/.test(part.name)) return true;
   return whoOf(part.settings, b.values).join() === 'target';
 }
+// What some abilities can't do without. They do nothing until it is there
+const flat = (values, names, none) => names.every(n => !values[n] || +values[n] === none);
+const NEEDS = {
+  rage_class_damage: v => flat(v, ['scout', 'soldier', 'pyro', 'demoman', 'heavy', 'engineer', 'medic', 'sniper', 'spy'], 1) && 'changes nothing while everything is 1',
+  rage_mana: v => flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet',
+  rage_quake_machine: v => !v.model && 'needs a model',
+  rage_button_uses: (_v, boss) => { let any = false; eachBlock(boss, b => { if (isOn(b.values?.limited)) any = true; }); return !any && 'needs a button that only works with uses'; },
+};
 // If a target has been picked by the time this block runs. When that can't be known, the answer is yes
 export function hasTarget(boss, block) {
   const picks = b => { const p = b.part && partById(b.part); return p ? /targets? |becomes the target/i.test(p.description) || !['when', 'flow'].includes(p.category) : b.on != null && !['0', '-1'].includes(b.on); };
@@ -496,13 +505,13 @@ export function hasTarget(boss, block) {
   return true;
 }
 
-// known(path) says whether a file comes with TF2.
+// known(path) says whether a file comes with the game. counts has the bones and vertices of models: Map(path -> { bones, vertices }).
 // at says what to point at: { ids } on the page, { blocks }, { sounds } or { files }
-export function check(boss, files, known = () => false) {
+export function check(boss, files, known = () => false, counts = new Map()) {
   const out = [], bad = (text, tab, at) => out.push({ level: 'bad', text, tab, at }), warn = (text, tab, at) => out.push({ level: 'warn', text, tab, at });
   const have = new Set(files.map(f => f.toLowerCase())), p = boss.props, gone = f => !have.has(f.toLowerCase()) && !known(f);
   if (!p.name) bad('The boss has no name.', 'boss', { ids: ['f-name'] });
-  if (p.model && gone(p.model)) warn('The model is not among your files. Fine if it comes with TF2.', 'boss', { ids: ['f-model'] });
+  if (p.model && gone(p.model)) warn('The model is not among your files.', 'boss', { ids: ['f-model'] });
   if (!boss.weapons.length) bad('The boss has no weapon.', 'boss', { ids: ['add-weapon'] });
   boss.weapons.forEach((w, n) => { const m = get(w.nodes, 'worldmodel'); if (m && gone(m)) warn(`The model of weapon ${n + 1} is not among your files.`, 'boss', { ids: [`w${n}-worldmodel`] }); });
   if (!Object.entries(p).some(([k, v]) => k.startsWith('description') && v)) warn('The boss has no description.', 'boss', { ids: ['f-description_en'] });
@@ -516,6 +525,7 @@ export function check(boss, files, known = () => false) {
     if (b.part === undefined || b.sound || b.run) return;
     const part = partOf(b);
     if (needsTarget(b) && !hasTarget(boss, b)) lost.push(b.id);
+    if (part && NEEDS[part.name]?.(b.values, boss)) warn(`"${title(part)}" ${NEEDS[part.name](b.values, boss)}.`, 'abilities', here);
     if (!part) warn(`"${b.name}" is an unknown ability. It is exported unchanged.`, 'abilities', here);
     if (part?.name === 'rage_delay' && script.trigger === '5') late.push(b.id);
     if (part?.single) once.set(part, [...(once.get(part) ?? []), b.id]);
@@ -529,16 +539,21 @@ export function check(boss, files, known = () => false) {
     }
   });
   for (const [part, blocks] of once) if (blocks.length > 1) bad(`"${title(part)}" is there ${blocks.length} times. It only works once.`, 'abilities', { blocks });
-  if (lost.length) warn(`${lost.length === 1 ? 'One card affects' : `${lost.length} cards affect`} the target, but nothing picks a target before that.`, 'abilities', { blocks: lost });
+  if (lost.length) warn(`${lost.length === 1 ? 'One card affects' : `${lost.length} cards affect`} a target, but no target has been chosen.`, 'abilities', { blocks: lost });
   if (late.length) warn('"Wait" does not work after the boss dies.', 'abilities', { blocks: late });
   for (const s of boss.scripts) if (s.trigger === 'chain' && !run.has(s.id)) warn(`The chain "${s.name}" is never used.`, 'abilities', { script: s.id });
-  const several = (list, tab, at) => list.length && warn(`${list.length === 1 ? 'One sound is' : `${list.length} sounds are`} not among your files. Fine if ${list.length === 1 ? 'it comes' : 'they come'} with TF2.`, tab, at);
+  const several = (list, tab, at) => list.length && warn(`${list.length === 1 ? 'One sound is' : `${list.length} sounds are`} not among your files.`, tab, at);
   const missing = [...new Set(boss.sounds.map(s => s.path).filter(s => s && gone(soundFile(s))))];
   several(missing, 'sounds', { sounds: missing });
   several([...inBlocks.keys()], 'abilities', { blocks: [...inBlocks.values()].flat() });
   const upper = files.filter(f => /[A-Z ]/.test(f));
-  if (upper.length) warn(`${upper.length} file ${upper.length === 1 ? 'name has' : 'names have'} capital letters or spaces. Linux servers often can't find those.`, '', { files: upper });
-  for (const f of files) if (/\.mdl$/i.test(f)) for (const e of ['.vvd', '.dx90.vtx']) if (!have.has(f.slice(0, -4).toLowerCase() + e)) bad(`${f.replace(/^.*\//, '')} needs its ${e} file.`, '', { files: [f] });
+  if (upper.length) warn(`${upper.length} file ${upper.length === 1 ? 'name has' : 'names have'} capital letters or spaces. Linux servers often can't find those.`, 'files', { files: upper });
+  for (const f of files) if (/\.mdl$/i.test(f)) for (const e of ['.vvd', '.dx90.vtx']) if (!have.has(f.slice(0, -4).toLowerCase() + e)) bad(`${f.replace(/^.*\//, '')} needs its ${e} file.`, 'files', { files: [f] });
+  for (const [f, { bones, vertices }] of counts) {
+    const name = f.replace(/^.*\//, '');
+    if (bones > MOST_BONES) bad(`${name} has ${bones} bones. TF2 allows ${MOST_BONES} at most.`, 'files', { files: [f] });
+    if (vertices > MOST_VERTICES) bad(`${name} has ${vertices.toLocaleString('en')} vertices. TF2 allows ${MOST_VERTICES.toLocaleString('en')} at most.`, 'files', { files: [f] });
+  }
   return out;
 }
 export function describe(b, boss) {
