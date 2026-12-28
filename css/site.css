@@ -80,8 +80,12 @@ main > section { height: 100%; }
 .stage { position: relative; display: flex; flex-direction: column; min-height: 0; background: var(--khaki); }
 #view { position: relative; flex: 1; min-height: 240px; overflow: hidden; }
 #view canvas { position: absolute; inset: 0; touch-action: none; cursor: grab; }
-#view-hint { position: absolute; top: 14px; left: 16px; margin: 0 16px 0 0; padding: 8px 12px; background: var(--cream); border-radius: var(--r); }
+/* The same view as the one that opens first, so that nothing moves when the map comes */
+#view.loading:not(.inside) { background: url(../tf2/map/loading.webp) center / cover; }
+#view-hint, .wait { position: absolute; top: 14px; left: 16px; margin: 0 16px 0 0; padding: 8px 12px; background: var(--cream); border-radius: var(--r); }
 #view-hint:empty, .no-swing:empty { display: none; }
+.wait { z-index: 1; pointer-events: none; }
+.stage:has(.wait) #view-hint { top: 62px; }
 .playbar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 16px; background: var(--tan); min-height: 56px; }
 .playbar label { display: flex; align-items: center; gap: 8px; }
 .playbar select { width: auto; max-width: 13rem; }
@@ -338,7 +342,7 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
 .choice { display: block; width: 100%; text-align: left; margin-bottom: 8px; padding: 10px 14px; background: var(--tan); }
 .choice b { display: block; }
 .fatal { padding: 40px; }
-.nogl { padding: 60px 20px; }
+.nogl { margin: 60px 20px; padding: 12px 16px; background: var(--cream); border-radius: var(--r); width: fit-content; }
 
 @media (max-width: 1350px) {
   header { flex-wrap: wrap; }
@@ -368,6 +372,8 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
 }
 /* Keeps the version next to the name on phones, and the Guide in view */
 @media (max-width: 520px) { nav { gap: 2px; } nav button { font-size: var(--text); padding: 7px; } }
+/* Below the pop-up about the guide */
+@media (max-width: 480px) { body:has(#hello:not([hidden])) .wait { top: 56px; } body:has(#hello:not([hidden])) .stage:has(.wait) #view-hint { top: 104px; } }
 @media (max-width: 429px) {
   h1 { gap: 6px; }
   h1 img { width: 24px; height: 24px; }

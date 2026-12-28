@@ -52,7 +52,10 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
   ground.position.y = 0.4;
   ground.receiveShadow = true;
   scene.add(ground);
-  let place = null;
+  // Until the map is there, a picture of it is behind the boss (.loading in site.css)
+  let place = null, wait = el('p.wait', {}, 'Map loading...');
+  host.append(wait);
+  const ready = () => { if (place && wait) { wait.remove(); wait = null; } };
   Promise.all([loadPack('eyes'), loadStage()]).then(([, map]) => {
     place = new THREE.Group();
     place.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
@@ -60,7 +63,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
     scene.add(place);
     dress(); // some models borrow the eyes of TF2
     dirty = true;
-  }, () => { /* works without a background */ });
+  }, () => { wait.remove(); host.classList.remove('loading'); }); // works without a background
 
   let current = null, model = null, boneLines = null, held = null, heldPath = '', kind = 'melee', dirty = true;
   // A flat Soldier of the right size, to compare with
@@ -323,6 +326,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
   function lookFrom(on) {
     inside.show(on);
     controls.enabled = !on;
+    host.classList.toggle('inside', on);
     if (current) current.visible = !on;
     putCutout();
     dirty = true;
@@ -344,11 +348,11 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
     if (!host.clientWidth) return; // another tab of the editor is open
     const now = performance.now(), passed = Math.min(0.1, (now - last) / 1000);
     last = now;
-    if (inside.on) { inside.step(passed); inside.render(renderer, scene); return; }
+    if (inside.on) { inside.step(passed); inside.render(renderer, scene); ready(); return; }
     controls.update();
     if (model?.run && !options.paused) { pose(model.time = (model.time + passed) % model.run.seconds); onTime(model.time / model.run.seconds); }
     if (place && camera.position.y < 8) { camera.position.y = 8; camera.lookAt(controls.target); dirty = true; }
-    if (dirty) { dirty = false; renderer.render(scene, camera); }
+    if (dirty) { dirty = false; renderer.render(scene, camera); ready(); }
   });
   return { show, addMoves, set, hold, seek, options, first: { ...inside, show: lookFrom, zoom() { inside.resize(camera.aspect); }, get on() { return inside.on; } } };
 }
