@@ -59,7 +59,7 @@ function commitOf(version) {
   for (const commit of git('log', '--first-parent', '--format=%H', '--', FILE).split('\n').filter(Boolean)) {
     const newest = `1.${NEWEST.exec(git('show', `${commit}:${FILE}`))?.[1] ?? ''}`;
     if (newest >= version) hit = commit;
-    if (newest < version) break;
+    if (newest <= version) break;
   }
   console.log(hit);
 }
