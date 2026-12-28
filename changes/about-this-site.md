@@ -1,0 +1,1 @@
+- "About this site" at the end of the Guide says what is made with AI and who made the models, sounds and icons

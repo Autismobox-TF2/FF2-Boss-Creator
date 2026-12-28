@@ -654,6 +654,23 @@ function draw() {
 
 // ---------- Guide screen ----------
 
+// Who made what is on the site, in the words of README.md, which names the libraries and fonts too
+function aboutSite() {
+  const link = (href, text) => el('a', { href, target: '_blank', rel: 'noopener' }, text), repo = 'https://github.com/Autismobox-TF2/FF2-Boss-Creator';
+  const section = (title, ...lines) => [el('h3', {}, title), ...lines.map(l => el('p', {}, l))];
+  return el('div', { id: 'about' }, el('h2', {}, 'About this site'),
+    el('p', {}, 'Everything stays on your device. Nothing is ever uploaded to a server.'),
+    el('p', {}, 'The abilities come from ', link('https://github.com/Autismobox-TF2/Freak-Fortress-2-Overtime', 'Freak Fortress 2: Overtime'), ', which is based on ', link('https://github.com/Batfoxkid/Freak-Fortress-2-Rewrite', 'Freak Fortress 2 Rewrite'), ' by Batfoxkid and others.'),
+    section('AI Disclaimer',
+      ['The code for this website is checked by humans, and generated with AI.', el('br'), 'Placeholder animations are created by AI. The goal is to replace them with human made ones.']),
+    section('Issues',
+      ['Got an issue or suggestion? ', link(`${repo}/issues`, 'Create an issue'), '.']),
+    section('License',
+      ['The ', link(repo, 'source code'), ' is under the AGPL-3.0.'],
+      ['The icons are from ', link('https://game-icons.net', 'game-icons.net'), ', made by Lorc, Delapouite and others, under ', link('https://creativecommons.org/licenses/by/3.0/', 'CC BY 3.0'), '.'],
+      ['The model of Saxton Hale is by Maxxy, the voice by Druoxtheshredder.'],
+      ['Everything from Team Fortress 2 was made by Valve, except for some weapons that community members made for the Steam Workshop. This project is not made by or connected to Valve.']));
+}
 function drawGuide() {
   const make = (name, values, mouths) => { const b = newBlock(parts.list.find(p => p.name === name)); Object.assign(b.values, values); for (const [m, l] of Object.entries(mouths ?? {})) b.mouths[m] = l; return b; };
   const tree = [make('rage_target_aim', { distance: '1000' }, { '': [make('rage_freeze', { duration: '3' })], miss_: [make('rage_daze', { duration: '2' })] })];
@@ -664,7 +681,7 @@ function drawGuide() {
     step('abilities', 'Abilities', 'lightning-trio', el('p', {}, 'Drag cards from the bottom to a trigger. A card connected to another card happens after it. Click a card for its settings.'), showTree(tree), el('p', {}, 'This rage freezes the enemy the boss looks at. If there is nobody, the other card happens.')),
     step('sounds', 'Sounds', 'sound-on', el('p', {}, 'Pick sounds from TF2 or drop in your own.')),
     step('export', 'Export', 'chest', el('p', {}, 'Fix what is on the list, then download the boss and put it on your server.')),
-    el('li', {}, el('h3', {}, icon('talk'), 'With an AI assistant'), el('p', {}, 'Claude, ChatGPT and others can make a boss for you. Send them this and add what you want.'), el('textarea', { readOnly: true, rows: 2, ariaLabel: 'Text for an AI assistant', value: prompt }), el('button', { onclick: () => navigator.clipboard.writeText(prompt).then(() => toast('Copied the text.'), () => toast('Your browser refused to copy.')) }, 'Copy'), el('p', {}, 'Open their config with Open, then Paste a config.')))));
+    el('li', {}, el('h3', {}, icon('talk'), 'With an AI assistant'), el('p', {}, 'Claude, ChatGPT and others can make a boss for you. Send them this and add what you want.'), el('textarea', { readOnly: true, rows: 2, ariaLabel: 'Text for an AI assistant', value: prompt }), el('button', { onclick: () => navigator.clipboard.writeText(prompt).then(() => toast('Copied the text.'), () => toast('Your browser refused to copy.')) }, 'Copy'), el('p', {}, 'Open their config with Open, then Paste a config.'))), aboutSite()));
 }
 
 async function start() {
