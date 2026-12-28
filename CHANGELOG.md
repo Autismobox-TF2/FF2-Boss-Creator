@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to c38596cfd75e8c67cc88ee929e0f179c3ce9ec64. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 14a3c0bd756d4fbe94ea54b7efa599e043ce8cf7. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2026.12.28
 
@@ -37,6 +37,7 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - A picture of the map while the map is loading
 - The site has its own address, bosscreator.autismobox.com. Old links still work
 - First person: holding F keeps looking at the weapon, and letting go puts it back, as in TF2
+- The title leads to Freak Fortress 2: Overtime on GitHub, and the new GitHub icon to the site itself
 
 ## Version 1.2026.12.27
 
