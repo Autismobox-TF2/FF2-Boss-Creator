@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 
 const FLEXIBLE = 1, RIGID = 2, YAW = 4, PITCH = 8, ANGLE = 0x10, LENGTH = 0x20, BASE = 0x40, BOING = 0x80;
-const PART = 0.02, SKIPPED = 0.5;
+const PART = 0.02;
 const { abs, acos, atan2, cos, hypot, sin, min, max, PI } = Math;
 
 // bones are those of the model. follow says which bones go along with the hands, and those never swing.
@@ -17,7 +17,7 @@ export function jiggler(bones, follow) {
     was: new THREE.Vector3(), way: new THREE.Vector3(), fast: 0, bump: new THREE.Vector3(), bumped: 0, // for the squeeze: how it moved, and which way and how long ago it bumped
   });
   if (!loose.some(Boolean)) return null;
-  let seconds = 0, flipped = false, fresh = true;
+  let seconds = 0, flipped = false, fresh = true, going = false;
   const world = new THREE.Matrix4(), back = new THREE.Matrix4(), bent = new THREE.Matrix4();
   // Where the bone would be if it were stiff: its place, its three directions and its tip
   const at = new THREE.Vector3(), left = new THREE.Vector3(), up = new THREE.Vector3(), ahead = new THREE.Vector3(), goal = new THREE.Vector3();
@@ -104,7 +104,8 @@ export function jiggler(bones, follow) {
   // Starts a picture. where puts the model in the world, and without time all parts go to where they belong
   function begin(time, where) {
     seconds = time;
-    fresh = !time || time > SKIPPED;
+    fresh = !time || !going;
+    going = true;
     world.copy(where);
     back.copy(where).invert();
     flipped = where.determinant() < 0;
@@ -143,5 +144,6 @@ export function jiggler(bones, follow) {
     else if (j.flags & BOING) boing(j);
     matrix.multiplyMatrices(back, bent);
   }
-  return { begin, bend };
+  // rest is for a view that stood still, such as during a pause. The next picture starts with all parts where they belong
+  return { begin, bend, rest() { going = false; } };
 }
