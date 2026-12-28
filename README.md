@@ -36,6 +36,7 @@ Please add a '##Proof:' section to your PRs, with before-and-after screenshots o
 
 AGPL-3.0, see `LICENSE`. 
 [three.js](https://threejs.org) with its model readers, [fflate](https://github.com/101arrowz/fflate) and [meshoptimizer](https://github.com/zeux/meshoptimizer) are under the MIT license. 
+The MP3 encoder [LAME](https://lame.sourceforge.io) is under the LGPL-2.0, and [wasm-media-encoders](https://github.com/arseneyr/wasm-media-encoders), which runs it in the browser, under the MIT license. 
 The fonts Cabin and Changa One are under the SIL Open Font License. 
 The icons are from [game-icons.net](https://game-icons.net), made by Lorc, Delapouite and others, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). 
 The files in `ff2ot/` belong to their makers, see `ff2ot/README.md`. 
