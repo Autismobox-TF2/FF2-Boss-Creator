@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://autismobox-tf2.github.io/FF2-Boss-Creator/) is one version.
 
-<!-- Up to fa5b4eb5468ca45d88e49bbbc93468a64c440bff. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 39b5dd85679f6f1bdff95b49250b806b0368bbdd. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2026.12.28
 
@@ -30,6 +30,10 @@ Every day with an update of the [FF2:OT Boss Creator](https://autismobox-tf2.git
 - All animations of Saxton Hale and the nine classes, also taunts from the Workshop. The rarer ones load when you pick them
 - Boss models that use a class's animations can play all of them too
 - Fixed: Saxton Hale and some classes ran sideways, and some gestures did not move
+- An "!" on the version number when there is something new in the patch notes, with a switch to turn it off
+- The patch notes are wider and fade out at the bottom while there is more to read
+- TF2's own logo in the header, and the name "FF2:OT Boss Creator"
+- Fixed: "New here? Start with the guide" was not below the Guide button
 
 ## Version 1.2026.12.27
 
