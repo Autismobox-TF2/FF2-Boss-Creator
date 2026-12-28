@@ -145,7 +145,6 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - allies "false": If to hold allies
 - distance "": Max distance of enemies and allies. Empty means: No max range
 - attack "false": If they can still aim and attack
-- color "": Color of rings around held players, such as "80 ; 255 ; 90 ; 255". No rings if left blank
 - Sound: a section "sound_hold" of the boss, like sound_begin. Optional
 
 ## rage_lock_up

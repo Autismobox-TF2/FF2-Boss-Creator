@@ -109,6 +109,13 @@ export function putCard(place, values, name) {
   // Aiming at allies alone isn't possible everywhere, so the smallest combination that has the card does
   return become(place, values, place.one ? [name] : [...now, name]) ?? (place.kind === 'map' ? { [place.key]: Object.entries(place.sets).find(([k]) => k.split(', ').includes(name))[1] } : null);
 }
+// Puts another card where one was, with the same amount
+export function swapCard(place, values, name, other) {
+  const now = cardsIn(place, values);
+  if (!place.names.includes(other) || now.includes(other)) return null;
+  const edits = become(place, place.kind === 'amount' ? { ...values, [other]: values[name] } : values, now.map(n => (n === name ? other : n)));
+  return edits && place.kind === 'where' && !place.before && place.setting.example === other ? { ...edits, where: other } : edits;
+}
 export function takeCard(place, values, name) {
   // An ability always happens somewhere. Without a card that is the usual place
   if (place.kind === 'where' && (!cardsIn(place, values).includes(name) || name === place.setting.example)) return null;

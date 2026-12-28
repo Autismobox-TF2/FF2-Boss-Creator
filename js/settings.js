@@ -76,6 +76,7 @@ export function prepareSetting(s, own, titleOf) {
   // On in the game when a config leaves it out. A new boss turns it off
   if (over.off) out.off = over.off;
   if (over.with) out.with = over.with;
+  if (over.usual) out.usual = over.usual;
   out.hidden = !!over.hide || s.type === 'slot';
   if (s.settings) out.settings = s.settings;
   return out;
@@ -118,7 +119,10 @@ const conditionNames = (v, pairs) => v.split(';').map(x => x.trim()).filter((x, 
 
 const join = list => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`);
 const FOUR = ['boss', 'target', 'enemies', 'allies'];
-const NAMES = { boss: 'the boss', target: 'the target', enemies: 'enemies', allies: 'allies', 'aimed enemy': 'the enemy under the crosshair', 'nearest enemy': 'the nearest enemy', 'random enemy': 'a random enemy' };
+const NAMES = { boss: 'the boss', target: 'the player from the trigger', enemies: 'enemies', allies: 'allies', 'aimed enemy': 'the enemy under the crosshair', 'nearest enemy': 'the nearest enemy', 'random enemy': 'a random enemy' };
+
+// The duration of a card under "Always on"
+export const ALWAYS = '9999';
 
 // The title of a card in pieces: text, and { value } for what the settings fill in.
 // Next to its target cards (cards), a title doesn't say who it is for
@@ -126,7 +130,7 @@ export function titleBits(part, values, cards = false) {
   const inCards = name => cards && part.places.some(p => p.owns.includes(name));
   // An empty distance has no limit, so it isn't mentioned
   const title = (cards ? part.title.replace('{who}', 'players').replace(/: \{each\}/, '') : part.title).replace(/,? (?:up to|within) \{([^}]+)\}(?: units away| units)?/g, (all, name) => (values[name] && !inCards(name) ? all : ''));
-  return title.split(/(\{[^}]+\})/).filter(Boolean).map(t => {
+  return (values.duration === ALWAYS ? title.replace(/ for \{duration\} seconds/, ' for the whole round') : title).split(/(\{[^}]+\})/).filter(Boolean).map(t => {
     if (t[0] !== '{') return t;
     const name = t.slice(1, -1), has = n => part.settings.find(s => s.name === n);
     if (name === 'who') { const on = whoOf(part.settings, values); return { value: FOUR.every(n => on.includes(n)) ? 'everyone' : join(on.map(n => NAMES[n])) || 'nobody' }; }
@@ -185,17 +189,37 @@ function weaponEditor(values, s, put) {
   return pick;
 }
 
+// Icons of the kill feed by the name that TF2 has for them
+const KILL_ICONS = { fists: 'Fists', bat: 'Bat', shovel: 'Shovel', fireaxe: 'Fire Axe', bottle: 'Bottle', wrench: 'Wrench', bonesaw: 'Bonesaw', club: 'Kukri', knife: 'Knife', sandman: 'Sandman', holymackerel: 'Holy Mackerel', unarmed_combat: 'Unarmed Combat', fryingpan: 'Frying Pan', saxxy: 'Saxxy', pickaxe: 'Equalizer', market_gardener: 'Market Gardener', demokatana: 'Half-Zatoichi', mantreads: 'Mantreads', axtinguisher: 'Axtinguisher', sledgehammer: 'Homewrecker', powerjack: 'Powerjack', back_scratcher: 'Back Scratcher', annihilator: 'Neon Annihilator', hot_hand: 'Hot Hand', sword: 'Eyelander', battleaxe: "Scotsman's Skullcutter", headtaker: "Horseless Headless Horsemann's Headtaker", nessieclub: "Nessie's Nine Iron", gloves: 'Killing Gloves of Boxing', warrior_spirit: 'Warrior\'s Spirit', steel_fists: 'Fists of Steel', robot_arm: 'Gunslinger', southern_hospitality: 'Southern Hospitality', ubersaw: 'Ubersaw', amputator: 'Amputator', tribalkukri: "Tribalman's Shiv", bushwacka: 'Bushwacka', shahanshah: 'Shahanshah', flying_guillotine: 'Flying Guillotine', saw_kill: 'Saw blade', eyeball_rocket: 'Monoculus rocket', taunt_scout: 'Home run taunt', showdown: 'Showdown taunt', tf_projectile_rocket: 'Rocket', obj_sentrygun: 'Sentry gun', world: 'Skull' };
+// Rows of a weapon and the icon that its kills get. "*" is every weapon
+function killIconEditor(value, save) {
+  const rows = (Array.isArray(value) ? value : []).map(n => [n.k, n.v]), box = el('div.rows'), put = again => save(rows.map(([k, v]) => ({ k, v })), again);
+  const weapon = r => {
+    const pick = el('select', { ariaLabel: 'Weapon', onchange: e => { r[0] = e.target.value; put(); } }, el('option', { value: '*', selected: r[0] === '*' }, 'Every weapon'), r[0] !== '*' && el('option', { value: r[0], selected: true }, KILL_ICONS[r[0]] ?? `Item ${r[0]}`));
+    loadWeapons().then(list => pick.append(...list.filter(w => String(w.index) !== r[0]).map(w => el('option', { value: w.index }, w.name)).sort((a, b) => a.textContent.localeCompare(b.textContent)), ...list.filter(w => String(w.index) === r[0]).map(w => { pick.selectedOptions[0].textContent = w.name; return null; }).filter(Boolean)));
+    return pick;
+  };
+  const icons = r => el('select', { ariaLabel: 'Icon', onchange: e => { r[1] = e.target.value; put(); } }, !KILL_ICONS[r[1]] && el('option', { value: r[1], selected: true }, r[1] || 'Choose an icon'), Object.entries(KILL_ICONS).map(([k, t]) => el('option', { value: k, selected: k === r[1] }, t)).sort((a, b) => a.textContent.localeCompare(b.textContent)));
+  const draw = () => fill(box, rows.map((r, n) => el('div.row', {}, weapon(r), icons(r), el('button.x', { type: 'button', title: 'Remove', onclick: () => { rows.splice(n, 1); put(); draw(); } }, '×'))),
+    el('button', { type: 'button', onclick: () => { rows.push([rows.some(r => r[0] === '*') ? '5' : '*', 'fists']); put(); draw(); } }, rows.length ? 'Add another weapon' : 'Add an icon'));
+  draw();
+  return box;
+}
+
 // One setting. change(edits, again, merge) gets the new values, null to remove one. again draws the settings anew
 export function settingRow(values, s, change, files) {
   const v = values[s.name], put = (x, merge) => change({ [s.name]: x === '' ? null : x }, false, merge && s.name);
   const names = (s.members ?? [s]).filter(Boolean).map(m => m.name).join(', '), hint = s.hint && el('span.hint', {}, s.hint);
   const box = (...inside) => el('label', { title: names }, el('span', {}, s.label), ...inside, hint), set = (...inside) => el('fieldset', { title: names }, el('legend', {}, s.label), ...inside, hint);
+  if (s.type === 'killicons' && hasTf2()) return set(killIconEditor(v, (x, again) => change({ [s.name]: x.length ? x : null }, again)));
   if (s.type === 'section' || Array.isArray(v)) return box(sectionEditor(v, x => put(x)));
   if (s.type === 'boolean') return el('label.switch', { title: names }, el('input', { type: 'checkbox', role: 'switch', checked: /^(true|1|yes|on)$/i.test(v ?? s.default?.replace(/"/g, '') ?? s.example ?? ''), onchange: e => put(String(e.target.checked)) }), el('span', {}, s.label, hint));
   if (s.type === 'color') {
     const parts = s.members ? s.members.map(m => values[m.name] ?? '255') : v ? v.split(';').map(x => x.trim()) : null;
     return set(colorEditor(parts, (now, again) => change(s.members ? Object.fromEntries(s.members.map((m, n) => [m.name, now[n]])) : { [s.name]: now && now.join(' ; ') }, again, s.name), s.blank ?? (s.members || s.example ? '' : 'None')));
   }
+  // A long list that is the usual one is one line, until someone wants to change it
+  if (s.usual && same(v ?? '', s.example)) return set(el('div.row', {}, el('span', {}, s.usual), el('button', { type: 'button', onclick: e => e.target.closest('.row').replaceWith(conditionEditor(v, x => put(x), s.type === 'conditions')) }, 'Change')));
   if (s.type === 'conditions' || s.type === 'conditionlist') return set(conditionEditor(v, x => put(x), s.type === 'conditions'));
   if (s.type === 'condition') return box(conditionPicker(v ?? '', x => put(x), s.blank ?? 'Not needed'));
   if (s.type === 'weapon' && hasTf2()) return box(weaponEditor(values, s, change));

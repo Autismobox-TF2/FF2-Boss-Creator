@@ -2,17 +2,6 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-## rage_spell
-Casts a Halloween spell.
-plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- spell "fireball": Spell (fireball, bats, orb, meteor, monoculus, skeletons, pumpkins, teleport), "random", or a projectile classname. Picks one at random from a list, such as "fireball ; bats". One of: fireball Fireball, bats Swarm of bats, orb Ball of lightning, meteor Meteor shower, monoculus Monoculus, skeletons Skeletons, pumpkins Pumpkin bombs, teleport Shadow leap, random Random
-- speed "1100.0": Speed
-- crit "0.05": Crit chance (0.0 to 1.0). Doesn't work with "tf_projectile_rocket", use "rage_projectiles" for that
-- count "1": Number of spells
-- interval "0.2": Time between spells
-- spread "0.0": Spread in degrees
-
 ## rage_strike
 A delayed beam from the sky that damages an area.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
@@ -113,7 +102,6 @@ plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per b
 - interval "0.15": Time between hits
 - damage "6.0": Damage per hit
 - heal "0.0": Health the boss gets per hit
-- stun "0.0": Stun duration per hit
 - distance "450.0": Max distance
 - width "40.0": Max distance from the crosshair
 - color "255 ; 60 ; 60 ; 255": Red ; Green ; Blue ; Alpha

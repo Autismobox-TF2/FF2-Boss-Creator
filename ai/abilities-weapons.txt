@@ -16,23 +16,10 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - allies "false": If to change allies
 - distance "": Max distance of enemies and allies. Empty means: No max range
 
-## rage_block_weapon
-Blocks a weapon slot for a while.
-plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- weapon "0": Weapon slot to block (0=Primary, 1=Secondary, 2=Melee)
-- duration "10.0": Duration
-- boss "false": If to block it for the boss
-- target "true": If to block it for the target
-- enemies "false": If to block it for enemies
-- allies "false": If to block it for allies
-- distance "": Max distance of enemies and allies. Empty means: No max range
-
 ## rage_danmaku_resupply
 Gives new weapons and can raise the difficulty.
 plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- difficulty "0": Difficulty increase
 - section "weapons": Section in special_danmaku_soul to give weapons
 - reequip "15.0": Equip again after time
 - Sound: a section "sound_danmaku_resupply" of the boss, like sound_begin. Optional
@@ -124,8 +111,6 @@ plugin_name "ff2r_weapon_abilities". Always on, no slot needed.
 Changes class and weapons during the round. For projectile bosses.
 plugin_name "ff2r_weapon_abilities". Always on, no slot needed.
 - projectiles "true": If to remove all owned projectiles on swap
-- killmelee "sawblade": Kill feed for melee
-- killrange "firedeath": Kill feed for ranged
 - rageonkill "5.0": RAGE gain on kill
 - critmulti "0.5": Crit damage multiplier
 - classes (section): Class to randomly swap to and their model. Uses bonemerge if the model is blank
@@ -156,4 +141,6 @@ plugin_name "ff2r_weapon_abilities". Always on, no slot needed.
     - tf_weapon_rocketlauncher (section): 
       - attributes (section): 
         - fire rate bonus "0.8": 
+- rageonkill "0.0": Always write this line. It turns off something old that another ability does now
+- critmulti "1.0": Always write this line. It turns off something old that another ability does now
 - Sound: a section "sound_danmaku_difficulty" of the boss, like sound_begin. Optional

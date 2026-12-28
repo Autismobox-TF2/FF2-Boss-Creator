@@ -66,7 +66,6 @@ plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 Disables nearby buildings.
 plugin_name "ff2r_default_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- delay "0.1": Ability delay
 - duration "5.0": Base stun duration
 - distance "800.0": Stun radius
 - health "0.6": Building health multiplier
