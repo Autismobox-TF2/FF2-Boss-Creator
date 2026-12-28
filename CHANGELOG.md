@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 7dbbb465f6cc297355bfc63bdc6b5b5c62975598. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 4f693219b038cdf329e8473806e409e1e329613b. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2026.12.28
 
@@ -47,6 +47,8 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - All first-person moves of every weapon in the list, such as the Sandman's ball, a blocked backstab, the Cow Mangler's charged shot, the Wrangler and the Grappling Hook
 - Weapons without a critical hit of their own say that TF2 plays the normal hit
 - In first person, the right mouse button does what it does in the game
+- Nine more weapons: the Dragon's Fury, the Degreaser and seven festive ones
+- The loose parts of weapons swing as in TF2, such as the Holy Mackerel, the Black Box and the Bat Outta Hell
 
 ## Version 1.2026.12.27
 
