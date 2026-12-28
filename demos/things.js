@@ -185,3 +185,21 @@ export function banner(b, up = 1, t = 0) {
   b.line([[0, -0.3], [0, top]], 0.04, C.leather);
   if (up > 0.05) b.shape([[0, top], [0.24 * up, top + 0.03 + w(1, 0.6)], [0.5 * up, top + w(2, 1)], [0.5 * up, top + 0.34 + w(2, 1)], [0.24 * up, top + 0.37 + w(1, 0.6)], [0, top + 0.34]], C.red, 0.02).at(0.24 * up, top + 0.18, c => star(c, 0.09), { size: up });
 }
+// The giant hammer of Helltower, standing on its head at 0, 0. It turns around the end of its handle
+export function hammer(b) {
+  b.line([[0.5, -0.45], [2.3, -0.45]], 0.13, C.leather).line([[0.5, -0.48], [2.3, -0.48]], 0.05, C.leatherLight);
+  b.box(-0.5, -0.9, 1, 0.9, C.metalDark, 0.06).box(-0.5, -0.9, 1, 0.16, C.metal, 0.05).box(-0.5, -0.16, 1, 0.16, C.metal, 0.05).at(0, -0.44, c => skull(c, C.heal), { size: 1.2 });
+}
+// An open hand, with the palm to the right
+export function hand(b, color = C.tan) {
+  b.box(-0.1, -0.12, 0.2, 0.26, color, 0.06);
+  for (let i = 0; i < 4; i++) b.line([[-0.075 + i * 0.05, -0.1], [-0.095 + i * 0.063, -0.27 + Math.abs(i - 1.4) * 0.025]], 0.045, color);
+  b.line([[0.07, 0.05], [0.18, -0.04]], 0.055, color);
+}
+// A number from 0 to 9 out of bars, about 0.3 high
+export function digit(b, n, color = C.white) {
+  const at = [[-0.08, -0.15], [0.08, -0.15], [-0.08, 0], [0.08, 0], [-0.08, 0.15], [0.08, 0.15]], bars = [[0, 1], [0, 2], [1, 3], [2, 3], [2, 4], [3, 5], [4, 5]];
+  [...['1110111', '0010010', '1011101', '1011011', '0111010', '1101011', '1101111', '1010010', '1111111', '1111011'][n]].forEach((on, i) => { if (+on) b.line(bars[i].map(p => at[p]), 0.05, color); });
+}
+// A balloon with what someone says. draw is a small sign in it
+export function speech(b, draw) { b.box(-0.3, -0.27, 0.6, 0.46, C.white, 0.1).shape([[-0.14, 0.15], [0.04, 0.15], [-0.16, 0.34]], C.white).at(0, -0.04, draw); }
