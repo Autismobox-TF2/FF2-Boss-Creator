@@ -2,21 +2,6 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-## rage_danmaku_teleport
-Gives the boss teleport charges.
-plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- charges "2": Teleports charges on ability
-- add "true": Add charges instead of overriding
-- button "11": Button type (11=M2, 13=Reload, 25=M3)
-- distance "9999.9": Maximum distance
-- oldparticle "ghost_smoke": Particle at old position
-- newparticle "ghost_smoke": Particle at new position
-- preserve "true": Preserve momentum
-- emptyclip "false": Empty current weapon's clip
-- delay "1.0": Attack delay
-- Sound: a section "sound_danmaku_teleport" of the boss, like sound_begin. Optional
-
 ## rage_gravity
 Changes the gravity for a while.
 plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
@@ -100,9 +85,6 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - airblast "true": If an airblast detonates it
 - safe "1.0": Invulnerability duration after returning
 - outline "true": If the boss sees enemies through walls
-- decoy "": Decoy model left where the boss was
-- decoy push "100.0": Decoy knockback
-- decoy radius "100.0": Decoy knockback radius
 - text "Look to steer, ALT-FIRE to hit": Text shown to the boss. Can use "text_en", etc
 - low "10": Lowest slot to activate on impact, such as with "rage_strike". Uses "high" if left blank
 - high "10": Highest slot to activate on impact. Uses "low" if left blank
@@ -148,8 +130,6 @@ plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - preserve "false": If the boss keeps its speed
 - oldparticle "": Particle effect at the old position
 - newparticle "": Particle effect at the new position
-- emptyclip "false": If the boss has to reload after
-- delay "0.0": Attack delay after teleporting
 - Sound: a section "sound_teleport_aim" of the boss, like sound_begin. Optional
 
 ## special_anchor
@@ -179,3 +159,22 @@ plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per
 - airblast "0.75": Time without climbing after an airblast. 0 ignores airblasts
 - attack "true": If the boss can attack while clinging
 - Sound: a section "sound_climb" of the boss, like sound_begin. Optional
+
+## special_democharge
+Shield charge that uses rage.
+plugin_name "ff2r_default_abilities". Always on. Keep the slot below. Works once per boss.
+- slot "0": Charge slot
+- button "13": Button type (11=M2, 13=Reload, 25=M3)
+- minimum "10.0": Minimum charge amount
+- maximum "90.0": Maximum charge amount
+- rage "1.0": Charge to drain if within minimum and maximum
+
+## special_flap
+Hold jump in midair to fly up. Costs rage.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
+- upward "750.0": Upward speed per flap
+- forward "50.0": Speed added in the direction the boss looks
+- interval "0.5": Time between flaps
+- cost "5.0": Rage cost per flap
+- cost "0.0": Always write this line. It turns off something old that another ability does now
+- Sound: a section "sound_flap" of the boss, like sound_begin. Optional

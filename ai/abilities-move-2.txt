@@ -2,24 +2,6 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-## special_democharge
-Shield charge that uses rage.
-plugin_name "ff2r_default_abilities". Always on. Keep the slot below. Works once per boss.
-- slot "0": Charge slot
-- button "13": Button type (11=M2, 13=Reload, 25=M3)
-- minimum "10.0": Minimum charge amount
-- maximum "90.0": Maximum charge amount
-- rage "1.0": Charge to drain if within minimum and maximum
-
-## special_flap
-Hold jump in midair to fly up. Costs rage.
-plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
-- upward "750.0": Upward speed per flap
-- forward "50.0": Speed added in the direction the boss looks
-- interval "0.5": Time between flaps
-- cost "5.0": Rage cost per flap
-- Sound: a section "sound_flap" of the boss, like sound_begin. Optional
-
 ## special_flight
 Hold a button to fly up. Uses fuel.
 plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
@@ -43,11 +25,6 @@ plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per
 - cooldown "2.0": Cooldown after gliding
 - hold "false": If jump has to be held. Jumping again stops the glide if false
 - Sound: a section "sound_glide" of the boss, like sound_begin. Optional
-
-## special_gravity
-Sets the boss's gravity permanently.
-plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
-- gravity "0.5": Gravity (1.0=Normal)
 
 ## special_mobility
 Super Jump or teleport by holding and releasing a button.

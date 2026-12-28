@@ -179,3 +179,9 @@ export function sapper(b, t = 0) {
 }
 export function padlock(b, color = C.gold) { b.line([[-0.08, -0.02], [-0.08, -0.14], [-0.04, -0.19], [0.04, -0.19], [0.08, -0.14], [0.08, -0.02]], 0.045, C.metalLight).box(-0.14, -0.04, 0.28, 0.22, color, 0.04).circle(0, 0.05, 0.03, C.black).line([[0, 0.05], [0, 0.11]], 0.025, C.black); }
 export function crown(b, color = C.gold) { b.shape([[-0.2, 0.12], [-0.22, -0.14], [-0.09, -0.02], [0, -0.19], [0.09, -0.02], [0.22, -0.14], [0.2, 0.12]], color, 0.02).circle(0, 0.05, 0.035, C.red); }
+// The banner on the back of a Soldier. "up" goes from 0, rolled up, to 1
+export function banner(b, up = 1, t = 0) {
+  const top = -0.62 - up * 0.62, w = (i, n) => Math.sin(t * 9 - i * 1.3) * 0.03 * n;
+  b.line([[0, -0.3], [0, top]], 0.04, C.leather);
+  if (up > 0.05) b.shape([[0, top], [0.24 * up, top + 0.03 + w(1, 0.6)], [0.5 * up, top + w(2, 1)], [0.5 * up, top + 0.34 + w(2, 1)], [0.24 * up, top + 0.37 + w(1, 0.6)], [0, top + 0.34]], C.red, 0.02).at(0.24 * up, top + 0.18, c => star(c, 0.09), { size: up });
+}
