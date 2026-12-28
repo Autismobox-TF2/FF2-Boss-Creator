@@ -6,7 +6,7 @@ Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github
 
 ## Version 2 (28 December 2026)
 
-- Merge pull request #12 from Autismobox-TF2/claude/project-thread-cosb9l
+- First-person view, with TF2's own hands, animations and weapons
 - Fixed: Saxton Hale and six classes lay on the ground while they attacked
 - Buttons show where the cards, settings and categories go on
 - Fixed: a card could not be clicked right after its target card
