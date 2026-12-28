@@ -444,13 +444,104 @@ def weapons(folder):
     """One pack for every weapon model, and a list of the weapons: [item number, name, class, slot, model, kind]"""
     models = {}
     listed = json.loads((folder / "weapons.json").read_text())
-    for w in listed:
-        path = w["model"]
+    # A Demoman and a Soldier hold another Half-Zatoichi
+    both = [f"models/workshop_partner/weapons/c_models/c_shogun_katana/c_shogun_katana{end}.mdl" for end in ("", "_soldier")]
+    for path in [w["model"] for w in listed] + both:
         if path and path not in models:
             models[path] = f"weapons/{Path(path).stem}.bin"
             write(models[path], pack_model(folder, path, 256, "invun|zombie|gold|australium|festive"))
     rows = [[w["index"], w["name"], w["cls"], w["slot"], w["model"], w["set"]] for w in listed]
     (OUT / "weapons.json").write_text("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in rows) + "\n]\n")
+
+
+def key_values(text):
+    """Valve's text format as dictionaries, with every key in small letters"""
+    words = re.finditer(r'//[^\n]*|"([^"]*)"|([{}])|([^\s{}"]+)', text)
+    stack, key = [{}], None
+    for w in words:
+        if w[2] == "{":
+            stack.append(stack[-1].setdefault(key, {}))
+            key = None
+        elif w[2] == "}":
+            stack.pop()
+        elif w[1] is not None or w[3]:
+            word = w[1] if w[1] is not None else w[3]
+            if key is None:
+                key = word.lower()
+            elif word.startswith("[$"):  # only for other systems
+                continue
+            else:
+                stack[-1][key] = word
+                key = None
+    return stack[0]
+
+
+def merge(old, new):
+    for k, v in new.items():
+        old[k] = merge(dict(old.get(k) if isinstance(old.get(k), dict) else {}), v) if isinstance(v, dict) else v
+    return old
+
+
+# What the game does with the attributes of a weapon that change how fast it moves in first person
+SPEEDS = {"mult_postfiredelay": "fire", "mult_reload_time": "reload", "mult_reload_time_hidden": "reload", "fast_reload": "reload",
+          "mult_deploy_time": "draw", "mult_single_wep_deploy_time": "draw", "mult_clipsize": "clip", "wrench_builds_minisentry": "gunslinger", "is_a_sword": "sword"}
+# The model of the hands, and where the site gets them
+HANDS = {**{c: f"models/weapons/c_models/c_{c}_arms.mdl" for c in CLASSES}, "gunslinger": "models/weapons/c_models/c_engineer_gunslinger.mdl"}
+
+
+def first_person(folder):
+    """The hands of every class with everything they do, and first-person.json: how the weapons of the site use them.
+    FOLDER/scripts has items_game.txt and the decrypted tf_weapon_*.txt files"""
+    for name, path in HANDS.items():
+        moves = f"models/weapons/c_models/c_{'engineer' if name == 'gunslinger' else name}_animations.mdl"
+        write(f"hands/{name}.bin", pack_model(folder, path, 512, "invun|zombie|gold|ice_") + ([(moves, (folder / moves).read_bytes())] if name != "gunslinger" else []))
+
+    game = key_values((folder / "scripts/items_game.txt").read_text("utf-8", "replace"))["items_game"]
+
+    def whole(item):
+        out = {}
+        for prefab in item.get("prefab", "").split():
+            merge(out, whole(game["prefabs"].get(prefab.lower(), {})))
+        return merge(out, item)
+
+    speeds, names = {}, {}
+    for number, a in game["attributes"].items():
+        if a.get("attribute_class") in SPEEDS:
+            speeds[number] = SPEEDS[a["attribute_class"]]
+            names[a["name"].lower()] = number
+    items = {}
+    for row in json.loads((OUT / "weapons.json").read_text()):
+        item, one = whole(game["items"][str(row[0])]), {}
+        if item.get("anim_slot"):
+            one["role"] = item["anim_slot"].lower()
+        looks = [item.get(k) or {} for k in ("visuals", "visuals_red", "visuals_blu")]
+        acts = {a: b.upper() for v in looks for a, b in (v.get("animation_replacement") or {}).items() if not a.startswith("act_mp_")}
+        if acts:
+            one["acts"] = {a.upper(): b for a, b in acts.items()}
+        style = (looks[0].get("styles") or {}).get("0") or {}
+        skin = [style.get(f"v_skin_{t}", style.get(f"skin_{t}", look.get("skin", looks[0].get("skin")))) for t, look in (("red", looks[1]), ("blu", looks[2]))]
+        if None not in skin:
+            one["skin"] = [int(s) for s in skin]
+        if item.get("flip_viewmodel") == "1":
+            one["flip"] = 1
+        if isinstance(item.get("model_player_per_class"), dict):
+            one["models"] = {k.replace("demoman", "demo"): v for k, v in item["model_player_per_class"].items()}
+        if "1" not in (item.get("attach_to_hands"), item.get("attach_to_hands_vm_only")):
+            one["none"] = 1
+        slots = {k.replace("demoman", "demo"): v for k, v in (item.get("used_by_classes") or {}).items() if v not in ("0", "1")}
+        if slots:
+            one["slots"] = slots
+        given = {speeds[names[k]]: float(a["value"]) for k, a in (item.get("attributes") or {}).items() if k in names and isinstance(a, dict)}
+        if given:
+            one["speeds"] = given
+        items[row[0]] = one
+    classes = {}
+    for file in sorted((folder / "scripts").glob("tf_weapon_*.txt")):
+        d = next(iter(key_values(file.read_text("latin1")).values()))
+        numbers = {short: float(d[long].rstrip("f")) for short, long in (("delay", "timefiredelay"), ("idle", "timeidle"), ("empty", "timeidleempty"), ("reload", "timereload"), ("clip", "clip_size")) if d.get(long)}
+        classes[file.stem] = {"role": d.get("weapontype", "primary").lower(), **numbers, **({"teams": 1} if d.get("hasteamskins_viewmodel") == "1" else {})}
+    lines = lambda d: "{\n" + ",\n".join(f"{json.dumps(str(k))}:{json.dumps(v, separators=(',', ':'))}" for k, v in d.items()) + "\n}"
+    (OUT / "first-person.json").write_text(f'{{"items":{lines(items)},\n"classes":{lines(classes)},\n"speeds":{lines(speeds)},\n"names":{lines(names)}}}\n')
 
 
 def sounds(folder):
@@ -483,6 +574,7 @@ if __name__ == "__main__":
     eyes = [f"materials/models/player/shared/eye-{e}.vtf" for e in ("iris-blue", "iris-brown", "iris-green", "extra")]
     write("eyes.bin", [(e, picture((folder / e).read_bytes(), 128)) for e in eyes])  # used by models that borrow them
     weapons(folder)
+    first_person(folder)
     sounds(folder)
     sizes = {str(p.relative_to(OUT).with_suffix("")): p.stat().st_size for p in sorted(OUT.rglob("*.bin")) if p.parent.name != "sounds"}
     (OUT / "index.json").write_text(json.dumps({"sizes": sizes}, indent=0, separators=(",", ":")) + "\n")
