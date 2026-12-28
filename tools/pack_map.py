@@ -221,7 +221,7 @@ def main():
     for side in ("up", "rt", "lf", "ft", "bk"):
         add(f"{SKY}{side}.vtf", small(f"{SKY}{side}.vtf", 512))
     for model in sorted({p[0] for p in placed}):
-        for path, content in pack_tf2.pack_model(folder, model, 128, "$^"):
+        for path, content in pack_tf2.pack_model(folder, model, 128, "$^", shines=False):
             add(path, small(path, 128) if path.endswith(".vtf") else content)
     size = pack_tf2.write("map/badlands.bin", files)
     kinds = {}

@@ -34,6 +34,7 @@ function eye(vmt) {
   for (const k of ['iris', 'ball', 'shade']) if (e[k].value) e[k].value.wrapS = e[k].value.wrapT = THREE.ClampToEdgeWrapping;
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
   m.userData.eye = e;
+  m.addEventListener('dispose', () => ['iris', 'ball', 'shade'].forEach(k => e[k].value?.dispose()));
   const iris = refract ? `
     vec2 at = vEye * 0.5 - 0.25;
     at *= mix(1.0, clamp(length(at) / 0.2, 0.0, 1.0), eyeWide); // the size of the pupil
@@ -61,6 +62,56 @@ export function aimEye(material, eye, rest) {
   for (const [to, axis] of [[right, side], [up, top]]) { axis.multiplyScalar(-eye.scale); to.value.set(...axis, 0.5 - axis.dot(center)); }
 }
 
+// Metal, leather and skin shine where a mask says so. Follows Valve's public skin_ps20b.fxc: every light shines around the direction
+// that mirrors it, and at the edges of a shape ("rim"). In TF2 the masks are in the transparency of textures. The files of this site
+// have them as small pictures named <texture>_shine
+function shine(m, vmt) {
+  if (!isOn(vmt, '$phong')) return;
+  const load = name => {
+    const path = tidy(`materials/${name.replace(/\.vtf$/i, '')}`), theirs = findFile(`${path}.vtf`), small = !theirs || path.endsWith('_shine'), data = theirs ?? inTf2(path.endsWith('_shine') ? `${path}.vtf` : `${path}_shine.vtf`);
+    try { return data ? { map: texture(data, THREE.NoColorSpace), small } : null; } catch { return null; }
+  };
+  const number = (key, or) => { const v = parseFloat(vmt[key]); return Number.isFinite(v) ? v : or; }, three = (key, or) => { const v = (vmt[key] ?? '').match(/-?[\d.]+/g)?.map(Number) ?? []; return new THREE.Vector3(...(v.length === 3 ? v : or)); };
+  const whole = key => Math.trunc(number(key, 0)) !== 0, from = vmt.$phongmask ?? (isOn(vmt, '$basemapalphaphongmask') ? vmt.$basetexture : vmt.$bumpmap);
+  const mask = from ? load(from) : null;
+  if (from && !mask) return; // without its mask, all of it would shine
+  const power = vmt.$phongexponenttexture && (vmt.$phongexponent == null || whole('$rimmask')) ? load(vmt.$phongexponenttexture) : null, varies = power && vmt.$phongexponent == null, rim = whole('$rimlight');
+  const set = {
+    shineMask: { value: mask?.map }, shinePower: { value: power?.map }, shineRange: { value: three('$phongfresnelranges', [0, 0.5, 1]) }, shineTint: { value: three('$phongtint', [1, 1, 1]) },
+    shineHow: { value: new THREE.Vector4(varies ? number('$phongexponentfactor', 149) : Math.max(1, number('$phongexponent', 5)), number('$phongboost', 1), Math.max(1, number('$rimlightexponent', 4)), number('$rimlightboost', 1)) },
+  };
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, set);
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
+      uniform sampler2D shineMask; uniform sampler2D shinePower; uniform vec3 shineRange; uniform vec3 shineTint; uniform vec4 shineHow;
+      float shineExponent = 5.0; vec3 shineSum = vec3(0.0); vec3 rimSum = vec3(0.0);
+      #undef RE_Direct
+      #define RE_Direct RE_Direct_Shine
+      void RE_Direct_Shine(const in IncidentLight light, const in vec3 at, const in vec3 normal, const in vec3 view, const in vec3 coat, const in PhysicalMaterial material, inout ReflectedLight result) {
+        RE_Direct_Physical(light, at, normal, view, coat, material, result);
+        float mirrored = saturate(dot(reflect(-view, normal), light.direction));
+        vec3 bright = light.color * saturate(dot(normal, light.direction));
+        shineSum += bright * pow(mirrored, shineExponent);
+        rimSum += bright * pow(mirrored, shineHow.z);
+      }`).replace('#include <map_fragment>', `#include <map_fragment>
+      float shineOn = ${mask ? `texture2D(shineMask, vMapUv).${mask.small ? 'r' : 'a'}` : '1.0'};
+      ${isOn(vmt, '$invertphongmask') ? 'shineOn = 1.0 - shineOn;' : ''}
+      ${power ? 'vec4 shineMore = texture2D(shinePower, vMapUv);' : ''}
+      shineExponent = ${varies ? '1.0 + shineHow.x * shineMore.r' : 'shineHow.x'};`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      float edge = 1.0 - saturate(dot(geometryNormal, geometryViewDir));
+      edge *= edge;
+      shineSum *= shineOn * shineHow.y * (edge > 0.5 ? mix(shineRange.y, shineRange.z, 2.0 * edge - 1.0) : mix(shineRange.x, shineRange.y, 2.0 * edge));
+      ${rim ? `float rimOn = edge * edge${power && whole('$rimmask') ? ` * shineMore.${power.small ? 'b' : 'a'}` : ''};
+      shineSum = max(shineSum, rimSum * rimOn);
+      #if NUM_HEMI_LIGHTS > 0 // half of it, because this light is stronger here than the ambient light in most maps
+        shineSum += 0.5 * getHemisphereLightIrradiance(hemisphereLights[0], geometryViewDir) * shineHow.w * saturate(rimOn * dot(geometryNormal, hemisphereLights[0].direction));
+      #endif` : ''}
+      reflectedLight.directSpecular += RECIPROCAL_PI * shineSum * ${power && whole('$phongalbedotint') && !vmt.$phongtint ? 'mix(vec3(1.0), diffuseColor.rgb, shineMore.g)' : 'shineTint'};`);
+  };
+  m.customProgramCacheKey = () => `shine${[mask?.small, power?.small, !!varies, rim, isOn(vmt, '$invertphongmask'), whole('$rimmask'), whole('$phongalbedotint') && !vmt.$phongtint]}`;
+  m.addEventListener('dispose', () => { mask?.map.dispose(); power?.map.dispose(); });
+}
+
 export function makeMaterial(name, paths, missing) {
   if (!paths.length) paths = [''];
   const vmt = findVmt(name, paths);
@@ -71,7 +122,7 @@ export function makeMaterial(name, paths, missing) {
   for (const w of wanted) {
     const data = look(w);
     if (!data) continue;
-    try { m.map = texture(data); m.color.set(0xffffff); } catch (e) { broken = true; missing.push(`${tidy(w)} (${e.message})`); }
+    try { const map = m.map = texture(data); m.color.set(0xffffff); m.addEventListener('dispose', () => map.dispose()); } catch (e) { broken = true; missing.push(`${tidy(w)} (${e.message})`); }
     break;
   }
   if (!m.map && !broken) missing.push(tidy(vmt ? wanted[0] : `materials/${paths[0]}/${name}.vmt`));
@@ -80,5 +131,6 @@ export function makeMaterial(name, paths, missing) {
   else if (isOn(vmt, '$additive')) { m.transparent = true; m.blending = THREE.AdditiveBlending; m.depthWrite = false; }
   if (isOn(vmt, '$nocull')) m.side = THREE.DoubleSide;
   if (vmt?.$no_draw === '1') m.visible = false;
+  if (m.map) shine(m, vmt);
   return m;
 }

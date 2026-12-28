@@ -9,19 +9,30 @@ import { CLASS_NAMES } from './tf2.js';
 
 const RAD = Math.PI / 180, STEP = 18, WIDTH = 24, GRAVITY = 800;
 const EYES = { scout: 65, sniper: 75, soldier: 68, demo: 68, medic: 75, heavy: 75, pyro: 68, spy: 75, engineer: 68 };
-const DRAW_SECONDS = 0.5, SPIN_SECONDS = 0.75, CRIT_CHANCE = 0.15;
+const SAME = ' (critical)'; // on the name of a move that is in the list a second time
+const DRAW_SECONDS = 0.5, SPIN_SECONDS = 0.75, HOOK_SECONDS = 0.5, CRIT_CHANCE = 0.15;
 // Weapons that load one shot at a time
 const ONE_BY_ONE = /scattergun|shotgun|rocketlauncher|grenadelauncher|pipebomblauncher|cannon$|raygun|pomson|sentry_revenge|soda_popper|pep_brawler/;
 const MELEE = /bat|bottle|fireaxe|club|knife|fists|shovel|wrench|bonesaw|katana|sword|robot_arm|slap|stickbomb|breakable|saxxy/;
-const HOLD = /minigun|flamethrower|medigun/, CHARGE = /compound_bow|pipebomblauncher|cannon$/;
+const HOLD = /minigun|flamethrower|medigun/, CHARGE = /compound_bow|pipebomblauncher/, MORTAR = /grenadelauncher|weapon_cannon$/;
 const ROLES = ['primary', 'secondary', 'melee', 'pda', 'item1', 'item2', 'item3', 'item4', 'melee_allclass', 'secondary2', 'primary2'];
-// The moves people can look at one by one
+// The moves people can look at one by one: [name, activity, which weapons have it]. Without weapons, all of them do.
+// The hands also have a few moves that no weapon of the game uses, such as those for a revolver of the Engineer
+const KNIFE = /knife/, BALL = /bat_(wood|giftwrap)$/, SWING = /^(?!.*(fists|robot_arm))/, HORN = /buff_item/, POINTER = /laser_pointer/, HOOK = /grapplinghook/;
 const MOVES = [
-  ['Stand', 'ACT_VM_IDLE'], ['Draw', 'ACT_VM_DRAW'], ['Attack', 'ACT_VM_HITCENTER'], ['Left punch', 'ACT_VM_HITLEFT'], ['Right punch', 'ACT_VM_HITRIGHT'], ['Attack', 'ACT_VM_PRIMARYATTACK'], ['Attack', 'ACT_ITEM2_VM_HITCENTER'], ['Third hit', 'ACT_ITEM2_VM_SWINGHARD'],
-  ['Critical hit', 'ACT_VM_SWINGHARD'], ['Second attack', 'ACT_VM_SECONDARYATTACK'], ['Pull back', 'ACT_VM_PULLBACK'], ['Start firing', 'ACT_MP_ATTACK_STAND_PREFIRE'], ['Stop firing', 'ACT_MP_ATTACK_STAND_POSTFIRE'],
-  ['Pull the string', 'ACT_ITEM2_VM_CHARGE'], ['Aim', 'ACT_ITEM2_VM_IDLE_2'], ['Aim for too long', 'ACT_ITEM2_VM_CHARGE_IDLE_3'],
-  ['Start reloading', 'ACT_RELOAD_START'], ['Reload', 'ACT_VM_RELOAD'], ['Stop reloading', 'ACT_RELOAD_FINISH'],
-  ['Raise for a backstab', 'ACT_BACKSTAB_VM_UP'], ['Ready for a backstab', 'ACT_BACKSTAB_VM_IDLE'], ['Lower after a backstab', 'ACT_BACKSTAB_VM_DOWN'],
+  ['Stand', 'ACT_VM_IDLE'], ['Stretch the fingers', 'ACT_ITEM1_VM_IDLE_2', POINTER], ['Stretch the fingers', 'ACT_ITEM2_VM_IDLE_2', /robot_arm/],
+  ['Draw', 'ACT_VM_DRAW_DEPLOYED', /builder|sapper/], ['Draw', 'ACT_VM_DRAW'], ['Put away', 'ACT_VM_HOLSTER'],
+  ['Attack', 'ACT_VM_HITCENTER', SWING], ['Left punch', 'ACT_VM_HITLEFT', /fists/], ['Right punch', 'ACT_VM_HITRIGHT', /fists/], ['Attack', 'ACT_ITEM2_VM_HITCENTER', /robot_arm/], ['Third hit', 'ACT_ITEM2_VM_SWINGHARD', /robot_arm/],
+  ['Critical hit or backstab', 'ACT_VM_SWINGHARD', KNIFE], ['Critical hit', 'ACT_VM_SWINGHARD', /^(?!.*(knife|robot_arm))/],
+  ['Hit the ball', 'ACT_VM_PRIMARYATTACK', BALL], ['Grab a ball', 'ACT_VM_PULLBACK_SPECIAL', BALL],
+  ['Blow the horn', 'ACT_VM_SECONDARYATTACK', HORN], ['Attack', 'ACT_VM_PRIMARYATTACK', /^(?!.*(buff_item|laser_pointer|grapplinghook|bat_))/],
+  ['Airblast', 'ACT_VM_SECONDARYATTACK', /flamethrower|fireball/], ['Keep spinning', 'ACT_VM_SECONDARYATTACK', /minigun/], ['Charged shot', 'ACT_PRIMARY_VM_PRIMARYATTACK_3', /particle_cannon/], ['Shove', 'ACT_SECONDARY_VM_ALTATTACK', /handgun_scout_primary/],
+  ['Pull back', 'ACT_VM_PULLBACK', /^(?!.*(compound_bow|bat_|flamethrower|fireball))/], ['Start firing', 'ACT_MP_ATTACK_STAND_PREFIRE'], ['Stop firing', 'ACT_MP_ATTACK_STAND_POSTFIRE'],
+  ['Fire the sentry', 'ACT_ITEM1_VM_RELOAD', POINTER], ['Stop firing the sentry', 'ACT_ITEM1_RELOAD_FINISH', POINTER],
+  ['Pull the string', 'ACT_ITEM2_VM_CHARGE', /bow/], ['Aim', 'ACT_ITEM2_VM_IDLE_2', /bow/], ['Aim for too long', 'ACT_ITEM2_VM_CHARGE_IDLE_3', /bow/], ['Keep aiming for too long', 'ACT_ITEM2_VM_IDLE_3', /bow/], ['Lower the bow', 'ACT_ITEM2_VM_DRYFIRE', /bow/],
+  ['Start reloading', 'ACT_RELOAD_START', /^(?!.*laser_pointer)/], ['Reload', 'ACT_VM_RELOAD', /^(?!.*laser_pointer)/], ['Stop reloading', 'ACT_RELOAD_FINISH', /^(?!.*laser_pointer)/],
+  ['Raise for a backstab', 'ACT_BACKSTAB_VM_UP', KNIFE], ['Ready for a backstab', 'ACT_BACKSTAB_VM_IDLE', KNIFE], ['Lower after a backstab', 'ACT_BACKSTAB_VM_DOWN', KNIFE], ['Blocked backstab', 'ACT_MELEE_VM_STUN', KNIFE],
+  ['Draw', 'ACT_GRAPPLE_DRAW', HOOK], ['Stand', 'ACT_GRAPPLE_IDLE', HOOK], ['Shoot the hook', 'ACT_GRAPPLE_FIRE_START', HOOK], ['The hook flies', 'ACT_GRAPPLE_FIRE_IDLE', HOOK], ['Start pulling', 'ACT_GRAPPLE_PULL_START', HOOK], ['Pull', 'ACT_GRAPPLE_PULL_IDLE', HOOK], ['Stop pulling', 'ACT_GRAPPLE_PULL_END', HOOK],
 ];
 
 // The game has fields of view for a 4:3 screen. A wider one shows more at the sides and the same height
@@ -45,7 +56,7 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
   scene.add(body);
 
   let on = false, setup = null, armed = '', hands = null, weapon = null, moves = new Map(), put = null, note = '';
-  let now = 0, playing = null, fading = [], idleAt = 0, attackAt = 0, chosen = '', paused = false, clip = 0, reloading = '', held = false, second = false, looking = false, looked = false, stage = '', mode = '', since = 0, combo = 0, spin = 0, spinning = 0;
+  let now = 0, playing = null, fading = [], idleAt = 0, attackAt = 0, chosen = '', paused = false, clip = 0, reloading = '', held = false, second = false, looking = false, looked = false, stage = '', mode = '', since = 0, combo = 0, spin = 0, spinning = 0, ballAt = 0, shoveAt = 0, tired = false, lowered = false;
   const feet = new THREE.Vector3(), eye = { yaw: Math.PI, pitch: 0 }, walk = new THREE.Vector3(), keys = new Set(), bob = { time: 0, speed: 0, up: 0, side: 0 };
   let fall = 0, height = 68;
   const fov = { world: 75, near: 54 };
@@ -54,11 +65,11 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
 
   function drop(m) {
     if (!m) return;
-    m.meshes.forEach(x => { x.removeFromParent(); x.geometry.dispose(); x.material.map?.dispose(); x.material.dispose(); });
+    m.meshes.forEach(x => { x.removeFromParent(); x.geometry.dispose(); x.material.dispose(); });
     m.skeleton.dispose();
   }
   function dress(m, skin, missing) {
-    const { mdl } = m.data, row = mdl.skins[skin] ?? mdl.skins[0] ?? [], made = new Map();
+    const { mdl } = m.data, row = mdl.skins[skin] ?? mdl.skins[0] ?? [], made = new Map(), old = new Set(m.meshes.map(x => x.material));
     for (const mesh of m.meshes) {
       const n = row[mesh.userData.material] ?? mesh.userData.material;
       if (!made.has(n)) made.set(n, makeMaterial(mdl.materials[n], mdl.materialPaths, missing));
@@ -66,6 +77,7 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
       mesh.visible = mesh.userData.model === 0;
       mesh.castShadow = mesh.receiveShadow = false;
     }
+    old.forEach(x => x?.dispose());
   }
   // The hands' own moves, and those of the model they borrow from
   function readMoves(m) {
@@ -124,12 +136,13 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
   const speed = kind => setup.speeds[kind] ?? 1;
   const shots = () => (setup.rules.clip > 0 ? Math.max(1, Math.round(setup.rules.clip * speed('clip'))) : 0);
   const { random } = Math;
-  function translate(act) {
+  function translate(act, ball = now >= ballAt) {
     const { item = {}, rules, name } = setup;
-    // A Demoman holds swords with one hand. The Sandman has its ball in the other hand
-    const special = /weapon_(sword|katana)$/.test(name) ? setup.cls === 'demo' && item.role !== 'melee_allclass' : /bat_wood$/.test(name);
-    if (special && /^ACT_VM_/.test(act)) act = `${act}_SPECIAL`;
-    if (/buff_item/.test(name) && !/HIT|SWING|RELOAD/.test(act)) act = act.replace(/^ACT_VM/, 'ACT_ITEM1_VM');
+    // A Demoman holds swords with one hand. The Sandman and the Wrap Assassin have their ball in the other hand
+    const special = /weapon_(sword|katana)$/.test(name) ? setup.cls === 'demo' && item.role !== 'melee_allclass' : BALL.test(name) && ball;
+    if (special && /^ACT_VM_/.test(act) && !/_SPECIAL$/.test(act)) act = `${act}_SPECIAL`;
+    if (HOOK.test(name)) act = { ACT_VM_DRAW: 'ACT_GRAPPLE_DRAW', ACT_VM_IDLE: 'ACT_GRAPPLE_IDLE' }[act] ?? act;
+    if (HORN.test(name) && !/HIT|SWING|RELOAD/.test(act)) act = act.replace(/^ACT_VM/, 'ACT_ITEM1_VM');
     return item.acts?.[act] ?? moveOf(item.role ?? rules.role, act);
   }
   function start(seq, rate = 1) {
@@ -150,13 +163,18 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
   }
   function draw() {
     const slow = speed('draw') * (speed('sword') > 1 ? 1.75 : 1);
-    send('ACT_VM_DRAW', Math.min(12, (0.67 / DRAW_SECONDS) / slow));
+    const rate = Math.min(12, (0.67 / DRAW_SECONDS) / slow);
+    ballAt = 0;
+    tired = false;
+    if (!/builder|sapper/.test(setup.name) || !send('ACT_VM_DRAW_DEPLOYED', rate)) send('ACT_VM_DRAW', rate);
     attackAt = now + DRAW_SECONDS * slow;
     mode = reloading = '';
   }
   const doing = act => playing?.act === act;
   function idle() {
     if (idleAt > now || mode || stage) return;
+    // The Gunslinger after its third hit, and the Wrangler after five seconds of firing
+    if (tired) { tired = false; if (send(POINTER.test(setup.name) ? 'ACT_ITEM1_VM_IDLE_2' : 'ACT_ITEM2_VM_IDLE_2')) return; }
     send('ACT_VM_IDLE');
   }
   const wait = () => (setup.rules.delay ?? 0.8) * speed('fire');
@@ -166,15 +184,27 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     if (isMelee()) {
       const crit = setup.crits && random() < CRIT_CHANCE;
       if (/fists/.test(name)) send(crit ? 'ACT_VM_SWINGHARD' : second ? 'ACT_VM_HITRIGHT' : 'ACT_VM_HITLEFT');
-      else if (/robot_arm/.test(name)) { combo = now - attackAt < 0.5 ? (combo + 1) % 3 : 0; send(combo === 2 ? 'ACT_VM_SWINGHARD' : 'ACT_VM_HITCENTER') || send(combo === 2 ? 'ACT_ITEM2_VM_SWINGHARD' : 'ACT_ITEM2_VM_HITCENTER'); } else if (!(crit && send('ACT_VM_SWINGHARD'))) send('ACT_VM_HITCENTER');
+      else if (/robot_arm/.test(name)) { combo = now - attackAt < 0.5 ? (combo + 1) % 3 : 0; send(combo === 2 ? 'ACT_VM_SWINGHARD' : 'ACT_VM_HITCENTER') || send(combo === 2 ? 'ACT_ITEM2_VM_SWINGHARD' : 'ACT_ITEM2_VM_HITCENTER'); tired = combo === 2; } else if (!(crit && send('ACT_VM_SWINGHARD'))) send('ACT_VM_HITCENTER');
       attackAt = now + wait();
       idleAt = attackAt + (rules.empty ?? 0);
       return;
     }
     if (shots()) { if (!clip) { reload(); return; } clip--; }
     reloading = '';
+    // A horn plays to the end, and then waits for the next click. CTFBuffItem::PrimaryAttack sends this move for both teams
+    if (HORN.test(name)) { held = false; send('ACT_VM_SECONDARYATTACK'); attackAt = idleAt; return; }
     send('ACT_VM_PRIMARYATTACK');
     attackAt = now + wait();
+  }
+  // What the right mouse button does. The minigun and fists are in holdOn and think, and the bow is in chargeOn
+  function other() {
+    const { name } = setup;
+    if (BALL.test(name) && now >= ballAt) { send('ACT_VM_PRIMARYATTACK'); attackAt = now + 0.25; ballAt = now + 10; } else if (/handgun_scout_primary/.test(name)) { send('ACT_SECONDARY_VM_ALTATTACK'); attackAt = now + 0.6; shoveAt = now + 1.5; reloading = ''; } else if (/flamethrower|fireball/.test(name)) { mode = ''; send('ACT_VM_SECONDARYATTACK'); attackAt = now + 1; } else if (/particle_cannon/.test(name)) {
+      if (clip < shots()) { reload(); return; }
+      send('ACT_PRIMARY_VM_PRIMARYATTACK_3');
+      clip = 0;
+      attackAt = now + 2 + wait(); // it charges for two seconds
+    }
   }
   function reload() {
     if (!shots() || clip >= shots() || reloading || isMelee()) return;
@@ -204,10 +234,23 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     spinning = Math.max(0, Math.min(20, spinning));
     spin += spinning * passed;
   }
+  // After how many seconds a weapon fires by itself. A bow never does, and the Loose Cannon has a number of its own
+  const full = () => (/pipebomb/.test(setup.name) ? 4 * speed('charge') : setup.speeds.mortar || Infinity);
   function chargeOn() {
-    if (held && !mode && now >= attackAt) { if (shots() && !clip) { reload(); return; } mode = 'pulled'; since = now; reloading = ''; send(/bow/.test(setup.name) ? 'ACT_ITEM2_VM_CHARGE' : 'ACT_VM_PULLBACK'); } else if (!held && mode) { mode = ''; hit(); }
+    // The right mouse button lowers the bow, until both are up again
+    if (second && mode && /bow/.test(setup.name)) { mode = ''; lowered = true; attackAt = now + 1; send('ACT_ITEM2_VM_DRYFIRE'); }
+    if (lowered) { if (held || second) return; lowered = false; }
+    if (held && !mode && now >= attackAt) { if (shots() && !clip) { reload(); return; } mode = 'pulled'; since = now; reloading = ''; send(/bow/.test(setup.name) ? 'ACT_ITEM2_VM_CHARGE' : 'ACT_VM_PULLBACK'); } else if (mode && (!held || now - since >= full())) { mode = ''; hit(); }
     // After five seconds the arm gets tired
     if (mode && /bow/.test(setup.name) && idleAt <= now) send(now - since < 5 ? 'ACT_ITEM2_VM_IDLE_2' : doing('ACT_ITEM2_VM_CHARGE_IDLE_3') || doing('ACT_ITEM2_VM_IDLE_3') ? 'ACT_ITEM2_VM_IDLE_3' : 'ACT_ITEM2_VM_CHARGE_IDLE_3');
+  }
+  // The Wrangler, for as long as the sentry fires
+  function pointOn() {
+    if (held && !mode && now >= attackAt) { mode = 'firing'; since = now; send('ACT_ITEM1_VM_RELOAD'); } else if (!held && mode) { mode = ''; tired = now - since > 5; send('ACT_ITEM1_RELOAD_FINISH'); }
+  }
+  // The hook flies for a moment, and then it pulls
+  function hookOn() {
+    if (held && !mode && now >= attackAt) { mode = 'flies'; since = now; send('ACT_GRAPPLE_FIRE_START'); } else if (!held && mode) { mode = ''; send('ACT_GRAPPLE_PULL_END'); } else if (mode === 'flies' && now - since > HOOK_SECONDS) { mode = 'pulls'; send('ACT_GRAPPLE_PULL_START'); } else if (mode && idleAt <= now) send(mode === 'flies' ? 'ACT_GRAPPLE_FIRE_IDLE' : 'ACT_GRAPPLE_PULL_IDLE');
   }
   // Looks at the weapon for as long as the key is down, as in HandleInspect
   function inspectOn() {
@@ -218,13 +261,16 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
   }
   let passed = 0;
   function think() {
+    if (second && now >= attackAt && now >= shoveAt && !/fists|minigun|bow/.test(setup.name)) other();
     if (HOLD.test(setup.name)) holdOn();
-    else if (CHARGE.test(setup.name)) chargeOn();
+    else if (POINTER.test(setup.name)) pointOn();
+    else if (HOOK.test(setup.name)) hookOn();
+    else if (CHARGE.test(setup.name) || (setup.speeds.mortar && MORTAR.test(setup.name))) chargeOn();
     else if ((held || (second && /fists/.test(setup.name))) && now >= attackAt && !(reloading === 'whole')) hit();
     reloadOn();
     inspectOn();
-    idle();
     if (shots() && !clip && !reloading && now >= attackAt && idleAt <= now) reload();
+    idle();
   }
 
   // ---------- Info for the page ----------
@@ -233,15 +279,19 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
   function list() {
     const out = [], seen = new Set(), slot = setup.item?.slots?.[setup.cls] ?? setup.slot ?? 'primary';
     const inspect = [['Start inspecting', 'START'], ['Inspect', 'IDLE'], ['Stop inspecting', 'END']].map(([label, part]) => [label, `ACT_${slot.toUpperCase()}_VM_INSPECT_${part}`]);
-    for (const [label, act] of [...MOVES, ...inspect]) {
-      if (isMelee() ? /PRIMARYATTACK|RELOAD|FIRE$/.test(act) : /HIT|SWING/.test(act)) continue;
-      if ([[/BACKSTAB/, /knife/], [/ITEM2_VM_(HIT|SWING)/, /robot_arm/], [/ITEM2_VM_(CHARGE|IDLE)/, /bow/], [/HITLEFT|HITRIGHT/, /fists/], [/HITCENTER/, /^(?!.*fists)/]].some(([move, of]) => move.test(act) && !of.test(setup.name))) continue;
-      for (const s of moves.get(translate(act)) ?? []) if (!seen.has(s)) {
-        seen.add(s);
-        const twice = out.filter(m => m.label.replace(/ \d+$/, '') === label).length;
-        out.push({ name: s.name, label: twice ? `${label} ${twice + 1}` : label });
-      }
+    const add = (label, act, end = '') => {
+      const found = (moves.get(act) ?? []).filter(s => !seen.has(s));
+      found.forEach((s, n) => { seen.add(s); out.push({ name: s.name, label: `${label}${n ? ` ${n + 1}` : ''}${end}` }); });
+      return found.length;
+    };
+    const fits = MOVES.filter(([, act, of]) => (of ? of.test(setup.name) : true) && !(isMelee() ? /PRIMARYATTACK|RELOAD|PULLBACK$|FIRE$/.test(act) && !BALL.test(setup.name) : /HIT|SWING/.test(act)));
+    for (const [label, act] of [...fits, ...inspect]) {
+      if (act === 'ACT_VM_DRAW' && out.some(m => m.label === label)) continue; // a Sapper has a draw of its own
+      const hit = moves.get(translate('ACT_VM_HITCENTER', true))?.[0];
+      // Many hands have no critical hit of their own for weapons that all classes share. TF2 then plays the normal one
+      if (!add(label, translate(act, true)) && label.startsWith('Critical') && hit) out.push({ name: hit.name + SAME, label: 'Critical hit, same as Attack' });
     }
+    if (BALL.test(setup.name)) for (const [label, act] of fits) if (/^ACT_VM_(IDLE|DRAW|HITCENTER|SWINGHARD)$/.test(act)) add(label, translate(act, false), ', without the ball');
     return out;
   }
   function warning() {
@@ -253,7 +303,7 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     const hits = isMelee() ? (/fists/.test(name) ? has('ACT_VM_HITLEFT') : /robot_arm/.test(name) ? moves.has('ACT_ITEM2_VM_HITCENTER') : has('ACT_VM_HITCENTER')) : has('ACT_VM_PRIMARYATTACK');
     const text = [];
     if (!has('ACT_VM_IDLE') && !has('ACT_VM_DRAW')) text.push(`${who} has no animation in TF2 for holding this weapon. The hands stay in the pose of the class’s normal weapon.`);
-    if (!hits && !/pda|builder|sapper|laser_pointer|mechanical_arm|lunchbox|grapplinghook|parachute/.test(name)) text.push(isMelee() && has('ACT_VM_SWINGHARD') ? `${who} only swings this on a critical hit, because TF2 has no animation for normal hits. They still work.` : `${who} has no animation in TF2 for attacking with this weapon. Attacks still work.`);
+    if (!hits && !/pda|builder|sapper|laser_pointer|mechanical_arm|lunchbox|buff_item|grapplinghook|parachute/.test(name)) text.push(isMelee() && has('ACT_VM_SWINGHARD') ? `${who} only swings this on a critical hit, because TF2 has no animation for normal hits. They still work.` : `${who} has no animation in TF2 for attacking with this weapon. Attacks still work.`);
     if (setup.custom) text.push('In first person, players see the normal model of this weapon. Only others see the custom one.');
     if (setup.arms) text.push('Drop in the files of the arms to see them.');
     return text.join(' ');
@@ -262,7 +312,7 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
   // Repeats one move. Without a name, the hands do what they do in the game
   function choose(name) {
     chosen = '';
-    const seq = [...moves.values()].flat().find(s => s.name === name);
+    const seq = [...moves.values()].flat().find(s => s.name === name.replace(SAME, ''));
     if (seq) { fading = []; playing = null; start(seq); chosen = name; mode = reloading = ''; } else draw();
     report();
   }
