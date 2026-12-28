@@ -336,3 +336,9 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
   #inspector { left: 0; width: auto; top: 30%; }
 }
 @media (prefers-reduced-motion: no-preference) { button { transition: background .12s; } }
+
+/* First person */
+#first-box:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+#first-box input { width: 90px; }
+#first-box output { min-width: 1.4em; }
+#first-keys { margin: 0; }
