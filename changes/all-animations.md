@@ -1,3 +1,0 @@
-- All animations of Saxton Hale and the nine classes, also taunts from the Workshop. The rarer ones load when you pick them
-- Boss models that use a class's animations can play all of them too
-- Fixed: Saxton Hale and some classes ran sideways, and some gestures did not move
