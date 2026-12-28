@@ -90,9 +90,9 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     playing = null;
     fading = [];
     chosen = '';
-    note = '';
-    height = EYES[setup.cls];
-    try {
+    note = setup.problem ?? '';
+    height = EYES[setup.cls] ?? 68;
+    if (!note) try {
       hands = build(setup.hands);
       moves = readMoves(hands);
       const any = [...moves.values()][0]?.[0];
