@@ -343,7 +343,7 @@ function slots(nodes, link) {
 
 // FF2R starts slot 0 (the whole rage), 10 or 20 when these have no slot to start. So with nothing connected they get a slot
 // without abilities. A config that leaves the slot out on purpose keeps it that way ("bare")
-const NEVER_BARE = new Set(['rage_sequence:slots', 'rage_choice:', 'rage_dice:', 'rage_random_slot:', 'rage_hold_button:', 'rage_power:', 'special_power:', 'special_interval:', 'special_menu_manager:', 'special_spell_menu:', 'rage_ability_management:cast_']);
+const NEVER_BARE = new Set(['rage_sequence:slots', 'rage_choice:', 'rage_dice:', 'rage_random_slot:', 'rage_hold_button:', 'rage_power:', 'special_power:', 'special_interval:', 'special_menu_manager:', 'special_spell_menu:', 'rage_ability_management:cast_', 'rage_hits:', 'rage_voice:']);
 const neverBare = (part, link) => NEVER_BARE.has(`${part?.name}:${link.key}`);
 const bareLinks = (part, links, nodes) => { const l = links.filter(x => neverBare(part, x) && !find(nodes, x.low) && !find(nodes, x.high ?? '')).map(x => x.key); return l.length ? { bare: l } : {}; };
 
