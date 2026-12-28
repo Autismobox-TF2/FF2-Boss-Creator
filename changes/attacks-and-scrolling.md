@@ -1,0 +1,3 @@
+- Fixed: Saxton Hale and six classes lay on the ground while they attacked
+- Buttons show where the cards, settings and categories go on
+- Fixed: a card could not be clicked right after its target card

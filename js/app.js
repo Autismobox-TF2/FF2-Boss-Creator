@@ -500,6 +500,25 @@ function ask(title, ...buttons) {
 }
 const example = file => fetch(`examples/${file}`).then(r => (r.ok ? r.text() : Promise.reject(new Error('The example did not load'))));
 
+// ---------- Changelog ----------
+
+// CHANGELOG.md has "## Version 2 (28 December 2026)" and then lines with "- ", the newest first
+async function initChangelog() {
+  const text = await fetch('CHANGELOG.md').then(r => (r.ok ? r.text() : '')), versions = [];
+  for (const line of text.split(/\r?\n/)) {
+    const [, name, day] = /^## (Version \d+) \((.*)\)$/.exec(line) ?? [];
+    if (name) versions.push({ name, day, lines: [] }); else if (line.startsWith('- ')) versions.at(-1)?.lines.push(line.slice(2).replace(/\[([^\]]*)\]\([^)]*\)|`/g, '$1'));
+  }
+  if (!versions.length) return;
+  const b = $('version'), d = $('dialog');
+  b.textContent = versions[0].name;
+  b.hidden = false;
+  b.onclick = () => {
+    fill(d, el('h2', {}, 'What is new'), el('div', { id: 'changelog', tabIndex: 0 }, versions.map(v => [el('h3', {}, `${v.name}, ${v.day}`), el('ul', {}, v.lines.map(l => el('li', {}, l)))])), el('button', { onclick: () => d.close() }, 'Close'));
+    d.showModal();
+  };
+}
+
 // ---------- Pasting and links ----------
 
 function pasteConfig() {
@@ -598,6 +617,7 @@ async function start() {
   if (!app.boss?.scripts) app.boss = examples[0] ? readConfig(await example(examples[0].file), examples[0].file) : emptyBoss();
 
   initBlocks(app);
+  initChangelog().catch(() => {}); // the site works without it
   viewer = createViewer($('view'), modelInfo, t => { $('time').value = t; });
   document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => go(b.dataset.tab); });
   $('skin').onchange = e => viewer.set('skin', +e.target.value);
