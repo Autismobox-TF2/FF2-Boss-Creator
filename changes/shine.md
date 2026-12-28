@@ -1,1 +1,0 @@
-- Metal and other smooth surfaces shine in the preview, as in the game

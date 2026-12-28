@@ -659,7 +659,8 @@ def merge(old, new):
 
 # What the game does with the attributes of a weapon that change how fast it moves in first person
 SPEEDS = {"mult_postfiredelay": "fire", "mult_reload_time": "reload", "mult_reload_time_hidden": "reload", "fast_reload": "reload",
-          "mult_deploy_time": "draw", "mult_single_wep_deploy_time": "draw", "mult_clipsize": "clip", "wrench_builds_minisentry": "gunslinger", "is_a_sword": "sword"}
+          "mult_deploy_time": "draw", "mult_single_wep_deploy_time": "draw", "mult_clipsize": "clip", "wrench_builds_minisentry": "gunslinger", "is_a_sword": "sword",
+          "stickybomb_charge_rate": "charge", "grenade_launcher_mortar_mode": "mortar"}
 # The model of the hands, and where the site gets them
 HANDS = {**{c: f"models/weapons/c_models/c_{c}_arms.mdl" for c in CLASSES}, "gunslinger": "models/weapons/c_models/c_engineer_gunslinger.mdl"}
 

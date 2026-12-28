@@ -218,7 +218,7 @@
 "967":{"skin":[2,3]},
 "973":{"skin":[2,3]},
 "974":{"skin":[2,3]},
-"996":{"role":"secondary","acts":{"ACT_PRIMARY_VM_INSPECT_START":"ACT_PRIMARY_ALT1_VM_INSPECT_START","ACT_PRIMARY_VM_INSPECT_IDLE":"ACT_PRIMARY_ALT1_VM_INSPECT_IDLE","ACT_PRIMARY_VM_INSPECT_END":"ACT_PRIMARY_ALT1_VM_INSPECT_END"}},
+"996":{"role":"secondary","acts":{"ACT_PRIMARY_VM_INSPECT_START":"ACT_PRIMARY_ALT1_VM_INSPECT_START","ACT_PRIMARY_VM_INSPECT_IDLE":"ACT_PRIMARY_ALT1_VM_INSPECT_IDLE","ACT_PRIMARY_VM_INSPECT_END":"ACT_PRIMARY_ALT1_VM_INSPECT_END"},"speeds":{"mortar":1.0}},
 "997":{"speeds":{"clip":0.66}},
 "998":{"skin":[0,1]},
 "999":{"skin":[0,1]},
@@ -268,7 +268,7 @@
 "1143":{},
 "1146":{},
 "1149":{"skin":[0,1]},
-"1150":{"role":"primary","speeds":{"clip":0.5}},
+"1150":{"role":"primary","speeds":{"charge":0.3,"clip":0.5}},
 "1151":{"role":"secondary","acts":{"ACT_PRIMARY_VM_INSPECT_START":"ACT_PRIMARY_ALT1_VM_INSPECT_START","ACT_PRIMARY_VM_INSPECT_IDLE":"ACT_PRIMARY_ALT1_VM_INSPECT_IDLE","ACT_PRIMARY_VM_INSPECT_END":"ACT_PRIMARY_ALT1_VM_INSPECT_END"}},
 "1152":{"role":"melee_allclass","speeds":{"reload":0.0,"draw":0.0}},
 "1153":{"slots":{"engineer":"primary","pyro":"secondary","soldier":"secondary","heavy":"secondary"},"speeds":{"draw":0.5}},
@@ -394,7 +394,9 @@
 "394":"fire",
 "396":"fire",
 "424":"clip",
+"466":"mortar",
 "547":"draw",
+"670":"charge",
 "773":"draw",
 "781":"sword"
 },
@@ -414,7 +416,9 @@
 "fire rate bonus hidden":"394",
 "melee attack rate bonus":"396",
 "clip size penalty hidden":"424",
+"grenade launcher mortar mode":"466",
 "single wep deploy time decreased":"547",
+"stickybomb charge rate":"670",
 "single wep deploy time increased":"773",
 "is_a_sword":"781"
 }}

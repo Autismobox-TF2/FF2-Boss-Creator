@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to df47c1183f8729d76da616ef47d70ae42255681c. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 7dbbb465f6cc297355bfc63bdc6b5b5c62975598. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2026.12.28
 
@@ -42,6 +42,11 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - New has four bosses to start from: Saxton Hale, Horseless Headless Horsemann Jr., Christian Brutal Sniper and Vagineer
 - Their downloads have all their files, the same as in Overtime
 - Sounds with a name from TF2, such as Halloween.HeadlessBossBoo, play and give no warning
+- Metal and other smooth surfaces shine in the preview, as in the game
+- Fixed: the site did not start for some people right after an update
+- All first-person moves of every weapon in the list, such as the Sandman's ball, a blocked backstab, the Cow Mangler's charged shot, the Wrangler and the Grappling Hook
+- Weapons without a critical hit of their own say that TF2 plays the normal hit
+- In first person, the right mouse button does what it does in the game
 
 ## Version 1.2026.12.27
 
