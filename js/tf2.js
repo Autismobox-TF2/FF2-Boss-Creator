@@ -2,13 +2,14 @@
 // A file is only fetched when the boss uses it. Without those folders, everything here says there is nothing, and the rest
 // of the site works as usual.
 
+import { fetchFile } from './get.js';
 import { readZip } from './zip.js';
 
 const shelf = new Map(); // path as the game knows it -> bytes, or { w, h, data } for a picture
 const packs = new Map(); // name -> promise
 let index = null, sounds = null, names = null, soundNames = {}, rewrite = { bosses: [], files: [] };
 const tidy = path => path.toLowerCase().replace(/\\/g, '/').replace(/\/+/g, '/');
-const get = path => fetch(path.startsWith('ff2ot/') ? path : `tf2/${path}`).then(r => { if (!r.ok) throw new Error('A file did not load. Try again later'); return r; });
+const get = path => fetchFile(path.startsWith('ff2ot/') ? path : `tf2/${path}`).then(r => { if (!r.ok) throw new Error('A file did not load. Try again later'); return r; });
 
 export const CLASS_NAMES = { scout: 'Scout', soldier: 'Soldier', pyro: 'Pyro', demo: 'Demoman', heavy: 'Heavy', engineer: 'Engineer', medic: 'Medic', sniper: 'Sniper', spy: 'Spy' };
 
