@@ -462,29 +462,31 @@ function drawFiles() {
   const all = [...files].sort(([a], [b]) => a.localeCompare(b)), parts = bossParts();
   fill($('files-list'), el('p', {}, 'Drop models, materials, sounds, folders or zips anywhere on this page. They stay in this browser.'), el('div.row', {}, el('button.main', { onclick: () => pick() }, 'Choose files')),
     el('ul', {}, all.map(([path, data]) => el('li', { dataset: { file: path } }, el('span', {}, path), /^sound\//.test(path) && !used.has(path.toLowerCase()) ? 'Not used' : '', el('span', {}, size(data.length)), el('button.x', { title: `Remove ${path}`, onclick: () => { removeFile(path); version++; draw(); status(); } }, '×')))),
-    parts.map(b => el('details.part', {}, el('summary', {}, `Files of ${b.name}, also in the download (${b.whole.length}, ${size(b.whole.reduce((n, [, s]) => n + s, 0))})`), el('ul', {}, b.whole.map(([path, s]) => el('li', {}, el('span', {}, path), el('span', {}, size(s))))))));
+    parts.filter(b => b.whole.length).map(b => el('details.part', {}, el('summary', {}, `Files of ${b.name}, also in the download (${b.whole.length}, ${size(b.whole.reduce((n, [, s]) => n + s, 0))})`), el('ul', {}, b.whole.map(([path, s]) => el('li', {}, el('span', {}, path), el('span', {}, size(s))))))));
 }
 
 // ---------- Export screen ----------
 
 const originals = new Map(); // the config of a default boss as this site writes it -> as the engine has it
 const unchanged = () => (files.size ? undefined : originals.get(writeConfig(app.boss, [])));
-// The files of the default bosses that this boss uses, without those that a dropped file replaces
+const namesOf = p => [p, p.replace(/(\.dx90)?\.\w+$/, '')]; // a "download" part has the file, or its name for a model or material
+// The files of the default bosses that this boss uses, without those that a dropped file replaces. A boss that asks for all files of
+// a default boss was made from it, so what it no longer uses is left over. Any other boss keeps what it asks for
 function bossParts() {
-  const text = writeConfig({ ...app.boss, downloads: [] }, []).toLowerCase().replace(/\\/g, '/'), whole = unchanged();
+  const text = writeConfig({ ...app.boss, downloads: [] }, []).toLowerCase().replace(/\\/g, '/'), whole = unchanged(), asked = new Set(app.boss.downloads.map(n => n.k.toLowerCase().replace(/\\/g, '/')));
   return defaultBosses().map(b => {
-    const model = text.includes(b.model), all = whole && model;
-    return { ...b, whole: b.whole.filter(([p]) => !findFile(p) && (all || (p.startsWith('sound/') ? text.includes(`${p.slice(6)}"`) : model))) };
-  }).filter(b => b.whole.length);
+    const model = text.includes(b.model), all = whole && model, asks = p => namesOf(p).some(n => asked.has(n)), made = b.whole.every(([p]) => asks(p));
+    const uses = p => all || (p.startsWith('sound/') ? text.includes(`${p.slice(6)}"`) : model) || (!made && asks(p)), mine = b.whole.filter(([p]) => !findFile(p));
+    return { ...b, whole: mine.filter(([p]) => uses(p)), left: made ? mine.filter(([p]) => !uses(p)).map(([p]) => p) : [] };
+  });
 }
-// An unchanged default boss stays exactly as the engine has it. A changed one no longer asks for files of the default bosses that it doesn't use
+// An unchanged default boss stays exactly as the engine has it
 function exported() {
   const same = unchanged();
   if (same) return same;
-  const used = bossParts().flatMap(b => b.whole.map(([p]) => p)), names = p => [p, p.replace(/(\.dx90)?\.\w+$/, '')];
-  const drop = new Set(defaultBosses().flatMap(b => b.whole.filter(([p]) => !findFile(p)).flatMap(([p]) => names(p))));
-  for (const p of [...used, ...files.keys()]) names(p.toLowerCase()).forEach(n => drop.delete(n));
-  return writeConfig({ ...app.boss, downloads: app.boss.downloads.filter(n => !drop.has(n.k.toLowerCase().replace(/\\/g, '/'))) }, [...files.keys(), ...used]);
+  const parts = bossParts(), used = [...parts.flatMap(b => b.whole.map(([p]) => p)), ...files.keys()], left = new Set(parts.flatMap(b => b.left.flatMap(namesOf)));
+  for (const p of used) namesOf(p.toLowerCase()).forEach(n => left.delete(n));
+  return writeConfig({ ...app.boss, downloads: app.boss.downloads.filter(n => !left.has(n.k.toLowerCase().replace(/\\/g, '/'))) }, [...files.keys(), ...parts.flatMap(b => b.whole.map(([p]) => p))]);
 }
 function drawExport() {
   const problems = checks(), name = slug(app.boss);
@@ -525,7 +527,7 @@ async function download() {
   $('zip').disabled = true;
   $('saved').textContent = 'Making the zip…';
   try {
-    for (const b of bossParts()) { const all = await loadWhole(b); enc.push(...b.whole.map(([path]) => ({ path, data: all.get(path) }))); }
+    for (const b of bossParts().filter(x => x.whole.length)) { const all = await loadWhole(b); enc.push(...b.whole.map(([path]) => ({ path, data: all.get(path) }))); }
     await save(`${name}.zip`, await writeZip(enc.map(f => ({ ...f, path: `${name}/${f.path}` }))));
     $('saved').textContent = `${name}.zip, ${enc.length} files`;
   } catch (e) { $('saved').textContent = `The download did not start: ${e.message ?? e}. Copy the config instead.`; }
