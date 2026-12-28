@@ -80,7 +80,7 @@ Text and arrows, 3D renders, black outlines, glow, camera moves, and more than o
    };
    ```
 
-   `t` is the time in seconds, and the same `t` always draws the same. `still` is the moment that people see who turned movement off. A click in the details plays it for them. A place is `[x, y, z]` in tiles: to the right, to the front and up.
+   `t` is the time in seconds, and the same `t` always draws the same. `still` is the moment that shows best what the card does, for pictures of it. Animations play for everyone, also when the system asks for less movement, and a click in the details pauses them. A place is `[x, y, z]` in tiles: to the right, to the front and up.
 3. Look in `kit.js` and `things.js` first, and put things that more cards can use there. `kit.js` has the people, the ground and what happens to them, such as `s.boss`, `s.man`, `s.hurt`, `s.explosion` and `s.bar`. `things.js` has buildings, weapons and signs.
 4. Run `node tools/check_demos.mjs --seen NAME`, with `:1` instead of `-1` for a value. It adds the animation to `index.json`.
 5. Watch it on the site, in the pop-up and in the details. A check can't see if it is clear or looks good.

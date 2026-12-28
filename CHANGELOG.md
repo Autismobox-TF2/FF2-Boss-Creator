@@ -2,11 +2,11 @@
 
 Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github.io/FF2-Boss-Creator/) is one version.
 
-<!-- Up to 2a8ab9257955247d0c2bcc11b48003de064c2e10. Written automatically from the files in changes/, see "Changelog" in README.md -->
+<!-- Up to 05914b1ab3d7a109e6cdb474cc32a9db12de9976. Written automatically from the files in changes/, see changes/README.md -->
 
-## Version 2 (28 December 2026)
+## Version 1.2026.12.28
 
-- Merge pull request #12 from Autismobox-TF2/claude/project-thread-cosb9l
+- First-person view
 - Fixed: Saxton Hale and six classes lay on the ground while they attacked
 - Buttons show where the cards, settings and categories go on
 - Fixed: a card could not be clicked right after its target card
@@ -21,8 +21,13 @@ Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github
 - Kill feed icons are picked from a list
 - Cards that did the same as another card are gone. Bosses that have them keep them
 - "About this site" at the end of the Guide says what is made with AI and who made the models, sounds and icons
+- Fixed: first person showed no hands with your own arms model in some cases, such as c_mecha_hale_arms.mdl
+- Fixed: a boss without a class, or with one written as "Heavy" or "4", kept the hands of the boss before
+- Fixed: the animations of the cards stood still when the system asks for less movement, which Windows does when "Animation effects" is off
+- A click on an animation in the details pauses it
+- Versions are called after their date
 
-## Version 1 (27 December 2026)
+## Version 1.2026.12.27
 
 - First version of the site: stats, models in 3D, abilities, sounds, and a folder for your server
 - AI assistants can read how to make a boss, and open one with a link

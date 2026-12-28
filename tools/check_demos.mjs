@@ -121,7 +121,7 @@ for (const card of Object.keys(index)) {
   try {
     const { default: demo } = await import(file(demoFile(card)));
     if (!(demo.seconds >= 3 && demo.seconds <= 9)) say(`takes ${demo.seconds} seconds. It should be 3 to 9`);
-    if (!(demo.still >= 0 && demo.still < demo.seconds)) say('needs "still", the moment to show to people who turned movement off');
+    if (!(demo.still >= 0 && demo.still < demo.seconds)) say('needs "still", the moment that shows best what the card does');
     const seen = new Set();
     for (let t = 0; t < demo.seconds; t += 0.05) seen.add(frame(demo, t));
     if (seen.size < 20) say('hardly moves');

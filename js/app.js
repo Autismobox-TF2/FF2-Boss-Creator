@@ -4,8 +4,9 @@ import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, em
 import { SOURCES, PICTURES } from './convert/kinds.js';
 import { files, unpack, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
-import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classModel, classOfModel, classOfAnimations, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames, loadFirstPerson, handsModel } from './tf2.js';
+import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classOf, classModel, classOfModel, classOfAnimations, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames, loadFirstPerson, handsModel } from './tf2.js';
 import { createViewer } from './viewer.js';
+import { readMdl } from './mdl.js';
 import { evaluate } from './formula.js';
 import { writeKV, parseKV, get, find } from './keyvalues.js';
 import { writeZip } from './zip.js';
@@ -96,10 +97,11 @@ function drawForm() {
   };
   const extraKeys = Object.keys(p).filter(k => /^(name|description)_/.test(k) && k !== 'description_en');
 
+  const now = bossClass();
   fill($('form'),
     part('Boss',
       text('name', 'Name', { className: 'big', placeholder: 'Name your boss' }),
-      el('fieldset.classes', {}, el('legend', {}, 'Class'), CLASSES.map(c => el('label', {}, el('input', { type: 'radio', name: 'class', id: `class-${c}`, value: c, checked: p.class === c, onchange: () => { put('class', c); drawModel(); } }), el('span', {}, capital(c))))),
+      el('fieldset.classes', {}, el('legend', {}, 'Class'), CLASSES.map(c => el('label', {}, el('input', { type: 'radio', name: 'class', id: `class-${c}`, value: c, checked: now === c, onchange: () => { put('class', c); drawModel(); } }), el('span', {}, capital(c))))),
       el('label', {}, 'Description', el('textarea', { id: 'f-description_en', rows: 5, value: (p.description_en ?? '').replace(/\\n/g, '\n'), oninput: e => put('description_en', e.target.value.replace(/\n/g, '\\n')) })),
       extraKeys.map(k => text(k, `${capital(k.split('_')[0])} (${k.replace(/^[a-z]+_/, '')})`))),
     part('Health and rage',
@@ -183,7 +185,7 @@ const SHARED = {
   saxxy: { scout: 'bat', pyro: 'fireaxe', heavy: 'fireaxe', demo: 'bottle', engineer: 'wrench', medic: 'bonesaw', sniper: 'club', spy: 'knife', soldier: 'shovel' },
   tf_weapon_shotgun: { pyro: 'shotgun_pyro', heavy: 'shotgun_hwg', engineer: 'shotgun_primary' },
 };
-const classNow = () => (app.boss.props.class === 'demoman' ? 'demo' : app.boss.props.class);
+const bossClass = () => classOf(app.boss.props.class), classNow = () => (bossClass() === 'demoman' ? 'demo' : bossClass());
 // The attributes of a weapon that change its speed, as { fire: 0.5 }. FF2 leaves out those of the item itself, unless "preserve" is on
 function speedsOf(w, item, rules) {
   const out = truthy(get(w.nodes, 'preserve', '')) ? { ...item?.speeds } : {}, a = find(w.nodes, 'attributes'), v = (a?.v ?? '').split(';').map(t => t.trim());
@@ -191,13 +193,23 @@ function speedsOf(w, item, rules) {
   for (const [k, x] of pairs) { const kind = rules.speeds[rules.names[k.toLowerCase()] ?? k], n = parseFloat(x); if (kind && n >= 0) out[kind] = (out[kind] ?? 1) * n; }
   return out;
 }
+// Why there is nothing to show when the class is not one of TF2's
+const noClass = () => (bossClass() ? '' : app.boss.props.class ? `FF2 doesn’t know the class “${app.boss.props.class}”, so players keep the class they have.` : 'Choose a class.');
 let arming = 0, firstWeapon = 0;
+// Hands that someone dropped in can use the animations of any class
+function borrowed(path) {
+  try { return readMdl(findFile(path)).includes.flatMap(f => packsOf(f.replace(/_animations\.mdl$/i, '_arms.mdl'))); } catch { return []; }
+}
 // Puts the hands of the boss in view, with the chosen weapon
 async function armFirst() {
   if (!viewer.first?.on) return;
   const turn = ++arming, cls = classNow(), all = await loadWeapons(), list = app.boss.weapons.map((w, n) => ({ w, n })).filter(({ w }) => /^(tf_weapon_|saxxy)/.test(w.name));
+  // Without hands of its own, so those of the boss before don't stay
+  const empty = problem => { if (turn === arming && viewer.first.on) viewer.first.arm({ problem, cls, name: '', rules: {}, speeds: {} }); };
+  if (!cls) { $('first-weapon-box').hidden = true; empty(noClass()); return; }
   const rules = await loadFirstPerson().catch(() => null);
-  if (!rules) { toast('This file from TF2 did not load. Try again later.'); return; }
+  if (turn !== arming) return;
+  if (!rules) { empty('The hands of TF2 did not load. Try again later.'); return; }
   const { w, n } = list.find(x => x.n === firstWeapon) ?? list[0] ?? {}, x = w && weaponOf(w, all), item = x && rules.items[x.index];
   fill($('first-weapon'), list.map(o => el('option', { value: o.n, selected: o.n === n }, weaponOf(o.w, all)?.name ?? o.w.name)));
   $('first-weapon-box').hidden = list.length < 2;
@@ -206,8 +218,8 @@ async function armFirst() {
   const other = app.boss.scripts.flatMap(s => s.blocks).find(b => b.name === 'special_arms' && b.values.model && (!b.values.classname || b.values.classname === name))?.values.model;
   const own = other && (findFile(other) || packsOf(other).length) ? other : '', hands = own || handsModel(speeds.gunslinger ? 'gunslinger' : cls), weapon = item?.none ? '' : [item?.models?.[cls], x?.model].find(m => m && packsOf(m).length) ?? '';
   // Hands of another class bring their own moves
-  const classes = [...new Set([cls, ...(speeds.gunslinger ? ['engineer', 'gunslinger'] : []), ...(/c_(\w+)_arms\.mdl$/.exec(own) ? [/c_(\w+)_arms\.mdl$/.exec(own)[1]] : [])])];
-  if (!await fetchPacks([...classes.map(c => `hands/${c}`), ...packsOf(weapon)]) || turn !== arming || !viewer.first.on) return;
+  if (!await fetchPacks([`hands/${cls}`, ...(speeds.gunslinger ? ['hands/engineer', 'hands/gunslinger'] : []), ...packsOf(own), ...borrowed(own), ...packsOf(weapon)])) { empty('The hands of TF2 did not load. Try again later.'); return; }
+  if (turn !== arming || !viewer.first.on) return;
   viewer.first.arm({
     hands, weapon, cls, name, item: item || undefined, slot: x?.slot, speeds, skin: +$('skin').value === 1 ? 1 : 0, crits: truthy(app.boss.props.crits),
     rules: rules.classes[name] ?? { role: 'melee' }, speed: parseFloat(app.boss.props.maxspeed), custom: !!(w && get(w.nodes, 'worldmodel', '')), arms: !!other && !own, version,
@@ -236,7 +248,7 @@ async function warnSwing() {
   const all = await loadWeapons();
   for (const p of document.querySelectorAll('.no-swing')) {
     const w = app.boss.weapons[p.dataset.of], x = w && weaponOf(w, all), kind = typeof x?.kind === 'object' ? x.kind.heavy ?? x.kind[''] : x?.kind;
-    p.textContent = app.boss.props.class === 'heavy' && kind === 'melee' && w.name !== 'tf_weapon_fists' ? 'In first person, a Heavy only swings this on a critical hit, because TF2 has no animation for normal hits. They still work. Fists and weapons for all classes, such as the Frying Pan, always swing.' : '';
+    p.textContent = bossClass() === 'heavy' && kind === 'melee' && w.name !== 'tf_weapon_fists' ? 'In first person, a Heavy only swings this on a critical hit, because TF2 has no animation for normal hits. They still work. Fists and weapons for all classes, such as the Frying Pan, always swing.' : '';
   }
 }
 // Shows the first weapon that is visible in the boss's hands
@@ -246,7 +258,7 @@ async function holdWeapon() {
   if (hasTf2()) warnSwing();
   const turn = ++holding, w = app.boss.weapons.find(x => truthy(get(x.nodes, 'show', '')));
   const x = w && hasTf2() ? weaponOf(w, await loadWeapons()) : null, custom = w && get(w.nodes, 'worldmodel', '');
-  const path = custom && findFile(custom) ? custom : x?.model ?? '', cls = app.boss.props.class;
+  const path = custom && findFile(custom) ? custom : x?.model ?? '', cls = bossClass();
   if (!findFile(path)) await fetchPacks(packsOf(path));
   if (turn === holding) viewer.hold(path, typeof x?.kind === 'object' ? x.kind[cls] ?? x.kind[''] : x?.kind);
 }
@@ -266,8 +278,8 @@ function wearClass(name) {
 // Without a model of its own, the boss looks like a normal player of its class
 let drawn = 0, shown = '', info = null, version = 0;
 async function drawModel() {
-  const { model, class: cls } = app.boss.props, path = model || (hasTf2() ? classModel(cls === 'demoman' ? 'demo' : cls) : ''), now = `${path}|${version}`;
-  if (now === shown) { modelInfo(info); return; }
+  const { model } = app.boss.props, cls = classNow(), path = model || (hasTf2() && cls ? classModel(cls) : ''), now = `${path}|${version}`;
+  if (now === shown) { modelInfo(info); holdWeapon(); return; }
   shown = now;
   const turn = ++drawn;
   if (!findFile(path)) await fetchPacks(packsOf(path));
@@ -284,10 +296,10 @@ function modelInfo(i) {
   const hint = $('view-hint'), path = app.boss.props.model;
   $('skin-box').hidden = !(i?.skins > 1);
   $('anim-box').hidden = $('time-box').hidden = !i?.anims?.length;
-  if (i?.anims?.length) fill($('anim'), el('option', { value: '' }, 'Resting pose'), [['From the model', false], ['From TF2', true]].map(([label, tf2]) => { const l = i.anims.filter(a => a.tf2 === tf2).map(a => el('option', { value: a.name, selected: a.name === i.anim }, a.label)); return l.length > 0 && (i.anims.some(a => a.tf2 !== tf2) ? el('optgroup', { label }, l) : l); }));
+  if (!i?.anims?.length) fill($('anim')); else fill($('anim'), el('option', { value: '' }, 'Resting pose'), [['From the model', false], ['From TF2', true]].map(([label, tf2]) => { const l = i.anims.filter(a => a.tf2 === tf2).map(a => el('option', { value: a.name, selected: a.name === i.anim }, a.label)); return l.length > 0 && (i.anims.some(a => a.tf2 !== tf2) ? el('optgroup', { label }, l) : l); }));
   if (i?.skins > 1) fill($('skin'), [...Array(i.skins)].map((_, n) => el('option', { value: n, selected: n === i.skin }, i.skins === 2 ? ['RED', 'BLU'][n] : `Skin ${n + 1}`)));
   $('time').disabled = !i?.anim;
-  hint.textContent = i?.error ?? (i?.unknown ? `The ${capital(app.boss.props.class)} has no animations for this weapon in TF2.` : !i && path && !findFile(path) && !packsOf(path).length ? 'Drop in the files of this model to see it.' : '');
+  hint.textContent = i?.error ?? (i?.unknown ? `The ${CLASS_NAMES[classNow()] ?? 'player'} has no animations for this weapon in TF2.` : !i && path && !findFile(path) && !packsOf(path).length ? 'Drop in the files of this model to see it.' : !i && !path ? noClass() : '');
   hint.className = i?.error ? 'error' : '';
   drawInfo(i);
 }
@@ -379,7 +391,7 @@ function lineSelect(s, again) {
   const put = (event, note) => { change(() => Object.assign(s, { event, note })); again(); };
   return el('select', { ariaLabel: 'Voice line that is replaced', onchange: e => {
     const v = e.target.value;
-    if (v === 'one') browseSounds(path => put('catch_replace', path.replace(/^.*\/|\.\w+$/g, '')), app.boss.props.class, again);
+    if (v === 'one') browseSounds(path => put('catch_replace', path.replace(/^.*\/|\.\w+$/g, '')), bossClass(), again);
     else if (v) put(v === 'any' ? 'catch_phrase' : 'catch_replace', v === 'any' ? '' : v);
   } }, el('option', { value: 'any', selected: any }, 'Every other line'), !any && !known && el('option', { value: '', selected: true }, s.note || 'Choose a line'),
     LINES.map(([v, text]) => el('option', { value: v, selected: !any && v === s.note }, text)), hasTf2() && el('option', { value: 'one' }, 'One line from the list...'));
@@ -528,7 +540,7 @@ async function convert(list, weapon) {
   const { convertModel } = await import('./convert/dialog.js'), sources = list.filter(([p]) => SOURCES.test(p)), all = await loadWeapons(), made = [];
   const uses = app.boss.weapons.map((w, n) => ({ n, name: weaponOf(w, all)?.name ?? w.name, kind: weaponOf(w, all)?.kind }));
   for (const source of sources) {
-    const m = await convertModel(source, list.filter(x => x !== source), { weapon, weapons: uses, cls: app.boss.props.class === 'demoman' ? 'demo' : app.boss.props.class, slug: slug(app.boss) });
+    const m = await convertModel(source, list.filter(x => x !== source), { weapon, weapons: uses, cls: classNow() || 'scout', slug: slug(app.boss) });
     if (m) made.push(m);
   }
   return {
@@ -561,19 +573,19 @@ const example = file => fetch(`examples/${file}`).then(r => (r.ok ? r.text() : P
 
 // ---------- Changelog ----------
 
-// CHANGELOG.md has "## Version 2 (28 December 2026)" and then lines with "- ", the newest first
+// CHANGELOG.md has "## Version 1.2026.12.28" and then lines with "- ", the newest first
 async function initChangelog() {
   const text = await fetch('CHANGELOG.md').then(r => (r.ok ? r.text() : '')), versions = [];
   for (const line of text.split(/\r?\n/)) {
-    const [, name, day] = /^## (Version \d+) \((.*)\)$/.exec(line) ?? [];
-    if (name) versions.push({ name, day, lines: [] }); else if (line.startsWith('- ')) versions.at(-1)?.lines.push(line.slice(2).replace(/\[([^\]]*)\]\([^)]*\)|`/g, '$1'));
+    const name = /^## (Version .*)/.exec(line)?.[1];
+    if (name) versions.push({ name, lines: [] }); else if (line.startsWith('- ')) versions.at(-1)?.lines.push(line.slice(2).replace(/\[([^\]]*)\]\([^)]*\)|`/g, '$1'));
   }
   if (!versions.length) return;
   const b = $('version'), d = $('dialog');
   b.textContent = versions[0].name;
   b.hidden = false;
   b.onclick = () => {
-    fill(d, el('h2', {}, 'What is new'), el('div', { id: 'changelog', tabIndex: 0 }, versions.map(v => [el('h3', {}, `${v.name}, ${v.day}`), el('ul', {}, v.lines.map(l => el('li', {}, l)))])), el('button', { onclick: () => d.close() }, 'Close'));
+    fill(d, el('h2', {}, 'What is new'), el('div', { id: 'changelog', tabIndex: 0 }, versions.map(v => [el('h3', {}, v.name), el('ul', {}, v.lines.map(l => el('li', {}, l)))])), el('button', { onclick: () => d.close() }, 'Close'));
     d.showModal();
   };
 }
