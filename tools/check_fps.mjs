@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Measures the fps of the 3D preview, next to that of another version on the same machine, and fails when it got clearly slower or
-// stutters more. The number itself says little: the machines of GitHub have no graphics card, so they draw 3D slowly.
+// stutters more. The number itself says little: a machine without a graphics card draws 3D slowly.
 // Also checks that the camera turns evenly
 //
 // Usage: node tools/check_fps.mjs --before FOLDER                       with Chromium and Firefox
