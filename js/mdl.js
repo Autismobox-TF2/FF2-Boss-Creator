@@ -9,6 +9,9 @@ const str = (u8, p) => {
 };
 const view = u8 => new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
 
+// The numbers of a loose part, see js/jiggle.js
+const JIGGLE = 'length tipMass yawStiffness yawDamping pitchStiffness pitchDamping alongStiffness alongDamping angleLimit minYaw maxYaw yawFriction yawBounce minPitch maxPitch pitchFriction pitchBounce baseMass baseStiffness baseDamping baseMinLeft baseMaxLeft baseLeftFriction baseMinUp baseMaxUp baseUpFriction baseMinForward baseMaxForward baseForwardFriction boingImpactSpeed boingImpactAngle boingDampingRate boingFrequency boingAmplitude'.split(' ');
+
 export function readMdl(u8) {
   const v = view(u8), i32 = p => v.getInt32(p, true), f32 = p => v.getFloat32(p, true);
   if (u8.length < 408 || str(u8.subarray(0, 4), 0) !== 'IDST') throw new Error('This is not a Source engine model');
@@ -20,9 +23,11 @@ export function readMdl(u8) {
     bones: [], materials: [], materialPaths: [], skins: [], bodyParts: [], sequences: [], includes: [],
   };
   for (let n = 0, p = i32(160); n < i32(156); n++, p += 216) {
+    const own = p + i32(p + 168), loose = i32(p + 164) === 5 && i32(p + 160) & 4 && own + 140 <= u8.length;
     const t = [...Array(12)].map((_, k) => f32(p + 96 + k * 4)); // model space to bone space
     m.bones.push({
       name: str(u8, p + i32(p)), parent: i32(p + 4),
+      jiggle: loose ? { flags: i32(own), ...Object.fromEntries(JIGGLE.map((k, c) => [k, f32(own + 4 + c * 4)])) } : null,
       toBone: t, basePos: [32, 36, 40].map(c => f32(p + c)), baseQuat: [44, 48, 52, 56].map(c => f32(p + c)),
       pos: [0, 1, 2].map(c => -(t[c] * t[3] + t[4 + c] * t[7] + t[8 + c] * t[11])),
     });

@@ -4,7 +4,7 @@ import { el } from './dom.js';
 
 const SECONDS = 5;
 export function showFps(host, camera) {
-  const box = el('p.fps'), pictures = [];
+  const box = Object.assign(el('p.fps'), { camera }), pictures = []; // tools/check_fps.mjs asks for the angle
   host.append(box);
   let last = performance.now(), angle = camera(), signals = 0, said = 0;
   host.addEventListener('pointermove', () => { signals++; });

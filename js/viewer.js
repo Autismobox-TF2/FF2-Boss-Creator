@@ -9,8 +9,10 @@ import { loadPack } from './tf2.js';
 import { look, makeMaterial, aimEye } from './materials.js';
 import { loadStage } from './stage.js';
 import { createFirstPerson } from './firstperson.js';
+import { jiggler } from './jiggle.js';
 
 const CUTOUT = { wide: 60, tall: 90, below: 2 }; // the picture tf2/soldier.webp, in units
+const SWING = 8; // seconds until the loose parts of a weapon hang still
 const EMPTY = new THREE.Box3(new THREE.Vector3(-40, 0, -20), new THREE.Vector3(40, 84, 20));
 
 export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
@@ -214,7 +216,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
         mesh.material = makeMaterial(mdl.materials[(mdl.skins[options.skin] ?? mdl.skins[0])?.[mesh.userData.material] ?? mesh.userData.material], mdl.materialPaths, []);
         mesh.visible = mesh.userData.model === 0;
       }
-      held = { ...made, follow, local };
+      held = { ...made, follow, local, loose: jiggler(mdl.bones, follow), swung: 0 };
       model.body.add(...made.meshes);
       carry();
     } catch { /* a weapon that can't be read is not shown */ }
@@ -238,12 +240,19 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
     const labels = new Set(), rank = a => (a.tf2 ? ['Stand', 'Run', 'Attack'].indexOf(a.label) + 1 || 9 : 0);
     return { list: list.reverse().filter(a => !a.tf2 || (!labels.has(a.label) && labels.add(a.label))).reverse().sort((a, b) => rank(a) - rank(b)), unknown: !!heldPath && fits === 'melee' && !/^melee/.test(kind) && model.anims.some(a => a.tf2) };
   }
-  function carry() {
+  // Without seconds, the loose parts of the weapon go to where they belong
+  const spot = new THREE.Matrix4();
+  function carry(seconds = 0) {
+    if (held.loose) {
+      held.swung = seconds ? held.swung + seconds : 0;
+      held.loose.begin(seconds, spot.makeRotationFromEuler(current.rotation).multiply(model.body.matrix));
+    }
     held.data.mdl.bones.forEach((b, n) => {
       const to = held.joints[n].matrixWorld;
       if (held.follow[n] >= 0) to.copy(model.joints[held.follow[n]].matrixWorld);
       else if (b.parent >= 0) to.multiplyMatrices(held.joints[b.parent].matrixWorld, held.local[n]);
       else to.copy(held.local[n]);
+      held.loose?.bend(n, to);
     });
     held.skeleton.update();
     dirty = true;
@@ -268,11 +277,12 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
     if (data) for (const a of readAnimations(data, undefined, standing(model.anims), true)) if (!model.names.has(a.name.toLowerCase())) { model.names.add(a.name.toLowerCase()); model.anims.push({ ...a, tf2: true, extra: true }); }
   }
 
-  function pose(seconds) {
+  // passed is how long ago the last picture was, or 0 when the model jumps to this moment
+  function pose(seconds, passed = 0) {
     if (model.run) model.run(seconds, model.joints.map(j => j.matrixWorld));
     else model.joints.forEach((j, n) => j.matrixWorld.copy(model.rest[n]));
     model.skeleton.update();
-    if (held) carry();
+    if (held) carry(passed);
     const line = boneLines.geometry.attributes.position;
     model.links.forEach((bone, n) => { const e = model.joints[bone].matrixWorld.elements; line.setXYZ(n, e[12], e[13], e[14]); });
     line.needsUpdate = true;
@@ -367,6 +377,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
   // When drawing takes long, a sharp screen gets fewer pixels. Those browsers also call every screen a sharp one, which makes four
   // times as many pixels out of a normal one
   let seen = [], tried = null, settled = false;
+  // Before the drawing, because the canvas is empty after a change
   function keepUp() {
     if (wait || settled || (sharpness <= 1 && !tried)) return;
     if (seen.push(gap) < 30) return;
@@ -386,11 +397,11 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
   renderer.setAnimationLoop(() => {
     if (!visible) return; // another tab of the editor is open
     const passed = sinceLast();
-    if (inside.on) { inside.step(passed); inside.render(renderer, scene); ready(); keepUp(); return; }
+    if (inside.on) { keepUp(); inside.step(passed); inside.render(renderer, scene); ready(); return; }
     turnCamera(passed);
-    if (model?.run && !options.paused) { pose(model.time = (model.time + passed) % model.run.seconds); onTime(model.time / model.run.seconds); }
+    if (model?.run && !options.paused) { pose(model.time = (model.time + passed) % model.run.seconds, passed); onTime(model.time / model.run.seconds); } else if (held?.loose && held.swung < SWING && !options.paused) carry(passed);
     if (place && camera.position.y < 8) { camera.position.y = 8; camera.lookAt(controls.target); dirty = true; }
-    if (dirty) { dirty = false; renderer.render(scene, camera); ready(); keepUp(); } else seen = [];
+    if (dirty) { keepUp(); dirty = false; renderer.render(scene, camera); ready(); } else seen = [];
   });
   return { show, addMoves, set, hold, seek, options, angle: () => (inside.on ? inside.eye.yaw : controls.getAzimuthalAngle()), first: { ...inside, show: lookFrom, zoom() { inside.resize(camera.aspect); }, get on() { return inside.on; } } };
 }

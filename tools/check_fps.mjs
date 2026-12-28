@@ -18,7 +18,6 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const ROUNDS = 3, SECONDS = 8;
 // What is measured, with how much slower it may get. Everything in milliseconds, and a few more never matter
 const LIMITS = { 'usual picture': [1.3, 5], 'slow pictures (1 of 20)': [1.5, 10], 'scripts for a picture': [1.6, 2], 'slowest scripts': [2, 15] };
-const UNEVEN = 15; // it was 50% when the camera moved at every signal of the mouse
 const problems = [];
 
 async function serve(folder) {
@@ -43,6 +42,7 @@ function spy() {
     const step = () => {
       const now = performance.now();
       gaps.push(now - last);
+      globalThis.moveMouse?.(3);
       last = now;
       if (now - start < seconds * 1000) next(step);
       else done({ 'usual picture': at(gaps, 0.5), 'slow pictures (1 of 20)': at(gaps, 0.95), 'scripts for a picture': at(globalThis.scriptTimes, 0.5), 'slowest scripts': at(globalThis.scriptTimes, 1) });
@@ -50,21 +50,23 @@ function spy() {
     next(step);
   });
 }
-// Turns the camera with a steady mouse, of which some pictures get more signals than others, as with real ones, and returns what ?fps says
-function drag() {
-  const canvas = document.querySelector('#view canvas'), { left, top } = canvas.getBoundingClientRect(), send = (type, x) => canvas.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: 'mouse', buttons: 1, clientX: x, clientY: top + 100, bubbles: true }));
+// Grabs the canvas, and returns what moves the mouse. Runs in the page
+function grab() {
+  const canvas = document.querySelector('#view canvas'), { left, top } = canvas.getBoundingClientRect();
+  let x = left + 10;
+  const send = type => canvas.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: 'mouse', buttons: 1, clientX: x, clientY: top + 100, bubbles: true }));
   canvas.setPointerCapture = canvas.releasePointerCapture = () => {}; // these only accept a real mouse
-  return new Promise(done => {
-    const signals = [1, 3, 1, 2, 4, 1, 2, 1], start = performance.now();
-    let x = left, n = 0;
-    send('pointerdown', x);
-    const step = () => {
-      const count = signals[n++ % signals.length];
-      for (let i = 0; i < count; i++) send('pointermove', x += 4 / count);
-      if (performance.now() - start < 7000) requestAnimationFrame(step); else { done(document.querySelector('.fps').textContent); send('pointerup', x); }
-    };
-    requestAnimationFrame(step);
-  });
+  send('pointerdown');
+  globalThis.moveMouse = pixels => { x += pixels; send('pointermove'); };
+}
+// The camera has to move once for every picture. When it also moves at every signal of the mouse, it turns unevenly, because some
+// pictures get more signals than others. Returns how far it turned right after a few signals, and a while later
+async function turn() {
+  const { camera } = document.querySelector('.fps'), start = camera();
+  for (let i = 0; i < 5; i++) globalThis.moveMouse(10);
+  const atOnce = camera() - start;
+  await new Promise(done => { setTimeout(done, 3000); });
+  return [atOnce, camera() - start].map(Math.abs);
 }
 async function open(browser, server, density, query = '') {
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: density });
@@ -84,8 +86,8 @@ for (const name of browsers) {
   for (let round = 0; round < ROUNDS && !skipped; round++) for (const n of [0, 1]) {
     const page = await open(browser, servers[n], 1);
     if (!page) { skipped = true; break; }
-    for (const view of ['third person', 'first person']) {
-      if (view === 'first person') { await page.click('#first'); await page.waitForTimeout(5000); }
+    for (const view of ['turning the camera', 'first person']) {
+      if (view === 'turning the camera') await page.evaluate(grab); else { await page.click('#first'); await page.evaluate(() => { globalThis.moveMouse = null; }); await page.waitForTimeout(5000); }
       const result = await page.evaluate(s => globalThis.measure(s), SECONDS);
       best[n][view] ??= { ...result };
       for (const [k, v] of Object.entries(result)) best[n][view][k] = Math.min(best[n][view][k], v);
@@ -107,9 +109,12 @@ for (const name of browsers) {
       if (slower) problems.push(`${name}, ${view}: ${what} takes ${now[what].toFixed(1)} ms instead of ${old[what].toFixed(1)} ms`);
     }
   }
-  const turning = await open(browser, servers[1], 1, '?fps'), said = await turning.evaluate(drag), uneven = parseInt(/Camera (\d+)%/.exec(said)?.[1] ?? 999, 10);
-  console.log(`\n${name}, turning the camera: ${uneven}% uneven, at most ${UNEVEN}% is fine`);
-  if (uneven > UNEVEN) problems.push(`${name}: the camera turns unevenly:\n${said}`);
+  const turning = await open(browser, servers[1], 1, '?fps');
+  await turning.evaluate(grab);
+  const [atOnce, later] = await turning.evaluate(turn), even = !atOnce && later > 0.01;
+  console.log(`\n${name}, the camera follows the mouse: ${even ? 'ok' : 'WRONG'}`);
+  if (atOnce) problems.push(`${name}: the camera moves at every signal of the mouse, not once for every picture`);
+  if (later <= 0.01) problems.push(`${name}: the camera does not follow the mouse`);
   await turning.close();
   // A slow machine with a sharp screen has to get fewer pixels
   const page = await open(browser, servers[1], 2);
