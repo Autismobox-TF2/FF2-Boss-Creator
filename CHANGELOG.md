@@ -2,11 +2,11 @@
 
 Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github.io/FF2-Boss-Creator/) is one version.
 
-<!-- Up to 261bb82d7fb4355149be67817907bb23cccb5614. Written automatically from the files in changes/, see "Changelog" in README.md -->
+<!-- Up to 781e11e287302362b813c4e54c7f6dc7e72c18bf. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 2 (28 December 2026)
 
-- Merge pull request #12 from Autismobox-TF2/claude/project-thread-cosb9l
+- First-person view
 - Fixed: Saxton Hale and six classes lay on the ground while they attacked
 - Buttons show where the cards, settings and categories go on
 - Fixed: a card could not be clicked right after its target card
@@ -20,6 +20,9 @@ Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github
 - Giving and taking away conditions are two cards, and so are some triggers that did more than one thing
 - Kill feed icons are picked from a list
 - Cards that did the same as another card are gone. Bosses that have them keep them
+- "About this site" at the end of the Guide says what is made with AI and who made the models, sounds and icons
+- Fixed: first person showed no hands with your own arms model in some cases, such as c_mecha_hale_arms.mdl
+- Fixed: a boss without a class, or with one written as "Heavy" or "4", kept the hands of the boss before
 
 ## Version 1 (27 December 2026)
 

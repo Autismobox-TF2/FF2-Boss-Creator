@@ -27,7 +27,7 @@ function update() {
     if (!written.length && files.some(f => SITE.test(f))) {
       // Nobody wrote a file, so the title of the pull request has to do
       const [subject, , title] = git('log', '-1', '--format=%B', commit).split('\n');
-      lines = [`- ${(/^Merge pull request/.test(subject) && title ? title : subject).replace(/^\[[^\]]*\]\s*/, '').replace(/\s*\(#\d+\)$/, '')}`];
+      lines = [`- ${(/Merge pull request #\d+ from /.test(subject) && title ? title : subject).replace(/^\[[^\]]*\]\s*/, '').replace(/\s*\(#\d+\)$/, '')}`];
     }
     if (!lines.length) continue;
     // The day where the person who merged it lives
@@ -42,7 +42,7 @@ function update() {
       text = `${text.slice(0, at)}## Version ${+(newest?.[1] ?? 0) + 1} (${longDate(day)})\n\n${lines.join('\n')}\n\n${text.slice(at)}`;
     }
   }
-  text = text.replace(DONE, (all, old) => all.replace(old, to));
+  text = text.replace(DONE, `<!-- Up to ${to}. Written automatically from the files in changes/, see changes/README.md -->`);
   writeFileSync(FILE, `${text.trimEnd()}\n`);
   if (existsSync('changes')) for (const f of readdirSync('changes')) if (CHANGE.test(`changes/${f}`)) rmSync(`changes/${f}`);
   console.log(NEWEST.exec(text)[1]);
