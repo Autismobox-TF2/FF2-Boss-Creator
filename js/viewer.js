@@ -56,7 +56,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
   // Until the map is there, a picture of it is behind the boss (.loading in site.css)
   let place = null, wait = el('p.wait', {}, 'Map loading...');
   host.append(wait);
-  const ready = () => { if (place && wait) { wait.remove(); wait = null; } };
+  const ready = () => { if (place && wait) { wait.remove(); wait = null; host.classList.remove('loading'); } };
   Promise.all([loadPack('eyes'), loadStage()]).then(([, map]) => {
     place = new THREE.Group();
     place.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
