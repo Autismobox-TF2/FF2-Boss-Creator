@@ -70,29 +70,28 @@ jobs:
         run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
 
       # Looks at the last few versions, so that a release that failed is made or updated the next time.
-      # Version 1 is older than this workflow, and its release was made by hand
+      # The first version is older than this workflow, and its release was made by hand
       - name: Release the Versions
         run: |
-          newest=$(grep -m1 -oP '^## Version \K\d+' CHANGELOG.md)
+          mapfile -t versions < <(grep -oP '^## Version \K\S+' CHANGELOG.md | grep -vFx 1.2026.12.27 | head -n 3)
+          newest=${versions[0]}
           release() {
-            local number=$1 commit latest=false
-            [ "$number" = "$newest" ] && latest=true
-            commit=$(node tools/changelog.mjs --commit "$number")
-            node tools/changelog.mjs --notes "$number" > "$RUNNER_TEMP/notes.md"
-            if ! gh release view "v$number" --json body --jq .body > "$RUNNER_TEMP/old.md" 2> /dev/null; then
-              gh release create "v$number" --latest=$latest --target "$commit" --title "Version $number" --notes-file "$RUNNER_TEMP/notes.md"
+            local version=$1 commit latest=false
+            [ "$version" = "$newest" ] && latest=true
+            commit=$(node tools/changelog.mjs --commit "$version")
+            node tools/changelog.mjs --notes "$version" > "$RUNNER_TEMP/notes.md"
+            if ! gh release view "v$version" --json body --jq .body > "$RUNNER_TEMP/old.md" 2> /dev/null; then
+              gh release create "v$version" --latest=$latest --target "$commit" --title "Version $version" --notes-file "$RUNNER_TEMP/notes.md"
               return
             fi
-            if [ "$(git rev-parse "v$number^{commit}" 2> /dev/null)" != "$commit" ]; then
-              git tag -f "v$number" "$commit" && git push -f origin "refs/tags/v$number" || return 1
+            if [ "$(git rev-parse "v$version^{commit}" 2> /dev/null)" != "$commit" ]; then
+              git tag -f "v$version" "$commit" && git push -f origin "refs/tags/v$version" || return 1
             fi
             if ! diff -qZB "$RUNNER_TEMP/old.md" "$RUNNER_TEMP/notes.md" > /dev/null; then
-              gh release edit "v$number" --title "Version $number" --notes-file "$RUNNER_TEMP/notes.md"
+              gh release edit "v$version" --title "Version $version" --notes-file "$RUNNER_TEMP/notes.md"
             fi
           }
-          for number in $((newest - 2)) $((newest - 1)); do
-            if [ "$number" -ge 2 ]; then
-              release "$number" || echo "::warning::The release of version $number failed. The next run tries again."
-            fi
+          for version in "${versions[@]:1}"; do
+            release "$version" || echo "::warning::The release of version $version failed. The next run tries again."
           done
-          if [ "$newest" -ge 2 ]; then release "$newest"; fi
+          release "$newest"
