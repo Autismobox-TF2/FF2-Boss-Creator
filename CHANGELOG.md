@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github.io/FF2-Boss-Creator/) is one version.
 
-<!-- Up to 34cd221a6122e76b2cd8fdeeb6c11862a2b8a20a. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to fa5b4eb5468ca45d88e49bbbc93468a64c440bff. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2026.12.28
 

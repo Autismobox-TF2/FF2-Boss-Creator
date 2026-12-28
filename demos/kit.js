@@ -162,6 +162,11 @@ export class Scene {
     this.ring(place, 0.25 + go(since, 0, 0.5) * 0.75, color, 1 - part(since, 0.25, 0.6), 0.09);
     this.crumbs([place[0], place[1], 0.5], since, [color, C.fireLight], { spread: 0.9, size: 0.05 });
   }
+  // The boss raises the arms, and a player gets a power or a curse at this time
+  gives(from, to, t, now = 0.7) {
+    this.boss(from, { look: Math.sign(to[0] - from[0]) * 0.8, arms: during(t, now - 0.35, now + 0.3, 0.2) }, { squash: land(t - now + 0.05) * 0.5 });
+    this.effect(to, t - now);
+  }
   // A ring that lies on the ground
   ring([x, y, z = 0], r, color, alpha = 1, width = 0.05) {
     if (alpha > 0 && r > 0) this.thing([x, y, z], b => { b.c.beginPath(); b.c.ellipse(0, 0, r, r * DEPTH, 0, 0, 7); b.c.lineWidth = width; b.c.strokeStyle = b.tone(color); b.c.stroke(); }, { alpha, front: -9 });
@@ -243,6 +248,17 @@ export class Scene {
     }
     if (t >= start && t < end) this.thing(at(part(t, start, end)), b => rocket(b), { turn, size, front: 0.02 });
     this.explosion(to, t - end, blast, seed);
+  }
+
+  // A rocket on a path of your own, between two times. path gives the place for 0 to 1
+  flight(path, t, start, end, size = 1) {
+    for (let i = 0; i < 40; i++) {
+      const made = start + i * 0.035, age = t - made;
+      if (made < end && age >= 0.03 && age <= 0.35) this.thing(path(part(made, start, end)), b => b.circle(0, 0, 0.045 + age * 0.14, C.white), { alpha: 0.8 * (1 - age / 0.35) });
+    }
+    if (t < start || t >= end) return;
+    const p = part(t, start, end), [x1, y1] = this.spot(path(p)), [x2, y2] = this.spot(path(p + 0.01));
+    this.thing(path(p), b => rocket(b), { turn: Math.atan2(y2 - y1, x2 - x1), size, front: 0.02 });
   }
 }
 
