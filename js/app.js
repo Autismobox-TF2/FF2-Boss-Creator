@@ -193,6 +193,8 @@ function speedsOf(w, item, rules) {
   for (const [k, x] of pairs) { const kind = rules.speeds[rules.names[k.toLowerCase()] ?? k], n = parseFloat(x); if (kind && n >= 0) out[kind] = (out[kind] ?? 1) * n; }
   return out;
 }
+// Why there is nothing to show when the class is not one of TF2's
+const noClass = () => (bossClass() ? '' : app.boss.props.class ? `FF2 doesn’t know the class “${app.boss.props.class}”, so players keep the class they have.` : 'Choose a class.');
 let arming = 0, firstWeapon = 0;
 // Hands that someone dropped in can use the animations of any class
 function borrowed(path) {
@@ -204,7 +206,7 @@ async function armFirst() {
   const turn = ++arming, cls = classNow(), all = await loadWeapons(), list = app.boss.weapons.map((w, n) => ({ w, n })).filter(({ w }) => /^(tf_weapon_|saxxy)/.test(w.name));
   // Without hands of its own, so those of the boss before don't stay
   const empty = problem => { if (turn === arming && viewer.first.on) viewer.first.arm({ problem, cls, name: '', rules: {}, speeds: {} }); };
-  if (!cls) { $('first-weapon-box').hidden = true; empty(app.boss.props.class ? `FF2 doesn’t know the class “${app.boss.props.class}”, so players keep the class they have.` : 'Choose a class to see its hands.'); return; }
+  if (!cls) { $('first-weapon-box').hidden = true; empty(noClass()); return; }
   const rules = await loadFirstPerson().catch(() => null);
   if (turn !== arming) return;
   if (!rules) { empty('The hands of TF2 did not load. Try again later.'); return; }
@@ -294,10 +296,10 @@ function modelInfo(i) {
   const hint = $('view-hint'), path = app.boss.props.model;
   $('skin-box').hidden = !(i?.skins > 1);
   $('anim-box').hidden = $('time-box').hidden = !i?.anims?.length;
-  if (i?.anims?.length) fill($('anim'), el('option', { value: '' }, 'Resting pose'), [['From the model', false], ['From TF2', true]].map(([label, tf2]) => { const l = i.anims.filter(a => a.tf2 === tf2).map(a => el('option', { value: a.name, selected: a.name === i.anim }, a.label)); return l.length > 0 && (i.anims.some(a => a.tf2 !== tf2) ? el('optgroup', { label }, l) : l); }));
+  if (!i?.anims?.length) fill($('anim')); else fill($('anim'), el('option', { value: '' }, 'Resting pose'), [['From the model', false], ['From TF2', true]].map(([label, tf2]) => { const l = i.anims.filter(a => a.tf2 === tf2).map(a => el('option', { value: a.name, selected: a.name === i.anim }, a.label)); return l.length > 0 && (i.anims.some(a => a.tf2 !== tf2) ? el('optgroup', { label }, l) : l); }));
   if (i?.skins > 1) fill($('skin'), [...Array(i.skins)].map((_, n) => el('option', { value: n, selected: n === i.skin }, i.skins === 2 ? ['RED', 'BLU'][n] : `Skin ${n + 1}`)));
   $('time').disabled = !i?.anim;
-  hint.textContent = i?.error ?? (i?.unknown ? `The ${CLASS_NAMES[classNow()] ?? 'player'} has no animations for this weapon in TF2.` : !i && path && !findFile(path) && !packsOf(path).length ? 'Drop in the files of this model to see it.' : '');
+  hint.textContent = i?.error ?? (i?.unknown ? `The ${CLASS_NAMES[classNow()] ?? 'player'} has no animations for this weapon in TF2.` : !i && path && !findFile(path) && !packsOf(path).length ? 'Drop in the files of this model to see it.' : !i && !path ? noClass() : '');
   hint.className = i?.error ? 'error' : '';
   drawInfo(i);
 }
