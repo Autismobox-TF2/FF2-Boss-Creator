@@ -95,6 +95,7 @@ Part of the guide at https://bosscreator.autismobox.com/llms.txt
 212 Invis Watch, tf_weapon_invis, pda2
 213 Attendant, tf_wearable, head
 214 Powerjack, tf_weapon_fireaxe, melee
+215 Degreaser, tf_weapon_flamethrower, primary
 220 Shortstop, tf_weapon_handgun_scout_primary, primary
 221 Holy Mackerel, tf_weapon_bat_fish, melee
 222 Mad Milk, tf_weapon_jar_milk, secondary
@@ -199,4 +200,3 @@ Part of the guide at https://bosscreator.autismobox.com/llms.txt
 772 Baby Face's Blaster, tf_weapon_pep_brawler_blaster, primary
 773 Pretty Boy's Pocket Pistol, tf_weapon_handgun_scout_secondary, secondary
 775 Escape Plan, tf_weapon_shovel, melee
-810 Red-Tape Recorder, tf_weapon_sapper, building
