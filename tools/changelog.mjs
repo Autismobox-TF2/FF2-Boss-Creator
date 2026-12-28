@@ -3,12 +3,12 @@
 //   node tools/changelog.mjs --notes 2       prints the lines of version 2, or of the newest one, for its release on GitHub
 //   node tools/changelog.mjs --commit 2      prints the commit that belongs to version 2
 //   node tools/changelog.mjs --check BASE    fails when a pull request changes the site without a file in changes/
-// .github/workflows/changelog.yml runs these. See "Changelog" in README.md.
+// .github/workflows/changelog.yml runs these. See "Changelog" in AGENTS.md.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 
 const FILE = 'CHANGELOG.md', DONE = /<!-- Up to ([0-9a-f]{7,40})\. .*? -->/;
-const SITE = /^(ai|css|data|demos|examples|ff2r|fonts|js|tf2|vendor)\/|^(index\.html|llms\.txt|icons?\.svg)$/;
+const SITE = /^(ai|css|data|demos|examples|ff2ot|fonts|js|tf2|vendor)\/|^(index\.html|llms\.txt|icons?\.svg)$/;
 const NEWEST = /^## Version (\d+) \((.*)\)$/m;
 const CHANGE = /^changes\/(?!README\.md$)[^/]+\.md$/;
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28 });
@@ -73,7 +73,7 @@ function check(base) {
     if (loose) fail(`${f} has a line that doesn't start with "- ": "${loose.trim()}". Keep every point on one line.`);
   }
   if (files.includes(FILE)) console.log(`${FILE} is written automatically. Put new lines in changes/ instead.`);
-  if (files.some(f => SITE.test(f)) && !added.length) fail('This changes the site. Add a file such as changes/my-update.md with a line about it, see "Changelog" in README.md.');
+  if (files.some(f => SITE.test(f)) && !added.length) fail('This changes the site. Add a file such as changes/my-update.md with a line about it, see "Changelog" in AGENTS.md.');
   console.log('The changelog is fine.');
 }
 function fail(text) { console.error(text); process.exit(1); }

@@ -6,7 +6,7 @@ Models keep only their most detailed version, and textures become WebP pictures.
 
 Usage: python3 tools/pack_tf2.py FOLDER    FOLDER has the game's "models" and "materials" folders, unpacked from its .vpk files
 
-Needs Pillow. Everything in tf2/ belongs to Valve, see tf2/README.md.
+Needs Pillow. Everything in tf2/ comes from TF2 and is not ours, see tf2/README.md.
 """
 import io
 import json

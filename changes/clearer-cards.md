@@ -1,6 +1,0 @@
-- Clearer names on about 50 cards
-- Pick another target in the menu of a target card
-- Any ability can go under "Always on"
-- Giving and taking away conditions are two cards, and so are some triggers that did more than one thing
-- Kill feed icons are picked from a list
-- Cards that did the same as another card are gone. Bosses that have them keep them

@@ -1,1 +1,0 @@
-- A changelog, behind the version number next to the name of the site
