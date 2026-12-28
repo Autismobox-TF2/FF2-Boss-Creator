@@ -1,5 +1,5 @@
 // The Abilities screen: the palette, the blocks and the settings of the selected block.
-import { $, el, fill, icon, draggable, scrollButton, toast } from './dom.js';
+import { $, el, fill, icon, draggable, scrollButton, scrollRow, toast } from './dom.js';
 import { parts, partById, partOf, linked, mouthLabel } from './parts.js';
 import { ALWAYS, group as grouped, settingRow, titleBits, shownValue, unused } from './settings.js';
 import { apply, cardsIn, putCard, settingsIn, swapCard, takeCard } from './targets.js';
@@ -13,7 +13,7 @@ const TRIGGER_ICONS = { 0: 'rage', '-1': 'life', 4: 'kill', 5: 'death', 6: 'stab
 
 export function initBlocks(a) {
   app = a;
-  $('inspector').after(scrollButton($('inspector'), 'down', 'More settings'));
+  $('inspector').after(scrollButton($('inspector'), 'More settings'));
   addEventListener('keydown', e => {
     if ((e.key === 'Delete' || e.key === 'Backspace') && selected && !$('abilities').hidden && !e.target.closest('input,select,textarea,dialog')) {
       e.preventDefault();
@@ -359,8 +359,10 @@ function drawPalette() {
   const left = box.querySelector('.tabs')?.scrollLeft ?? 0, now = all.filter(g => search || g[0] === group);
   const shown = `${group}/${search}`, down = box.dataset.shown === shown ? box.querySelector('.shelf').scrollTop : 0;
   const tabs = el('div.tabs', {}, all.map(tab)), shelf = el('div.shelf', {}, find, el('div.pieces', {}, now.map(g => g[2])));
-  fill(box, el('div.tab-row', {}, scrollButton(tabs, 'left', 'Previous categories'), tabs, scrollButton(tabs, 'right', 'More categories')), shelf, scrollButton(shelf, 'down', 'More cards'));
+  const { row, look } = scrollRow(tabs, 'Previous categories', 'More categories');
+  fill(box, row, shelf, scrollButton(shelf, 'More cards'));
   box.dataset.shown = shown;
+  look();
   tabs.scrollLeft = left;
   shelf.scrollTop = down;
   if (typing) { $('find').focus(); $('find').setSelectionRange(at, at); }

@@ -801,7 +801,7 @@ async function start() {
   $('form').onsubmit = e => e.preventDefault();
   $('undo').onclick = () => step(undo, redo);
   $('redo').onclick = () => step(redo, undo);
-  $('new').onclick = () => ask('Start a new boss? Your files are removed',
+  $('new').onclick = () => ask('Starting a new boss will remove your previous edits',
     ...examples.map(x => [x.name, x.about, () => example(x.file).then(text => { clearFiles(); version++; openConfig(text, x.file); }).catch(fail)]),
     ['Empty boss', 'Only health, speed and fists', () => { clearFiles(); version++; replaceBoss(emptyBoss(), 'Started a new boss.'); }]);
   $('hello-go').onclick = () => go('guide');
