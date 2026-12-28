@@ -2,9 +2,11 @@
 // A file is only fetched when the boss uses it. Without those folders, everything here says there is nothing, and the rest
 // of the site works as usual.
 
+import { readZip } from './zip.js';
+
 const shelf = new Map(); // path as the game knows it -> bytes, or { w, h, data } for a picture
 const packs = new Map(); // name -> promise
-let index = null, sounds = null, names = null, rewrite = { sounds: [], files: [] };
+let index = null, sounds = null, names = null, rewrite = { sounds: [], files: [], whole: [] };
 const tidy = path => path.toLowerCase().replace(/\\/g, '/').replace(/\/+/g, '/');
 const get = path => fetch(path.startsWith('ff2ot/') ? path : `tf2/${path}`).then(r => { if (!r.ok) throw new Error('This file from TF2 did not load. Try again later'); return r; });
 
@@ -30,6 +32,13 @@ export async function allMoves(includes) {
   if (!cls) return [];
   everyMove ??= get('animations.json').then(r => r.json()).catch(() => { everyMove = undefined; return {}; });
   return (await everyMove)[cls] ?? [];
+}
+// The files of Saxton Hale as FF2OT ships them, [path, size]. They are large, so only the download of a boss loads them
+export const haleFiles = () => rewrite.whole ?? [];
+let whole;
+export async function loadHale() {
+  whole ??= get('ff2ot/saxton_hale_whole.zip').then(r => r.arrayBuffer()).then(readZip).catch(e => { whole = undefined; throw e; });
+  return new Map((await whole).map(f => [f.path, f.data]));
 }
 export const inTf2 = path => shelf.get(tidy(path));
 

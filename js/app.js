@@ -5,7 +5,7 @@ import { SOURCES, PICTURES } from './convert/kinds.js';
 import { convertSounds } from './convert/sound.js';
 import { files, unpack, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
-import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classOf, classModel, classOfModel, classOfAnimations, allMoves, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames, loadFirstPerson, handsModel } from './tf2.js';
+import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classOf, classModel, classOfModel, classOfAnimations, allMoves, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames, loadFirstPerson, handsModel, haleFiles, loadHale } from './tf2.js';
 import { createViewer } from './viewer.js';
 import { readMdl } from './mdl.js';
 import { evaluate } from './formula.js';
@@ -459,14 +459,24 @@ function drawSounds() {
 // ---------- Files screen ----------
 function drawFiles() {
   const used = new Set(allSounds(app.boss).map(s => soundFile(s).toLowerCase())), size = n => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.ceil(n / 1e3)} KB`);
-  const all = [...files].sort(([a], [b]) => a.localeCompare(b));
+  const all = [...files].sort(([a], [b]) => a.localeCompare(b)), parts = haleParts();
   fill($('files-list'), el('p', {}, 'Drop models, materials, sounds, folders or zips anywhere on this page. They stay in this browser.'), el('div.row', {}, el('button.main', { onclick: () => pick() }, 'Choose files')),
-    el('ul', {}, all.map(([path, data]) => el('li', { dataset: { file: path } }, el('span', {}, path), /^sound\//.test(path) && !used.has(path.toLowerCase()) ? 'Not used' : '', el('span', {}, size(data.length)), el('button.x', { title: `Remove ${path}`, onclick: () => { removeFile(path); version++; draw(); status(); } }, '×')))));
+    el('ul', {}, all.map(([path, data]) => el('li', { dataset: { file: path } }, el('span', {}, path), /^sound\//.test(path) && !used.has(path.toLowerCase()) ? 'Not used' : '', el('span', {}, size(data.length)), el('button.x', { title: `Remove ${path}`, onclick: () => { removeFile(path); version++; draw(); status(); } }, '×')))),
+    parts.length > 0 && el('details.part', {}, el('summary', {}, `Files of Saxton Hale, also in the download (${parts.length}, ${size(parts.reduce((n, [, s]) => n + s, 0))})`), el('ul', {}, parts.map(([path, s]) => el('li', {}, el('span', {}, path), el('span', {}, size(s)))))));
 }
 
 // ---------- Export screen ----------
 
-const exported = () => writeConfig(app.boss, [...files.keys()]);
+let hale = null; // his config as the engine has it, and as this site writes it
+const isHale = () => !files.size && writeConfig(app.boss, []) === hale?.written;
+// The files of the engine's Hale that this boss uses, without those that a dropped file replaces
+function haleParts() {
+  const { boss } = app, asked = new Set(boss.downloads.map(n => n.k.toLowerCase())), sounds = new Set(allSounds(boss).map(s => soundFile(s).toLowerCase()));
+  const model = (boss.props.model ?? '').toLowerCase(), all = haleFiles(), his = all.some(([p]) => p === model);
+  return all.filter(([p]) => !findFile(p) && (asked.has(p) || asked.has(p.replace(/(\.dx90)?\.\w+$/, '')) || (p.startsWith('sound/') ? sounds.has(p) : his)));
+}
+// An unchanged Hale stays exactly as the engine has him
+const exported = () => (isHale() ? hale.text : writeConfig(app.boss, [...files.keys(), ...haleParts().map(([p]) => p)]));
 function drawExport() {
   const problems = checks(), name = slug(app.boss);
   fill($('checks'), problems.length ? problems.map(c => el(`li.${c.level}`, {}, el('span', {}, c.text), Object.keys(c.at).length > 0 && el('button', { onclick: () => reveal(c) }, 'Show'))) : el('li.good', {}, 'No problems found. Test the boss on a server before you share it.'));
@@ -502,9 +512,11 @@ async function download() {
   const name = slug(app.boss), enc = [
     { path: `addons/sourcemod/configs/freak_fortress_2/${name}.cfg`, data: exported() },
     ...[...files].map(([path, data]) => ({ path, data })),
-  ];
+  ], parts = haleParts();
   $('zip').disabled = true;
+  $('saved').textContent = 'Making the zip…';
   try {
+    if (parts.length) { const all = await loadHale(); enc.push(...parts.map(([path]) => ({ path, data: all.get(path) }))); }
     await save(`${name}.zip`, await writeZip(enc.map(f => ({ ...f, path: `${name}/${f.path}` }))));
     $('saved').textContent = `${name}.zip, ${enc.length} files`;
   } catch (e) { $('saved').textContent = `The download did not start: ${e.message ?? e}. Copy the config instead.`; }
@@ -748,6 +760,8 @@ async function start() {
   const examples = await fetch('examples/index.json').then(r => r.json()).catch(() => []);
   try { app.boss = upgrade(JSON.parse(localStorage.getItem(KEY))); } catch { /* start fresh */ }
   if (!app.boss?.scripts) app.boss = examples[0] ? readConfig(await example(examples[0].file), examples[0].file) : emptyBoss();
+
+  if (examples[0]) await example(examples[0].file).then(text => { hale = { text, written: writeConfig(readConfig(text, examples[0].file), []) }; }).catch(() => {});
 
   initBlocks(app);
   initChangelog().catch(() => {}); // the site works without it

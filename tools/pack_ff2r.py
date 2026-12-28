@@ -8,7 +8,9 @@ Needs Pillow and ffmpeg. See ff2ot/README.md for who made the files.
 import json
 import struct
 import subprocess
+import re
 import sys
+import zipfile
 from pathlib import Path
 
 import pack_tf2
@@ -28,6 +30,12 @@ def include(mdl, path):
     return o.done()
 
 
+def downloads(config):
+    """All files that players download for a boss, in the order of the config"""
+    ends = {"mdl": (".mdl", ".vvd", ".dx90.vtx", ".phy"), "mat": (".vmt", ".vtf"), "": ("",)}
+    return [path + end for path, kind in re.findall(r'^\s*"((?:models|materials|sound)/[^"]+)"\s+"(\w*)"', config, re.M) for end in ends[kind]]
+
+
 if __name__ == "__main__":
     pack_tf2.OUT = out = Path(__file__).parent.parent / "ff2ot"
     folder = Path(sys.argv[1]) / "custom/ff2r_defaults"
@@ -37,11 +45,16 @@ if __name__ == "__main__":
     more = write_all("saxton_hale_all", MOVES, (folder / MODEL).read_bytes(), MOVES[:-4] + "_all.mdl")
     more["pack"] = "ff2ot/saxton_hale_all"
 
-    config = (Path(sys.argv[1]) / "addons/sourcemod/configs/freak_fortress_2/saxtonhale.cfg").read_text()
-    (out.parent / "examples/saxton-hale.txt").write_text(config)
+    raw = (Path(sys.argv[1]) / "addons/sourcemod/configs/freak_fortress_2/saxtonhale.cfg").read_bytes()
+    (out.parent / "examples/saxtonhale.txt").write_bytes(raw)
+    config = raw.decode()
+    whole = downloads(config)
+    with zipfile.ZipFile(out / "saxton_hale_whole.zip", "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for f in whole:
+            z.writestr(zipfile.ZipInfo(f, (2026, 1, 1, 0, 0, 0)), (folder / f).read_bytes(), zipfile.ZIP_DEFLATED, 9)
     small = lambda f: subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", "22050", "-b:a", "32k", "-map_metadata", "-1", "-f", "mp3", "-"], stdout=subprocess.PIPE, check=True).stdout
     sounds = [f for f in sorted(folder.glob("sound/saxton_hale/*.wav")) if f"/{f.name}" in config]
     write("sounds.bin", [(f.relative_to(folder).as_posix(), small(f)) for f in sounds])
 
     everything = sorted(f.relative_to(folder).as_posix().lower() for f in folder.rglob("*") if f.suffix in (".mdl", ".wav", ".mp3"))
-    (out / "index.json").write_text(json.dumps({"model": MODEL, "sounds": [f.relative_to(folder / "sound").as_posix() for f in sounds], "files": everything, "more": [more]}, indent=0, separators=(",", ":")) + "\n")
+    (out / "index.json").write_text(json.dumps({"model": MODEL, "sounds": [f.relative_to(folder / "sound").as_posix() for f in sounds], "files": everything, "whole": [[f, (folder / f).stat().st_size] for f in whole], "more": [more]}, indent=0, separators=(",", ":")) + "\n")

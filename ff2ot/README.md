@@ -8,6 +8,7 @@ The model is by Maxxy, the voice by Druoxtheshredder. They are not covered by th
 | `saxton_hale.bin` | The model with its textures and most used animations |
 | `saxton_hale_all.bin` | All animations |
 | `sounds.bin` | Voice lines |
+| `saxton_hale_whole.zip` | All his files, unchanged, for the download of a boss |
 | `index.json` | The paths of the model and the voice lines and of all models and sounds that come with FF2OT. |
 
-`tools/pack_ff2r.py` makes them and copies the config to `examples/saxton-hale.txt`. The site also works without this folder.
+`tools/pack_ff2r.py` makes them and copies the config to `examples/saxtonhale.txt`. The site also works without this folder.
