@@ -16,6 +16,8 @@ import sys
 import zlib
 from pathlib import Path
 
+from PIL import Image
+
 CLASSES = "scout soldier pyro demo heavy engineer medic sniper spy".split()
 OUT = Path(__file__).parent.parent / "tf2"
 
@@ -405,11 +407,10 @@ def slim_vtx(d):
     return bytes(o)
 
 
-def picture(vtf, size, alpha=False):
-    """The largest version of a .vtf texture as WebP"""
+def picture(vtf, size, alpha=False, quality=80):
+    """The largest version of a .vtf texture as WebP. alpha can also be the name of the only channel to keep"""
     if vtf[:4] == b"RIFF":  # already made smaller
         return vtf
-    from PIL import Image
     header, width, height = struct.unpack_from("<I", vtf, 12)[0], *struct.unpack_from("<HH", vtf, 16)
     kind, mips = struct.unpack_from("<i", vtf, 52)[0], vtf[56]
     codec = {13: b"DXT1", 14: b"DXT3", 15: b"DXT5", 20: b"DXT1"}.get(kind)
@@ -421,24 +422,66 @@ def picture(vtf, size, alpha=False):
         image = Image.open(io.BytesIO(dds + data)).convert("RGBA")
     else:
         image = Image.frombytes(plain[0], (width, height), data, "raw", plain[1]).convert("RGBA")
-    image = image if alpha else image.convert("RGB")
+    image = image.getchannel(alpha).convert("RGB") if isinstance(alpha, str) else image if alpha else image.convert("RGB")
     image.thumbnail((size, size), Image.LANCZOS)
     out = io.BytesIO()
-    image.save(out, "WEBP", quality=80, method=6)
+    image.save(out, "WEBP", quality=quality, method=6)
     return out.getvalue()
 
 
-def pack_model(folder, path, size, skip=r"(?!)"):
+# How a material shines. $phongmask is only of this site: a small picture of the parts that shine, which TF2 keeps in the
+# transparency of another texture
+SHINE = ("$phongexponent", "$phongboost", "$phongfresnelranges", "$phongtint", "$phongexponentfactor", "$invertphongmask", "$rimlight", "$rimlightexponent", "$rimlightboost")
+
+
+def shine(text, read):
+    """The settings for the shine of a material, and its small pictures as [path, data] pairs.
+    With the small textures of the site instead of those of TF2, FOLDER has these pictures already, as <texture>_shine.vtf"""
+    pick = lambda key: next((a or b for a, b in re.findall(rf'^\s*"?\{key}"?\s+(?:"([^"\n]*)"|(\S+))', text, re.I | re.M)), "").strip()
+    tidy = lambda path: re.sub(r"\.vtf$", "", path.replace("\\", "/").replace("//", "/").lower())
+    if pick("$phong") != "1":
+        return {}, []
+    keep, files = {"$phong": "1", **{k: pick(k) for k in SHINE if pick(k)}}, []
+
+    def part(path, channel):
+        """One channel of a texture"""
+        ready, vtf = read(f"materials/{path}_shine.vtf"), read(f"materials/{path}.vtf")
+        if ready is None and (vtf is None or vtf[:4] == b"RIFF"):
+            print("  no shine", path)
+            return None
+        return ready or picture(vtf, 256, channel, 60)
+
+    mask = tidy(pick("$basetexture") if pick("$basemapalphaphongmask") == "1" else pick("$bumpmap"))
+    if mask:
+        data = part(mask, "A")
+        if data is None:
+            return {}, []
+        low, high = Image.open(io.BytesIO(data)).convert("L").getextrema()
+        if high < 8:
+            return {}, []
+        if low < 248:  # otherwise everything shines
+            keep["$phongmask"] = f"{mask}_shine"
+            files.append((f"materials/{mask}_shine.vtf", data))
+    power = tidy(pick("$phongexponenttexture"))
+    if power and not pick("$phongexponent"):
+        data = part(power, "R")
+        if data:
+            keep["$phongexponenttexture"] = f"{power}_shine"
+            files.append((f"materials/{power}_shine.vtf", data))
+    return keep, files
+
+
+def pack_model(folder, path, size, skip=r"(?!)", shines=True):
     """A model with its textures, as [path, data] pairs"""
     read = lambda p: next((f.read_bytes() for f in [folder / p.lower().replace("//", "/")] if f.exists()), None)
     m, stem = Mdl(read(path)), path[:-4]
     files = [(path, slim_mdl(m)), (f"{stem}.vvd", slim_vvd(read(f"{stem}.vvd"))), (f"{stem}.dx90.vtx", slim_vtx(read(f"{stem}.dx90.vtx")))]
     names = [m.s(m.i(208) + n * 64 + m.i(m.i(208) + n * 64)).decode("latin1").replace("\\", "/") for n in range(m.i(204))]
     paths = [m.s(m.i(m.i(216) + n * 4)).decode("latin1").replace("\\", "/") for n in range(m.i(212))] or [""]
-    return files + pack_materials(read, names, paths, size, skip)
+    return files + pack_materials(read, names, paths, size, skip, shines)
 
 
-def pack_materials(read, names, paths, size, skip=r"(?!)"):
+def pack_materials(read, names, paths, size, skip=r"(?!)", shines=True):
     """Materials with their textures. names are looked up in every folder of paths"""
     files, done = [], set()
     for name in names:
@@ -456,6 +499,8 @@ def pack_materials(read, names, paths, size, skip=r"(?!)"):
             if eye:
                 color = re.search(r'^\s*"?\$ambientocclcolor"?\s+"(\[[^"]*\])"', text, re.I | re.M)
                 keep = {k: v for k, v in (("$iris", eye), ("$ambientoccltexture", pick("$ambientoccltexture")), ("$ambientocclcolor", color and color[1]), ("$dilation", pick("$dilation"))) if v}
+            glow, masks = shine(text, read) if shines and not eye else ({}, [])
+            keep.update(glow)
             done.add(f)
             files.append((f, (("EyeRefract" if eye else "VertexLitGeneric") + "\n{\n" + "".join(f'"{k}" "{v}"\n' for k, v in keep.items()) + "}\n").encode()))
             for used in [v for k, v in keep.items() if v and k in ("$basetexture", "$iris", "$ambientoccltexture")] or [""]:
@@ -464,6 +509,8 @@ def pack_materials(read, names, paths, size, skip=r"(?!)"):
                 if vtf and texture not in done:
                     done.add(texture)
                     files.append((texture, picture(vtf, size, "$alphatest" in keep or "$translucent" in keep)))
+            files += [(p, data) for p, data in masks if p not in done]
+            done.update(p for p, _ in masks)
             break
         else:
             print("  no material", name)
