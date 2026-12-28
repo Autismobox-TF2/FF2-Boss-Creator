@@ -1,5 +1,5 @@
 // The Abilities screen: the palette, the blocks and the settings of the selected block.
-import { $, el, fill, icon, draggable, toast } from './dom.js';
+import { $, el, fill, icon, draggable, scrollButton, toast } from './dom.js';
 import { parts, partById, partOf, linked, mouthLabel } from './parts.js';
 import { group as grouped, settingRow, titleBits, shownValue, unused } from './settings.js';
 import { apply, cardsIn, putCard, settingsIn, takeCard } from './targets.js';
@@ -13,6 +13,7 @@ const TRIGGER_ICONS = { 0: 'rage', '-1': 'life', 4: 'kill', 5: 'death', 6: 'stab
 
 export function initBlocks(a) {
   app = a;
+  $('inspector').after(scrollButton($('inspector'), 'down', 'More settings'));
   addEventListener('keydown', e => {
     if ((e.key === 'Delete' || e.key === 'Backspace') && selected && !$('abilities').hidden && !e.target.closest('input,select,textarea,dialog')) {
       e.preventDefault();
@@ -342,8 +343,12 @@ function drawPalette() {
   if (!all.some(g => g[0] === group)) group = search ? all[0]?.[0] ?? group : group;
   const tab = ([cat, name]) => el(`button.tab.${cat}`, { type: 'button', ariaPressed: cat === group, onclick: () => { group = cat; search = ''; drawPalette(); } }, icon(cat), el('span', {}, name));
   const left = box.querySelector('.tabs')?.scrollLeft ?? 0, now = all.filter(g => search || g[0] === group);
-  fill(box, el('div.tabs', {}, all.map(tab)), el('div.shelf', {}, find, el('div.pieces', {}, now.map(g => g[2]))));
-  box.querySelector('.tabs').scrollLeft = left;
+  const shown = `${group}/${search}`, down = box.dataset.shown === shown ? box.querySelector('.shelf').scrollTop : 0;
+  const tabs = el('div.tabs', {}, all.map(tab)), shelf = el('div.shelf', {}, find, el('div.pieces', {}, now.map(g => g[2])));
+  fill(box, el('div.tab-row', {}, scrollButton(tabs, 'left', 'Previous categories'), tabs, scrollButton(tabs, 'right', 'More categories')), shelf, scrollButton(shelf, 'down', 'More cards'));
+  box.dataset.shown = shown;
+  tabs.scrollLeft = left;
+  shelf.scrollTop = down;
   if (typing) { $('find').focus(); $('find').setSelectionRange(at, at); }
 }
 
@@ -361,7 +366,7 @@ function drawList(array, empty) {
 }
 
 function drawBlock(b) {
-  const part = partOf(b), pick = e => { e.stopPropagation(); if (selected !== b.id) select(b.id); };
+  const part = partOf(b), pick = e => { e.stopPropagation(); if (selected !== b.id || picked) select(b.id); };
   const shell = (cat, sign, head, ...rest) => el(`div.block.${cat}${selected === b.id ? '.on' : ''}${rest.some(Boolean) ? '.has' : ''}`, { onclick: pick, dataset: { id: b.id } }, el('div.head', { tabIndex: 0, role: 'button', onkeydown: e => { if (e.target === e.currentTarget && e.key === 'Enter') select(b.id); } }, icon(sign), el('span', {}, head), b.values && drawPlaces(b)), ...rest);
   if (b.sound) return shell('sounds', 'sounds', ['Play ', el('b', {}, b.sound.filter(Boolean).length > 1 ? `one of ${b.sound.length} sounds` : b.sound[0]?.replace(/^.*\//, '') || 'a sound')]);
   if (b.run) return shell('chain', 'chain', ['Run ', el('b.name', {}, app.boss.scripts.find(s => s.id === b.run)?.name ?? 'a chain that is gone')]);
