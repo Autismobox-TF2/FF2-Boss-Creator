@@ -41,6 +41,7 @@ On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
 | `data/setting-looks.json`, `data/conditions.json` | Names, units and choices of settings where the engine's list isn't clear enough, and TF2's conditions. `off` is for an old setting that is on when a config leaves it out: new bosses get that value |
 | `llms.txt`, `ai/` | How to write a boss, as plain text for AI assistants. `tools/make_ai_pages.mjs` makes them from `data/`, `tools/ai_guide.md` and `tools/ai_example.cfg`. Run it after changing any of those |
 | `tools/check_demos.mjs` | Checks that every card has an animation, and that it was looked at after the ability changed. Runs on every pull request |
+| `CHANGELOG.md`, `changes/`, `tools/changelog.mjs` | The changelog, see below |
 | `icons.svg` | All icons |
 
 A new ability shows up once `data/parts.json` has it. Add a line to `data/block-looks.json` to give it a name and an icon, and make its animation, see `demos/README.md`. The pop-up of a card shows its description under the name. When that doesn't say enough, put a text in `popup`. A card does one thing: an ability that does more gets several cards under `variants`. Who it hits and where are target cards. The site finds the shared settings of the engine for those, and `places` is for abilities with settings of their own. `rules` are the cards for when a spell can be used. The animation can be added here before the ability is in the engine.
@@ -57,6 +58,12 @@ When an issue or pull request is about something you can see, such as the look o
 - Upload the files with the text on GitHub. Do not commit them.
 
 Leave the section out when there is nothing to see.
+
+## Changelog
+
+Every day with an update of the site is one version. All updates of that day are in it, and a day without an update has none. The site shows `CHANGELOG.md` behind the version number at the top, and every version is a [release](https://github.com/Autismobox-TF2/FF2-Boss-Creator/releases) too.
+
+A pull request that changes the site adds a file to `changes/` with its lines, see `changes/README.md`. A check on the pull request looks for it. After the merge, `.github/workflows/changelog.yml` puts the lines under the version of that day. Without a file, it uses the title of the pull request.
 
 ## License
 

@@ -1,0 +1,98 @@
+name: Changelog
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check for a Line in the Changelog
+        run: node tools/changelog.mjs --check HEAD^1
+
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    # Two updates right after each other wait for each other
+    concurrency:
+      group: changelog
+    env:
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Install Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Write the Changelog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            cp CHANGELOG.md "$RUNNER_TEMP/before.md"
+            version=$(node tools/changelog.mjs)
+            # Only the line that says how far it is can change too. That is not worth an update
+            if [ -z "$(git status --porcelain changes)" ] && diff -q <(grep -v '^<!--' "$RUNNER_TEMP/before.md") <(grep -v '^<!--' CHANGELOG.md); then
+              git checkout CHANGELOG.md
+              break
+            fi
+            git add -A CHANGELOG.md changes
+            git commit -m "Changelog of version $version"
+            if git push origin HEAD:main; then
+              break
+            fi
+            [ "$attempt" = 3 ] && exit 1
+            sleep 5
+          done
+
+      # GitHub doesn't publish what a workflow pushes, unless asked
+      - name: Publish the Site
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
+      # Looks at the last few versions, so that a release that failed is made or updated the next time.
+      # Version 1 is older than this workflow, and its release was made by hand
+      - name: Release the Versions
+        run: |
+          newest=$(grep -m1 -oP '^## Version \K\d+' CHANGELOG.md)
+          release() {
+            local number=$1 commit latest=false
+            [ "$number" = "$newest" ] && latest=true
+            commit=$(node tools/changelog.mjs --commit "$number")
+            node tools/changelog.mjs --notes "$number" > "$RUNNER_TEMP/notes.md"
+            if ! gh release view "v$number" --json body --jq .body > "$RUNNER_TEMP/old.md" 2> /dev/null; then
+              gh release create "v$number" --latest=$latest --target "$commit" --title "Version $number" --notes-file "$RUNNER_TEMP/notes.md"
+              return
+            fi
+            if [ "$(git rev-parse "v$number^{commit}" 2> /dev/null)" != "$commit" ]; then
+              git tag -f "v$number" "$commit" && git push -f origin "refs/tags/v$number" || return 1
+            fi
+            if ! diff -qZB "$RUNNER_TEMP/old.md" "$RUNNER_TEMP/notes.md" > /dev/null; then
+              gh release edit "v$number" --title "Version $number" --notes-file "$RUNNER_TEMP/notes.md"
+            fi
+          }
+          for number in $((newest - 2)) $((newest - 1)); do
+            if [ "$number" -ge 2 ]; then
+              release "$number" || echo "::warning::The release of version $number failed. The next run tries again."
+            fi
+          done
+          if [ "$newest" -ge 2 ]; then release "$newest"; fi
