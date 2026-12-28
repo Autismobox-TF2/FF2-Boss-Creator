@@ -4,7 +4,7 @@ import { parts, partById, partOf, linked, mouthLabel } from './parts.js';
 import { ALWAYS, group as grouped, settingRow, titleBits, shownValue, unused } from './settings.js';
 import { apply, cardsIn, putCard, settingsIn, swapCard, takeCard } from './targets.js';
 import { demo, demoOf, tip } from './demos.js';
-import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, isHalf } from './boss.js';
+import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, oncePerCard, freeButton } from './boss.js';
 
 let app, selected = null, chosen = null, search = '', group = 'trigger';
 // The selected target card: { place, name } of the selected block. spot is an empty place that the next clicked target card goes to: { id, key }
@@ -50,7 +50,7 @@ const passive = b => partById(b.part)?.kind === 'passive';
 // Some parts only work once on a boss
 function used(part) {
   let n = 0;
-  if (part?.single || isHalf(part)) eachBlock(app.boss, b => { if (partById(b.part)?.id === part.id && (part.single || partOf(b).value === part.value)) n++; });
+  if (part?.single || oncePerCard(part)) eachBlock(app.boss, b => { if (partById(b.part)?.id === part.id && (part.single || partOf(b).value === part.value)) n++; });
   return n > 0;
 }
 // The triggers that a list is in, and if a card or anything in it is one of those
@@ -340,7 +340,7 @@ function groups() {
     cat === 'trigger' && ['0', '-1', '4', '5', '7'].filter(t => match('trigger', TRIGGERS[t])).map(t => paletteItem('trigger', TRIGGER_ICONS[t], TRIGGERS[t], 'Can also go inside another trigger', () => ({ id: newId(), on: t, mouths: { '': [] } }), () => addTrigger(t))),
     cat === 'sounds' && match('play a sound') && paletteItem('sounds', 'sounds', 'Play a sound', 'Plays one of the sounds you list', () => ({ id: newId(), sound: [''] })),
     ...parts.list.filter(p => (p.category === 'when' ? 'trigger' : p.category) === cat && !p.hidden).flatMap(p => p.variants ?? [p]).filter(p => match(p.title, p.short, p.name, p.description, name)).map(p => (
-      paletteItem(p.category, p.icon, p.short, p.popup, () => newBlock(p), undefined, used(p) && (p.value ? 'The boss has one of these already, and can only have one' : 'The boss already has this. It only works once'), p.sort)
+      paletteItem(p.category, p.icon, p.short, p.popup, () => freeButton(app.boss, newBlock(p)), undefined, used(p) && (p.value ? 'The boss has one of these already, and can only have one' : 'The boss already has this. It only works once'), p.sort)
     )).sort((a, b) => (a.dataset.sort ?? a.textContent).localeCompare(b.dataset.sort ?? b.textContent)),
     cat !== 'aim' && small(cat, name),
   ].flat().filter(Boolean)]);
@@ -443,7 +443,7 @@ function drawCanvas() {
 
 // ---------- Settings of the selected block ----------
 
-const hasSingle = b => partById(b.part)?.single || isHalf(partOf(b)) || lists(b).flat().some(hasSingle);
+const hasSingle = b => partById(b.part)?.single || oncePerCard(partOf(b)) || lists(b).flat().some(hasSingle);
 
 // The box for a setting. Typing in the same box counts as one step for Undo
 const row = (values, s, key) => settingRow(values, s, (edits, again, merge) => {

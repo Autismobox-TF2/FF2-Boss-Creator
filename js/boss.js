@@ -352,7 +352,18 @@ const linksOfBlock = b => partById(b.part)?.links ?? b.links ?? Object.keys(b.mo
 
 // Two cards that are halves of one ability, which works once for each boss
 const HALVES = { special_damage_multi: ['players', 'buildings'] };
-export const isHalf = part => !!(part?.value && HALVES[part.name]);
+// Abilities that a boss can have once for each of their cards, with a button of its own
+const ONE_EACH = ['special_mobility'], buttonOf = b => b.values.button ?? partById(b.part).settings.find(s => s.name === 'button').example;
+export const oncePerCard = part => !!(part?.value && (HALVES[part.name] || ONE_EACH.includes(part.name)));
+// A new card gets a button that the other card doesn't use
+export function freeButton(boss, b) {
+  const part = partById(b.part), taken = [];
+  if (!ONE_EACH.includes(part?.name)) return b;
+  eachBlock(boss, x => { if (x.part === b.part) taken.push(buttonOf(x)); });
+  const free = part.settings.find(s => s.name === 'button').options.map(o => String(o.value)).find(v => !taken.includes(v));
+  if (taken.includes(buttonOf(b)) && free) b.values.button = free;
+  return b;
+}
 function joined(list) {
   const out = [];
   for (const b of list) {
@@ -665,9 +676,9 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     }
     for (const k of strangeSettings(part, b.values)) warn(`"${title(part)}" has no setting called "${k}".`, 'abilities', here);
     if (part?.name === 'rage_delay' && script.trigger === '5') late.push(b.id);
-    // Each half of one ability can be there once
+    // Some abilities can be there once for each of their cards
     const all = partById(b.part);
-    if (all?.single || HALVES[all?.name]) once.set(all.single ? all : part, [...(once.get(all.single ? all : part) ?? []), b.id]);
+    if (all?.single || oncePerCard(part)) once.set(all.single ? all : part, [...(once.get(all.single ? all : part) ?? []), b.id]);
     for (const l of part?.links ?? []) if (b.rows?.[l.key]) {
       const row = rowOf(b, l), empty = row.filter(x => !x.length).length;
       if (empty && empty < row.length && l.type !== 'list') warn(`${title(part)}: ${empty === 1 ? 'one option does' : `${empty} options do`} nothing.`, 'abilities', here);
@@ -678,6 +689,11 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     }
   });
   for (const [part, blocks] of once) if (blocks.length > 1) bad(`"${title(part)}" is there ${blocks.length} times. It only works once.`, 'abilities', { blocks });
+  for (const name of ONE_EACH) {
+    const buttons = new Map();
+    eachBlock(boss, b => { if (partById(b.part)?.name === name) buttons.set(buttonOf(b), [...(buttons.get(buttonOf(b)) ?? []), b.id]); });
+    for (const blocks of buttons.values()) if (blocks.length > 1) warn(`${blocks.length} cards use the same button, so it does both at once.`, 'abilities', { blocks });
+  }
   if (lost.length) warn(`${lost.length === 1 ? 'One card affects' : `${lost.length} cards affect`} a target, but no target has been chosen.`, 'abilities', { blocks: lost });
   if (nobody.length) warn(`${nobody.length === 1 ? 'One card has' : `${nobody.length} cards have`} no target, so nothing happens. Put a target card in it.`, 'abilities', { blocks: nobody });
   if (late.length) warn('"Wait" does not work after the boss dies.', 'abilities', { blocks: late });
