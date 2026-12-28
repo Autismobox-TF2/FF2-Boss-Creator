@@ -10,6 +10,6 @@ export default {
     s.sign([at[0] + 0.95, at[1]], b => speech(b, c => c.line([[0, -0.13], [0, 0.13]], 0.09, C.red).line([[-0.13, 0], [0.13, 0]], 0.09, C.red)), t - CALL, { long: 1.7, high: 1.35, size: 1.4 });
     s.effect(at, t - NOW);
     s.hurt([4, 1.8], { kind: 'soldier', look: -0.8 }, t - NOW - 0.25);
-    if (t > NOW) s.zap([2.3, 1.8, 0.8], [3.85, 1.8, 0.5], t, 3, t < NOW + 0.7 ? 0.1 : 0, C.purple);
+    if (t > NOW && t < NOW + 0.7) s.zap([2.3, 1.8, 0.8], [3.85, 1.8, 0.5], t, 3, 0.1, C.purple);
   },
 };
