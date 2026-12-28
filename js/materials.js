@@ -103,8 +103,8 @@ function shine(m, vmt) {
       shineSum *= shineOn * shineHow.y * (edge > 0.5 ? mix(shineRange.y, shineRange.z, 2.0 * edge - 1.0) : mix(shineRange.x, shineRange.y, 2.0 * edge));
       ${rim ? `float rimOn = edge * edge${power && whole('$rimmask') ? ` * shineMore.${power.small ? 'b' : 'a'}` : ''};
       shineSum = max(shineSum, rimSum * rimOn);
-      #if NUM_HEMI_LIGHTS > 0
-        shineSum += getHemisphereLightIrradiance(hemisphereLights[0], geometryViewDir) * shineHow.w * saturate(rimOn * dot(geometryNormal, hemisphereLights[0].direction));
+      #if NUM_HEMI_LIGHTS > 0 // half of it, because this light is stronger here than the ambient light in most maps
+        shineSum += 0.5 * getHemisphereLightIrradiance(hemisphereLights[0], geometryViewDir) * shineHow.w * saturate(rimOn * dot(geometryNormal, hemisphereLights[0].direction));
       #endif` : ''}
       reflectedLight.directSpecular += RECIPROCAL_PI * shineSum * ${power && whole('$phongalbedotint') && !vmt.$phongtint ? 'mix(vec3(1.0), diffuseColor.rgb, shineMore.g)' : 'shineTint'};`);
   };
