@@ -1,1 +1,0 @@
-- A picture of the map while the map is loading
