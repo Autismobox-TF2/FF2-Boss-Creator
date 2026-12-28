@@ -50,11 +50,11 @@ input[type=range] { accent-color: var(--orange); flex: 1; margin: 0; }
 header { display: flex; align-items: stretch; gap: 6px 24px; padding: 0 16px; background: var(--red); color: var(--cream); flex: none; }
 h1 { display: flex; align-items: center; gap: 10px; padding: 8px 0; white-space: nowrap; }
 h1 svg { width: 32px; height: 32px; }
-#version { position: relative; align-self: center; margin-left: -12px; padding: 3px 9px; background: var(--dark-red); color: var(--cream); white-space: nowrap; }
+#version { position: relative; align-self: center; margin-left: -12px; padding: 3px 14px; background: var(--dark-red); color: var(--cream); white-space: nowrap; }
 #version[hidden] { display: none; }
 /* The patch notes changed since they were last open */
-#version b { position: absolute; right: -7px; bottom: -11px; color: #fff; font: var(--big)/1 var(--head); rotate: 10deg; animation: float 1.6s ease-in-out infinite alternate; pointer-events: none; }
-@keyframes float { from { translate: 0 2px; } to { translate: 0 -4px; } }
+#version b { position: absolute; right: -6px; top: calc(50% - .54em); color: #fff; font: var(--big)/1 var(--head); rotate: 10deg; animation: float 1.6s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes float { from { translate: 0 3px; } to { translate: 0 -3px; } }
 dialog.notes { overflow: visible; border-top: 0; }
 .notes .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; margin-bottom: 12px; padding-right: 10px; }
 .notes h2 { margin: 0; }
@@ -369,9 +369,9 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
 @media (max-width: 389px) {
   h1 { gap: 6px; }
   h1 svg { width: 24px; height: 24px; }
-  #version { margin-left: -18px; padding: 3px 5px; }
+  #version { margin-left: -18px; padding: 3px 11px 3px 5px; }
 }
-@media (max-width: 349px) { #version { margin-left: 0; } }
+@media (max-width: 359px) { #version { margin-left: 0; padding: 3px 11px; } }
 @media (prefers-reduced-motion: no-preference) { button { transition: background .12s; } }
 /* The arrow on a target card, which opens a list of the other ones */
 .target .swap { width: 20px; min-width: 0; height: 20px; margin: 0 -4px 0 0; padding: 0; border: 0; background: transparent; color: transparent; cursor: pointer; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--umber) 50%), linear-gradient(-45deg, transparent 50%, var(--umber) 50%); background-size: 6px 6px; background-position: 4px 8px, 10px 8px; background-repeat: no-repeat; }
