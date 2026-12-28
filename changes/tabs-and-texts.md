@@ -1,0 +1,3 @@
+- The row of categories under Abilities no longer jumps when you reach one of its ends, and its scroll bar no longer covers the names.
+- "New" says more clearly that your previous edits get removed.
+- The "!" next to the version is further inside its label.
