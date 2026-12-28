@@ -7,6 +7,6 @@ Add a file here in every pull request that changes the site, with any name, such
 - Fixed: the Spy had black eyes
 ```
 
-Every line starts with `- ` and says what visitors notice, short and without names from the code. Write only `none` when nobody will notice the update.
+Every line starts with `- ` and says what visitors notice, short, on one line, and without names from the code. Write only `none` when nobody will notice the update.
 
 Once the pull request is merged, the lines move to `CHANGELOG.md` and the file is gone. Do not edit `CHANGELOG.md` yourself, unless a line in it is wrong.

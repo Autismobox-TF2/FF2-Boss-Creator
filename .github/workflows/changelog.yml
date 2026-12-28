@@ -43,7 +43,6 @@ jobs:
           fetch-depth: 0
 
       - name: Write the Changelog
-        id: write
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -60,35 +59,40 @@ jobs:
             git add -A CHANGELOG.md changes
             git commit -m "Changelog of version $version"
             if git push origin HEAD:main; then
-              echo "pushed=true" >> "$GITHUB_OUTPUT"
               break
             fi
             [ "$attempt" = 3 ] && exit 1
             sleep 5
           done
-          node tools/changelog.mjs --notes > "$RUNNER_TEMP/notes.md"
-          echo "version=$(grep -m1 -oP '^## Version \K\d+' CHANGELOG.md)" >> "$GITHUB_OUTPUT"
-
-      - name: Release the Version
-        env:
-          VERSION: ${{ steps.write.outputs.version }}
-        run: |
-          # An older version without a release gets one at the last commit of its day
-          grep -oP '^## Version \K\d+ \(.*(?=\))' CHANGELOG.md | tac | while IFS=' (' read -r number day; do
-            if [ "$number" != "$VERSION" ] && ! gh release view "v$number" > /dev/null 2>&1; then
-              node tools/changelog.mjs --notes "$number" > "$RUNNER_TEMP/old.md"
-              gh release create "v$number" --latest=false --target "$(git log -1 --first-parent --until="$day 23:59:59" --format=%H)" --title "Version $number" --notes-file "$RUNNER_TEMP/old.md"
-            fi
-          done
-          if gh release view "v$VERSION" > /dev/null 2>&1; then
-            git tag -f "v$VERSION"
-            git push -f origin "v$VERSION"
-            gh release edit "v$VERSION" --title "Version $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
-          else
-            gh release create "v$VERSION" --target "$(git rev-parse HEAD)" --title "Version $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
-          fi
 
       # GitHub doesn't publish what a workflow pushes, unless asked
       - name: Publish the Site
-        if: steps.write.outputs.pushed == 'true'
         run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
+      # Looks at the last few versions, so that a release that failed is made or updated the next time.
+      # Version 1 is older than this workflow, and its release was made by hand
+      - name: Release the Versions
+        run: |
+          newest=$(grep -m1 -oP '^## Version \K\d+' CHANGELOG.md)
+          release() {
+            local number=$1 commit latest=false
+            [ "$number" = "$newest" ] && latest=true
+            commit=$(node tools/changelog.mjs --commit "$number")
+            node tools/changelog.mjs --notes "$number" > "$RUNNER_TEMP/notes.md"
+            if ! gh release view "v$number" --json body --jq .body > "$RUNNER_TEMP/old.md" 2> /dev/null; then
+              gh release create "v$number" --latest=$latest --target "$commit" --title "Version $number" --notes-file "$RUNNER_TEMP/notes.md"
+              return
+            fi
+            if [ "$(git rev-parse "v$number^{commit}" 2> /dev/null)" != "$commit" ]; then
+              git tag -f "v$number" "$commit" && git push -f origin "refs/tags/v$number" || return 1
+            fi
+            if ! diff -qZB "$RUNNER_TEMP/old.md" "$RUNNER_TEMP/notes.md" > /dev/null; then
+              gh release edit "v$number" --title "Version $number" --notes-file "$RUNNER_TEMP/notes.md"
+            fi
+          }
+          for number in $((newest - 2)) $((newest - 1)); do
+            if [ "$number" -ge 2 ]; then
+              release "$number" || echo "::warning::The release of version $number failed. The next run tries again."
+            fi
+          done
+          if [ "$newest" -ge 2 ]; then release "$newest"; fi
