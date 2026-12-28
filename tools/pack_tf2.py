@@ -415,7 +415,7 @@ def slim_vtx(d):
 
 
 def picture(vtf, size, alpha=False, quality=80):
-    """The largest version of a .vtf texture as WebP. alpha can also be the name of the only channel to keep"""
+    """The largest version of a .vtf texture as WebP. alpha can also be the channels to keep, such as A"""
     if vtf[:4] == b"RIFF":  # already made smaller
         return vtf
     header, width, height = struct.unpack_from("<I", vtf, 12)[0], *struct.unpack_from("<HH", vtf, 16)
@@ -429,7 +429,7 @@ def picture(vtf, size, alpha=False, quality=80):
         image = Image.open(io.BytesIO(dds + data)).convert("RGBA")
     else:
         image = Image.frombytes(plain[0], (width, height), data, "raw", plain[1]).convert("RGBA")
-    image = image.getchannel(alpha).convert("RGB") if isinstance(alpha, str) else image if alpha else image.convert("RGB")
+    image = Image.merge("RGB", [image.getchannel(c) for c in (alpha * 3)[:3]]) if isinstance(alpha, str) else image if alpha else image.convert("RGB")
     image.thumbnail((size, size), Image.LANCZOS)
     out = io.BytesIO()
     image.save(out, "WEBP", quality=quality, method=6)
@@ -437,8 +437,8 @@ def picture(vtf, size, alpha=False, quality=80):
 
 
 # How a material shines. $phongmask is only of this site: a small picture of the parts that shine, which TF2 keeps in the
-# transparency of another texture
-SHINE = ("$phongexponent", "$phongboost", "$phongfresnelranges", "$phongtint", "$phongexponentfactor", "$invertphongmask", "$rimlight", "$rimlightexponent", "$rimlightboost")
+# transparency of another texture. The small $phongexponenttexture has its transparency, for the edges, in the blue channel
+SHINE = ("$phongexponent", "$phongboost", "$phongfresnelranges", "$phongtint", "$phongexponentfactor", "$invertphongmask", "$phongalbedotint", "$rimlight", "$rimlightexponent", "$rimlightboost", "$rimmask")
 
 
 def shine(text, read):
@@ -450,13 +450,13 @@ def shine(text, read):
         return {}, []
     keep, files = {"$phong": "1", **{k: pick(k) for k in SHINE if pick(k)}}, []
 
-    def part(path, channel):
-        """One channel of a texture"""
+    def part(path, channels):
+        """Channels of a texture as a small picture"""
         ready, vtf = read(f"materials/{path}_shine.vtf"), read(f"materials/{path}.vtf")
         if ready is None and (vtf is None or vtf[:4] == b"RIFF"):
             print("  no shine", path)
             return None
-        return ready or picture(vtf, 256, channel, 60)
+        return ready or picture(vtf, 256, channels, 60)
 
     mask = tidy(pick("$basetexture") if pick("$basemapalphaphongmask") == "1" else pick("$bumpmap"))
     if mask:
@@ -464,14 +464,16 @@ def shine(text, read):
         if data is None:
             return {}, []
         low, high = Image.open(io.BytesIO(data)).convert("L").getextrema()
-        if high < 8:
-            return {}, []
-        if low < 248:  # otherwise everything shines
+        if high < 8:  # only the edges shine
+            if not re.match(r"[1-9]", pick("$rimlight")):
+                return {}, []
+            keep["$phongboost"] = "0"
+        elif low < 248:  # otherwise everything shines
             keep["$phongmask"] = f"{mask}_shine"
             files.append((f"materials/{mask}_shine.vtf", data))
     power = tidy(pick("$phongexponenttexture"))
-    if power and not pick("$phongexponent"):
-        data = part(power, "R")
+    if power and (not pick("$phongexponent") or pick("$rimmask") == "1"):
+        data = part(power, "RGA")
         if data:
             keep["$phongexponenttexture"] = f"{power}_shine"
             files.append((f"materials/{power}_shine.vtf", data))
