@@ -219,7 +219,7 @@ export function poser(from, bones) {
     for (const [seq, cycle, strength] of list) play(seq, cycle, pose, strength);
     bones.forEach((bone, i) => {
       let { pos, quat } = pose[where[i]] ?? base[i];
-      if (tags[i] && pos.lengthSq() > 400) pos = pose[where[i]].basePos;
+      if (tags[i] && pos.lengthSq() > 400) pos = pose[where[i]]?.basePos ?? base[i].pos;
       local.compose(pos, quat, one);
       if (bone.parent < 0) matrices[i].copy(local);
       else matrices[i].multiplyMatrices(matrices[bone.parent], local);

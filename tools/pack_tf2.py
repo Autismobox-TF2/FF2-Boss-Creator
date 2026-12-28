@@ -160,7 +160,7 @@ def moving(m, seq, anim, depth=0):
 
 def all_names(name, acts, flags, frames, taken):
     """The animations that the lists above leave out: [(number, label, group)]"""
-    more, used = [], {label.lower() for label in taken.values()}
+    more, used = [], {label.lower().replace(",", "") for label in taken.values()}
     for n, act in enumerate(acts):
         if n in taken or flags[n] & 1024 or frames[n] < 2 or (not act and re.fullmatch(PARTS, name[n], re.I)):
             continue
