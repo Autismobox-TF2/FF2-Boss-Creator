@@ -2,9 +2,10 @@ import { $, el, fill, icon, toast } from './dom.js';
 import { parts, loadParts } from './parts.js';
 import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, emptySlots, slug, allSounds, soundFile } from './boss.js';
 import { SOURCES, PICTURES } from './convert/kinds.js';
+import { convertSounds } from './convert/sound.js';
 import { files, unpack, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
-import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classOf, classModel, classOfModel, classOfAnimations, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames, loadFirstPerson, handsModel } from './tf2.js';
+import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classOf, classModel, classOfModel, classOfAnimations, allMoves, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames, loadFirstPerson, handsModel } from './tf2.js';
 import { createViewer } from './viewer.js';
 import { readMdl } from './mdl.js';
 import { evaluate } from './formula.js';
@@ -281,6 +282,7 @@ async function drawModel() {
   const { model } = app.boss.props, cls = classNow(), path = model || (hasTf2() && cls ? classModel(cls) : ''), now = `${path}|${version}`;
   if (now === shown) { modelInfo(info); holdWeapon(); return; }
   shown = now;
+  moves = [];
   const turn = ++drawn;
   if (!findFile(path)) await fetchPacks(packsOf(path));
   if (turn !== drawn) return;
@@ -288,7 +290,29 @@ async function drawModel() {
   // Most models move with the animations of a class of TF2
   const more = hasTf2() ? [...new Set((info?.borrowed ?? []).map(classOfAnimations).filter(Boolean))] : [];
   if (more.length && await fetchPacks(more.map(c => `animations/${c}`)) && turn === drawn) viewer.show(path);
-  if (turn === drawn) holdWeapon();
+  if (turn !== drawn) return;
+  holdWeapon();
+  const all = await allMoves(info?.includes ?? []);
+  if (turn === drawn) { moves = all; modelInfo(info); }
+}
+let moves = []; // all animations of TF2 that fit this model
+// Those that the first list doesn't have, by kind
+function otherMoves(anims) {
+  const listed = new Set(anims.map(a => a.name.toLowerCase())), groups = {};
+  for (const { groups: g } of moves) for (const [kind, names] of Object.entries(g)) (groups[kind] ??= new Set()), names.forEach(n => listed.has(n.toLowerCase()) || groups[kind].add(n));
+  return ['Taunt', ...Object.keys(groups).filter(k => k !== 'Taunt')].filter(k => groups[k]?.size).map(k => el('optgroup', { label: k === 'Taunt' ? 'Taunts' : k }, [...groups[k]].map(n => el('option', { value: n, selected: n === info.anim }, n.replace(', ', ' ').replace('allclass', 'all classes').replaceAll('_', ' ')))));
+}
+// Gets the file with this animation first, when it isn't there yet
+let picking = 0;
+async function pickMove(name) {
+  const turn = ++picking, model = drawn, has = moves.find(m => Object.values(m.groups).some(l => l.includes(name)));
+  if (has && !info.has(name)) {
+    $('view-hint').textContent = 'Loading the animation';
+    if (!await fetchPacks([has.pack])) { if (turn === picking && model === drawn) modelInfo(info); return; }
+    if (turn !== picking || model !== drawn) return;
+    viewer.addMoves(has.file);
+  }
+  viewer.set('anim', name);
 }
 function modelInfo(i) {
   info = i;
@@ -296,7 +320,7 @@ function modelInfo(i) {
   const hint = $('view-hint'), path = app.boss.props.model;
   $('skin-box').hidden = !(i?.skins > 1);
   $('anim-box').hidden = $('time-box').hidden = !i?.anims?.length;
-  if (!i?.anims?.length) fill($('anim')); else fill($('anim'), el('option', { value: '' }, 'Resting pose'), [['From the model', false], ['From TF2', true]].map(([label, tf2]) => { const l = i.anims.filter(a => a.tf2 === tf2).map(a => el('option', { value: a.name, selected: a.name === i.anim }, a.label)); return l.length > 0 && (i.anims.some(a => a.tf2 !== tf2) ? el('optgroup', { label }, l) : l); }));
+  if (!i?.anims?.length) fill($('anim')); else fill($('anim'), el('option', { value: '' }, 'Resting pose'), [['From the model', false], ['From TF2', true]].map(([label, tf2]) => { const l = i.anims.filter(a => a.tf2 === tf2).map(a => el('option', { value: a.name, selected: a.name === i.anim }, a.label)); return l.length > 0 && (i.anims.some(a => a.tf2 !== tf2) || moves.length ? el('optgroup', { label }, l) : l); }), otherMoves(i.anims));
   if (i?.skins > 1) fill($('skin'), [...Array(i.skins)].map((_, n) => el('option', { value: n, selected: n === i.skin }, i.skins === 2 ? ['RED', 'BLU'][n] : `Skin ${n + 1}`)));
   $('time').disabled = !i?.anim;
   hint.textContent = i?.error ?? (i?.unknown ? `The ${CLASS_NAMES[classNow()] ?? 'player'} has no animations for this weapon in TF2.` : !i && path && !findFile(path) && !packsOf(path).length ? 'Drop in the files of this model to see it.' : !i && !path ? noClass() : '');
@@ -489,10 +513,11 @@ async function download() {
 
 // ---------- Opening and adding files ----------
 
-function openConfig(text, name, more = '') {
+// more is for when it fails, also for when it works
+function openConfig(text, name, more = '', also = '') {
   try {
     const boss = readConfig(text, name);
-    replaceBoss(boss, `Opened ${boss.props.name || name || 'the boss'}.`);
+    replaceBoss(boss, `Opened ${boss.props.name || name || 'the boss'}.${also}`);
     opened = emptySlots(text);
     $('hello').hidden = true;
     draw();
@@ -509,9 +534,13 @@ async function take(found, { event, weapon } = {}) {
     if (!made.files.length) { $('toast').hidden = true; return; }
     list = [...list.filter(([p]) => !made.used(p)), ...made.files];
   }
+  const heard = await convertSounds(list, toast), { converted, kept } = heard, few = names => `${names.slice(0, 2).join(', ')}${names.length > 2 ? ` and ${names.length - 2} more` : ''}`;
+  const silent = kept.length ? ` This browser can't convert ${few(kept)}, so TF2 may not play ${kept.length === 1 ? 'it' : 'them'}.` : '', left = names => (names.length ? ` Skipped ${few(names)}.` : '');
+  list = heard.list;
+  skipped.push(...heard.skipped);
   const { added, config, ...more } = addFiles(list, slug(app.boss));
   skipped = [...skipped, ...more.skipped];
-  const opened = config && openConfig(config.text, config.name, added.length ? ' Its files were added to the open boss.' : '');
+  const opened = config && openConfig(config.text, config.name, added.length ? ' Its files were added to the open boss.' : '', left(heard.skipped) + silent);
   const mdl = added.filter(p => /\.mdl$/i.test(p)), sounds = added.filter(p => p.startsWith('sound/'));
   // Files that came with a config are already named in it
   if (opened && added.length) for (const p of [...files.keys()]) if (!added.includes(p)) removeFile(p);
@@ -530,7 +559,9 @@ async function take(found, { event, weapon } = {}) {
   status();
   if (!opened && !config) toast([
     added.length ? `Added ${added.length} ${added.length === 1 ? 'file' : 'files'}.` : 'There was nothing in there that a boss uses.',
-    skipped.length ? ` Skipped ${skipped.slice(0, 2).join(', ')}${skipped.length > 2 ? ` and ${skipped.length - 2} more` : ''}.` : '',
+    converted ? ` Converted ${converted} ${converted === 1 ? 'sound' : 'sounds'}.` : '',
+    left(skipped),
+    silent,
   ].join(''));
 }
 // Models from other programs become models of TF2. Returns null when there are none
@@ -709,7 +740,7 @@ async function start() {
   viewer = createViewer($('view'), modelInfo, t => { $('time').value = t; }, firstInfo);
   document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => go(b.dataset.tab); });
   $('skin').onchange = e => (viewer.first?.on ? viewer.first.skin(+e.target.value) : viewer.set('skin', +e.target.value));
-  $('anim').onchange = e => (viewer.first?.on ? viewer.first.choose(e.target.value) : viewer.set('anim', e.target.value));
+  $('anim').onchange = e => (viewer.first?.on ? viewer.first.choose(e.target.value) : pickMove(e.target.value));
   $('first').hidden = !hasTf2() || !viewer.first;
   $('first').onclick = () => showFirst(!viewer.first.on);
   $('first-weapon').onchange = e => { firstWeapon = +e.target.value; armFirst(); };

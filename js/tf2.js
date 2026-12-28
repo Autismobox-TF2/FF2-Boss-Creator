@@ -20,6 +20,17 @@ export async function loadNames() {
   names = new Set([...(text ? text.split('\n') : []), ...rewrite.files]);
 }
 export const hasTf2 = () => !!index;
+let everyMove;
+// All animations of a class or of Saxton Hale: [{ pack, file, groups: { Taunt: [name] } }]. A pack is 1 to 3 MB, so it is only fetched when someone picks one of its animations.
+// includes are the files that the model gets its animations from
+export async function allMoves(includes) {
+  if (!index) return [];
+  if (includes.some(f => rewrite.more?.some(m => m.file === tidy(f).replace(/\.mdl$/, '_all.mdl')))) return rewrite.more;
+  const cls = includes.map(classOfAnimations).find(Boolean);
+  if (!cls) return [];
+  everyMove ??= get('animations.json').then(r => r.json()).catch(() => { everyMove = undefined; return {}; });
+  return (await everyMove)[cls] ?? [];
+}
 export const inTf2 = path => shelf.get(tidy(path));
 
 async function picture(bytes) {

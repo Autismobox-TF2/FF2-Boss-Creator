@@ -13,12 +13,12 @@
 | `js/parts.js` | Turns the engine's list of parts into blocks |
 | `js/targets.js` | The cards inside a block that say who it hits and where |
 | `js/mdl.js`, `js/vtf.js`, `js/materials.js`, `js/viewer.js` | Read and show TF2 models and textures |
-| `js/convert/` | Turns models from other programs into models of TF2: `read.js` opens them, `fit.js` gives them the skeleton of a class, `write.js` makes the files and `dialog.js` is the window |
+| `js/convert/` | Turns models from other programs into models of TF2: `read.js` opens them, `fit.js` gives them the skeleton of a class, `write.js` makes the files and `dialog.js` is the window. `sound.js` turns sounds into ones that TF2 plays |
 | `js/settings.js` | How each setting of an ability looks |
 | `js/firstperson.js` | The first-person view: which animation plays when, walking, the hands and the weapon. It follows Valve's code, so check that before you change something |
 | `js/stage.js` | The piece of koth_badlands behind the model |
 | `js/anim.js` | Reads and plays the animations inside a model |
-| `js/tf2.js`, `tf2/` | TF2's own models, animations and sounds, each loaded only when someone picks it. `tf2/hands/` and `tf2/first-person.json` are for the first-person view: the hands of each class with their animations, and which weapon uses which animation |
+| `js/tf2.js`, `tf2/` | TF2's own models, animations and sounds, each loaded only when someone picks it. `tf2/hands/` and `tf2/first-person.json` are for the first-person view: the hands of each class with their animations, and which weapon uses which animation. `tf2/animations.json` lists the rarer animations of each class. Those are in `<class>_all.bin` and `<class>_workshop.bin`, which load when someone picks one |
 | `ff2ot/`, `examples/` | The normal Saxton Hale, the boss that opens first. A new boss gets his abilities |
 | `tools/pack_tf2.py`, `tools/pack_map.py`, `tools/pack_ff2r.py` | Make the files in `tf2/` and `ff2ot/` |
 | `js/keyvalues.js`, `js/zip.js`, `js/formula.js`, `js/files.js` | Config text, zip files, health formulas and dropped files |

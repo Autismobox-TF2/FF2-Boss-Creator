@@ -24,7 +24,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
   }
   if (!renderer) {
     host.append(el('div.nogl', {}, el('p', {}, "Your browser can't show 3D right now. Everything else still works."), el('p', {}, 'Turn on hardware acceleration in the settings of your browser and restart it.'), el('p', {}, `The browser says: ${reason}`)));
-    return { show() { onInfo(null); }, set(key, value) { options[key] = value; }, hold() {}, seek() {}, first: null, options };
+    return { show() { onInfo(null); }, addMoves() {}, set(key, value) { options[key] = value; }, hold() {}, seek() {}, first: null, options };
   }
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
   renderer.shadowMap.enabled = true;
@@ -221,7 +221,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
   // TF2 has the same movements for many kinds of weapons. Only those of the weapon in the boss's hands are listed
   function choices() {
     const base = kind.replace(/2$/, ''), slot = /^(primary|secondary)/.exec(kind)?.[0] ?? 'melee', fits = inKind('Stand', kind) ? kind : inKind('Stand', base) ? base : 'melee';
-    const list = model.anims.filter(a => {
+    const list = model.anims.filter(a => !a.extra).filter(a => {
       const own = a.name.split(', ')[1];
       return !a.tf2 || !own || own === fits || own === kind || (a.name.startsWith('Taunt') && own === slot);
     }).map(a => ({ name: a.name, tf2: a.tf2, label: a.tf2 ? a.name.split(', ')[0] : a.name }));
@@ -239,17 +239,23 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
     dirty = true;
   }
 
+  const standing = list => list.find(a => /ACT_MP_STAND_MELEE$/i.test(a.activity));
   // The model's own animations, and those of the models it borrows from when they are among the files
   function animations(path, bytes, mdl) {
     const anims = [], borrowed = [], names = new Set();
     const read = (file, data, tf2) => {
       try {
-        for (const a of readAnimations(data, look(file.replace(/\.mdl$/i, '.ani')))) if (!names.has(a.name.toLowerCase())) { names.add(a.name.toLowerCase()); anims.push({ ...a, tf2 }); }
+        for (const a of readAnimations(data, look(file.replace(/\.mdl$/i, '.ani')), standing(anims))) if (!names.has(a.name.toLowerCase())) { names.add(a.name.toLowerCase()); anims.push({ ...a, tf2 }); }
       } catch { /* a damaged file has no animations to show */ }
     };
     read(path, bytes, false);
     for (const i of mdl.includes) { const data = look(i); if (data) read(i, data, !findFile(i)); else borrowed.push(i); }
-    return { anims, borrowed };
+    return { anims, borrowed, names };
+  }
+  // Adds the animations of one more file
+  function addMoves(file) {
+    const data = model && look(file);
+    if (data) for (const a of readAnimations(data, undefined, standing(model.anims), true)) if (!model.names.has(a.name.toLowerCase())) { model.names.add(a.name.toLowerCase()); model.anims.push({ ...a, tf2: true, extra: true }); }
   }
 
   function pose(seconds) {
@@ -288,7 +294,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
       path: model.path, height: model.height, mismatch, missing: tf2 ? [] : model.missing, version: mdl.version, bones: mdl.bones.length,
       triangles: meshes.filter(m => m.model === 0).reduce((n, m) => n + m.index.length / 3, 0),
       materials: mdl.materials.length, skins: tf2 ? Math.min(2, mdl.skins.length) : mdl.skins.length, // of TF2 only RED and BLU are here
-      includes: mdl.includes, borrowed: model.borrowed, anims: list, unknown, anim: options.anim,
+      includes: mdl.includes, borrowed: model.borrowed, anims: list, has: name => model.anims.some(a => a.name === name), unknown, anim: options.anim,
       parts: mdl.bodyParts.map((p, n) => ({ n, name: p.name, hidden: options.hidden.has(n) })), skin: options.skin,
     });
   }
@@ -344,5 +350,5 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
     if (place && camera.position.y < 8) { camera.position.y = 8; camera.lookAt(controls.target); dirty = true; }
     if (dirty) { dirty = false; renderer.render(scene, camera); }
   });
-  return { show, set, hold, seek, options, first: { ...inside, show: lookFrom, zoom() { inside.resize(camera.aspect); }, get on() { return inside.on; } } };
+  return { show, addMoves, set, hold, seek, options, first: { ...inside, show: lookFrom, zoom() { inside.resize(camera.aspect); }, get on() { return inside.on; } } };
 }

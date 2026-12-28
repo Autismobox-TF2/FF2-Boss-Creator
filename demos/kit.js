@@ -53,6 +53,7 @@ class Brush {
   box(x, y, w, h, color, r = 0.04) { this.c.beginPath(); this.c.roundRect(x, y, w, h, r); return this.fill(color); }
   // A line with round ends through all points
   line(points, width, color) {
+    if (!(width > 0)) return this; // a canvas ignores a width of 0, and draws with the one before
     const { c } = this;
     c.beginPath();
     points.forEach(([x, y], n) => (n ? c.lineTo(x, y) : c.moveTo(x, y)));
