@@ -2,6 +2,7 @@
 // parts.json is made by the engine repository. Do not edit it here.
 
 import { iconOf } from './dom.js';
+import { fetchFile } from './get.js';
 import { prepareSetting, setConditions, shortTitle } from './settings.js';
 import { isOneEnemy, placesOf, rulesOf } from './targets.js';
 
@@ -12,7 +13,7 @@ let looks, details = {};
 const NOTHING = { name: 'rage_nothing', plugin: 'ff2r_trigger_abilities', kind: 'action', description: 'Nothing happens', settings: [] };
 
 export async function loadParts() {
-  const json = url => fetch(url).then(r => (r.ok ? r.json() : Promise.reject(new Error(url))));
+  const json = url => fetchFile(url).then(r => (r.ok ? r.json() : Promise.reject(new Error(url))));
   const [look, about, conditions] = await Promise.all(['block-looks', 'setting-looks', 'conditions'].map(n => json(`data/${n}.json`)));
   // The list of the FF2 release that is out now. The engine's main can have abilities that no server has yet
   setParts(await json('data/parts.json'), look, about, conditions);
