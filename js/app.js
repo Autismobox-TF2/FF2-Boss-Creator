@@ -227,10 +227,10 @@ async function armFirst() {
     rules: rules.classes[name] ?? { role: 'melee' }, custom: !!(w && get(w.nodes, 'worldmodel', '')), arms: !!other && !own, version,
   });
 }
-let picking = false; // the list of animations is open
+let listOpen = false; // the list of animations is open
 function firstInfo({ moves, chosen, note, play, playing }) {
   // The list follows what the hands do, but not while people choose from it
-  if (playing) { if (!picking) $('anim').value = playing; return; }
+  if (playing) { if (!listOpen) $('anim').value = playing; return; }
   if (play) $('play').click();
   $('anim-box').hidden = $('time-box').hidden = !moves.length;
   $('time').disabled = false;
@@ -783,9 +783,9 @@ async function start() {
   viewer = createViewer($('view'), modelInfo, t => { $('time').value = t; }, firstInfo);
   document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => go(b.dataset.tab); });
   $('skin').onchange = e => (viewer.first?.on ? viewer.first.skin(+e.target.value) : viewer.set('skin', +e.target.value));
-  $('anim').onpointerdown = () => { picking = true; };
-  $('anim').onblur = () => { picking = false; };
-  $('anim').onchange = e => { picking = false; (viewer.first?.on ? viewer.first.choose(e.target.value) : pickMove(e.target.value)); };
+  $('anim').onpointerdown = () => { listOpen = true; };
+  $('anim').onblur = () => { listOpen = false; };
+  $('anim').onchange = e => { listOpen = false; (viewer.first?.on ? viewer.first.choose(e.target.value) : pickMove(e.target.value)); };
   $('first').hidden = !hasTf2() || !viewer.first;
   $('first').onclick = () => showFirst(!viewer.first.on);
   $('first-weapon').onchange = e => { firstWeapon = +e.target.value; armFirst(); };
