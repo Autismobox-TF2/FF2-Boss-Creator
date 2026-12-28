@@ -315,16 +315,11 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
   function seek(part) { if (model?.run) pose(model.time = part * model.run.seconds); }
 
   // The view of the boss itself. It has the same light, but its own scene, because the game draws the hands over everything
-  let floor = null;
   const inside = createFirstPerson({
     canvas: renderer.domElement, build, onInfo: onFirst, onTime, lights: scene.children.filter(o => o.isLight).map(l => { const c = l.clone(); c.castShadow = false; return c; }),
-    floor() {
-      if (!floor && place) { floor = []; place.updateMatrixWorld(true); place.traverse(o => { if (o.isMesh && o.renderOrder !== -10) floor.push(o); }); }
-      return floor;
-    },
   });
-  function lookFrom(on) {
-    inside.show(on);
+  function lookFrom(on, cls) {
+    inside.show(on, cls);
     controls.enabled = !on;
     host.classList.toggle('inside', on);
     if (current) current.visible = !on;

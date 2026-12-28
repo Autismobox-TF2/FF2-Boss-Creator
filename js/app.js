@@ -223,14 +223,17 @@ async function armFirst() {
   if (turn !== arming || !viewer.first.on) return;
   viewer.first.arm({
     hands, weapon, cls, name, item: item || undefined, slot: x?.slot, speeds, skin: $('skin-box').hidden || +$('skin').value === 1 ? 1 : 0, crits: truthy(app.boss.props.crits),
-    rules: rules.classes[name] ?? { role: 'melee' }, speed: parseFloat(app.boss.props.maxspeed), custom: !!(w && get(w.nodes, 'worldmodel', '')), arms: !!other && !own, version,
+    rules: rules.classes[name] ?? { role: 'melee' }, custom: !!(w && get(w.nodes, 'worldmodel', '')), arms: !!other && !own, version,
   });
 }
-function firstInfo({ moves, chosen, note, play }) {
+let picking = false; // the list of animations is open
+function firstInfo({ moves, chosen, note, play, playing }) {
+  // The list follows what the hands do, but not while people choose from it
+  if (playing) { if (!picking) $('anim').value = playing; return; }
   if (play) $('play').click();
   $('anim-box').hidden = $('time-box').hidden = !moves.length;
   $('time').disabled = false;
-  fill($('anim'), el('option', { value: '' }, 'As in the game'), moves.map(m => el('option', { value: m.name, selected: m.name === chosen }, m.label)));
+  fill($('anim'), moves.map(m => el('option', { value: m.name, selected: m.name === chosen }, m.label)));
   $('view-hint').textContent = note;
   $('view-hint').className = '';
 }
@@ -239,7 +242,7 @@ function showFirst(on) {
   $('first').setAttribute('aria-pressed', on);
   $('first-box').hidden = !on;
   if (!on) $('first-weapon-box').hidden = true;
-  viewer.first.show(on);
+  viewer.first.show(on, bossClass());
   modelInfo(info);
   armFirst();
 }
@@ -779,7 +782,9 @@ async function start() {
   viewer = createViewer($('view'), modelInfo, t => { $('time').value = t; }, firstInfo);
   document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => go(b.dataset.tab); });
   $('skin').onchange = e => (viewer.first?.on ? viewer.first.skin(+e.target.value) : viewer.set('skin', +e.target.value));
-  $('anim').onchange = e => (viewer.first?.on ? viewer.first.choose(e.target.value) : pickMove(e.target.value));
+  $('anim').onpointerdown = () => { picking = true; };
+  $('anim').onblur = () => { picking = false; };
+  $('anim').onchange = e => { picking = false; (viewer.first?.on ? viewer.first.choose(e.target.value) : pickMove(e.target.value)); };
   $('first').hidden = !hasTf2() || !viewer.first;
   $('first').onclick = () => showFirst(!viewer.first.on);
   $('first-weapon').onchange = e => { firstWeapon = +e.target.value; armFirst(); };
@@ -789,7 +794,7 @@ async function start() {
   $('first-attack').onkeyup = $('first-attack').onblur = () => viewer.first?.press(0, false);
   $('first-reload').onclick = () => viewer.first.reload();
   for (const k of ['world', 'near']) $(`fov-${k}`).oninput = e => { viewer.first.fov[k] = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; viewer.first.zoom(); };
-  $('first-keys').textContent = matchMedia('(pointer: coarse)').matches ? 'Drag to look around. Tap to attack.' : 'Click to look around, then attack with the mouse. W A S D to walk, R to reload, F to inspect, Esc to stop.';
+  $('first-keys').textContent = matchMedia('(pointer: coarse)').matches ? 'Drag to look around. Tap to attack.' : 'Click to look around, then attack with the mouse. R to reload, F to inspect, Esc to stop.';
   const play = on => { viewer.set('paused', !on); fill($('play'), icon(on ? 'pause-button' : 'play-button')); $('play').setAttribute('aria-label', on ? 'Pause' : 'Play'); };
   play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
   $('play').onclick = () => play(viewer.options.paused);
