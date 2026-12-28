@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 39b5dd85679f6f1bdff95b49250b806b0368bbdd. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 20812b391cbeea58bbbead541c1d4eb6f43a4762. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2026.12.28
 
@@ -34,6 +34,7 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - The patch notes are wider and fade out at the bottom while there is more to read
 - TF2's own logo in the header, and the name "FF2:OT Boss Creator"
 - Fixed: "New here? Start with the guide" was not below the Guide button
+- A picture of the map while the map is loading
 
 ## Version 1.2026.12.27
 
