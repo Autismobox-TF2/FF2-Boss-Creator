@@ -45,7 +45,7 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
   scene.add(body);
 
   let on = false, setup = null, armed = '', hands = null, weapon = null, moves = new Map(), put = null, note = '';
-  let now = 0, playing = null, fading = [], idleAt = 0, attackAt = 0, chosen = '', paused = false, clip = 0, reloading = '', held = false, second = false, mode = '', since = 0, combo = 0, spin = 0, spinning = 0;
+  let now = 0, playing = null, fading = [], idleAt = 0, attackAt = 0, chosen = '', paused = false, clip = 0, reloading = '', held = false, second = false, looking = false, looked = false, stage = '', mode = '', since = 0, combo = 0, spin = 0, spinning = 0;
   const feet = new THREE.Vector3(), eye = { yaw: Math.PI, pitch: 0 }, walk = new THREE.Vector3(), keys = new Set(), bob = { time: 0, speed: 0, up: 0, side: 0 };
   let fall = 0, height = 68;
   const fov = { world: 75, near: 54 };
@@ -145,6 +145,7 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     start(seq, rate);
     playing.act = act;
     idleAt = now + lengthOf(seq);
+    if (!/_INSPECT_/.test(act)) stage = '';
     return true;
   }
   function draw() {
@@ -155,7 +156,7 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
   }
   const doing = act => playing?.act === act;
   function idle() {
-    if (idleAt > now || mode) return;
+    if (idleAt > now || mode || stage) return;
     send('ACT_VM_IDLE');
   }
   const wait = () => (setup.rules.delay ?? 0.8) * speed('fire');
@@ -208,12 +209,20 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     // After five seconds the arm gets tired
     if (mode && /bow/.test(setup.name) && idleAt <= now) send(now - since < 5 ? 'ACT_ITEM2_VM_IDLE_2' : doing('ACT_ITEM2_VM_CHARGE_IDLE_3') || doing('ACT_ITEM2_VM_IDLE_3') ? 'ACT_ITEM2_VM_IDLE_3' : 'ACT_ITEM2_VM_CHARGE_IDLE_3');
   }
+  // Looks at the weapon for as long as the key is down, as in HandleInspect
+  function inspectOn() {
+    const next = part => { if (send(`ACT_${(setup.item?.slots?.[setup.cls] ?? setup.slot ?? 'primary').toUpperCase()}_VM_INSPECT_${part}`)) stage = part; };
+    if (looking && !looked) { stage = ''; next('START'); } else if (!looking && stage === 'IDLE') next('END');
+    else if (stage && idleAt < now) { if (stage === 'START') next(looking ? 'IDLE' : 'END'); else if (stage === 'END') stage = ''; }
+    looked = looking;
+  }
   let passed = 0;
   function think() {
     if (HOLD.test(setup.name)) holdOn();
     else if (CHARGE.test(setup.name)) chargeOn();
     else if ((held || (second && /fists/.test(setup.name))) && now >= attackAt && !(reloading === 'whole')) hit();
     reloadOn();
+    inspectOn();
     idle();
     if (shots() && !clip && !reloading && now >= attackAt && idleAt <= now) reload();
   }
@@ -399,27 +408,26 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     // Some places, such as a preview inside another page, don't let a page have the mouse
     try { const asked = canvas.requestPointerLock?.(); if (asked?.catch) asked.catch(once); else if (!asked && !canvas.requestPointerLock) once(); } catch { once(); }
   });
-  document.addEventListener('pointerlockchange', () => { if (!locked()) { held = second = false; keys.clear(); } });
+  document.addEventListener('pointerlockchange', () => { if (!locked()) { held = second = looking = false; keys.clear(); } });
   addEventListener('keydown', e => {
     if (!on || e.ctrlKey || e.metaKey || e.altKey || !(locked() || document.activeElement === canvas)) return;
     const k = e.code.replace(/^Key/, '').toLowerCase();
     if ('wasd'.includes(k) && k.length === 1) keys.add(k);
-    else if (k === 'r' && !e.repeat) { live(); reload(); } else if (k === 'f' && !e.repeat) inspect(); else if (k === 'escape' && locked()) document.exitPointerLock(); else return;
+    else if (k === 'r' && !e.repeat) { live(); reload(); } else if (k === 'f' && !e.repeat) inspect(true); else if (k === 'escape' && locked()) document.exitPointerLock(); else return;
     e.preventDefault();
   });
-  addEventListener('keyup', e => keys.delete(e.code.replace(/^Key/, '').toLowerCase()));
-  addEventListener('blur', () => { keys.clear(); held = second = false; });
-  function inspect() {
-    live();
-    const slot = (setup.item?.slots?.[setup.cls] ?? setup.slot ?? 'primary').toUpperCase();
-    send(`ACT_${slot}_VM_INSPECT_START`);
+  addEventListener('keyup', e => { const k = e.code.replace(/^Key/, '').toLowerCase(); keys.delete(k); if (k === 'f') looking = false; });
+  addEventListener('blur', () => { keys.clear(); held = second = looking = false; });
+  function inspect(down) {
+    if (down) live();
+    looking = down;
   }
 
   function show(value) {
     on = value;
     if (!on && locked()) document.exitPointerLock();
     keys.clear();
-    held = second = false;
+    held = second = looking = false;
     if (on) { feet.set(0, 0, 0); walk.set(0, 0, 0); fall = 0; canvas.tabIndex = 0; } else canvas.removeAttribute('tabindex');
     report();
   }
