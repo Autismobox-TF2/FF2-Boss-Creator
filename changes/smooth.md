@@ -1,1 +1,3 @@
+- Turning the 3D preview with the mouse is smooth now. The camera sped up and slowed down with the signals of the mouse
 - The 3D preview runs smoother on slow computers and in browsers with protection against tracking
+- With ?fps after the address of the site, the preview shows how smooth it runs

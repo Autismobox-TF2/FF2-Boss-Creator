@@ -87,6 +87,7 @@ main > section { height: 100%; }
 #view canvas { position: absolute; inset: 0; touch-action: none; cursor: grab; }
 /* The same view as the one that opens first, so that nothing moves when the map comes */
 #view.loading:not(.inside) { background: url(../tf2/map/loading.webp) center / cover; }
+.fps { position: absolute; z-index: 1; right: 16px; bottom: 16px; margin: 0; padding: 8px 12px; background: var(--ink); color: #fff; white-space: pre; pointer-events: none; }
 #view-hint, .wait { position: absolute; top: 14px; left: 16px; margin: 0 16px 0 0; padding: 8px 12px; background: var(--cream); border-radius: var(--r); }
 #view-hint:empty, .no-swing:empty { display: none; }
 .wait { z-index: 1; pointer-events: none; }

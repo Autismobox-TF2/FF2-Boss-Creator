@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Measures the fps of the 3D preview, next to that of another version on the same machine, and fails when it got clearly slower or
-// stutters more. The number itself says little: the machines of GitHub have no graphics card, so they draw 3D slowly
+// stutters more. Also checks that the camera turns evenly. The number itself says little: the machines of GitHub have no graphics card, so they draw 3D slowly
 //
 // Usage: node tools/check_fps.mjs --before FOLDER                       with Chromium and Firefox
 //        node tools/check_fps.mjs --before FOLDER --browser chromium    with one of them
@@ -18,6 +18,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const ROUNDS = 3, SECONDS = 8;
 // What is measured, with how much slower it may get. Everything in milliseconds, and a few more never matter
 const LIMITS = { 'usual picture': [1.3, 5], 'slow pictures (1 of 20)': [1.5, 10], 'scripts for a picture': [1.6, 2], 'slowest scripts': [2, 15] };
+const UNEVEN = 15; // it was 50% when the camera moved at every signal of the mouse
 const problems = [];
 
 async function serve(folder) {
@@ -49,10 +50,26 @@ function spy() {
     next(step);
   });
 }
-async function open(browser, server, density) {
+// Turns the camera with a steady mouse, of which some pictures get more signals than others, as with real ones, and returns what ?fps says
+function drag() {
+  const canvas = document.querySelector('#view canvas'), { left, top } = canvas.getBoundingClientRect(), send = (type, x) => canvas.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: 'mouse', buttons: 1, clientX: x, clientY: top + 100, bubbles: true }));
+  canvas.setPointerCapture = canvas.releasePointerCapture = () => {}; // these only accept a real mouse
+  return new Promise(done => {
+    const signals = [1, 3, 1, 2, 4, 1, 2, 1], start = performance.now();
+    let x = left, n = 0;
+    send('pointerdown', x);
+    const step = () => {
+      const count = signals[n++ % signals.length];
+      for (let i = 0; i < count; i++) send('pointermove', x += 4 / count);
+      if (performance.now() - start < 7000) requestAnimationFrame(step); else { done(document.querySelector('.fps').textContent); send('pointerup', x); }
+    };
+    requestAnimationFrame(step);
+  });
+}
+async function open(browser, server, density, query = '') {
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: density });
   await page.addInitScript(spy);
-  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/${query}`);
   await page.waitForFunction(() => document.querySelector('.nogl') || (document.querySelector('#view canvas') && !document.querySelector('.wait')), null, { timeout: 90000 });
   if (await page.isVisible('.nogl')) { await page.close(); return null; }
   await page.waitForTimeout(3000);
@@ -90,6 +107,10 @@ for (const name of browsers) {
       if (slower) problems.push(`${name}, ${view}: ${what} takes ${now[what].toFixed(1)} ms instead of ${old[what].toFixed(1)} ms`);
     }
   }
+  const turning = await open(browser, servers[1], 1, '?fps'), said = await turning.evaluate(drag), uneven = parseInt(/Camera (\d+)%/.exec(said)?.[1] ?? 999, 10);
+  console.log(`\n${name}, turning the camera: ${uneven}% uneven, at most ${UNEVEN}% is fine`);
+  if (uneven > UNEVEN) problems.push(`${name}: the camera turns unevenly:\n${said}`);
+  await turning.close();
   // A slow machine with a sharp screen has to get fewer pixels
   const page = await open(browser, servers[1], 2);
   const slow = await page.evaluate(() => globalThis.measure(4)), less = () => { const c = document.querySelector('#view canvas'); return c.width < c.clientWidth * 1.9; };

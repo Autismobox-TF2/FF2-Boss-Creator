@@ -780,6 +780,7 @@ async function start() {
   // Drawing the slider again for every picture costs more than moving the boss
   let moved = 0;
   viewer = createViewer($('view'), modelInfo, t => { const now = performance.now(); if (now - moved > 60) { moved = now; $('time').value = t; } }, firstInfo);
+  if (new URLSearchParams(location.search).has('fps') && viewer.angle) import('./fps.js').then(m => m.showFps($('view'), viewer.angle));
   document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => go(b.dataset.tab); });
   $('skin').onchange = e => (viewer.first?.on ? viewer.first.skin(+e.target.value) : viewer.set('skin', +e.target.value));
   $('anim').onchange = e => (viewer.first?.on ? viewer.first.choose(e.target.value) : pickMove(e.target.value));

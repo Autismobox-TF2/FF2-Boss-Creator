@@ -33,6 +33,11 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, 2, 16000);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
+  // The camera follows the mouse once for every picture, by the time that passed. By itself, OrbitControls also moves it at every
+  // signal of the mouse. There are sometimes none and sometimes three of those for a picture, so then the camera stutters
+  const follow = controls.update.bind(controls);
+  controls.update = () => {};
+  const turnCamera = passed => { controls.dampingFactor = 1 - Math.exp(-passed * 16); follow(); };
   controls.maxPolarAngle = 1.75;
   controls.enablePan = false;
 
@@ -381,10 +386,10 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
     if (!visible) return; // another tab of the editor is open
     const passed = sinceLast();
     if (inside.on) { inside.step(passed); inside.render(renderer, scene); ready(); keepUp(); return; }
-    controls.update();
+    turnCamera(passed);
     if (model?.run && !options.paused) { pose(model.time = (model.time + passed) % model.run.seconds); onTime(model.time / model.run.seconds); }
     if (place && camera.position.y < 8) { camera.position.y = 8; camera.lookAt(controls.target); dirty = true; }
     if (dirty) { dirty = false; renderer.render(scene, camera); ready(); keepUp(); } else seen = [];
   });
-  return { show, addMoves, set, hold, seek, options, first: { ...inside, show: lookFrom, zoom() { inside.resize(camera.aspect); }, get on() { return inside.on; } } };
+  return { show, addMoves, set, hold, seek, options, angle: () => (inside.on ? inside.eye.yaw : controls.getAzimuthalAngle()), first: { ...inside, show: lookFrom, zoom() { inside.resize(camera.aspect); }, get on() { return inside.on; } } };
 }
