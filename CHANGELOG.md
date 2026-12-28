@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 5e08d1bfda17c040c16301200a9f7a893e7c431b. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to c38596cfd75e8c67cc88ee929e0f179c3ce9ec64. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2026.12.28
 
@@ -36,6 +36,7 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - Fixed: "New here? Start with the guide" was not below the Guide button
 - A picture of the map while the map is loading
 - The site has its own address, bosscreator.autismobox.com. Old links still work
+- First person: holding F keeps looking at the weapon, and letting go puts it back, as in TF2
 
 ## Version 1.2026.12.27
 

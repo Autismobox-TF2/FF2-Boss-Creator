@@ -1,1 +1,0 @@
-- First person: holding F keeps looking at the weapon, and letting go puts it back, as in TF2
