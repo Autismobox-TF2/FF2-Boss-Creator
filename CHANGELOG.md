@@ -1,6 +1,6 @@
 # Changelog
 
-Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github.io/FF2-Boss-Creator/) is one version.
+Every day with an update of the [FF2:OT Boss Creator](https://autismobox-tf2.github.io/FF2-Boss-Creator/) is one version.
 
 <!-- Up to fa5b4eb5468ca45d88e49bbbc93468a64c440bff. Written automatically from the files in changes/, see changes/README.md -->
 

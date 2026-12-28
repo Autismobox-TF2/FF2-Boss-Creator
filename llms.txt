@@ -1,4 +1,4 @@
-# FF2 Boss Creator
+# FF2:OT Boss Creator
 
 > A website for making bosses for Freak Fortress 2: Overtime (FF2OT), a Team Fortress 2 mode where everyone fights one player who is the boss. This file tells AI assistants how to make a boss for someone. A boss is one text file, its config.
 

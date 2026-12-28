@@ -1,0 +1,4 @@
+- An "!" on the version number when there is something new in the patch notes, with a switch to turn it off
+- The patch notes are wider and fade out at the bottom while there is more to read
+- TF2's own logo in the header, and the name "FF2:OT Boss Creator"
+- Fixed: "New here? Start with the guide" was not below the Guide button
