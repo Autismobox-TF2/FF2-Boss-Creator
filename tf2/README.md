@@ -7,7 +7,7 @@ The site works without this folder.
 
 | Path | What it holds |
 | --- | --- |
-| `animations/` | The most used animations of each class, one file per class |
+| `animations/`, `animations.json` | All animations of each class, and the list of them. The most used ones are in `<class>.bin`, all of them in `<class>_all.bin`, and the Workshop taunts in `<class>_workshop.bin` |
 | `classes/` | The nine class models |
 | `skeletons/` | The class models without their shape, one file per class, and the skeleton of a weapon. A model that someone drops in gets one of these |
 | `weapons/`, `weapons.json` | Models of the regular weapons, one file each, and the list of weapons |

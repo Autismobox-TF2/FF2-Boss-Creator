@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 import pack_tf2
-from pack_tf2 import Mdl, Out, pack_animations, pack_model, write
+from pack_tf2 import Mdl, Out, pack_animations, pack_model, write, write_all
 
 MODEL = "models/player/saxton_hale_jungle_inferno/saxton_hale.mdl"
 MOVES = MODEL[:-4] + "_moves.mdl"  # only on this site: the moves are a file of their own, like those of the classes of TF2
@@ -34,6 +34,8 @@ if __name__ == "__main__":
     files = pack_model(folder, MODEL, 512, "saxxy")
     files[0] = (MODEL, include(files[0][1], MOVES))
     write("saxton_hale.bin", files + [(MOVES, pack_animations((folder / MODEL).read_bytes()))])
+    more = write_all("saxton_hale_all", MOVES, (folder / MODEL).read_bytes(), MOVES[:-4] + "_all.mdl")
+    more["pack"] = "ff2ot/saxton_hale_all"
 
     config = (Path(sys.argv[1]) / "addons/sourcemod/configs/freak_fortress_2/saxtonhale.cfg").read_text()
     (out.parent / "examples/saxton-hale.txt").write_text(config)
@@ -42,4 +44,4 @@ if __name__ == "__main__":
     write("sounds.bin", [(f.relative_to(folder).as_posix(), small(f)) for f in sounds])
 
     everything = sorted(f.relative_to(folder).as_posix().lower() for f in folder.rglob("*") if f.suffix in (".mdl", ".wav", ".mp3"))
-    (out / "index.json").write_text(json.dumps({"model": MODEL, "sounds": [f.relative_to(folder / "sound").as_posix() for f in sounds], "files": everything}, indent=0, separators=(",", ":")) + "\n")
+    (out / "index.json").write_text(json.dumps({"model": MODEL, "sounds": [f.relative_to(folder / "sound").as_posix() for f in sounds], "files": everything, "more": [more]}, indent=0, separators=(",", ":")) + "\n")
