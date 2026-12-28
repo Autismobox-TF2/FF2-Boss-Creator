@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 4f693219b038cdf329e8473806e409e1e329613b. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to a16897029f2a0141e1f3dfd98335d2092ad41f08. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2026.12.28
 
@@ -49,6 +49,9 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - In first person, the right mouse button does what it does in the game
 - Nine more weapons: the Dragon's Fury, the Degreaser and seven festive ones
 - The loose parts of weapons swing as in TF2, such as the Holy Mackerel, the Black Box and the Bat Outta Hell
+- Turning the 3D preview with the mouse is smooth now. The camera sped up and slowed down with the signals of the mouse
+- The 3D preview runs smoother on slow computers and in browsers with protection against tracking
+- With ?fps after the address of the site, the preview shows how smooth it runs
 
 ## Version 1.2026.12.27
 
