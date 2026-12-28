@@ -59,7 +59,7 @@ export async function unpack(found) {
     else if (/\.(blend|max|ma|mb|c4d)$/i.test(path)) skipped.push(`${path} (export it as .fbx first)`);
     else list.push([path, new Uint8Array(await file.arrayBuffer())]);
   }
-  return { list, skipped };
+  return { list: list.filter(([p]) => !/(^|\/)\._[^/]*$/.test(p)), skipped }; // Macs put a ._ file next to every file in a zip
 }
 
 // Returns { added: [paths], config: { name, text } | null, skipped: [names] }

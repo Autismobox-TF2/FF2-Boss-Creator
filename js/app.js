@@ -1,7 +1,7 @@
 import { $, el, fill, icon, toast } from './dom.js';
 import { parts, loadParts } from './parts.js';
 import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, emptySlots, slug, allSounds, soundFile } from './boss.js';
-import { SOURCES, PICTURES } from './convert/kinds.js';
+import { SOURCES, PICTURES, SOUNDS } from './convert/kinds.js';
 import { files, unpack, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
 import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classModel, classOfModel, classOfAnimations, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames, loadFirstPerson, handsModel } from './tf2.js';
@@ -497,6 +497,12 @@ async function take(found, { event, weapon } = {}) {
     if (!made.files.length) { $('toast').hidden = true; return; }
     list = [...list.filter(([p]) => !made.used(p)), ...made.files];
   }
+  let converted = 0;
+  if (list.some(([p]) => SOUNDS.test(p))) {
+    const { convertSounds } = await import('./convert/sound.js'), sounds = await convertSounds(list, toast);
+    ({ list, converted } = sounds);
+    skipped.push(...sounds.skipped);
+  }
   const { added, config, ...more } = addFiles(list, slug(app.boss));
   skipped = [...skipped, ...more.skipped];
   const opened = config && openConfig(config.text, config.name, added.length ? ' Its files were added to the open boss.' : '');
@@ -518,6 +524,7 @@ async function take(found, { event, weapon } = {}) {
   status();
   if (!opened && !config) toast([
     added.length ? `Added ${added.length} ${added.length === 1 ? 'file' : 'files'}.` : 'There was nothing in there that a boss uses.',
+    converted ? ` Converted ${converted} ${converted === 1 ? 'sound' : 'sounds'}.` : '',
     skipped.length ? ` Skipped ${skipped.slice(0, 2).join(', ')}${skipped.length > 2 ? ` and ${skipped.length - 2} more` : ''}.` : '',
   ].join(''));
 }
