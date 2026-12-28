@@ -352,13 +352,15 @@ const linksOfBlock = b => partById(b.part)?.links ?? b.links ?? Object.keys(b.mo
 
 // Two cards that are halves of one ability, which works once for each boss
 const HALVES = { special_damage_multi: ['players', 'buildings'] };
-// Abilities that a boss can have once for each of their cards, with a button of its own
-const ONE_EACH = ['special_mobility'], buttonOf = b => b.values.button ?? partById(b.part).settings.find(s => s.name === 'button').example;
-export const oncePerCard = part => !!(part?.value && (HALVES[part.name] || ONE_EACH.includes(part.name)));
-// A new card gets a button that the other card doesn't use
+export const isHalf = part => !!(part?.value && HALVES[part.name]);
+// Abilities that work a few times on a boss, each with a button of its own, and how often. A list of parts from before that says "single"
+const SEVERAL = { special_mobility: 2 }, buttonOf = b => b.values.button ?? partById(b.part).settings.find(s => s.name === 'button').example;
+export const mostOf = part => (part?.single ? undefined : SEVERAL[part?.name]);
+// A new card, and the cards in it, get a button that no other card of the ability uses
 export function freeButton(boss, b) {
+  lists(b).flat().forEach(x => freeButton(boss, x));
   const part = partById(b.part), taken = [];
-  if (!ONE_EACH.includes(part?.name)) return b;
+  if (!mostOf(part)) return b;
   eachBlock(boss, x => { if (x.part === b.part) taken.push(buttonOf(x)); });
   const free = part.settings.find(s => s.name === 'button').options.map(o => String(o.value)).find(v => !taken.includes(v));
   if (taken.includes(buttonOf(b)) && free) b.values.button = free;
@@ -676,9 +678,9 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     }
     for (const k of strangeSettings(part, b.values)) warn(`"${title(part)}" has no setting called "${k}".`, 'abilities', here);
     if (part?.name === 'rage_delay' && script.trigger === '5') late.push(b.id);
-    // Some abilities can be there once for each of their cards
+    // Each half of one ability can be there once
     const all = partById(b.part);
-    if (all?.single || oncePerCard(part)) once.set(all.single ? all : part, [...(once.get(all.single ? all : part) ?? []), b.id]);
+    if (all?.single || HALVES[all?.name]) once.set(all.single ? all : part, [...(once.get(all.single ? all : part) ?? []), b.id]);
     for (const l of part?.links ?? []) if (b.rows?.[l.key]) {
       const row = rowOf(b, l), empty = row.filter(x => !x.length).length;
       if (empty && empty < row.length && l.type !== 'list') warn(`${title(part)}: ${empty === 1 ? 'one option does' : `${empty} options do`} nothing.`, 'abilities', here);
@@ -689,9 +691,10 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     }
   });
   for (const [part, blocks] of once) if (blocks.length > 1) bad(`"${title(part)}" is there ${blocks.length} times. It only works once.`, 'abilities', { blocks });
-  for (const name of ONE_EACH) {
-    const buttons = new Map();
-    eachBlock(boss, b => { if (partById(b.part)?.name === name) buttons.set(buttonOf(b), [...(buttons.get(buttonOf(b)) ?? []), b.id]); });
+  for (const [name, most] of Object.entries(SEVERAL)) if (mostOf(findPart(name))) {
+    const cards = [], buttons = new Map();
+    eachBlock(boss, b => { if (partById(b.part)?.name === name) { cards.push(b.id); buttons.set(buttonOf(b), [...(buttons.get(buttonOf(b)) ?? []), b.id]); } });
+    if (cards.length > most) bad(`${cards.length} cards are a super jump or a teleport with a button. Only ${most} work.`, 'abilities', { blocks: cards });
     for (const blocks of buttons.values()) if (blocks.length > 1) warn(`${blocks.length} cards use the same button, so it does both at once.`, 'abilities', { blocks });
   }
   if (lost.length) warn(`${lost.length === 1 ? 'One card affects' : `${lost.length} cards affect`} a target, but no target has been chosen.`, 'abilities', { blocks: lost });
