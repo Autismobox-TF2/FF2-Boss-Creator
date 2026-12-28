@@ -56,6 +56,7 @@ Everything from here on is only for animations made with AI, so that the placeho
 - **A spell** is a box above the boss. A red cross means that it doesn't work now, and it is orange when it does. `spell` in `things.js`
 - **A choice or a list** is a row of boxes, and the chosen one is orange. `boxes` in `things.js`
 - **A button** is a key or a mouse that goes down.
+- **A weapon** goes in `hold`, never next to someone as a thing of its own. Then it is in the hands, points where the face looks, and turns the right way.
 - **A text** is a few thick lines, because scenes have no letters.
 
 ### Avoid
@@ -92,4 +93,4 @@ An ability can also start to work differently while its description stays the sa
 
 ## The check
 
-`node tools/check_demos.mjs` runs on every pull request. It fails when a card has no animation or changed since it was looked at. An animation made with AI also has to draw, move, and have no text, glow, gradients or seam. For one made by a human it only checks that the site can show the file. Every day it also runs on the newest abilities of the engine, because those reach the site by themselves.
+`node tools/check_demos.mjs` runs on every pull request. It fails when a card has no animation or changed since it was looked at. A block on the board has to show one too: an ability that is split into cards shows the first of them, and `INSTEAD` in `js/demos.js` is for old abilities without a card. An animation made with AI also has to draw, move, and have no text, glow, gradients or seam. For one made by a human it only checks that the site can show the file. Every day it also runs on the newest abilities of the engine, because those reach the site by themselves.

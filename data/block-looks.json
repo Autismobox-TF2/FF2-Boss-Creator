@@ -447,6 +447,7 @@
     "rage_next_hit": "On the boss's next hits"
   },
   "popup": {
+    "special_sense": "A Spy decloaks, an Engineer builds a Sentry gun, a Sniper aims at the boss, or someone uses an ÜberCharge, a banner or a shield charge",
     "rage_block_weapon": "Players can't use one of their weapons for a while",
     "special_damage_multi:players": "Changes the damage the boss deals to players",
     "special_damage_multi:buildings": "Changes the damage the boss deals to buildings",

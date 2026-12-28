@@ -4,7 +4,8 @@
 // and up as negative y. Everything follows from the time, so the same moment always looks the same.
 
 export const WIDTH = 480, HEIGHT = 256, BACKGROUND = '#212326';
-const DEPTH = 0.62, EARTH = 0.2; // how high a tile of ground and the strip of earth at the front are
+export const DEPTH = 0.62;
+const EARTH = 0.2; // how high a tile of ground and the strip of earth at the front are
 
 export const COLORS = {
   ground: '#b58a5e', groundLight: '#c79d70', groundDark: '#97693f', earth: '#74502f',
@@ -267,12 +268,33 @@ const arm = (b, side, from, to, width, sleeve, hand) => {
   b.line([[x(from[0]), from[1]], mid, [x(to[0]), to[1]]], width, sleeve);
   b.circle(x(to[0]), to[1], width * 0.62, hand);
 };
-// Something in a hand. hold is one of the weapons in things.js, and aim turns it
-const inHand = (b, hold, x, y, aim) => { if (hold) b.at(x, y, hold, { turn: aim }); };
+// Draws both arms and the weapon. The weapon is always on the side where the face points. A weapon with "grip" is held in front of
+// the body with two hands: "at" is its place on a player, and "hands" are the places of the hands on it. Any other is in one hand
+function armed(b, { hold, big, dye, aim, look, left, right, reach, reachLeft = 0 }, { hand, shoulder, width, sleeve, glove, size }) {
+  const d = look < 0 ? -1 : 1, side = hold ? d : 1, { grip, rest = 0 } = hold ?? {}, turn = aim ?? rest;
+  const weapon = (x, y, turn) => b.at(x * d, y, c => { const old = c.tint; c.tint = dye ?? old; hold(c); c.tint = old; }, { turn: turn * d, wide: big * d, high: big });
+  if (!grip) {
+    const at = hand(right, reach);
+    arm(b, -side, shoulder, hand(left, reachLeft), width, sleeve, glove);
+    if (hold) weapon(...at, turn);
+    arm(b, side, shoulder, at, width, sleeve, glove);
+    return;
+  }
+  // Raising the arms lifts the weapon, and reach pushes it forward
+  const x = (grip.at[0] + reach * 0.06) * size, y = (grip.at[1] - right * 0.3) * size, a = turn - right * 0.5;
+  const on = ([hx, hy]) => [x + (hx * Math.cos(a) - hy * Math.sin(a)) * big, y + (hx * Math.sin(a) + hy * Math.cos(a)) * big];
+  const [back, front] = grip.hands.map(on), across = (from, to) => { b.line([[from * d, shoulder[1]], [(from + to[0]) / 2 * d, Math.max(shoulder[1], to[1]) + 0.05 * size], [to[0] * d, to[1]]], width, sleeve); };
+  across(-shoulder[0], back);
+  weapon(x, y, a);
+  if (left > 0.05 && left > right) arm(b, d, shoulder, hand(left, 0), width, sleeve, glove);
+  else { across(shoulder[0], front); b.circle(front[0] * d, front[1], width * 0.62, glove); }
+  b.circle(back[0] * d, back[1], width * 0.62, glove);
+}
 
 // A player. kind is one of the nine classes. arms goes from 0, down, to 1, up, and left and right are one arm each. reach
-// puts the right arm forward, 0 to 1. look is where the face points, -1 to 1. step from -1 to 1 lifts one of the feet. hold is what is in the right hand on screen, turned by aim
-export function player(b, { kind = 'soldier', team = 'red', arms = 0, left = arms, right = arms, look = 0, step = 0, reach = 0, hold, aim = 0 } = {}) {
+// puts the right arm forward, 0 to 1. look is where the face points, -1 to 1. step from -1 to 1 lifts one of the feet. hold is a weapon of things.js.
+// It is on the side where the face points, and right and reach move the arm that has it. aim turns it, below 0 is up, big is its size and dye its tint
+export function player(b, { kind = 'soldier', team = 'red', arms = 0, left = arms, right = arms, look = 0, step = 0, reach = 0, hold, big: size = 1, dye, aim } = {}) {
   const shirt = kind === 'medic' ? '#e4dbcd' : kind === 'spy' ? blend(C[team], '#3a2d35', 0.35) : C[team], dark = kind === 'medic' ? '#c4b8a6' : C[`${team}Dark`];
   const skin = kind === 'demoman' ? '#7a5038' : C.skin, big = kind === 'heavy' ? 1.2 : 1, glove = { pyro: C.dark, engineer: C.leatherLight, medic: C[team], spy: C.dark }[kind] ?? skin;
   const x = look * 0.05, pants = { pyro: shirt, engineer: C.leatherLight, scout: C.khaki, spy: dark, sniper: C.leather }[kind] ?? C.dark;
@@ -291,10 +313,10 @@ export function player(b, { kind = 'soldier', team = 'red', arms = 0, left = arm
   if (kind === 'spy') b.shape([[-0.06, -0.6], [0.06, -0.6], [0, -0.44]], C.white).line([[0, -0.56], [0, -0.46]], 0.035, C.black);
   if (kind === 'medic') b.line([[0, -0.56], [0, -0.32]], 0.025, dark).line([[-0.03, -0.58], [0.03, -0.58]], 0.05, C[team]);
   b.box(-0.19 * big, -0.28, 0.38 * big, 0.055, '#3a2d25', 0.02);
-  const hand = [mix(mix(0.27, 0.33, right), 0.5, reach) * big, mix(mix(-0.27, -0.88, right), -0.5, reach)];
-  arm(b, -1, [0.2 * big, -0.53], [mix(0.27, 0.33, left) * big, mix(-0.27, -0.88, left)], 0.11 * big, shirt, glove);
-  arm(b, 1, [0.2 * big, -0.53], hand, 0.11 * big, shirt, glove);
-  inHand(b, hold, ...hand, aim);
+  armed(b, { hold, big: size, dye, aim, look, left, right, reach }, {
+    hand: (up, out) => [mix(mix(0.27, 0.33, up), 0.5, out) * big, mix(mix(-0.27, -0.88, up), -0.5, out)],
+    shoulder: [0.2 * big, -0.53], width: 0.11 * big, sleeve: shirt, glove, size: 1,
+  });
   if (kind === 'pyro') {
     b.circle(x, -0.75, 0.17, C.dark).circle(x * 2 - 0.075, -0.77, 0.05, C.metalLight).circle(x * 2 + 0.075, -0.77, 0.05, C.metalLight);
     b.circle(x * 2, -0.66, 0.06, C.metalDark);
@@ -317,7 +339,7 @@ export function player(b, { kind = 'soldier', team = 'red', arms = 0, left = arm
 }
 
 // Saxton Hale stands for every boss. arms goes from 0, down, to 1, up. crouch goes from 0 to 1
-export function boss(b, { arms = 0, left = arms, right = arms, crouch = 0, look = 0, step = 0, reach = 0, reachLeft = 0, hold, aim = 0 } = {}) {
+export function boss(b, { arms = 0, left = arms, right = arms, crouch = 0, look = 0, step = 0, reach = 0, reachLeft = 0, hold, big = 1.35, dye, aim } = {}) {
   const d = crouch * 0.2, x = look * 0.06;
   for (const s of [-1, 1]) {
     const lift = Math.max(0, step * s) * 0.12;
@@ -329,9 +351,10 @@ export function boss(b, { arms = 0, left = arms, right = arms, crouch = 0, look 
   b.shape([[-0.27, -0.87 + d], [0.27, -0.87 + d], [0.18, -0.62 + d], [-0.18, -0.62 + d]], C.tan, 0.06);
   b.shape([[-0.13, -0.84 + d], [0.13, -0.84 + d], [0.07, -0.72 + d], [-0.07, -0.72 + d]], C.hair, 0.025); // chest hair
   b.box(-0.2, -0.5 + d, 0.4, 0.075, '#3a2719', 0.02).box(-0.05, -0.51 + d, 0.1, 0.095, C.fireLight, 0.02);
-  const hand = (up, out) => [mix(mix(0.42, 0.44, up), 0.86, out), mix(mix(-0.46, -1.24, up), -0.8, out) + d];
-  for (const [s, up, out] of [[-1, left, reachLeft], [1, right, reach]]) arm(b, s, [0.32, -0.84 + d], hand(up, out), 0.17, C.tan, C.tanDark);
-  inHand(b, hold, ...hand(right, reach), aim);
+  armed(b, { hold, big, dye, aim, look, left, right, reach, reachLeft }, {
+    hand: (up, out) => [mix(mix(0.42, 0.44, up), 0.86, out), mix(mix(-0.46, -1.24, up), -0.8, out) + d],
+    shoulder: [0.32, -0.84 + d], width: 0.17, sleeve: C.tan, glove: C.tanDark, size: 1.5,
+  });
   b.circle(x, -1.05 + d, 0.17, C.tan);
   b.box(x - 0.18, -1.12 + d, 0.05, 0.13, C.hair, 0.02).box(x + 0.13, -1.12 + d, 0.05, 0.13, C.hair, 0.02);
   b.circle(x * 2 - 0.06, -1.07 + d, 0.021, '#2a2422').circle(x * 2 + 0.06, -1.07 + d, 0.021, '#2a2422');
