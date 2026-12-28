@@ -14,7 +14,7 @@ const DRAW_SECONDS = 0.5, SPIN_SECONDS = 0.75, HOOK_SECONDS = 0.5, CRIT_CHANCE =
 // Weapons that load one shot at a time
 const ONE_BY_ONE = /scattergun|shotgun|rocketlauncher|grenadelauncher|pipebomblauncher|cannon$|raygun|pomson|sentry_revenge|soda_popper|pep_brawler/;
 const MELEE = /bat|bottle|fireaxe|club|knife|fists|shovel|wrench|bonesaw|katana|sword|robot_arm|slap|stickbomb|breakable|saxxy/;
-const HOLD = /minigun|flamethrower|medigun/, CHARGE = /compound_bow|pipebomblauncher|cannon$/;
+const HOLD = /minigun|flamethrower|medigun/, CHARGE = /compound_bow|pipebomblauncher/, MORTAR = /grenadelauncher|weapon_cannon$/;
 const ROLES = ['primary', 'secondary', 'melee', 'pda', 'item1', 'item2', 'item3', 'item4', 'melee_allclass', 'secondary2', 'primary2'];
 // The moves people can look at one by one: [name, activity, which weapons have it]. Without weapons, all of them do.
 // The hands also have a few moves that no weapon of the game uses, such as those for a revolver of the Engineer
@@ -190,7 +190,9 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     }
     if (shots()) { if (!clip) { reload(); return; } clip--; }
     reloading = '';
-    send(HORN.test(name) ? 'ACT_VM_SECONDARYATTACK' : 'ACT_VM_PRIMARYATTACK');
+    // A horn plays to the end, and then waits for the next click. CTFBuffItem::PrimaryAttack sends this move for both teams
+    if (HORN.test(name)) { held = false; send('ACT_VM_SECONDARYATTACK'); attackAt = idleAt; return; }
+    send('ACT_VM_PRIMARYATTACK');
     attackAt = now + wait();
   }
   // What the right mouse button does. The minigun and fists are in holdOn and think, and the bow is in chargeOn
@@ -231,11 +233,13 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     spinning = Math.max(0, Math.min(20, spinning));
     spin += spinning * passed;
   }
+  // After how many seconds a weapon fires by itself. A bow never does, and the Loose Cannon has a number of its own
+  const full = () => (/pipebomb/.test(setup.name) ? 4 * speed('charge') : setup.speeds.mortar || Infinity);
   function chargeOn() {
     // The right mouse button lowers the bow, until both are up again
     if (second && mode && /bow/.test(setup.name)) { mode = ''; lowered = true; attackAt = now + 1; send('ACT_ITEM2_VM_DRYFIRE'); }
     if (lowered) { if (held || second) return; lowered = false; }
-    if (held && !mode && now >= attackAt) { if (shots() && !clip) { reload(); return; } mode = 'pulled'; since = now; reloading = ''; send(/bow/.test(setup.name) ? 'ACT_ITEM2_VM_CHARGE' : 'ACT_VM_PULLBACK'); } else if (!held && mode) { mode = ''; hit(); }
+    if (held && !mode && now >= attackAt) { if (shots() && !clip) { reload(); return; } mode = 'pulled'; since = now; reloading = ''; send(/bow/.test(setup.name) ? 'ACT_ITEM2_VM_CHARGE' : 'ACT_VM_PULLBACK'); } else if (mode && (!held || now - since >= full())) { mode = ''; hit(); }
     // After five seconds the arm gets tired
     if (mode && /bow/.test(setup.name) && idleAt <= now) send(now - since < 5 ? 'ACT_ITEM2_VM_IDLE_2' : doing('ACT_ITEM2_VM_CHARGE_IDLE_3') || doing('ACT_ITEM2_VM_IDLE_3') ? 'ACT_ITEM2_VM_IDLE_3' : 'ACT_ITEM2_VM_CHARGE_IDLE_3');
   }
@@ -260,7 +264,7 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     if (HOLD.test(setup.name)) holdOn();
     else if (POINTER.test(setup.name)) pointOn();
     else if (HOOK.test(setup.name)) hookOn();
-    else if (CHARGE.test(setup.name)) chargeOn();
+    else if (CHARGE.test(setup.name) || (setup.speeds.mortar && MORTAR.test(setup.name))) chargeOn();
     else if ((held || (second && /fists/.test(setup.name))) && now >= attackAt && !(reloading === 'whole')) hit();
     reloadOn();
     inspectOn();
