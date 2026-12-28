@@ -16,10 +16,11 @@
   const imports = { three: './vendor/three.module.min.js' };
   for (const s of scripts.split(' ')) imports[`./${s}.js`] = at(`./${s}.js`);
   document.write(`<link rel="stylesheet" href="${at('css/site.css')}"><link rel="stylesheet" href="${at('css/demos.css')}"><script type="importmap">${JSON.stringify({ imports })}<\/script>`);
-  // Browsers keep this page for ten minutes. When there is a newer one, get that
+  // Browsers keep this page for ten minutes. When there is a newer one, get that, but never while someone is using this one.
+  // GitHub's servers can have times a few seconds apart for the same update
   fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(r => {
     const newest = Date.parse(r.headers.get('last-modified')) / 1000;
-    if (!(newest > time) || sessionStorage.getItem('newest') === `${newest}`) return; // never twice for the same update
+    if (!(newest > time + 60) || globalThis.bossCreator || sessionStorage.getItem('newest') === `${newest}`) return; // never twice for the same update
     sessionStorage.setItem('newest', newest);
     location.reload();
   }).catch(() => {});

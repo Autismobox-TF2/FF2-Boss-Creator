@@ -9,7 +9,7 @@ const shelf = new Map(); // path as the game knows it -> bytes, or { w, h, data 
 const packs = new Map(); // name -> promise
 let index = null, sounds = null, names = null, soundNames = {}, rewrite = { bosses: [], files: [] };
 const tidy = path => path.toLowerCase().replace(/\\/g, '/').replace(/\/+/g, '/');
-const get = (path, mark) => fetchFile(path.startsWith('ff2ot/') ? path : `tf2/${path}`, mark).then(r => { if (!r.ok) throw new Error('A file did not load. Try again later'); return r; });
+const get = path => fetchFile(path.startsWith('ff2ot/') ? path : `tf2/${path}`).then(r => { if (!r.ok) throw new Error('A file did not load. Try again later'); return r; });
 
 export const CLASS_NAMES = { scout: 'Scout', soldier: 'Soldier', pyro: 'Pyro', demo: 'Demoman', heavy: 'Heavy', engineer: 'Engineer', medic: 'Medic', sniper: 'Sniper', spy: 'Spy' };
 
@@ -52,7 +52,7 @@ async function picture(bytes) {
   return { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data };
 }
 async function open(name) {
-  const stream = (await get(`${name}.bin`, index?.sizes[name])).body.pipeThrough(new DecompressionStream('deflate'));
+  const stream = (await get(`${name}.bin`)).body.pipeThrough(new DecompressionStream('deflate'));
   const all = new Uint8Array(await new Response(stream).arrayBuffer()), end = all.indexOf(10);
   let p = end + 1;
   const found = [];

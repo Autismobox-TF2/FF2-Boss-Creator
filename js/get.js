@@ -2,6 +2,5 @@
 // scripts load, so a browser never mixes old files that it kept with new ones
 const VERSION = new URL(import.meta.url).searchParams.get('v') ?? '';
 
-// mark is something else that changes along with the file, such as its size. Then the browser can keep a large file for longer
-export const address = (path, mark = VERSION) => (mark ? `${path}?v=${mark}` : path);
-export const fetchFile = (path, mark) => fetch(address(path, mark));
+export const address = path => (VERSION ? `${path}?v=${VERSION}` : path);
+export const fetchFile = path => fetch(address(path));

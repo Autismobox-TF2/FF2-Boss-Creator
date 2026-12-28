@@ -21,15 +21,18 @@ const problems = [];
 
 // ---------- A server like GitHub's: all files have the time of the last update, and browsers may keep them ----------
 
-let folder = HERE, updated = new Date(Date.UTC(2026, 0, 1)), keep = {};
+let folder = HERE, updated = new Date(Date.UTC(2026, 0, 1)), keep = {}, newer = null; // newer: what it says when the page asks for the time of the newest version, and how late
 const server = createServer((request, response) => {
   let path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname));
   if (path.endsWith('/')) path += 'index.html';
   const file = join(folder, path), type = extname(path);
   if (!file.startsWith(folder) || !existsSync(file) || !statSync(file).isFile()) { response.writeHead(404).end(); return; }
   if (Date.parse(request.headers['if-modified-since']) >= updated) { response.writeHead(304).end(); return; }
-  response.writeHead(200, { 'content-type': TYPES[type] ?? 'application/octet-stream', 'last-modified': updated.toUTCString(), 'cache-control': `max-age=${keep[type] ?? 0}` });
-  if (request.method === 'HEAD') response.end(); else createReadStream(file).pipe(response);
+  const ask = request.method === 'HEAD' && newer, answer = () => {
+    response.writeHead(200, { 'content-type': TYPES[type] ?? 'application/octet-stream', 'last-modified': new Date(+updated + (ask ? newer.by : 0) * 1000).toUTCString(), 'cache-control': `max-age=${keep[type] ?? 0}` });
+    if (request.method === 'HEAD') response.end(); else createReadStream(file).pipe(response);
+  };
+  if (ask) setTimeout(answer, newer.after * 1000); else answer();
 });
 await new Promise(done => { server.listen(0, '127.0.0.1', done); });
 const address = `http://127.0.0.1:${server.address().port}/`;
@@ -108,6 +111,23 @@ for (const name of browsers) {
     await page.goto(address);
     await use(page);
   });
+
+  // Someone opens a boss from a link, and hears about a newer version while the site asks whether to open it
+  for (const [what, news] of [['a link while an update comes in', { by: 600, after: 4 }], ['a server with a slightly other time', { by: 5, after: 0 }]]) await run(what, async (context, where) => {
+    as(HERE, 1, {});
+    newer = news;
+    const page = await context.newPage();
+    let loads = 0;
+    page.on('domcontentloaded', () => { loads++; });
+    watch(page, where);
+    await page.goto(`${address}#config=${encodeURIComponent('"character"\n{\n"name" "Test"\n"fversion" "2"\n}')}`);
+    await started(page);
+    await page.waitForTimeout(5000);
+    if (loads > 1) throw new Error('the page loads twice');
+    if (!await page.isVisible('#dialog[open]')) throw new Error('the question about the boss is gone');
+    newer = null;
+  });
+  newer = null;
 
   // The second visit has files in the browser from before the update. With the page itself in there too, it has to notice
   const all = { '.js': 14400, '.css': 14400, '.json': 14400, '.svg': 14400, '.html': 14400 };
