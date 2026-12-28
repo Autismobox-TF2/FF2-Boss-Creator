@@ -1,0 +1,1 @@
+- The loose parts of weapons swing as in TF2, such as the Holy Mackerel, the Black Box and the Bat Outta Hell
