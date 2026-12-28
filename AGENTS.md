@@ -19,7 +19,7 @@
 | `js/stage.js` | The piece of koth_badlands behind the model |
 | `js/anim.js` | Reads and plays the animations inside a model |
 | `js/tf2.js`, `tf2/` | TF2's own models, animations and sounds, each loaded only when someone picks it. `tf2/hands/` and `tf2/first-person.json` are for the first-person view: the hands of each class with their animations, and which weapon uses which animation. `tf2/animations.json` lists the rarer animations of each class. Those are in `<class>_all.bin` and `<class>_workshop.bin`, which load when someone picks one |
-| `ff2ot/`, `examples/` | The normal Saxton Hale, the boss that opens first. A new boss gets his abilities |
+| `ff2ot/`, `examples/` | The normal Saxton Hale, the boss that opens first. A new boss gets his abilities. Run `tools/pack_ff2r.py` again when he changes in the engine, so his download stays the same |
 | `tools/pack_tf2.py`, `tools/pack_map.py`, `tools/pack_ff2r.py` | Make the files in `tf2/` and `ff2ot/` |
 | `js/keyvalues.js`, `js/zip.js`, `js/formula.js`, `js/files.js` | Config text, zip files, health formulas and dropped files |
 | `data/parts.json` | A copy of `docs/parts.json` of the newest engine release, so every boss works on servers with that release. Do not edit it here, but copy it again after a release |
