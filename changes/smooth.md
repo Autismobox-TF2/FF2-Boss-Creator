@@ -1,0 +1,1 @@
+- The 3D preview runs smoother on slow computers and in browsers with protection against tracking
