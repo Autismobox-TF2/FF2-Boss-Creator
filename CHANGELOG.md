@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 3067fe7c3843cb9d590725ccd5409673aaa9b0dc. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 7df4a948b670c7b20022eda0f3914abc9bb7cde1. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2026.12.28
 
@@ -58,6 +58,8 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - In first person, the view starts at the right height at once
 - The list of animations in first person shows what the hands do right now, and picking one repeats it until you attack
 - Walking around in first person is gone
+- The categories under Abilities have a scroll bar again. It stays in view and does not cover the names
+- The bottom row of cards under Abilities fades out while there are more below
 
 ## Version 1.2026.12.27
 
