@@ -57,6 +57,7 @@ function scrollBar(box) {
   let grip = null; // where on the thumb people hold it
   const go = e => { const { left, width } = bar.getBoundingClientRect(); box.scrollLeft = ((e.clientX - left - grip) / width) * box.scrollWidth; };
   bar.onpointerdown = e => {
+    if (e.button) return;
     const { left, width } = thumb.getBoundingClientRect(), on = e.clientX >= left && e.clientX <= left + width;
     grip = on ? e.clientX - left : width / 2;
     bar.setPointerCapture(e.pointerId);
