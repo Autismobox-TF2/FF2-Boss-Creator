@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { parts, setParts } from '../js/parts.js';
-import { IMAGES, VIDEOS, cardName, demoFile, fileName } from '../js/demos.js';
+import { IMAGES, VIDEOS, cardName, demoFile, fileName, partCard } from '../js/demos.js';
 import { TRIGGERS } from '../js/boss.js';
 import { drawDemo } from '../demos/kit.js';
 
@@ -84,6 +84,8 @@ for (const [card, now] of cards) {
   if (!(card in index)) { if (!missing.includes(card)) problems.push(`${card} has no animation. Make ${demoFile(card)}, see demos/README.md`); } else if (missing.includes(card)) problems.push(`${card} has an animation now. Take it out of demos/missing.txt`);
   else if (letters(card) !== now) problems.push(`${card} changed since its animation was made. Watch it, change it if it's wrong, and run: node tools/check_demos.mjs --seen ${card}`);
 }
+// Whatever is on the board needs one too, also an ability that has no card of its own
+for (const part of parts.list) if (!(partCard(part) in index) && !missing.includes(partCard(part))) problems.push(`${part.name} shows no animation on the board. Give it one, or add it to INSTEAD in js/demos.js`);
 for (const card of missing) if (!cards.has(card)) problems.push(`demos/missing.txt has ${card}, but there is no such card`);
 // The animation of a new ability can come before the ability itself
 const early = Object.keys(index).filter(card => !cards.has(card));

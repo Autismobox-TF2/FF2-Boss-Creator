@@ -2,22 +2,6 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-## rage_meteors
-Rockets rain down around the boss.
-plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- duration "10.0": Duration
-- rate "13.0": Rockets per second
-- distance "800.0": Max distance from the boss
-- height "1500.0": Max height above the boss
-- damage "50.0": Rocket damage
-- speed "550.0": Rocket speed
-- angle "45.0": Minimum fall angle. 90.0 is straight down
-- model "": Meteor models, picked at random, such as "a.mdl ; b.mdl". Uses the default rocket if left blank
-- particle "": Particle effect on the meteors
-- hit_low "": Lowest slot to activate on hit. The hurt enemy becomes the target. Uses "hit_high" if left blank
-- hit_high "": Highest slot to activate on hit. Uses "hit_low" if left blank
-
 ## rage_parasite
 A parasite that hurts enemies and spreads when they touch each other.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
@@ -65,14 +49,11 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - fuse "0.0": Time before pipes explode. 0 uses TF2's default of about 2.15 seconds
 - cannonball "false": If pipes act like Loose Cannon cannonballs. They push players and only explode after "fuse"
 - crit "false": If they crit, or the crit chance (0.0 to 1.0)
-- stun "0.0": Stun duration on hit
 - blast "0.0": Damage to enemies near the impact
 - blast radius "150.0": Blast radius
 - blast buildings "0.0": Damage to enemy buildings near the impact
 - blast low "": Lowest slot to activate for every enemy in the blast, who becomes the target. Uses "blast high" if left blank
 - blast high "": Highest slot to activate for every enemy in the blast. Uses "blast low" if left blank
-- sound "": Sound for each shot
-- freeze "false": If the boss can't move while shooting
 - model "": Projectile model
 - particle "": Particle trail
 
@@ -122,24 +103,6 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - hit_low "": Lowest slot to activate on hit. The hurt enemy becomes the target. Uses "hit_high" if left blank
 - hit_high "": Highest slot to activate on hit. Uses "hit_low" if left blank
 
-## rage_rockets
-The boss fires a series of rockets without a weapon.
-plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- type "0": Rocket type (0=Rocket, 1=Sentry rocket, 2=Charged Cow Mangler shot)
-- count "8": Amount of rockets
-- interval "0.5": Time between rockets
-- damage "80.0": Rocket damage
-- speed "1100.0": Rocket speed
-- attachments "": Attachment points to fire from in turns, such as "left_gun ; right_gun". Fires from above the head if left blank
-- model "": Rocket model. Uses the default model if left blank
-- particle "": Particle effect on the rockets
-- low "": Lowest slot to activate after the last rocket. Uses "high" if left blank
-- high "": Highest slot to activate after the last rocket. Uses "low" if left blank
-- hit_low "": Lowest slot to activate on hit. The hurt enemy becomes the target. Uses "hit_high" if left blank
-- hit_high "": Highest slot to activate on hit. Uses "hit_low" if left blank
-- Sound: a section "sound_rockets" of the boss, like sound_begin. Optional
-
 ## rage_sentry_buster
 Explodes like a Sentry Buster.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
@@ -149,3 +112,14 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - magnitude "750": Explosion magnitude
 - radius "300": Explosion radius
 - force "200.0": Explosion push force
+
+## rage_spell
+Casts a Halloween spell.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- spell "fireball": Spell (fireball, bats, orb, meteor, monoculus, skeletons, pumpkins, teleport), "random", or a projectile classname. Picks one at random from a list, such as "fireball ; bats". One of: fireball Fireball, bats Swarm of bats, orb Ball of lightning, meteor Meteor shower, monoculus Monoculus, skeletons Skeletons, pumpkins Pumpkin bombs, teleport Shadow leap, random Random
+- speed "1100.0": Speed
+- crit "0.05": Crit chance (0.0 to 1.0). Doesn't work with "tf_projectile_rocket", use "rage_projectiles" for that
+- count "1": Number of spells
+- interval "0.2": Time between spells
+- spread "0.0": Spread in degrees

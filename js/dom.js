@@ -30,6 +30,19 @@ export function icon(name) {
 }
 export const iconOf = {};
 
+// A button that scrolls a box, to put next to it. It is only there while the box goes on in that direction, because many
+// browsers hide the scroll bar until people scroll. way is "down", "left" or "right"
+export function scrollButton(box, way, text) {
+  const down = way === 'down', by = part => ({ [down ? 'top' : 'left']: part * (down ? box.clientHeight : box.clientWidth) * (way === 'left' ? -1 : 1) });
+  const button = el(`button.more.${way}`, { type: 'button', hidden: true, title: text, ariaLabel: text, onclick: () => box.scrollBy({ ...by(0.8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, down && text, icon('play-button'));
+  const look = () => { button.hidden = box.hidden || (down ? box.scrollHeight - box.clientHeight - box.scrollTop : way === 'left' ? box.scrollLeft : box.scrollWidth - box.clientWidth - box.scrollLeft) < 6; };
+  box.addEventListener('scroll', look, { passive: true });
+  const sizes = new ResizeObserver(look), watch = () => { [box, ...box.children].forEach(c => sizes.observe(c)); look(); };
+  new MutationObserver(watch).observe(box, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+  watch();
+  return button;
+}
+
 let timer;
 export function toast(text, action, run) {
   const t = $('toast');

@@ -31,6 +31,5 @@ Repeatedly activates slots while the boss is in water.
 plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
 - interval "1.0": Time between activations
 - depth "1": Minimum depth (1=Feet, 2=Half, 3=Under water)
-- damage "0.0": Damage to the boss each time
 - low "10": Lowest slot to activate. Uses "high" if left blank
 - high "10": Highest slot to activate. Uses "low" if left blank

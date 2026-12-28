@@ -15,6 +15,7 @@
 <body>
 <header>
   <h1><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#mark"/></svg>FF2 Boss Creator</h1>
+  <button id="version" title="What is new" hidden></button>
   <nav role="tablist" aria-label="Steps">
     <button role="tab" id="tab-boss" data-tab="boss">Boss</button>
     <button role="tab" id="tab-abilities" data-tab="abilities">Abilities</button>
@@ -40,9 +41,15 @@
       <div id="view"></div>
       <p id="view-hint"></p>
       <div class="playbar">
+        <button id="first" type="button" aria-pressed="false" hidden>First person</button>
+        <label id="first-weapon-box" hidden>Weapon <select id="first-weapon"></select></label>
         <label id="anim-box" hidden>Animation <select id="anim"></select></label>
         <div id="time-box" hidden><button id="play" type="button" aria-label="Pause"></button><input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="Moment in the animation"></div>
         <label id="skin-box" hidden>Skin <select id="skin"></select></label>
+        <div id="first-box" hidden><button id="first-attack" type="button">Attack</button><button id="first-reload" type="button">Reload</button>
+          <label title="fov_desired in TF2">Field of view <input id="fov-world" type="range" min="75" max="90" value="75"><output>75</output></label>
+          <label title="viewmodel_fov in TF2">Viewmodel field of view <input id="fov-near" type="range" min="54" max="70" value="54"><output>54</output></label>
+          <p id="first-keys"></p></div>
       </div>
     </div>
     <form id="form" autocomplete="off"></form>

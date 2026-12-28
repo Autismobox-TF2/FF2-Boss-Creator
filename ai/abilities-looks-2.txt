@@ -2,16 +2,6 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-## special_hud_text
-Always shows a text to the boss.
-plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
-- text "HELLO": Text. Can use "text_en", etc
-- x "-1.0": Horizontal position (0.0 to 1.0). -1.0 is the center
-- y "0.78": Vertical position (0.0 to 1.0). -1.0 is the center
-- red "255": Text color
-- green "255": Text green
-- blue "255": Text blue
-
 ## special_kill_icon
 Changes the kill feed icon.
 plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
@@ -46,8 +36,3 @@ plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per 
 Changes the ragdolls of players the boss kills.
 plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
 - type "ice": Ragdoll type. "ice", "gold", "ash", "fire", "electro", "gibs", "cloak" or "none". One of: ice Turns to ice, gold Turns to gold, ash Turns to ash, fire Burns, electro Electrocuted, gibs Falls apart, cloak Fades away, none Disappears
-
-## special_scale
-Default size of the boss. Overridden by "rage_scale".
-plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
-- scale "0.7": Size
