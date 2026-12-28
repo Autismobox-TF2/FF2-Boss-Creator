@@ -1,0 +1,2 @@
+- An "!" on the version number when there is something new in the patch notes, with a switch to turn it off
+- The patch notes are wider and fade out at the bottom while there is more to read

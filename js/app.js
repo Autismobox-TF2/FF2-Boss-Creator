@@ -12,7 +12,7 @@ import { evaluate } from './formula.js';
 import { writeKV, parseKV, get, find } from './keyvalues.js';
 import { writeZip } from './zip.js';
 
-const KEY = 'ff2-boss-creator', GUIDED = 'ff2-boss-creator-guide';
+const KEY = 'ff2-boss-creator', GUIDED = 'ff2-boss-creator-guide', SEEN = 'ff2-boss-creator-notes', QUIET = 'ff2-boss-creator-quiet';
 const SITE = 'https://autismobox-tf2.github.io/FF2-Boss-Creator/';
 const app = { boss: null, change, soundInput, soundAdder, confirm, reveal, checks, eventName: e => EVENTS[e] ?? capital(e.replace(/^sound_/, '').replace(/_/g, ' ')), files: () => [...files.keys()] };
 let opened = []; // what is wrong with the text of the config that was just opened, until the first change
@@ -612,11 +612,25 @@ async function initChangelog() {
     if (name) versions.push({ name, lines: [] }); else if (line.startsWith('- ')) versions.at(-1)?.lines.push(line.slice(2).replace(/\[([^\]]*)\]\([^)]*\)|`/g, '$1'));
   }
   if (!versions.length) return;
-  const b = $('version'), d = $('dialog');
-  b.textContent = versions[0].name;
+  const b = $('version'), d = $('dialog'), now = JSON.stringify(versions), get = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  const put = (key, value) => { try { localStorage.setItem(key, value); } catch { /* forgotten when the page closes */ } };
+  let seen = get(SEEN) === now, wanted = get(QUIET) !== '1';
+  const mark = el('b', {}, '!'), show = () => { mark.hidden = seen || !wanted; };
+  fill(b, versions[0].name, mark);
+  show();
   b.hidden = false;
   b.onclick = () => {
-    fill(d, el('h2', {}, 'What is new'), el('div', { id: 'changelog', tabIndex: 0 }, versions.map(v => [el('h3', {}, v.name), el('ul', {}, v.lines.map(l => el('li', {}, l)))])), el('button', { onclick: () => d.close() }, 'Close'));
+    seen = true;
+    put(SEEN, now);
+    show();
+    const list = el('div', { id: 'changelog', tabIndex: 0, autofocus: true }, versions.map(v => [el('h3', {}, v.name), el('ul', {}, v.lines.map(l => el('li', {}, l)))]));
+    // The last two rows fade out while there is more below them
+    const fade = () => list.style.setProperty('--fade', `${Math.max(0, Math.min(45, list.scrollHeight - list.clientHeight - list.scrollTop))}px`);
+    list.onscroll = fade;
+    new ResizeObserver(fade).observe(list);
+    fill(d, el('div.top', {}, el('h2', {}, 'What is new'), flip('notify', 'Update notifications', wanted, on => { wanted = on; put(QUIET, on ? '' : '1'); show(); })), list, el('button.x', { title: 'Close', onclick: () => d.close() }, '×'));
+    d.classList.add('wide', 'notes');
+    d.addEventListener('close', () => d.classList.remove('wide', 'notes'), { once: true });
     d.showModal();
   };
 }

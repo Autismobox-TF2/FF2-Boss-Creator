@@ -50,9 +50,17 @@ input[type=range] { accent-color: var(--orange); flex: 1; margin: 0; }
 header { display: flex; align-items: stretch; gap: 6px 24px; padding: 0 16px; background: var(--red); color: var(--cream); flex: none; }
 h1 { display: flex; align-items: center; gap: 10px; padding: 8px 0; white-space: nowrap; }
 h1 svg { width: 32px; height: 32px; }
-#version { align-self: center; margin-left: -12px; padding: 3px 9px; background: var(--dark-red); color: var(--cream); white-space: nowrap; }
+#version { position: relative; align-self: center; margin-left: -12px; padding: 3px 9px; background: var(--dark-red); color: var(--cream); white-space: nowrap; }
 #version[hidden] { display: none; }
-#changelog { max-height: 60vh; overflow: auto; margin-bottom: 14px; scrollbar-color: var(--umber) var(--khaki); }
+/* The patch notes changed since they were last open */
+#version b { position: absolute; right: -7px; bottom: -11px; color: #fff; font: var(--big)/1 var(--head); rotate: 10deg; animation: float 1.6s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes float { from { translate: 0 2px; } to { translate: 0 -4px; } }
+dialog.notes { overflow: visible; border-top: 0; }
+.notes .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; margin-bottom: 12px; padding-right: 10px; }
+.notes h2 { margin: 0; }
+.notes .switch { flex-direction: row-reverse; }
+.notes > .x { position: absolute; top: -16px; right: -16px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0 0 3px; border-radius: 50%; background: var(--red); color: var(--cream); font-size: var(--big); line-height: 1; }
+#changelog { --fade: 0px; max-height: 65vh; overflow: auto; padding-right: 16px; scrollbar-color: var(--umber) var(--khaki); mask: linear-gradient(#000 calc(100% - var(--fade)), transparent), linear-gradient(#000 0 0) right / 16px 100% no-repeat; }
 #changelog ul { margin: 4px 0 16px; padding-left: 20px; }
 nav { display: flex; align-items: end; gap: 3px; }
 nav button { font-family: var(--head); font-size: var(--title); padding: 8px 16px; background: var(--dark-red); color: var(--cream); border-radius: var(--r) var(--r) 0 0; }
