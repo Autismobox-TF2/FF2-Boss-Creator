@@ -777,7 +777,9 @@ async function start() {
 
   initBlocks(app);
   initChangelog().catch(() => {}); // the site works without it
-  viewer = createViewer($('view'), modelInfo, t => { $('time').value = t; }, firstInfo);
+  // Drawing the slider again for every picture costs more than moving the boss
+  let moved = 0;
+  viewer = createViewer($('view'), modelInfo, t => { const now = performance.now(); if (now - moved > 60) { moved = now; $('time').value = t; } }, firstInfo);
   document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => go(b.dataset.tab); });
   $('skin').onchange = e => (viewer.first?.on ? viewer.first.skin(+e.target.value) : viewer.set('skin', +e.target.value));
   $('anim').onchange = e => (viewer.first?.on ? viewer.first.choose(e.target.value) : pickMove(e.target.value));

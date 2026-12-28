@@ -57,7 +57,8 @@ h1 img { width: 32px; height: 32px; }
 #version { position: relative; align-self: center; margin-left: -12px; padding: 3px 14px; background: var(--dark-red); color: var(--cream); white-space: nowrap; }
 #version[hidden] { display: none; }
 /* The patch notes changed since they were last open */
-#version b { position: absolute; right: -6px; top: calc(50% - .54em); color: #fff; font: var(--big)/1 var(--head); rotate: 10deg; animation: float 1.6s ease-in-out infinite alternate; pointer-events: none; }
+#version b { position: absolute; right: -6px; top: calc(50% - .54em); color: #fff; font: var(--big)/1 var(--head); rotate: 10deg; animation: float 1.6s steps(8) infinite alternate; pointer-events: none; }
+/* In steps, because Firefox draws a smooth one again for every picture of the screen, also for the whole time that nothing else moves */
 @keyframes float { from { translate: 0 3px; } to { translate: 0 -3px; } }
 dialog.notes { overflow: visible; border-top: 0; }
 .notes .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; margin-bottom: 12px; padding-right: 10px; }

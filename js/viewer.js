@@ -333,9 +333,12 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
     dirty = true;
   }
 
+  // Asking for the size at every picture makes the browser lay out the page again
+  let visible = false;
   const resize = new ResizeObserver(() => {
     const { clientWidth: w, clientHeight: h } = host;
-    if (!w || !h) return;
+    visible = w > 0 && h > 0;
+    if (!visible) return;
     renderer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -375,7 +378,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
     dirty = true;
   }
   renderer.setAnimationLoop(() => {
-    if (!host.clientWidth) return; // another tab of the editor is open
+    if (!visible) return; // another tab of the editor is open
     const passed = sinceLast();
     if (inside.on) { inside.step(passed); inside.render(renderer, scene); ready(); keepUp(); return; }
     controls.update();
