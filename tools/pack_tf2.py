@@ -706,7 +706,9 @@ def first_person(folder):
         slots = {k.replace("demoman", "demo"): v for k, v in (item.get("used_by_classes") or {}).items() if v not in ("0", "1")}
         if slots:
             one["slots"] = slots
-        given = {speeds[names[k]]: float(a["value"]) for k, a in (item.get("attributes") or {}).items() if k in names and isinstance(a, dict)}
+        # static_attrs has the number right after the name
+        own = {k.lower(): a["value"] if isinstance(a, dict) else a for part in ("static_attrs", "attributes") for k, a in (item.get(part) or {}).items()}
+        given = {speeds[names[k]]: float(v) for k, v in own.items() if k in names}
         if given:
             one["speeds"] = given
         items[row[0]] = one
