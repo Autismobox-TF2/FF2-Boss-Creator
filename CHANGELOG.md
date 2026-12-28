@@ -2,7 +2,15 @@
 
 Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github.io/FF2-Boss-Creator/) is one version.
 
-<!-- Up to fe61aac. Written automatically from the files in changes/, see "Changelog" in README.md -->
+<!-- Up to 9ad0decd0810760c067aac13c03bd33a8b2c0a16. Written automatically from the files in changes/, see "Changelog" in README.md -->
+
+## Version 2 (28 December 2026)
+
+- Merge pull request #12 from Autismobox-TF2/claude/project-thread-cosb9l
+- Fixed: Saxton Hale and six classes lay on the ground while they attacked
+- Buttons show where the cards, settings and categories go on
+- Fixed: a card could not be clicked right after its target card
+- A changelog, behind the version number next to the name of the site
 
 ## Version 1 (27 December 2026)
 
