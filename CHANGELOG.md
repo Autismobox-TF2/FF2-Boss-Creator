@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github.io/FF2-Boss-Creator/) is one version.
 
-<!-- Up to 05914b1ab3d7a109e6cdb474cc32a9db12de9976. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 924ee4c863d2b5a7d8617679da7efe1b596668b4. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2026.12.28
 
@@ -26,6 +26,7 @@ Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github
 - Fixed: the animations of the cards stood still when the system asks for less movement, which Windows does when "Animation effects" is off
 - A click on an animation in the details pauses it
 - Versions are called after their date
+- Sounds that you drop in are converted for TF2, such as .ogg, .flac and .m4a, and .mp3 and .wav files that TF2 can't play
 
 ## Version 1.2026.12.27
 

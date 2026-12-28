@@ -1,1 +1,0 @@
-- Sounds that you drop in are converted for TF2, such as .ogg, .flac and .m4a, and .mp3 and .wav files that TF2 can't play
