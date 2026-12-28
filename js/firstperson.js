@@ -433,13 +433,14 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     if (!on && locked()) document.exitPointerLock();
     keys.clear();
     held = second = looking = false;
+    weapon?.loose?.rest();
     if (on) { feet.set(0, 0, 0); walk.set(0, 0, 0); fall = 0; canvas.tabIndex = 0; } else canvas.removeAttribute('tabindex');
     report();
   }
   return {
     arm, show, step, render, resize, choose, fov, world, near, eye, feet,
     get on() { return on; },
-    pause(value) { paused = value; },
+    pause(value) { paused = value; weapon?.loose?.rest(); },
     skin(n) { if (!setup) return; setup.skin = n; if (hands) skins(); },
     seek(part) { if (!playing) return; fading = []; playing.cycle = part; pose(); },
     reload() { live(); reload(); }, inspect, press,
