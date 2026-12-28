@@ -16165,6 +16165,12 @@
 					"type": "number"
 				},
 				{
+					"name": "speed",
+					"example": "0.5",
+					"description": "Speed multiplier once they follow an enemy",
+					"type": "number"
+				},
+				{
 					"name": "delay",
 					"example": "0.2",
 					"description": "Time before a projectile starts to turn",

@@ -118,6 +118,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - duration "10.0": Duration. 0 lasts until the round ends
 - turn "720.0": Turn speed in degrees per second
+- speed "0.5": Speed multiplier once they follow an enemy
 - delay "0.2": Time before a projectile starts to turn
 - boss "false": If the boss gets this
 - target "true": If the target gets this
