@@ -83,7 +83,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
   }
 
   function clear() {
-    current?.traverse(o => { o.geometry?.dispose(); [].concat(o.material ?? []).forEach(m => { m.map?.dispose(); m.dispose(); }); });
+    current?.traverse(o => { o.geometry?.dispose(); [].concat(o.material ?? []).forEach(m => { m.dispose(); }); });
     if (current) scene.remove(current);
     model?.skeleton.dispose();
     held?.skeleton.dispose();
@@ -102,7 +102,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
 
   function dress() {
     if (!model) return;
-    const { mdl } = model.data, missing = [], made = new Map(), skin = mdl.skins[options.skin] ?? mdl.skins[0] ?? [];
+    const { mdl } = model.data, missing = [], made = new Map(), old = new Set(model.meshes.map(x => x.material)), skin = mdl.skins[options.skin] ?? mdl.skins[0] ?? [];
     for (const mesh of model.meshes) {
       const index = skin[mesh.userData.material] ?? mesh.userData.material;
       let m = made.get(index);
@@ -113,6 +113,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
       const { part, model: alt } = mesh.userData;
       mesh.visible = alt === 0 && !options.hidden.has(part);
     }
+    old.forEach(m => m?.dispose());
     boneLines.visible = options.bones;
     model.missing = [...new Set(missing)];
     dirty = true;
@@ -190,7 +191,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
     heldPath = path;
     kind = newKind || 'melee';
     if (held) {
-      held.meshes.forEach(m => { m.removeFromParent(); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); });
+      held.meshes.forEach(m => { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); });
       held.skeleton.dispose();
       held = null;
       dirty = true;

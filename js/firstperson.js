@@ -65,11 +65,11 @@ export function createFirstPerson({ canvas, build, lights, onInfo, onTime }) {
 
   function drop(m) {
     if (!m) return;
-    m.meshes.forEach(x => { x.removeFromParent(); x.geometry.dispose(); x.material.map?.dispose(); x.material.dispose(); });
+    m.meshes.forEach(x => { x.removeFromParent(); x.geometry.dispose(); x.material.dispose(); });
     m.skeleton.dispose();
   }
   function dress(m, skin, missing) {
-    const { mdl } = m.data, row = mdl.skins[skin] ?? mdl.skins[0] ?? [], made = new Map();
+    const { mdl } = m.data, row = mdl.skins[skin] ?? mdl.skins[0] ?? [], made = new Map(), old = new Set(m.meshes.map(x => x.material));
     for (const mesh of m.meshes) {
       const n = row[mesh.userData.material] ?? mesh.userData.material;
       if (!made.has(n)) made.set(n, makeMaterial(mdl.materials[n], mdl.materialPaths, missing));
@@ -77,6 +77,7 @@ export function createFirstPerson({ canvas, build, lights, onInfo, onTime }) {
       mesh.visible = mesh.userData.model === 0;
       mesh.castShadow = mesh.receiveShadow = false;
     }
+    old.forEach(x => x?.dispose());
   }
   // The hands' own moves, and those of the model they borrow from
   function readMoves(m) {

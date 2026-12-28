@@ -3,6 +3,7 @@ import { parts, loadParts } from './parts.js';
 import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, emptySlots, slug, allSounds, soundFile } from './boss.js';
 import { SOURCES, PICTURES } from './convert/kinds.js';
 import { convertSounds } from './convert/sound.js';
+import { fetchFile } from './get.js';
 import { files, unpack, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
 import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classOf, classModel, classOfModel, classOfAnimations, allMoves, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames, loadFirstPerson, handsModel, defaultBosses, loadWhole } from './tf2.js';
@@ -626,13 +627,13 @@ function ask(title, ...buttons) {
   fill(d, el('h2', {}, title), buttons.map(([text, help, run]) => el('button.choice', { onclick: () => { d.close(); run(); } }, el('b', {}, text), help)), el('button', { onclick: () => d.close() }, 'Cancel'));
   d.showModal();
 }
-const example = file => fetch(`examples/${file}`).then(r => (r.ok ? r.text() : Promise.reject(new Error('The example did not load'))));
+const example = file => fetchFile(`examples/${file}`).then(r => (r.ok ? r.text() : Promise.reject(new Error('The example did not load'))));
 
 // ---------- Changelog ----------
 
 // CHANGELOG.md has "## Version 1.2026.12.28" and then lines with "- ", the newest first
 async function initChangelog() {
-  const text = await fetch('CHANGELOG.md').then(r => (r.ok ? r.text() : '')), versions = [];
+  const text = await fetchFile('CHANGELOG.md').then(r => (r.ok ? r.text() : '')), versions = [];
   for (const line of text.split(/\r?\n/)) {
     const name = /^## (Version .*)/.exec(line)?.[1];
     if (name) versions.push({ name, lines: [] }); else if (line.startsWith('- ')) versions.at(-1)?.lines.push(line.slice(2).replace(/\[([^\]]*)\]\([^)]*\)|`/g, '$1'));
@@ -771,7 +772,7 @@ async function start() {
   await loadParts();
   await loadIndex();
   await restoreFiles().catch(() => {});
-  const examples = await fetch('examples/index.json').then(r => r.json()).catch(() => []);
+  const examples = await fetchFile('examples/index.json').then(r => r.json()).catch(() => []);
   try { app.boss = upgrade(JSON.parse(localStorage.getItem(KEY))); } catch { /* start fresh */ }
   if (!app.boss?.scripts) app.boss = examples[0] ? readConfig(await example(examples[0].file), examples[0].file) : emptyBoss();
 
