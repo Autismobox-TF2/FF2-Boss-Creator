@@ -14,8 +14,8 @@
 // A passive block inside another one is that too, with "lasts" of its own.
 
 import { parseKV, writeKV, find, get } from './keyvalues.js';
-import { OLD, findPart, partById, partOf, linksOf, linked } from './parts.js';
-import { titleBits } from './settings.js';
+import { OLD, findPart, partById, partOf, parts, linksOf, linked } from './parts.js';
+import { ALWAYS, titleBits } from './settings.js';
 import { apply, cardsIn, putCard, takeCard } from './targets.js';
 
 export const TRIGGERS = {
@@ -160,7 +160,7 @@ export function readConfig(text, file = '') {
     throw new Error('This boss was made for an older Freak Fortress 2. It has to be ported to Overtime before it can be edited here');
 
   const boss = { file: file.replace(/^.*\//, '').replace(/(\.cfg)?(\.txt)?$/i, ''), props: {}, weapons: [], scripts: [], sounds: [], downloads: [], extras: [] };
-  const bySlot = new Map(), always = [], slotSounds = new Map(), refs = new Map();
+  const bySlot = new Map(), always = [], starts = [], slotSounds = new Map(), refs = new Map();
 
   const refer = (nodes, links) => links.forEach(l => slots(nodes, l).forEach(s => refs.set(s, (refs.get(s) ?? 0) + 1)));
   // Parts that are not in the list still have "low" and "high" most of the time
@@ -191,7 +191,8 @@ export function readConfig(text, file = '') {
       if (part?.name === 'rage_change_setting' && /(^|[ _])(low|high|slots?)$/.test(get(n.c, 'setting', ''))) pinAll = true;
       for (const m of find(n.c, 'manas')?.c ?? []) if (m.c && isNumber(get(m.c, 'full'))) pinned.add(get(m.c, 'full'));
       const slot = get(n.c, 'slot') ?? '0';
-      if (part?.kind === 'passive') always.push([n, part]);
+      if (part && ON_START.test(n.k) && n.c.every(c => !c.k || ['low', 'high', 'plugin_name'].includes(c.k))) starts.push(n);
+      else if (part?.kind === 'passive') always.push([n, part]);
       else bySlot.set(slot, [...(bySlot.get(slot) ?? []), [n, part]]);
     }
   }
@@ -246,16 +247,37 @@ export function readConfig(text, file = '') {
   };
 
   for (const slot of Object.keys(TRIGGERS)) if (bySlot.has(slot) && !scriptOf.has(slot)) script(slot, slot);
-  if (always.length) {
+  if (always.length || starts.length) {
     const s = { id: newId(), trigger: 'always', blocks: [] };
     boss.scripts.push(s);
-    s.blocks = always.map(([n, part]) => block(n, part));
+    s.blocks = [...always.map(([n, part]) => block(n, part)), ...starts.flatMap(n => slots(n.c, ANY).flatMap(connect))];
   }
   for (const slot of bySlot.keys()) if (!scriptOf.has(slot)) script(slot, 'chain');
   for (const t of ['always', '0']) if (!boss.scripts.some(s => s.trigger === t)) boss.scripts.push({ id: newId(), trigger: t, blocks: [] });
   const rank = s => (s.trigger === '0' ? 0 : s.trigger === 'chain' ? 2 : s.trigger === 'always' ? 3 : 1);
   boss.scripts.sort((a, b) => rank(a) - rank(b));
   return boss;
+}
+
+// ---------- Always on ----------
+//
+// Abilities with a duration can be always on too. FF2R starts them with "special_start_always" when the boss gets into the round,
+// and their duration is longer than any round
+
+const ON_START = /^special_start_always(_\d+)?$/i;
+export const startsWithRound = b => !!(b.sound || b.run || b.on != null || partById(b.part)?.kind === 'action');
+// What changes for a card that gets under "Always on" (into), or comes from there
+export function settleAlways(b, into, from = false) {
+  const part = b.values && partOf(b), of = n => part?.settings.find(s => s.name === n);
+  if (part?.kind !== 'action') return;
+  const usual = n => of(n).start ?? of(n).example, near = part.places.some(p => ['who', 'amount'].includes(p.kind) && p.more?.['*']?.includes('distance'));
+  if (!into) {
+    if (b.values.duration === ALWAYS) b.values.duration = usual('duration');
+    if (from && near && b.values.distance == null && usual('distance')) b.values.distance = usual('distance');
+    return;
+  }
+  if (of('duration')?.type === 'number' && !of('duration').hidden) b.values.duration = ALWAYS;
+  if (near) delete b.values.distance; // Nobody is near yet when the round starts
 }
 
 // ---------- Triggers inside other triggers ----------
@@ -484,6 +506,12 @@ export function writeConfig(boss, files = []) {
   }
   for (const s of boss.scripts) {
     if (s.trigger === 'chain') summary.push([slotOf.get(s.id), s.name || 'Chain']);
+    if (s.trigger === 'always' && s.blocks.some(startsWithRound)) {
+      emit(s.blocks.filter(b => !startsWithRound(b)), 0, true);
+      const r = connect(s.blocks.filter(startsWithRound), 'Always on');
+      if (r) abilities.push({ slot: 0, node: { k: unique('special_start_always'), c: [...range(ANY, r), { blank: true }, { k: 'plugin_name', v: findPart('special_start').plugin }] } });
+      continue;
+    }
     emit(s.blocks, s.trigger === 'always' ? 0 : slotOf.get(s.id), s.trigger === 'always');
   }
 
@@ -561,17 +589,17 @@ export function emptySlots(text) {
 const flat = (values, names, none) => names.every(n => !values[n] || +values[n] === none);
 const noList = (what, ...names) => v => !Object.entries(v).some(([k, x]) => Array.isArray(x) && x.length && (!names.length || names.includes(k))) && `changes nothing without ${what}`;
 const hasPart = (boss, ...names) => { let any = false; eachBlock(boss, b => { if (names.includes(partById(b.part)?.name)) any = true; }); return any; };
-const needsMenu = (_v, boss) => !hasPart(boss, 'special_spell_menu', 'special_menu_manager') && 'needs the card "Spell menu with mana"';
+const needsMenu = (_v, boss) => !hasPart(boss, 'special_spell_menu', 'special_menu_manager') && 'needs the card "Spells that cost mana"';
 const NEEDS = {
   rage_mana: (v, boss) => needsMenu(v, boss) || (flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet'),
   rage_menu_mode: needsMenu,
   special_projectile_model: noList('a projectile'),
-  special_condition: v => !v.always && !v.start && 'needs a condition',
+  special_condition: (v, boss, b) => !v.always && !v.start && !Object.values(b.mouths ?? {}).some(m => m.length) && 'needs a condition',
   special_kill_icon: noList('an icon', 'icons'),
   special_danmaku_changes: noList('a weapon'),
   rage_class_damage: v => flat(v, ['scout', 'soldier', 'pyro', 'demoman', 'heavy', 'engineer', 'medic', 'sniper', 'spy'], 1) && 'changes nothing while everything is 1',
   rage_quake_machine: v => !v.model && 'needs a model',
-  rage_command: v => !v.command && 'needs a command',
+  rage_command: v => (v.command ? `runs "${v.command}" on your server. Only use this boss if you trust who made it` : 'needs a command'),
   rage_change_setting: (v, boss) => {
     if (!v.ability) return 'needs the name of an ability';
     const [name] = v.ability.toLowerCase().split(' ');
@@ -588,11 +616,24 @@ export function hasTarget(boss, block) {
     for (const b of list) {
       if (b === block) return had;
       for (const l of lists(b)) { const hit = look(l, had || picks(b)); if (hit !== undefined) return hit; }
-      if (b.run || partById(b.part)?.category === 'aim') had = true;
+      if (b.run || /^rage_target_(aim|near)$/.test(partById(b.part)?.name)) had = true;
     }
   };
   for (const s of boss.scripts) { const hit = look(s.blocks, !['0', '-1', 'always'].includes(s.trigger)); if (hit !== undefined) return hit; }
   return true;
+}
+
+// What the card for the target is called here: who the trigger or card around it is about
+export function targetName(boss, block) {
+  const look = (list, name) => {
+    for (const b of list) {
+      if (b === block) return name ?? '';
+      const part = b.part && partOf(b), own = b.on != null ? parts.from[b.on] : part && (parts.from[`${part.name}:${part.value}`] ?? parts.from[part.name]);
+      for (const l of lists(b)) { const hit = look(l, own ?? name); if (hit != null) return hit; }
+    }
+  };
+  for (const s of boss.scripts) { const hit = look(s.blocks, parts.from[s.trigger]); if (hit != null) return hit; }
+  return '';
 }
 
 // known(path) says whether a file comes with the game. counts has the bones and vertices of models: Map(path -> { bones, vertices }).
@@ -616,7 +657,7 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     const part = partOf(b);
     if (needsTarget(b) && !hasTarget(boss, b)) lost.push(b.id);
     if (part?.places.some(p => p.kind !== 'where' && !p.none && !cardsIn(p, b.values).length)) nobody.push(b.id);
-    if (part && NEEDS[part.name]?.(b.values, boss)) warn(`"${title(part)}" ${NEEDS[part.name](b.values, boss)}.`, 'abilities', here);
+    if (part && NEEDS[part.name]?.(b.values, boss, b)) warn(`"${title(part)}" ${NEEDS[part.name](b.values, boss, b)}.`, 'abilities', here);
     if (!part) {
       const known = findPart(b.name);
       warn(known && b.plugin && !OLD.test(b.plugin) ? `"${b.name}" is not in ${b.plugin}. It belongs to ${known.plugin}.` : `"${b.name}" is an unknown ability. It is exported unchanged.`, 'abilities', here);

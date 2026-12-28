@@ -152,6 +152,7 @@ plugin_name "ff2r_default_abilities". Happens when its slot is activated.
 - distance "350.0": Max spawn distance from the boss
 - magnitude "280": Explosion magnitude
 - radius "200": Explosion radius
+- taunt "false": Always write this line. It turns off something old that another ability does now
 
 ## rage_light_cross
 Beams of light to the left, right and top of the boss.

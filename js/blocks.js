@@ -1,10 +1,10 @@
 // The Abilities screen: the palette, the blocks and the settings of the selected block.
 import { $, el, fill, icon, draggable, scrollButton, toast } from './dom.js';
 import { parts, partById, partOf, linked, mouthLabel } from './parts.js';
-import { group as grouped, settingRow, titleBits, shownValue, unused } from './settings.js';
-import { apply, cardsIn, putCard, settingsIn, takeCard } from './targets.js';
+import { ALWAYS, group as grouped, settingRow, titleBits, shownValue, unused } from './settings.js';
+import { apply, cardsIn, putCard, settingsIn, swapCard, takeCard } from './targets.js';
 import { demo, demoOf, tip } from './demos.js';
-import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowCount, describe, needsTarget, withoutTarget, hasTarget, isHalf } from './boss.js';
+import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, isHalf } from './boss.js';
 
 let app, selected = null, chosen = null, search = '', group = 'trigger';
 // The selected target card: { place, name } of the selected block. spot is an empty place that the next clicked target card goes to: { id, key }
@@ -64,10 +64,10 @@ function triggersOf(list) {
 }
 const hasOn = (b, on) => (b.on != null && on.includes(b.on)) || lists(b).flat().some(x => hasOn(x, on));
 const alwaysOn = () => app.boss.scripts.find(s => s.trigger === 'always');
-// A part that is always on belongs under "Always on", or inside another trigger if it is one itself. Everything else goes anywhere but there
+// Everything can be always on, but a passive part only goes inside another trigger if it is one itself
 function fits(b, list) {
   if (b.target) return false;
-  if (list === alwaysOn()?.blocks) return passive(b);
+  if (list === alwaysOn()?.blocks) return passive(b) || !!partById(b.part);
   // A trigger inside the same trigger would already run the first time
   if (hasOn(b, triggersOf(list))) return false;
   if (b.on != null) return true;
@@ -75,6 +75,7 @@ function fits(b, list) {
 }
 // A new card that only works on a target goes to all enemies, where nothing picks a target
 function settle(b) {
+  settleAlways(b, alwaysOn()?.blocks.includes(b));
   if (!b.sound && !b.run && b.on == null && needsTarget(b) && !hasTarget(app.boss, b)) withoutTarget(b);
 }
 
@@ -136,11 +137,24 @@ function targetText(b, place, name) {
   if (place.kind === 'amount') bits.push(`: ${shownValue(b.values, all.find(s => s.name === name))}`);
   const far = settingsIn(place, name).find(k => /distance/.test(k));
   if (far && parseFloat(b.values[far]) > 0) bits.push(`, within ${shownValue(b.values, all.find(s => s.name === far))} units`);
-  return [parts.targets[name].title, bits.length > 0 && el('b', {}, bits)];
+  return [(name === 'target' && place.kind !== 'map' && targetName(app.boss, b)) || parts.targets[name].title, bits.length > 0 && el('b', {}, bits)];
+}
+// The arrow on a target card, to put another one there
+function targetMenu(b, place, name) {
+  if (place.kind === 'rules' || place.names.length < 2) return null;
+  const now = cardsIn(place, valuesOf(b, place)), change = e => {
+    const other = e.target.value, edits = other ? swapCard(place, valuesOf(b, place), name, other) : takeCard(place, valuesOf(b, place), name);
+    if (!edits) { toast('This card can\'t go there.'); drawBlocks(); return; }
+    app.change(() => apply(valuesOf(b, place), edits));
+    if (other) select(b.id, { key: place.key, name: other }); else picked = null;
+    drawBlocks();
+  };
+  return el('select.swap', { ariaLabel: 'Change the target', title: 'Change the target', onclick: e => e.stopPropagation(), onkeydown: e => e.stopPropagation(), onchange: change },
+    place.names.map(n => el('option', { value: n, selected: n === name, disabled: n !== name && now.includes(n) }, parts.targets[n].title)), takeCard(place, valuesOf(b, place), name) && el('option', { value: '' }, 'Remove'));
 }
 function drawTarget(b, place, name) {
   const { icon: sign, category } = parts.targets[name], open = e => { e.stopPropagation(); select(b.id, { key: place.key, name }); };
-  const node = el(`div.target.${category}`, { tabIndex: 0, role: 'button', dataset: { key: place.key, name }, onclick: open, onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) open(e); } }, icon(sign), el('span', {}, targetText(b, place, name)));
+  const node = el(`div.target.${category}`, { tabIndex: 0, role: 'button', dataset: { key: place.key, name }, onclick: open, onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) open(e); } }, icon(sign), el('span', {}, targetText(b, place, name)), targetMenu(b, place, name));
   dragBlock(node, () => ({ target: name, from: { id: b.id, key: place.key } }), true);
   return node;
 }
@@ -214,13 +228,13 @@ function dragBlock(node, make, from) {
       if (b.target) { if (t) putTarget(t.b, t.place, b.target, b.from); else if (b.from && over?.closest('#palette')) removeTarget(b.from.id, { key: b.from.key, name: b.target }); } else if (t) {
         app.change(() => {
           let { list, n } = t;
+          const always = alwaysOn()?.blocks, old = from && locate(b.id);
           if (from) {
-            const old = locate(b.id);
             old.list.splice(old.n, 1);
             if (old.list === list && old.n < n) n--;
           }
           list.splice(n, 0, b);
-          if (!from) settle(b);
+          if (!from) settle(b); else settleAlways(b, list === always, old.list === always);
         });
         selected = b.id;
         drawBlocks();
@@ -298,8 +312,8 @@ function addTrigger(t) {
 }
 
 // off is for a card that can't be added again. It can still be looked at
-function paletteItem(cat, sign, text, help, make, click = () => add(make()), off = '') {
-  const b = el(`button.piece.${cat}`, { type: 'button', ariaDisabled: off ? 'true' : null, onclick: off ? null : click }, icon(sign), el('span', {}, text));
+function paletteItem(cat, sign, text, help, make, click = () => add(make()), off = '', sort) {
+  const b = el(`button.piece.${cat}`, { dataset: sort ? { sort } : {}, type: 'button', ariaDisabled: off ? 'true' : null, onclick: off ? null : click }, icon(sign), el('span', {}, text));
   if (!off) dragBlock(b, make, false);
   tip(b, () => ({ title: text, icon: sign, about: help, off, card: demoOf(make()) }));
   return b;
@@ -323,11 +337,11 @@ function groups() {
   const small = (cat, name) => Object.values(parts.targets).filter(t => t.category === cat && match(cat === 'aim' ? 'target' : 'rule', t.title, t.about, name)).map(t => paletteItem(cat, t.icon, t.title, t.popup, () => ({ target: t.name }), () => addTarget(t.name)));
   const all = Object.entries(parts.categories).map(([cat, name]) => [cat, name, [
     cat === 'aim' && small(cat, name),
-    cat === 'trigger' && ['0', '-1', '4', '5', '6', '7'].filter(t => match('trigger', TRIGGERS[t])).map(t => paletteItem('trigger', TRIGGER_ICONS[t], TRIGGERS[t], 'Can also go inside another trigger', () => ({ id: newId(), on: t, mouths: { '': [] } }), () => addTrigger(t))),
+    cat === 'trigger' && ['0', '-1', '4', '5', '7'].filter(t => match('trigger', TRIGGERS[t])).map(t => paletteItem('trigger', TRIGGER_ICONS[t], TRIGGERS[t], 'Can also go inside another trigger', () => ({ id: newId(), on: t, mouths: { '': [] } }), () => addTrigger(t))),
     cat === 'sounds' && match('play a sound') && paletteItem('sounds', 'sounds', 'Play a sound', 'Plays one of the sounds you list', () => ({ id: newId(), sound: [''] })),
     ...parts.list.filter(p => (p.category === 'when' ? 'trigger' : p.category) === cat && !p.hidden).flatMap(p => p.variants ?? [p]).filter(p => match(p.title, p.short, p.name, p.description, name)).map(p => (
-      paletteItem(p.category, p.icon, p.short, p.popup, () => newBlock(p), undefined, used(p) && (p.value ? 'The boss has one of these already, and can only have one' : 'The boss already has this. It only works once'))
-    )).sort((a, b) => a.textContent.localeCompare(b.textContent)),
+      paletteItem(p.category, p.icon, p.short, p.popup, () => newBlock(p), undefined, used(p) && (p.value ? 'The boss has one of these already, and can only have one' : 'The boss already has this. It only works once'), p.sort)
+    )).sort((a, b) => (a.dataset.sort ?? a.textContent).localeCompare(b.dataset.sort ?? b.textContent)),
     cat !== 'aim' && small(cat, name),
   ].flat().filter(Boolean)]);
   all.push(['chain', 'Chains', [
@@ -390,11 +404,13 @@ function drawBlock(b) {
 
 // What is wrong with the abilities, above the tree
 let notesOpen = true;
+const warningsOf = (id, all = app.checks()) => all.filter(c => c.at.blocks?.includes(id)).map(c => el('p.warning', {}, icon('hazard-sign'), el('span', {}, c.text)));
 function drawNotes() {
   const all = app.checks().filter(c => c.tab === 'abilities'), box = $('notes');
   box.hidden = !all.length;
   if (all.length) fill(box, el('details', { open: notesOpen, ontoggle: e => { notesOpen = e.target.open; } }, el('summary', {}, icon('hazard-sign'), all.length === 1 ? 'One warning' : `${all.length} warnings`),
     el('ul', {}, all.map(c => el('li', {}, el('span', {}, c.text), Object.keys(c.at).length > 0 && el('button', { onclick: () => app.reveal(c) }, 'Show'))))));
+  document.querySelectorAll('.warnings').forEach(w => fill(w, warningsOf(w.dataset.of, all)));
   const marked = new Set(all.flatMap(c => c.at.blocks ?? []));
   document.querySelectorAll('#canvas .block').forEach(b => { if (marked.has(b.dataset.id)) b.querySelector('.head').append(el('span.mark', { title: all.filter(c => c.at.blocks?.includes(b.dataset.id)).map(c => c.text).join('\n') }, icon('hazard-sign'))); });
 }
@@ -415,7 +431,7 @@ function drawCanvas() {
       el(`div.hat${always ? '.always' : chain ? '.chain' : ''}`, {}, icon(TRIGGER_ICONS[s.trigger] ?? 'trigger'), chain ? el('span', {}, name) : el('button.name', { type: 'button', title: 'Add a card here', onclick: () => { folded.delete(s.id); choose(s.blocks === chosen ? null : s.blocks); } }, name),
         removable ? el('button.x', { title: 'Remove', onclick: () => { app.change(() => boss.scripts.splice(boss.scripts.indexOf(s), 1)); drawBlocks(); } }, '×')
           : s.blocks.length > 0 && el('button.fold', { ariaExpanded: !closed, title: closed ? 'Open' : 'Close', onclick: () => { folded[closed ? 'delete' : 'add'](s.id); drawCanvas(); } }, closed ? `${s.blocks.length} hidden` : '–')),
-      !closed && drawList(s.blocks, always ? 'Drop movement and other passive abilities here' : 'Drop abilities here'));
+      !closed && drawList(s.blocks, always ? 'Drop abilities here that work all round' : 'Drop abilities here'));
   }));
   markSelected();
   drawNotes();
@@ -489,6 +505,7 @@ function drawInspector(force = false) {
     const known = new Set(part?.settings.map(s => s.name)), hidden = linked(part?.links ?? []).add(part?.items?.key);
     const title = part?.title ?? '', targets = (part?.places ?? []).flatMap(p => cardsIn(p, b.values));
     part?.places.forEach(p => p.owns.forEach(k => hidden.add(k)));
+    if (b.values.duration === ALWAYS && list === alwaysOn()?.blocks) hidden.add('duration');
     const all = [...grouped((part?.settings ?? []).filter(s => !hidden.has(s.name) && !s.hidden && !unused(s, b.values, targets))), ...Object.keys(b.values).filter(k => !known.has(k)).map(name => ({ name, label: name, type: 'text' }))];
     // The ones in the title come first, and long lists are folded in
     const main = all.filter(s => title.includes(`{${s.name}}`)), rest = all.filter(s => !main.includes(s)), room = rest.length > 7 ? Math.max(0, 5 - main.length) : rest.length;
@@ -512,6 +529,6 @@ function drawInspector(force = false) {
     demoBox(b),
     el('div.acts', {}, act('Move up', swap(-1), !n, 'arrow-up'), act('Move down', swap(1), n === list.length - 1, 'plain-arrow'),
       act('Duplicate', () => { const c = copy(b); list.splice(n + 1, 0, c); selected = c.id; }, hasSingle(b), 'files'), el('button.main', { onclick: () => askRemove(b.id) }, icon('trash-can'), 'Delete')),
-    app.checks().filter(c => c.at.blocks?.includes(b.id)).map(c => el('p.warning', {}, icon('hazard-sign'), el('span', {}, c.text))),
+    el('div.warnings', { dataset: { of: b.id } }, warningsOf(b.id)),
     rows);
 }

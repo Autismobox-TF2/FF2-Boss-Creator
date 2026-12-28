@@ -27,18 +27,12 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-tri
 - special_timer: Repeatedly activates slots during the round. Use other names for up to four, such as "special_timer_slow"
 - special_water: Repeatedly activates slots while the boss is in water
 
-## Aim and targets
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-aim.txt
-- rage_target_aim: Targets the enemy under the crosshair
-- rage_target_near: Targets the nearest enemy
-
 ## Timing and choices
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-flow.txt
 - rage_button_uses: Gives uses for a "special_button" with "limited"
 - rage_change_setting: Changes a setting of another ability for the rest of the round. Use other names for more than one
 - rage_check: Activates slots if all requirements are met
 - rage_choice: Cycle through a list with a button. Rage activates the selected slot. Use other names for up to four
-- rage_command: Runs a console command, for effects from other plugins. Use a normal ability instead if there is one
 - rage_delay: Activates slots after a delay
 - rage_dice: Activates a random slot. "special_rerolls" allows rerolls
 - rage_hold_button: Activates slots based on how long a button is held. Start it with a "special_button" on the same button
@@ -46,7 +40,9 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-flo
 - rage_nothing: Nothing happens
 - rage_power: Activates a slot based on "special_power" and uses up power
 - rage_sequence: Activates the next slot in a list each use
+- rage_target_aim: Targets the enemy under the crosshair
 - rage_target_class: Activates a slot based on the target's class
+- rage_target_near: Targets the nearest enemy
 - special_rerolls: Shows "rage_dice" rolls to the boss and allows rerolls
 
 ## Attacks
@@ -66,18 +62,16 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-dam
 
 ## Attacks
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-damage-2.txt
-- rage_meteors: Rockets rain down around the boss
 - rage_parasite: A parasite that hurts enemies and spreads when they touch each other
 - rage_pierce: The boss's hits remove protective conditions, such as an ÜberCharge
 - rage_projectiles: Shoots projectiles
 - rage_quake_machine: Drops a machine that shakes the ground and hurts nearby enemies
 - rage_rocket_ring: A ring of rockets that spirals away from the boss
-- rage_rockets: The boss fires a series of rockets without a weapon
 - rage_sentry_buster: Explodes like a Sentry Buster
+- rage_spell: Casts a Halloween spell
 
 ## Attacks
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-damage-3.txt
-- rage_spell: Casts a Halloween spell
 - rage_strike: A delayed beam from the sky that damages an area
 - rage_touch: Hurts players the boss walks into
 - rage_trap: A trap that hurts enemies who touch it, such as a saw blade
@@ -123,3 +117,21 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-con
 - rage_time_stop: Freezes enemies, projectiles and buildings in time. Use "rage_overlay" for a visual effect
 - special_late_kill: Enemies the boss kills freeze for a moment before dying
 - special_water_arena: The whole map is underwater
+
+## Conditions and health
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-status.txt
+- rage_attributes: Gives players attributes for a while, see https://wiki.teamfortress.com/wiki/List_of_item_attributes. Most weapon attributes affect all their weapons
+- rage_charge: Adds or removes rage
+- rage_condition: Gives conditions, see https://wiki.teamfortress.com/wiki/Cheats#addcond. 22 ignites players and 25 makes them bleed. A duration of 0 removes the condition
+- rage_disguise: Disguises the boss as an enemy
+- rage_dodge_hitscan: Slows down time and lets the boss dodge attacks
+- rage_feign: The next hit fakes the boss's death and turns the boss invisible
+- rage_heal: Heals players
+- rage_meters: Randomizes player meters, such as cloak and ÜberCharge
+- rage_scale: Changes the size. Players can get stuck when growing in a tight space
+- rage_shield: A shield that reduces or blocks damage
+- rage_steal_conditions: Steals conditions from the target, such as Mannpower powerups
+- rage_uber: Makes the boss invulnerable
+- special_class_damage: Changes how much damage each class deals to the boss
+- special_condition: Permanent conditions, or conditions toggled with a button for rage. Use other names for up to four, such as "special_condition_fast"
+- special_immune: Makes the boss immune to conditions

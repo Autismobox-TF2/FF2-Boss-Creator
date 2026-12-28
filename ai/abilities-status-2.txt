@@ -2,6 +2,12 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
+## special_rage_gain
+Passive rage gain that increases with fewer enemies left.
+plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
+- amount "2.0": Rage per second with one enemy left
+- players "5": Enemies left to start gaining rage
+
 ## special_rage_regen
 Regenerates rage when the boss hasn't used any for a while.
 plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.

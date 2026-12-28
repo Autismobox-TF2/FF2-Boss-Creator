@@ -103,17 +103,6 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - distance "800.0": Max distance of enemies and allies
 - Sound: a section "sound_prop" of the boss, like sound_begin. Optional
 
-## rage_scale
-Changes the size. Players can get stuck when growing in a tight space.
-plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- boss "1.5": Size of the boss
-- target "": Size of the target
-- enemies "": Size of enemies
-- allies "": Size of allies
-- distance "500.0": Max distance of enemies and allies
-- duration "10.0": Duration
-
 ## rage_skin
 Changes the skin of the model.
 plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
@@ -174,11 +163,6 @@ plugin_name "ff2r_weapon_abilities". Always on, no slot needed. Works once per b
 - model "models/weapons/c_models/c_scout_arms.mdl": Arms model. A path that ends in .mdl
 - classname "": Weapon classname that uses these arms. All weapons if left blank
 
-## special_color
-Default color of the boss. Overridden by "rage_color".
-plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
-- color "255 ; 0 ; 0 ; 255": Red, green, blue and alpha
-
 ## special_dissolve
 Killed players dissolve.
 plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
@@ -196,3 +180,13 @@ plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per b
 - distance "500.0": Shake radius
 - strength "15.0": Shake strength near the boss. 0 means no shake
 - level "75": Sound range (75=Normal, 90=Far, 150=Everywhere)
+
+## special_hud_text
+Always shows a text to the boss.
+plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
+- text "HELLO": Text. Can use "text_en", etc
+- x "-1.0": Horizontal position (0.0 to 1.0). -1.0 is the center
+- y "0.78": Vertical position (0.0 to 1.0). -1.0 is the center
+- red "255": Text color
+- green "255": Text green
+- blue "255": Text blue
