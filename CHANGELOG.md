@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to df47c1183f8729d76da616ef47d70ae42255681c. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to eedddc9db0bde162ec789a6cce32d5024bb8570f. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2026.12.28
 
@@ -42,6 +42,8 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - New has four bosses to start from: Saxton Hale, Horseless Headless Horsemann Jr., Christian Brutal Sniper and Vagineer
 - Their downloads have all their files, the same as in Overtime
 - Sounds with a name from TF2, such as Halloween.HeadlessBossBoo, play and give no warning
+- Metal and other smooth surfaces shine in the preview, as in the game
+- Fixed: the site did not start for some people right after an update
 
 ## Version 1.2026.12.27
 
