@@ -392,19 +392,19 @@ export function drawDemo(c, demo, t) {
   if (cover) { c.save(); c.globalAlpha = cover; s.ground(); c.restore(); }
 }
 
-// Plays an animation for as long as the canvas is in the page. People who turned movement off see one moment of it, and a click
-// plays it. "always" plays it for them too
-export function play(canvas, demo, { always = false } = {}) {
-  const c = canvas.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
-  let start = performance.now(), shown = false, asked = always;
-  canvas.addEventListener('click', () => { if (still.matches && !always) { asked = !asked; start = performance.now(); } });
+// Plays an animation for as long as the canvas is in the page. A click pauses it, and another one goes on. It also plays for people whose
+// system asks for less movement: Windows can have that on without its owner knowing, and a still picture looks broken then
+export function play(canvas, demo) {
+  const c = canvas.getContext('2d');
+  let start = performance.now(), shown = false, paused = null;
+  canvas.addEventListener('click', () => { const now = performance.now(); if (paused == null) paused = now; else { start += now - paused; paused = null; } });
   const frame = now => {
     if (canvas.isConnected) shown = true;
     else if (shown) return;
     const scale = Math.min(devicePixelRatio || 1, 2) * (canvas.clientWidth || WIDTH) / WIDTH, w = Math.round(WIDTH * scale), h = Math.round(HEIGHT * scale);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     c.setTransform(scale, 0, 0, scale, 0, 0);
-    drawDemo(c, demo, still.matches && !asked ? demo.still ?? 0 : Math.max(0, now - start) / 1000);
+    drawDemo(c, demo, Math.max(0, (paused ?? now) - start) / 1000);
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
