@@ -14,6 +14,7 @@ The site works without this folder.
 | `sounds/`, `sounds.json` | Sounds to listen to, in small groups, and the list of which sound is in which group |
 | `names.bin` | The names of all models and sounds of TF2, so that the site doesn't warn about those |
 | `map/badlands.bin` | The middle of koth_badlands, behind the model |
+| `map/loading.webp` | A picture of it, for until it has loaded |
 | `eyes.bin` | Eye textures that many models share |
 | `logo.png` | The logo on the doors before a match, a picture of `models/vgui/versus_doors.mdl` |
 | `soldier.webp` | The Soldier that shows player height |
