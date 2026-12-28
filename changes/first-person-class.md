@@ -1,0 +1,2 @@
+- Fixed: first person showed no hands with your own arms model in some cases, such as c_mecha_hale_arms.mdl
+- Fixed: a boss without a class, or with one written as "Heavy" or "4", kept the hands of the boss before

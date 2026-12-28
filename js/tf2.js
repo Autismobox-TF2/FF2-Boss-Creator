@@ -53,6 +53,13 @@ export function classOfAnimations(path) {
   const name = /^models\/(?:workshop\/)?player\/(?:animations\/)?(\w+?)_animations\.mdl$/i.exec(tidy(path))?.[1];
   return CLASS_NAMES[name] ? name : undefined;
 }
+// The class that FF2 makes of the text in a config, as TF2Tools_GetClass does. Empty when players keep the class they have
+const IDS = ['', 'scout', 'sniper', 'soldier', 'demoman', 'medic', 'heavy', 'pyro', 'spy', 'engineer'];
+export const classOf = text => {
+  if (text === undefined) return 'scout';
+  const want = `${text}`.toLowerCase();
+  return (IDS.includes(want) && want) || (want && !'custom'.includes(want) && IDS.find(c => c.includes(want))) || IDS[parseInt(text, 10)] || '';
+};
 export const classModel = name => `models/player/${name}.mdl`;
 export const classOfModel = path => Object.keys(CLASS_NAMES).find(c => classModel(c) === tidy(path ?? ''));
 const weaponPack = path => `weapons/${path.replace(/^.*\/|\.mdl$/g, '')}`;
