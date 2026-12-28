@@ -26,7 +26,8 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
     host.append(el('div.nogl', {}, el('p', {}, "Your browser can't show 3D right now. Everything else still works."), el('p', {}, 'Turn on hardware acceleration in the settings of your browser and restart it.'), el('p', {}, `The browser says: ${reason}`)));
     return { show() { onInfo(null); }, addMoves() {}, set(key, value) { options[key] = value; }, hold() {}, seek() {}, first: null, options };
   }
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  let sharpness = Math.min(2, devicePixelRatio);
+  renderer.setPixelRatio(sharpness);
   renderer.shadowMap.enabled = true;
   host.append(renderer.domElement);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, 2, 16000);
@@ -343,16 +344,44 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
   });
   resize.observe(host);
   controls.addEventListener('change', () => { dirty = true; });
-  let last = 0;
+  // Some browsers round the clock to 1/60 of a second, against tracking. Movement in steps of that clock stutters, so everything
+  // moves by the average time of the last pictures
+  let last = 0, gap = 0, gaps = [];
+  const mean = list => list.reduce((sum, x) => sum + x, 0) / list.length;
+  function sinceLast() {
+    const now = performance.now();
+    gap = now - last;
+    last = now;
+    if (gap > 500) gaps = []; else if (gaps.push(gap) > 20) gaps.shift();
+    return gaps.length ? Math.min(0.1, mean(gaps) / 1000) : 1 / 60;
+  }
+  // When drawing takes long, a sharp screen gets fewer pixels. Those browsers also call every screen a sharp one, which makes four
+  // times as many pixels out of a normal one
+  let seen = [], tried = null, settled = false;
+  function keepUp() {
+    if (wait || settled || (sharpness <= 1 && !tried)) return;
+    if (seen.push(gap) < 30) return;
+    const usual = mean(seen.sort((a, b) => a - b).slice(0, 25)); // without the slowest, such as while something loads
+    seen = [];
+    if (tried && usual > tried.usual * 0.9) { sharpen(tried.sharpness); settled = true; return; } // the pixels weren't the reason
+    tried = null;
+    if (usual < 22 || sharpness <= 1) return;
+    tried = { usual, sharpness };
+    sharpen(Math.max(1, sharpness * Math.sqrt(16 / usual)));
+  }
+  function sharpen(value) {
+    sharpness = value;
+    renderer.setPixelRatio(value);
+    dirty = true;
+  }
   renderer.setAnimationLoop(() => {
     if (!host.clientWidth) return; // another tab of the editor is open
-    const now = performance.now(), passed = Math.min(0.1, (now - last) / 1000);
-    last = now;
-    if (inside.on) { inside.step(passed); inside.render(renderer, scene); ready(); return; }
+    const passed = sinceLast();
+    if (inside.on) { inside.step(passed); inside.render(renderer, scene); ready(); keepUp(); return; }
     controls.update();
     if (model?.run && !options.paused) { pose(model.time = (model.time + passed) % model.run.seconds); onTime(model.time / model.run.seconds); }
     if (place && camera.position.y < 8) { camera.position.y = 8; camera.lookAt(controls.target); dirty = true; }
-    if (dirty) { dirty = false; renderer.render(scene, camera); ready(); }
+    if (dirty) { dirty = false; renderer.render(scene, camera); ready(); keepUp(); } else seen = [];
   });
   return { show, addMoves, set, hold, seek, options, first: { ...inside, show: lookFrom, zoom() { inside.resize(camera.aspect); }, get on() { return inside.on; } } };
 }
