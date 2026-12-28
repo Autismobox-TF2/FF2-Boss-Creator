@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Makes the small files in ff2r/: the normal Saxton Hale, and the list of files that come with Freak Fortress 2: Overtime.
+"""Makes the small files in ff2ot/: the normal Saxton Hale, and the list of files that come with Freak Fortress 2: Overtime.
 
 Usage: python3 tools/pack_ff2r.py ENGINE    ENGINE is a copy of the engine repository
 
-Needs Pillow and ffmpeg. See ff2r/README.md for who made the files.
+Needs Pillow and ffmpeg. See ff2ot/README.md for who made the files.
 """
 import json
 import struct
@@ -29,7 +29,7 @@ def include(mdl, path):
 
 
 if __name__ == "__main__":
-    pack_tf2.OUT = out = Path(__file__).parent.parent / "ff2r"
+    pack_tf2.OUT = out = Path(__file__).parent.parent / "ff2ot"
     folder = Path(sys.argv[1]) / "custom/ff2r_defaults"
     files = pack_model(folder, MODEL, 512, "saxxy")
     files[0] = (MODEL, include(files[0][1], MOVES))
