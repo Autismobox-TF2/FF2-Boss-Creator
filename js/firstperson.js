@@ -8,7 +8,7 @@ import { jiggler } from './jiggle.js';
 import { look, makeMaterial } from './materials.js';
 import { CLASS_NAMES } from './tf2.js';
 
-const RAD = Math.PI / 180, STEP = 18, WIDTH = 24, GRAVITY = 800;
+const RAD = Math.PI / 180;
 const EYES = { scout: 65, sniper: 75, soldier: 68, demo: 68, medic: 75, heavy: 75, pyro: 68, spy: 75, engineer: 68 };
 const SAME = ' (critical)'; // on the name of a move that is in the list a second time
 const DRAW_SECONDS = 0.5, SPIN_SECONDS = 0.75, HOOK_SECONDS = 0.5, CRIT_CHANCE = 0.15;
@@ -48,7 +48,7 @@ function moveOf(role, act) {
   return /HITLEFT$|HITRIGHT$|^ACT_VM_.*SPECIAL$/.test(act) ? act : act.replace(/^ACT_VM/, `ACT_${role.toUpperCase()}_VM`);
 }
 
-export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime }) {
+export function createFirstPerson({ canvas, build, lights, onInfo, onTime }) {
   const world = new THREE.PerspectiveCamera(50, 1, 3, 16000), near = new THREE.PerspectiveCamera(40, 1, 1, 2000), scene = new THREE.Scene();
   world.rotation.order = 'YXZ';
   scene.add(...lights);
@@ -56,10 +56,10 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
   body.matrixAutoUpdate = false;
   scene.add(body);
 
-  let on = false, setup = null, armed = '', hands = null, weapon = null, moves = new Map(), put = null, note = '';
+  let on = false, setup = null, armed = '', hands = null, weapon = null, moves = new Map(), put = null, note = '', rest = null;
   let now = 0, playing = null, fading = [], idleAt = 0, attackAt = 0, chosen = '', paused = false, clip = 0, reloading = '', held = false, second = false, looking = false, looked = false, stage = '', mode = '', since = 0, combo = 0, spin = 0, spinning = 0, ballAt = 0, shoveAt = 0, tired = false, lowered = false;
-  const feet = new THREE.Vector3(), eye = { yaw: Math.PI, pitch: 0 }, walk = new THREE.Vector3(), keys = new Set(), bob = { time: 0, speed: 0, up: 0, side: 0 };
-  let fall = 0, height = 68;
+  const eye = { yaw: Math.PI, pitch: 0 };
+  let height = 68;
   const fov = { world: 75, near: 54 };
 
   // ---------- The hands and the weapon ----------
@@ -121,7 +121,8 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     clip = shots();
     // The game first gives the normal weapon of the class. Its pose stays when the weapon of the boss has none
     const before = moves.get(setup.cls === 'spy' ? 'ACT_SECONDARY_VM_IDLE' : 'ACT_PRIMARY_VM_IDLE');
-    if (before) start(before[0]);
+    rest = before?.[0];
+    if (rest) start(rest);
     draw();
     if (hands) pose();
     report();
@@ -294,6 +295,8 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
       if (!add(label, translate(act, true)) && label.startsWith('Critical') && hit) out.push({ name: hit.name + SAME, label: 'Critical hit, same as Attack' });
     }
     if (BALL.test(setup.name)) for (const [label, act] of fits) if (/^ACT_VM_(IDLE|DRAW|HITCENTER|SWINGHARD)$/.test(act)) add(label, translate(act, false), ', without the ball');
+    // Without a pose for this weapon, the hands keep the one of the class's normal weapon
+    if (rest && setup.name && !out.some(m => m.label === 'Stand')) out.unshift({ name: rest.name, label: 'Stand' });
     return out;
   }
   function warning() {
@@ -310,12 +313,12 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     if (setup.arms) text.push('Drop in the files of the arms to see them.');
     return text.join(' ');
   }
-  const report = () => { if (on && setup) onInfo({ moves: list(), chosen, note: warning() }); };
-  // Repeats one move. Without a name, the hands do what they do in the game
+  const report = () => { if (on && setup) onInfo({ moves: list(), chosen: chosen || playing?.seq.name, note: warning() }); };
+  // Repeats one move, until the next click or key. Without a name, or when they stand, the hands do what they do in the game
   function choose(name) {
     chosen = '';
-    const seq = [...moves.values()].flat().find(s => s.name === name.replace(SAME, ''));
-    if (seq) { fading = []; playing = null; start(seq); chosen = name; mode = reloading = ''; } else draw();
+    const seq = [...moves.values()].flat().find(s => s.name === name.replace(SAME, '')), stands = list().find(m => m.name === name)?.label === 'Stand';
+    if (seq) { fading = []; playing = null; start(seq); chosen = stands ? '' : name; mode = reloading = ''; } else draw();
     report();
   }
 
@@ -351,68 +354,22 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
   }
   const turn = new THREE.Matrix4(), spot = new THREE.Matrix4();
 
-  const ray = new THREE.Raycaster(), DOWN = new THREE.Vector3(0, -1, 0), from = new THREE.Vector3(), ahead = new THREE.Vector3();
-  function hitWorld(origin, way, far) {
-    ray.set(origin, way);
-    ray.near = 0;
-    ray.far = far;
-    const all = floor();
-    return all ? ray.intersectObjects(all, false)[0] : null;
-  }
-  function ground(x, z) { return floor() ? hitWorld(from.set(x, feet.y + STEP, z), DOWN, 2000)?.point.y : 0; }
-  // Speeds up and slows down as players do
-  function move() {
-    const wish = new THREE.Vector3((keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0), 0, (keys.has('s') ? 1 : 0) - (keys.has('w') ? 1 : 0)), top = Math.min(520, setup?.speed || 340);
-    if (wish.lengthSq()) wish.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), eye.yaw);
-    const fast = walk.length();
-    if (fast) walk.multiplyScalar(Math.max(0, fast - Math.max(fast, 100) * 4 * passed) / fast);
-    if (wish.lengthSq()) { const more = top - walk.dot(wish); if (more > 0) walk.addScaledVector(wish, Math.min(10 * top * passed, more)); }
-    if (walk.lengthSq() < 1) walk.set(0, 0, 0);
-    for (const axis of ['x', 'z']) {
-      const d = walk[axis] * passed;
-      if (!d) continue;
-      ahead.set(0, 0, 0)[axis] = Math.sign(d);
-      const to = { x: feet.x, z: feet.z };
-      to[axis] += d;
-      const y = ground(to.x, to.z);
-      if (y === undefined || hitWorld(from.set(feet.x, feet.y + 40, feet.z), ahead, WIDTH + Math.abs(d))) walk[axis] = 0; else feet[axis] = to[axis];
-    }
-    if (walk.lengthSq() || fall || feet.y > 0.1) {
-      const y = ground(feet.x, feet.z) ?? feet.y;
-      if (feet.y > y + STEP || fall) { fall += GRAVITY * passed; feet.y -= fall * passed; if (feet.y <= y) { feet.y = y; fall = 0; } } else feet.y = y;
-    }
-  }
-  // CalcViewModelBobHelper
-  function sway() {
-    const speedNow = walk.length(), change = 320 * passed;
-    bob.speed = Math.min(320, Math.max(bob.speed - change, Math.min(bob.speed + change, speedNow)));
-    bob.time += passed * Math.max(0, Math.min(1, bob.speed / 320));
-    const wave = length => { const c = (bob.time % length) / length; return Math.sin(c < 0.5 ? (Math.PI * c) / 0.5 : Math.PI + (Math.PI * (c - 0.5)) / 0.5); };
-    const size = bob.speed * 0.005, of = w => Math.max(-7, Math.min(4, size * 0.3 + size * 0.7 * w));
-    bob.up = of(wave(0.8));
-    bob.side = of(wave(1.6));
-  }
-  const view = new THREE.Matrix4(), tilt = new THREE.Matrix4(), shift = new THREE.Vector3(), SOURCE = new THREE.Matrix4().set(0, -1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0, 0, 0, 1);
-  const angles = new THREE.Euler();
+  const tilt = new THREE.Matrix4(), SOURCE = new THREE.Matrix4().set(0, -1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0, 0, 0, 1);
   function place() {
-    world.position.set(feet.x, feet.y + height, feet.z);
+    world.position.set(0, height, 0);
     world.rotation.set(eye.pitch, eye.yaw, 0, 'YXZ');
     near.quaternion.copy(world.quaternion);
-    // Forward, up in the world and to the right
-    shift.set(bob.side * 0.2, 0, -bob.up * 0.4).applyQuaternion(world.quaternion);
-    shift.y += bob.up * 0.1;
-    view.makeRotationFromEuler(angles.set(eye.pitch + bob.up * 0.4 * RAD, eye.yaw - bob.side * 0.3 * RAD, -bob.up * 0.5 * RAD, 'YXZ')).setPosition(shift);
-    body.matrix.copy(view);
+    body.matrix.makeRotationFromQuaternion(world.quaternion);
     if (setup?.item?.flip) body.matrix.multiply(tilt.makeScale(-1, 1, 1));
     body.matrix.multiply(SOURCE);
   }
+  let said = null;
   function step(seconds) {
+    place();
     if (!setup) return;
     passed = seconds;
-    move();
-    sway();
-    place();
     if (!paused) { now += passed; if (!chosen) think(); animate(); if (playing) onTime(playing.cycle); }
+    if (playing && playing.seq !== said) { said = playing.seq; onInfo({ playing: chosen || said.name }); }
     if (tapped) held = false;
     fresh = tapped = false;
   }
@@ -433,7 +390,7 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
   const locked = () => document.pointerLockElement === canvas, SENSITIVITY = 0.0022;
   const turnBy = (x, y) => { eye.yaw -= x * SENSITIVITY; eye.pitch = Math.max(-89 * RAD, Math.min(89 * RAD, eye.pitch - y * SENSITIVITY)); };
   let drag = null, fresh = false, tapped = false; // a quick tap still lasts one picture
-  const live = () => { if (chosen) choose(''); if (paused) onInfo({ moves: list(), chosen, note: warning(), play: true }); };
+  const live = () => { if (chosen) choose(''); if (paused) onInfo({ moves: list(), chosen: playing?.seq.name, note: warning(), play: true }); };
   const press = (button, down) => { if (down) live(); if (button === 0) { if (down) held = fresh = true; else if (fresh) tapped = true; else held = false; } else if (button === 2) second = down; };
   canvas.addEventListener('contextmenu', e => { if (on) e.preventDefault(); });
   canvas.addEventListener('pointerdown', e => {
@@ -463,32 +420,30 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     // Some places, such as a preview inside another page, don't let a page have the mouse
     try { const asked = canvas.requestPointerLock?.(); if (asked?.catch) asked.catch(once); else if (!asked && !canvas.requestPointerLock) once(); } catch { once(); }
   });
-  document.addEventListener('pointerlockchange', () => { if (!locked()) { held = second = looking = false; keys.clear(); } });
+  document.addEventListener('pointerlockchange', () => { if (!locked()) { held = second = looking = false; } });
   addEventListener('keydown', e => {
     if (!on || e.ctrlKey || e.metaKey || e.altKey || !(locked() || document.activeElement === canvas)) return;
     const k = e.code.replace(/^Key/, '').toLowerCase();
-    if ('wasd'.includes(k) && k.length === 1) keys.add(k);
-    else if (k === 'r' && !e.repeat) { live(); reload(); } else if (k === 'f' && !e.repeat) inspect(true); else if (k === 'escape' && locked()) document.exitPointerLock(); else return;
+    if (k === 'r' && !e.repeat) { live(); reload(); } else if (k === 'f' && !e.repeat) inspect(true); else if (k === 'escape' && locked()) document.exitPointerLock(); else return;
     e.preventDefault();
   });
-  addEventListener('keyup', e => { const k = e.code.replace(/^Key/, '').toLowerCase(); keys.delete(k); if (k === 'f') looking = false; });
-  addEventListener('blur', () => { keys.clear(); held = second = looking = false; });
+  addEventListener('keyup', e => { if (e.code === 'KeyF') looking = false; });
+  addEventListener('blur', () => { held = second = looking = false; });
   function inspect(down) {
     if (down) live();
     looking = down;
   }
 
-  function show(value) {
+  function show(value, cls) {
     on = value;
+    height = EYES[cls] ?? 68;
     if (!on && locked()) document.exitPointerLock();
-    keys.clear();
     held = second = looking = false;
-    weapon?.loose?.rest();
-    if (on) { feet.set(0, 0, 0); walk.set(0, 0, 0); fall = 0; canvas.tabIndex = 0; } else canvas.removeAttribute('tabindex');
+    if (on) canvas.tabIndex = 0; else canvas.removeAttribute('tabindex');
     report();
   }
   return {
-    arm, show, step, render, resize, choose, fov, world, near, eye, feet,
+    arm, show, step, render, resize, choose, fov, world, near, eye,
     get on() { return on; },
     pause(value) { paused = value; weapon?.loose?.rest(); },
     skin(n) { if (!setup) return; setup.skin = n; if (hands) skins(); },

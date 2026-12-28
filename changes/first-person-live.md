@@ -1,0 +1,3 @@
+- In first person, the view starts at the right height at once
+- The list of animations in first person shows what the hands do right now, and picking one repeats it until you attack
+- Walking around in first person is gone
