@@ -32,17 +32,34 @@ export function icon(name) {
 }
 export const iconOf = {};
 
-// A button that scrolls a box, to put next to it. It is only there while the box goes on in that direction, because many
-// browsers hide the scroll bar until people scroll. way is "down", "left" or "right"
-export function scrollButton(box, way, text) {
-  const down = way === 'down', by = part => ({ [down ? 'top' : 'left']: part * (down ? box.clientHeight : box.clientWidth) * (way === 'left' ? -1 : 1) });
-  const button = el(`button.more.${way}`, { type: 'button', hidden: true, title: text, ariaLabel: text, onclick: () => box.scrollBy({ ...by(0.8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, down && text, icon('play-button'));
-  const look = () => { button.hidden = box.hidden || (down ? box.scrollHeight - box.clientHeight - box.scrollTop : way === 'left' ? box.scrollLeft : box.scrollWidth - box.clientWidth - box.scrollLeft) < 6; };
+const moreButton = (way, text, onclick) => el(`button.more.${way}`, { type: 'button', hidden: true, title: text, ariaLabel: text, onclick }, way === 'down' && text, icon('play-button'));
+const scrollBy = (box, to) => box.scrollBy({ ...to, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+// Calls look() whenever a box scrolls or something in it changes
+function watchBox(box, look) {
   box.addEventListener('scroll', look, { passive: true });
   const sizes = new ResizeObserver(look), watch = () => { [box, ...box.children].forEach(c => sizes.observe(c)); look(); };
   new MutationObserver(watch).observe(box, { childList: true, attributes: true, attributeFilter: ['hidden'] });
   watch();
+}
+// A button that scrolls a box down, to put next to it. It is only there while the box goes on, because many browsers hide the
+// scroll bar until people scroll
+export function scrollButton(box, text) {
+  const button = moreButton('down', text, () => scrollBy(box, { top: 0.8 * box.clientHeight }));
+  watchBox(box, () => { button.hidden = box.hidden || box.scrollHeight - box.clientHeight - box.scrollTop < 6; });
   return button;
+}
+// A row between two arrows that scroll it. Both arrows are there or neither, so nothing moves aside at the ends of the row.
+// look() updates them right away
+export function scrollRow(box, before, after) {
+  const by = part => () => scrollBy(box, { left: part * box.clientWidth }), left = moreButton('left', before, by(-0.8)), right = moreButton('right', after, by(0.8));
+  const row = el('div.tab-row', {}, left, box, right);
+  const look = () => {
+    left.hidden = right.hidden = box.scrollWidth <= row.clientWidth;
+    left.disabled = box.scrollLeft < 1;
+    right.disabled = box.scrollWidth - box.clientWidth - box.scrollLeft < 1;
+  };
+  watchBox(box, look);
+  return { row, look };
 }
 
 let timer;
