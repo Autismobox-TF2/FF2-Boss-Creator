@@ -65,7 +65,7 @@ dialog.notes { overflow: visible; border-top: 0; }
 .notes h2 { margin: 0; }
 .notes .switch { flex-direction: row-reverse; }
 .notes > .x { position: absolute; top: -16px; right: -16px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0 0 3px; border-radius: 50%; background: var(--red); color: var(--cream); font-size: var(--big); line-height: 1; }
-#changelog { --fade: 0px; max-height: 65vh; overflow: auto; padding-right: 16px; scrollbar-color: var(--umber) var(--khaki); mask: linear-gradient(#000 calc(100% - var(--fade)), transparent), linear-gradient(#000 0 0) right / 16px 100% no-repeat; }
+#changelog { max-height: 65vh; overflow: auto; padding-right: 16px; scrollbar-color: var(--umber) var(--khaki); }
 #changelog ul { margin: 4px 0 16px; padding-left: 20px; }
 nav { display: flex; align-items: end; gap: 3px; }
 nav button { font-family: var(--head); font-size: var(--title); padding: 8px 16px; background: var(--dark-red); color: var(--cream); border-radius: var(--r) var(--r) 0 0; }
@@ -180,7 +180,7 @@ dd { margin: 0; font-weight: 700; }
 .tab { padding: 3px; display: flex; align-items: center; background: none; }
 
 /* A tree: from left to right, with a line from everything to what it starts */
-#abilities { grid-template: auto minmax(0, 1fr) 216px / minmax(0, 1fr) auto; }
+#abilities { grid-template: auto minmax(0, 1fr) 230px / minmax(0, 1fr) auto; }
 #palette { position: relative; grid-area: 3 / 1 / 4 / -1; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
 #notes { grid-area: 1 / 1; }
 #canvas { grid-area: 2 / 1; }
@@ -189,6 +189,7 @@ dd { margin: 0; font-weight: 700; }
 .tab { flex: none; gap: 7px; padding: 4px 10px 4px 4px; border-radius: var(--r) var(--r) 0 0; }
 .tab[aria-pressed=true] { background: var(--tan); color: var(--ink); font-weight: 700; }
 .shelf { flex: 1; min-height: 0; padding: 10px 12px; display: flex; gap: 12px; overflow: auto; }
+#changelog, .shelf { --fade: 0px; mask: linear-gradient(#000 calc(100% - var(--fade)), transparent), linear-gradient(#000 0 0) right / 16px 100% no-repeat; }
 /* Buttons where a list goes on */
 button.more { background: var(--umber); color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; z-index: 4; }
 button.more:hover:not(:disabled) { background: var(--ink); color: #fff; }
@@ -199,11 +200,16 @@ button.more[hidden] { display: none; }
 #palette > .down { position: absolute; bottom: 10px; left: 12px; width: 170px; }
 #inspector + .down { grid-area: 1 / 2 / 3 / 3; align-self: end; border-radius: 0; }
 .tab-row { display: flex; background: var(--khaki); flex: none; }
-.tab-row .tabs { flex: 1; min-width: 0; }
+.tab-row .scrolls { flex: 1; min-width: 0; }
+.scroll-bar { position: relative; height: 14px; margin: 0 12px; touch-action: none; cursor: pointer; }
+.scroll-bar::before { content: ""; position: absolute; inset: 4px 0; background: var(--tan); border-radius: var(--r); }
+.scroll-bar i { position: absolute; top: 4px; bottom: 4px; min-width: 24px; background: var(--umber); border-radius: var(--r); }
+.scrolls:has(.scroll-bar:not([hidden])) .tab { border-radius: var(--r); }
+.scroll-bar:hover i { background: var(--ink); }
 .tab-row .more { width: 36px; flex: none; padding: 0; border-radius: 0; }
 #inspector, .shelf { scrollbar-color: var(--umber) var(--khaki); }
 #find { width: 170px; flex: none; align-self: start; position: sticky; top: 0; margin: 0; }
-.pieces { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
+.pieces { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; height: max-content; padding-bottom: 10px; }
 .piece { width: auto; margin: 0; }
 .script { display: flex; align-items: start; width: max-content; }
 .hat input { width: 130px; }
