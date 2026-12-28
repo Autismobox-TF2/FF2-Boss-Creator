@@ -145,7 +145,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
 
   function show(path) {
     clear();
-    options.skin = 0;
+    options.skin = 1; // bosses are on BLU, and a model without skin 1 shows skin 0
     options.hidden.clear();
     if (!path || !look(path)) { frame(EMPTY); onInfo(null); return; }
     try {
@@ -204,7 +204,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
       if (follow.every(n => n < 0)) return; // this model has no place for a weapon
       const local = mdl.bones.map((b, n) => (b.parent < 0 ? made.rest[n].clone() : made.rest[b.parent].clone().invert().multiply(made.rest[n])));
       for (const mesh of made.meshes) {
-        mesh.material = makeMaterial(mdl.materials[mdl.skins[0]?.[mesh.userData.material] ?? mesh.userData.material], mdl.materialPaths, []);
+        mesh.material = makeMaterial(mdl.materials[(mdl.skins[options.skin] ?? mdl.skins[0])?.[mesh.userData.material] ?? mesh.userData.material], mdl.materialPaths, []);
         mesh.visible = mesh.userData.model === 0;
       }
       held = { ...made, follow, local };
@@ -298,7 +298,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
       triangles: meshes.filter(m => m.model === 0).reduce((n, m) => n + m.index.length / 3, 0),
       materials: mdl.materials.length, skins: tf2 ? Math.min(2, mdl.skins.length) : mdl.skins.length, // of TF2 only RED and BLU are here
       includes: mdl.includes, borrowed: model.borrowed, anims: list, has: name => model.anims.some(a => a.name === name), unknown, anim: options.anim,
-      parts: mdl.bodyParts.map((p, n) => ({ n, name: p.name, hidden: options.hidden.has(n) })), skin: options.skin,
+      parts: mdl.bodyParts.map((p, n) => ({ n, name: p.name, hidden: options.hidden.has(n) })), skin: mdl.skins[options.skin] ? options.skin : 0,
     });
   }
 

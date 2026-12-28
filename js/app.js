@@ -222,7 +222,7 @@ async function armFirst() {
   if (!await fetchPacks([`hands/${cls}`, ...(speeds.gunslinger ? ['hands/engineer', 'hands/gunslinger'] : []), ...packsOf(own), ...borrowed(own), ...packsOf(weapon)])) { empty('The hands of TF2 did not load. Try again later.'); return; }
   if (turn !== arming || !viewer.first.on) return;
   viewer.first.arm({
-    hands, weapon, cls, name, item: item || undefined, slot: x?.slot, speeds, skin: +$('skin').value === 1 ? 1 : 0, crits: truthy(app.boss.props.crits),
+    hands, weapon, cls, name, item: item || undefined, slot: x?.slot, speeds, skin: $('skin-box').hidden || +$('skin').value === 1 ? 1 : 0, crits: truthy(app.boss.props.crits),
     rules: rules.classes[name] ?? { role: 'melee' }, speed: parseFloat(app.boss.props.maxspeed), custom: !!(w && get(w.nodes, 'worldmodel', '')), arms: !!other && !own, version,
   });
 }
