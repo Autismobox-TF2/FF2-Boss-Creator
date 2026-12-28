@@ -8,11 +8,12 @@ import { findFile } from './files.js';
 import { loadPack } from './tf2.js';
 import { look, makeMaterial, aimEye } from './materials.js';
 import { loadStage } from './stage.js';
+import { createFirstPerson } from './firstperson.js';
 
 const CUTOUT = { wide: 60, tall: 90, below: 2 }; // the picture tf2/soldier.webp, in units
 const EMPTY = new THREE.Box3(new THREE.Vector3(-40, 0, -20), new THREE.Vector3(40, 84, 20));
 
-export function createViewer(host, onInfo, onTime) {
+export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
   const options = { wire: false, bones: false, height: false, skin: 0, hidden: new Set(), anim: '', paused: false };
   let renderer, reason = '';
   // Some graphics drivers only manage without smooth edges
@@ -23,7 +24,7 @@ export function createViewer(host, onInfo, onTime) {
   }
   if (!renderer) {
     host.append(el('div.nogl', {}, el('p', {}, "Your browser can't show 3D right now. Everything else still works."), el('p', {}, 'Turn on hardware acceleration in the settings of your browser and restart it.'), el('p', {}, `The browser says: ${reason}`)));
-    return { show() { onInfo(null); }, set(key, value) { options[key] = value; }, hold() {}, seek() {}, options };
+    return { show() { onInfo(null); }, set(key, value) { options[key] = value; }, hold() {}, seek() {}, first: null, options };
   }
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
   renderer.shadowMap.enabled = true;
@@ -71,10 +72,10 @@ export function createViewer(host, onInfo, onTime) {
     if (options.height && !cutout.material.map) new THREE.TextureLoader().load('tf2/soldier.webp', map => {
       map.colorSpace = THREE.SRGBColorSpace;
       Object.assign(cutout.material, { map, needsUpdate: true });
-      cutout.visible = options.height;
+      putCutout();
       dirty = true;
     });
-    cutout.visible = options.height && !!cutout.material.map;
+    cutout.visible = options.height && !!cutout.material.map && !inside.on;
     cutout.position.set(-(model?.wide ?? 20) - CUTOUT.wide / 2 + 6, 0, -8);
   }
 
@@ -159,6 +160,7 @@ export function createViewer(host, onInfo, onTime) {
       const posture = findPosture(mdl.bones), turn = new THREE.Matrix4();
       if (posture) turn.set(...posture.forward, 0, ...posture.left, 0, ...posture.up, 0, 0, 0, 0, 1);
       current = group;
+      group.visible = !inside.on;
       model = { ...made, body, turn, links, time: 0, run: null, ...animations(path, made.bytes, mdl) };
       scene.add(group);
       dress();
@@ -292,6 +294,7 @@ export function createViewer(host, onInfo, onTime) {
   }
 
   function set(key, value) {
+    if (key === 'paused') inside.pause(value);
     if (key === 'part') options.hidden.has(value) ? options.hidden.delete(value) : options.hidden.add(value);
     else options[key] = value;
     putCutout();
@@ -302,12 +305,30 @@ export function createViewer(host, onInfo, onTime) {
   // Goes to a moment of the animation, from 0 to 1
   function seek(part) { if (model?.run) pose(model.time = part * model.run.seconds); }
 
+  // The view of the boss itself. It has the same light, but its own scene, because the game draws the hands over everything
+  let floor = null;
+  const inside = createFirstPerson({
+    canvas: renderer.domElement, build, onInfo: onFirst, onTime, lights: scene.children.filter(o => o.isLight).map(l => { const c = l.clone(); c.castShadow = false; return c; }),
+    floor() {
+      if (!floor && place) { floor = []; place.updateMatrixWorld(true); place.traverse(o => { if (o.isMesh && o.renderOrder !== -10) floor.push(o); }); }
+      return floor;
+    },
+  });
+  function lookFrom(on) {
+    inside.show(on);
+    controls.enabled = !on;
+    if (current) current.visible = !on;
+    putCutout();
+    dirty = true;
+  }
+
   const resize = new ResizeObserver(() => {
     const { clientWidth: w, clientHeight: h } = host;
     if (!w || !h) return;
     renderer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    inside.resize(w / h);
     dirty = true;
   });
   resize.observe(host);
@@ -315,12 +336,13 @@ export function createViewer(host, onInfo, onTime) {
   let last = 0;
   renderer.setAnimationLoop(() => {
     if (!host.clientWidth) return; // another tab of the editor is open
-    controls.update();
     const now = performance.now(), passed = Math.min(0.1, (now - last) / 1000);
     last = now;
+    if (inside.on) { inside.step(passed); inside.render(renderer, scene); return; }
+    controls.update();
     if (model?.run && !options.paused) { pose(model.time = (model.time + passed) % model.run.seconds); onTime(model.time / model.run.seconds); }
     if (place && camera.position.y < 8) { camera.position.y = 8; camera.lookAt(controls.target); dirty = true; }
     if (dirty) { dirty = false; renderer.render(scene, camera); }
   });
-  return { show, set, hold, seek, options };
+  return { show, set, hold, seek, options, first: { ...inside, show: lookFrom, zoom() { inside.resize(camera.aspect); }, get on() { return inside.on; } } };
 }
