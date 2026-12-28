@@ -468,14 +468,24 @@ function drawFiles() {
 // ---------- Export screen ----------
 
 const originals = new Map(); // the config of a default boss as this site writes it -> as the engine has it
+const unchanged = () => (files.size ? undefined : originals.get(writeConfig(app.boss, [])));
 // The files of the default bosses that this boss uses, without those that a dropped file replaces
 function bossParts() {
-  const { boss } = app, asked = new Set(boss.downloads.map(n => n.k.toLowerCase())), sounds = new Set(allSounds(boss).map(s => soundFile(s).toLowerCase()));
-  const model = (boss.props.model ?? '').toLowerCase();
-  return defaultBosses().map(b => ({ ...b, whole: b.whole.filter(([p]) => !findFile(p) && (asked.has(p) || asked.has(p.replace(/(\.dx90)?\.\w+$/, '')) || (p.startsWith('sound/') ? sounds.has(p) : b.model === model))) })).filter(b => b.whole.length);
+  const text = writeConfig({ ...app.boss, downloads: [] }, []).toLowerCase().replace(/\\/g, '/'), whole = unchanged();
+  return defaultBosses().map(b => {
+    const model = text.includes(b.model), all = whole && model;
+    return { ...b, whole: b.whole.filter(([p]) => !findFile(p) && (all || (p.startsWith('sound/') ? text.includes(`${p.slice(6)}"`) : model))) };
+  }).filter(b => b.whole.length);
 }
-// An unchanged default boss stays exactly as the engine has it
-const exported = () => (!files.size && originals.get(writeConfig(app.boss, []))) || writeConfig(app.boss, [...files.keys(), ...bossParts().flatMap(b => b.whole.map(([p]) => p))]);
+// An unchanged default boss stays exactly as the engine has it. A changed one no longer asks for files of the default bosses that it doesn't use
+function exported() {
+  const same = unchanged();
+  if (same) return same;
+  const used = bossParts().flatMap(b => b.whole.map(([p]) => p)), names = p => [p, p.replace(/(\.dx90)?\.\w+$/, '')];
+  const drop = new Set(defaultBosses().flatMap(b => b.whole.filter(([p]) => !findFile(p)).flatMap(([p]) => names(p))));
+  for (const p of [...used, ...files.keys()]) names(p.toLowerCase()).forEach(n => drop.delete(n));
+  return writeConfig({ ...app.boss, downloads: app.boss.downloads.filter(n => !drop.has(n.k.toLowerCase().replace(/\\/g, '/'))) }, [...files.keys(), ...used]);
+}
 function drawExport() {
   const problems = checks(), name = slug(app.boss);
   fill($('checks'), problems.length ? problems.map(c => el(`li.${c.level}`, {}, el('span', {}, c.text), Object.keys(c.at).length > 0 && el('button', { onclick: () => reveal(c) }, 'Show'))) : el('li.good', {}, 'No problems found. Test the boss on a server before you share it.'));

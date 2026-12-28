@@ -8,7 +8,7 @@ const shelf = new Map(); // path as the game knows it -> bytes, or { w, h, data 
 const packs = new Map(); // name -> promise
 let index = null, sounds = null, names = null, soundNames = {}, rewrite = { bosses: [], files: [] };
 const tidy = path => path.toLowerCase().replace(/\\/g, '/').replace(/\/+/g, '/');
-const get = path => fetch(path.startsWith('ff2ot/') ? path : `tf2/${path}`).then(r => { if (!r.ok) throw new Error('This file from TF2 did not load. Try again later'); return r; });
+const get = path => fetch(path.startsWith('ff2ot/') ? path : `tf2/${path}`).then(r => { if (!r.ok) throw new Error('A file did not load. Try again later'); return r; });
 
 export const CLASS_NAMES = { scout: 'Scout', soldier: 'Soldier', pyro: 'Pyro', demo: 'Demoman', heavy: 'Heavy', engineer: 'Engineer', medic: 'Medic', sniper: 'Sniper', spy: 'Spy' };
 
