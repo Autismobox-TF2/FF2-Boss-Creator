@@ -7,16 +7,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Make bosses for Freak Fortress 2: Overtime in your browser. Nothing you add leaves your computer.">
 <link rel="icon" href="tf2/logo.png">
-<link rel="stylesheet" href="css/site.css">
-<link rel="stylesheet" href="css/demos.css">
-<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script>
+// Every update of the site gives its files new addresses, so a browser never mixes old files that it kept with new ones.
+// GitHub gives all files the time of the last update. A new script goes on this list too, and tools/check_site.mjs says so when it isn't
+{
+  const time = Date.parse(document.lastModified) / 1000, at = path => `${path}?v=${time}`;
+  const scripts = 'js/anim js/app js/blocks js/boss js/convert/dialog js/convert/fit js/convert/kinds js/convert/read js/convert/sound js/convert/write js/demos js/dom js/files js/firstperson js/formula js/get js/keyvalues js/materials js/mdl js/parts js/settings js/stage js/targets js/tf2 js/viewer js/vtf js/zip demos/kit demos/things';
+  const imports = { three: './vendor/three.module.min.js' };
+  for (const s of scripts.split(' ')) imports[`./${s}.js`] = at(`./${s}.js`);
+  document.write(`<link rel="stylesheet" href="${at('css/site.css')}"><link rel="stylesheet" href="${at('css/demos.css')}"><script type="importmap">${JSON.stringify({ imports })}<\/script>`);
+  // Browsers keep this page for ten minutes. When there is a newer one, get that
+  fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(r => {
+    const newest = Date.parse(r.headers.get('last-modified')) / 1000;
+    if (!(newest > time) || sessionStorage.getItem('newest') === `${newest}`) return; // never twice for the same update
+    sessionStorage.setItem('newest', newest);
+    location.reload();
+  }).catch(() => {});
+}
+</script>
+<noscript><link rel="stylesheet" href="css/site.css"></noscript>
 <link rel="alternate" type="text/plain" title="Guide for AI assistants" href="llms.txt">
 </head>
 <body>
 <header>
   <h1><a href="https://github.com/Autismobox-TF2/Freak-Fortress-2-Overtime" target="_blank" rel="noopener" title="Freak Fortress 2: Overtime on GitHub"><img src="tf2/logo.png" alt="" onerror="this.remove()">FF2:OT Boss Creator</a></h1>
   <button id="version" title="What is new" hidden></button>
-  <a id="github" href="https://github.com/Autismobox-TF2/FF2-Boss-Creator" target="_blank" rel="noopener" title="This site on GitHub" aria-label="This site on GitHub"><svg class="icon" aria-hidden="true"><use href="icons.svg#github"/></svg></a>
+  <a id="github" href="https://github.com/Autismobox-TF2/FF2-Boss-Creator" target="_blank" rel="noopener" title="This site on GitHub" aria-label="This site on GitHub"><svg class="icon" aria-hidden="true"><use data-icon="github"/></svg></a>
   <nav role="tablist" aria-label="Steps">
     <button role="tab" id="tab-boss" data-tab="boss">Boss</button>
     <button role="tab" id="tab-abilities" data-tab="abilities">Abilities</button>
@@ -26,10 +42,10 @@
     <button role="tab" id="tab-guide" data-tab="guide">Guide</button>
   </nav>
   <div class="tools">
-    <button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="icon" aria-hidden="true"><use href="icons.svg#anticlockwise-rotation"/></svg></button>
-    <button id="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="icon" aria-hidden="true"><use href="icons.svg#clockwise-rotation"/></svg></button>
-    <button id="new"><svg class="icon" aria-hidden="true"><use href="icons.svg#plus"/></svg><span>New</span></button>
-    <button id="open"><svg class="icon" aria-hidden="true"><use href="icons.svg#open-folder"/></svg><span>Open</span></button>
+    <button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="icon" aria-hidden="true"><use data-icon="anticlockwise-rotation"/></svg></button>
+    <button id="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="icon" aria-hidden="true"><use data-icon="clockwise-rotation"/></svg></button>
+    <button id="new"><svg class="icon" aria-hidden="true"><use data-icon="plus"/></svg><span>New</span></button>
+    <button id="open"><svg class="icon" aria-hidden="true"><use data-icon="open-folder"/></svg><span>Open</span></button>
   </div>
 </header>
 <noscript><p>This page needs JavaScript. AI assistants can make a boss without it, see <a href="https://bosscreator.autismobox.com/llms.txt">https://bosscreator.autismobox.com/llms.txt</a>.</p></noscript>
@@ -95,6 +111,7 @@
 <div id="toast" role="status" hidden></div>
 <dialog id="dialog"></dialog>
 <input id="picker" type="file" multiple hidden>
-<script type="module" src="js/app.js"></script>
+<script>document.querySelectorAll('use[data-icon]').forEach(u => u.setAttribute('href', `icons.svg?v=${Date.parse(document.lastModified) / 1000}#${u.dataset.icon}`));</script>
+<script type="module">import './js/app.js';</script>
 </body>
 </html>

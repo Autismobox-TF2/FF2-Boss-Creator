@@ -1,5 +1,6 @@
 // The small animations of the cards: in the pop-up of a card, and in the details of a block. demos/README.md is about making them.
 import { el, fill, icon } from './dom.js';
+import { address, fetchFile } from './get.js';
 import { partOf } from './parts.js';
 
 // The name of the card of a block, which is also the name of its animation. A card made out of one value of an ability has
@@ -16,7 +17,7 @@ export const demoFile = card => `demos/cards/${fileName(card)}.js`;
 export const VIDEOS = ['webm', 'mp4'], IMAGES = ['gif', 'webp', 'png', 'svg'];
 
 let list;
-const known = () => (list ??= fetch('demos/index.json').then(r => (r.ok ? r.json() : {})).catch(() => ({})));
+const known = () => (list ??= fetchFile('demos/index.json').then(r => (r.ok ? r.json() : {})).catch(() => ({})));
 
 // A box with the animation, which stays hidden when a card has none. Nothing is loaded before this is called
 export function demo(card) {
@@ -27,10 +28,10 @@ export function demo(card) {
     const human = (await known())[card].split(' ')[1], type = human?.split('.').pop();
     if (human && type !== 'js') {
       box.classList.add('own');
-      box.append(await (VIDEOS.includes(type) ? video : image)(`demos/human/${human}`));
+      box.append(await (VIDEOS.includes(type) ? video : image)(address(`demos/human/${human}`)));
       box.hidden = false;
     } else {
-      const [kit, { default: scene }] = await Promise.all([import('../demos/kit.js'), import(human ? `../demos/human/${human}` : `../${demoFile(card)}`)]);
+      const [kit, { default: scene }] = await Promise.all([import('../demos/kit.js'), import(address(human ? `../demos/human/${human}` : `../${demoFile(card)}`))]);
       const canvas = el('canvas', { ariaHidden: 'true' });
       box.append(canvas);
       box.hidden = false;
