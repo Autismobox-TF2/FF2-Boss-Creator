@@ -1,7 +1,7 @@
 // Turns sounds into ones that TF2 plays: .mp3 and .wav at 11025, 22050 or 44100 Hz, and .wav with 8 or 16 bits or MS ADPCM.
 // A .wav stays a .wav, because only those can loop in the game. Everything else becomes an .mp3, which is a small download.
 // Sounds that already play in TF2 are left as they are.
-import { SOUNDS } from './kinds.js';
+import { SOUNDS, VIDEOS } from './kinds.js';
 
 const RATES = [11025, 22050, 44100], RATE = 44100;
 const view = b => new DataView(b.buffer, b.byteOffset, b.byteLength);
@@ -113,11 +113,9 @@ function makeWav(channels, old) {
 }
 
 async function loadEncoder() {
-  try {
-    const { createEncoder } = await import('../../vendor/libs/wasm-media-encoders.js'), r = await fetch(new URL('../../vendor/libs/lame.wasm', import.meta.url));
-    if (!r.ok) throw new Error(r.status);
-    return await createEncoder('audio/mpeg', await r.arrayBuffer());
-  } catch { throw new Error('The part of the site that converts sounds did not load. Try again later'); }
+  const { createEncoder } = await import('../../vendor/libs/wasm-media-encoders.js'), r = await fetch(new URL('../../vendor/libs/lame.wasm', import.meta.url));
+  if (!r.ok) throw new Error(r.status);
+  return createEncoder('audio/mpeg', await r.arrayBuffer());
 }
 async function makeMp3(channels, encoder) {
   encoder.configure({ sampleRate: RATE, outputSampleRate: RATE, channels: channels.length, bitrate: channels.length === 1 ? 96 : 160 });
@@ -132,24 +130,31 @@ async function makeMp3(channels, encoder) {
 }
 
 // list: [[path, bytes]] of everything that was dropped in. say gets a text while it works.
-// Returns { list, converted: how many, skipped: [names] }
+// Returns { list, converted: how many, skipped: [names], kept: [names] }. kept are the .mp3 and .wav files that TF2 may not
+// play and that could not be converted. They stay as they are, because a boss that came with them names them
 export async function convertSounds(list, say) {
-  const out = [], skipped = [], work = new Set(list.filter(([p, b]) => SOUNDS.test(p) && !(/\.wav$/i.test(p) ? wavPlays(b) : /\.mp3$/i.test(p) && mp3Plays(b))));
+  const out = [], skipped = [], kept = [], boss = list.some(([p]) => /\.(cfg|mdl)$/i.test(p)); // a video next to a boss only shows it
+  const work = new Set(list.filter(([p, b]) => SOUNDS.test(p) && !(boss && VIDEOS.test(p)) && !(/\.wav$/i.test(p) ? wavPlays(b) : /\.mp3$/i.test(p) && mp3Plays(b))));
   const taken = new Set(list.map(([p]) => p.toLowerCase()));
-  let n = 0, encoder;
+  let n = 0, converted = 0, encoder;
   for (const file of list) {
     if (!work.has(file)) { out.push(file); continue; }
     const [path, bytes] = file;
     say(work.size === 1 ? 'Converting the sound…' : `Converting sound ${++n} of ${work.size}…`);
+    const name = path.replace(/^.*[\\/]/, ''), isWav = /\.wav$/i.test(path);
+    const leave = why => { if (/\.(mp3|wav)$/i.test(path)) { out.push(file); kept.push(name); } else skipped.push(`${name} (${why})`); };
     let channels;
     try { channels = await decode(bytes); } catch { /* damaged, or a kind that this browser doesn't know */ }
-    if (!channels?.[0].length) { skipped.push(`${path.replace(/^.*[\\/]/, '')} (this browser can't open it, save it as .mp3 first)`); continue; }
-    if (/\.wav$/i.test(path)) { out.push([path, makeWav(channels, bytes)]); continue; }
+    if (!channels?.[0].length) { leave("this browser can't open it, save it as .mp3 first"); continue; }
+    if (!isWav && encoder === undefined) encoder = await loadEncoder().catch(() => null);
+    if (!isWav && !encoder) { leave('the converter did not load, try again later'); continue; }
+    converted++;
+    if (isWav) { out.push([path, makeWav(channels, bytes)]); continue; }
     const stem = path.replace(/\.\w+$/, '');
-    let name = /\.mp3$/i.test(path) ? path : `${stem}.mp3`;
-    if (name !== path) for (let k = 2; taken.has(name.toLowerCase()); k++) name = `${stem}_${k}.mp3`;
-    taken.add(name.toLowerCase());
-    out.push([name, await makeMp3(channels, encoder ??= await loadEncoder())]);
+    let to = /\.mp3$/i.test(path) ? path : `${stem}.mp3`;
+    if (to !== path) for (let k = 2; taken.has(to.toLowerCase()); k++) to = `${stem}_${k}.mp3`;
+    taken.add(to.toLowerCase());
+    out.push([to, await makeMp3(channels, encoder)]);
   }
-  return { list: out, converted: work.size - skipped.length, skipped };
+  return { list: out, converted, skipped, kept };
 }

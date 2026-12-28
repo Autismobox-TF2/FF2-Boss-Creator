@@ -1,7 +1,8 @@
 import { $, el, fill, icon, toast } from './dom.js';
 import { parts, loadParts } from './parts.js';
 import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, emptySlots, slug, allSounds, soundFile } from './boss.js';
-import { SOURCES, PICTURES, SOUNDS } from './convert/kinds.js';
+import { SOURCES, PICTURES } from './convert/kinds.js';
+import { convertSounds } from './convert/sound.js';
 import { files, unpack, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
 import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classOf, classModel, classOfModel, classOfAnimations, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames, loadFirstPerson, handsModel } from './tf2.js';
@@ -489,10 +490,11 @@ async function download() {
 
 // ---------- Opening and adding files ----------
 
-function openConfig(text, name, more = '') {
+// more is for when it fails, also for when it works
+function openConfig(text, name, more = '', also = '') {
   try {
     const boss = readConfig(text, name);
-    replaceBoss(boss, `Opened ${boss.props.name || name || 'the boss'}.`);
+    replaceBoss(boss, `Opened ${boss.props.name || name || 'the boss'}.${also}`);
     opened = emptySlots(text);
     $('hello').hidden = true;
     draw();
@@ -509,15 +511,13 @@ async function take(found, { event, weapon } = {}) {
     if (!made.files.length) { $('toast').hidden = true; return; }
     list = [...list.filter(([p]) => !made.used(p)), ...made.files];
   }
-  let converted = 0;
-  if (list.some(([p]) => SOUNDS.test(p))) {
-    const { convertSounds } = await import('./convert/sound.js'), sounds = await convertSounds(list, toast);
-    ({ list, converted } = sounds);
-    skipped.push(...sounds.skipped);
-  }
+  const heard = await convertSounds(list, toast), { converted, kept } = heard, few = names => `${names.slice(0, 2).join(', ')}${names.length > 2 ? ` and ${names.length - 2} more` : ''}`;
+  const silent = kept.length ? ` This browser can't convert ${few(kept)}, so TF2 may not play ${kept.length === 1 ? 'it' : 'them'}.` : '', left = names => (names.length ? ` Skipped ${few(names)}.` : '');
+  list = heard.list;
+  skipped.push(...heard.skipped);
   const { added, config, ...more } = addFiles(list, slug(app.boss));
   skipped = [...skipped, ...more.skipped];
-  const opened = config && openConfig(config.text, config.name, added.length ? ' Its files were added to the open boss.' : '');
+  const opened = config && openConfig(config.text, config.name, added.length ? ' Its files were added to the open boss.' : '', left(heard.skipped) + silent);
   const mdl = added.filter(p => /\.mdl$/i.test(p)), sounds = added.filter(p => p.startsWith('sound/'));
   // Files that came with a config are already named in it
   if (opened && added.length) for (const p of [...files.keys()]) if (!added.includes(p)) removeFile(p);
@@ -537,7 +537,8 @@ async function take(found, { event, weapon } = {}) {
   if (!opened && !config) toast([
     added.length ? `Added ${added.length} ${added.length === 1 ? 'file' : 'files'}.` : 'There was nothing in there that a boss uses.',
     converted ? ` Converted ${converted} ${converted === 1 ? 'sound' : 'sounds'}.` : '',
-    skipped.length ? ` Skipped ${skipped.slice(0, 2).join(', ')}${skipped.length > 2 ? ` and ${skipped.length - 2} more` : ''}.` : '',
+    left(skipped),
+    silent,
   ].join(''));
 }
 // Models from other programs become models of TF2. Returns null when there are none
