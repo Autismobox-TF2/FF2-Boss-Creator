@@ -389,7 +389,7 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
 }
 @media (max-width: 399px) { #version { font-size: var(--small); } }
 @media (max-width: 385px) { nav button { padding: 7px 5px; } }
-@media (max-width: 371px) { #version { margin-left: 0; padding: 3px 17px 3px 11px; font-size: var(--text); } nav button { font-size: var(--small); } }
+@media (max-width: 377px) { #version { margin-left: 0; padding: 3px 17px 3px 11px; font-size: var(--text); } nav button { font-size: var(--small); } }
 @media (max-width: 335px) { nav button { padding: 7px 3px; } }
 @media (prefers-reduced-motion: no-preference) { button { transition: background .12s; } }
 /* The arrow on a target card, which opens a list of the other ones */
