@@ -15,6 +15,7 @@ The site works without this folder.
 | `names.bin` | The names of all models and sounds of TF2, so that the site doesn't warn about those |
 | `map/badlands.bin` | The middle of koth_badlands, behind the model |
 | `eyes.bin` | Eye textures that many models share |
+| `logo.png` | The logo on the doors before a match, a picture of `models/vgui/versus_doors.mdl` |
 | `soldier.webp` | The Soldier that shows player height |
 
 A `.bin` file is a zlib stream. `names.bin` has one name per line. The others have one line of JSON with the path and size of every file, then the files one after another. `tools/pack_tf2.py` and `tools/pack_map.py` make them from TF2's own files.

@@ -807,10 +807,12 @@ async function start() {
   go('boss');
   status();
   try { $('hello').hidden = !!localStorage.getItem(GUIDED); } catch { /* no guide */ }
-  // Ends where the tab ends, so that it covers the model and not the settings
-  const under = () => { const r = $('tab-guide').getBoundingClientRect(), left = Math.max(8, Math.min(r.right, innerWidth - 38) - $('hello').offsetWidth); $('hello').style.cssText = `top: ${r.bottom + 10}px; left: ${left}px; --tip: ${Math.min(r.left, innerWidth - 100) + 28 - left}px`; };
-  under();
+  // In the middle below the tab, which moves when something in the header gets another size
+  const under = () => { const r = $('tab-guide').getBoundingClientRect(), middle = (r.left + r.right) / 2, w = $('hello').offsetWidth, left = Math.max(8, Math.min(middle - w / 2, document.documentElement.clientWidth - 8 - w)); $('hello').style.cssText = `top: ${r.bottom + 10}px; left: ${left}px; --tip: ${Math.min(middle - 8 - left, w - 24)}px`; };
+  const sizes = new ResizeObserver(under);
+  document.querySelectorAll('header, header > *, nav button').forEach(e => sizes.observe(e));
   addEventListener('resize', under);
+  addEventListener('scroll', under, true);
   offerTools();
   addEventListener('hashchange', readLink);
   readLink();

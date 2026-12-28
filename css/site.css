@@ -49,7 +49,7 @@ input[type=range] { accent-color: var(--orange); flex: 1; margin: 0; }
 
 header { display: flex; align-items: stretch; gap: 6px 24px; padding: 0 16px; background: var(--red); color: var(--cream); flex: none; }
 h1 { display: flex; align-items: center; gap: 10px; padding: 8px 0; white-space: nowrap; }
-h1 svg { width: 32px; height: 32px; }
+h1 img { width: 32px; height: 32px; }
 #version { position: relative; align-self: center; margin-left: -12px; padding: 3px 14px; background: var(--dark-red); color: var(--cream); white-space: nowrap; }
 #version[hidden] { display: none; }
 /* The patch notes changed since they were last open */
@@ -340,10 +340,12 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
 .fatal { padding: 40px; }
 .nogl { padding: 60px 20px; }
 
-@media (max-width: 1180px) {
+@media (max-width: 1350px) {
   header { flex-wrap: wrap; }
   header nav { order: 3; width: 100%; overflow-x: auto; }
   nav button { flex: none; }
+}
+@media (max-width: 1180px) {
   #boss { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   #inspector { position: fixed; right: 0; top: 96px; bottom: 36px; z-index: 40; box-shadow: -4px 0 16px #0005; }
   #inspector + .down { position: fixed; right: 0; bottom: 36px; width: 320px; z-index: 41; }
@@ -357,7 +359,6 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
   main > section { height: auto; }
   #boss { display: block; }
   .stage { height: 62vh; }
-  #hello::before { display: none; }
   .event { grid-template-columns: minmax(0, 1fr); }
   .event h3 { padding: 0; }
   #abilities { height: calc(100vh - 130px); height: calc(100dvh - 130px); grid-template: auto minmax(0, 1fr) 40% / minmax(0, 1fr); }
@@ -365,13 +366,15 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
   #inspector { left: 0; width: auto; top: 30%; }
   #inspector + .down { left: 0; width: auto; }
 }
-/* Keeps the version next to the name on small phones */
-@media (max-width: 389px) {
+/* Keeps the version next to the name on phones, and the Guide in view */
+@media (max-width: 520px) { nav { gap: 2px; } nav button { font-size: var(--text); padding: 7px; } }
+@media (max-width: 429px) {
   h1 { gap: 6px; }
-  h1 svg { width: 24px; height: 24px; }
+  h1 img { width: 24px; height: 24px; }
   #version { margin-left: -18px; padding: 3px 11px 3px 5px; }
 }
-@media (max-width: 359px) { #version { margin-left: 0; padding: 3px 11px; } }
+@media (max-width: 385px) { #version { font-size: var(--small); } nav button { padding: 7px 5px; } }
+@media (max-width: 371px) { #version { margin-left: 0; padding: 3px 11px; font-size: var(--text); } nav button { font-size: var(--small); } }
 @media (prefers-reduced-motion: no-preference) { button { transition: background .12s; } }
 /* The arrow on a target card, which opens a list of the other ones */
 .target .swap { width: 20px; min-width: 0; height: 20px; margin: 0 -4px 0 0; padding: 0; border: 0; background: transparent; color: transparent; cursor: pointer; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--umber) 50%), linear-gradient(-45deg, transparent 50%, var(--umber) 50%); background-size: 6px 6px; background-position: 4px 8px, 10px 8px; background-repeat: no-repeat; }
