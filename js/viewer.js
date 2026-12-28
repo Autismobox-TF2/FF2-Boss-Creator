@@ -313,7 +313,7 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
   }
 
   function set(key, value) {
-    if (key === 'paused') { inside.pause(value); held?.loose?.rest(); }
+    if (key === 'paused') inside.pause(value);
     if (key === 'part') options.hidden.has(value) ? options.hidden.delete(value) : options.hidden.add(value);
     else options[key] = value;
     putCutout();

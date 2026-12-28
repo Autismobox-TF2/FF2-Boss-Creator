@@ -144,6 +144,6 @@ export function jiggler(bones, follow) {
     else if (j.flags & BOING) boing(j);
     matrix.multiplyMatrices(back, bent);
   }
-  // rest is for a view that stood still, such as during a pause. The next picture starts with all parts where they belong
+  // rest is for a view that can jump, such as after a walk during a pause. The next picture starts with all parts where they belong
   return { begin, bend, rest() { going = false; } };
 }
