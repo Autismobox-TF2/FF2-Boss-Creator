@@ -4,6 +4,7 @@
 // tools/pack_tf2.py makes tf2/hands/ and tf2/first-person.json.
 import * as THREE from 'three';
 import { readSequences, lengthOf, poser } from './anim.js';
+import { jiggler } from './jiggle.js';
 import { look, makeMaterial } from './materials.js';
 import { CLASS_NAMES } from './tf2.js';
 
@@ -111,7 +112,8 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
       if (any) put = poser(any, hands.data.mdl.bones);
       if (setup.weapon && look(setup.weapon)) {
         const made = build(setup.weapon), names = hands.data.mdl.bones.map(b => b.name.toLowerCase()), { bones } = made.data.mdl;
-        weapon = { ...made, follow: bones.map(b => names.indexOf(b.name.toLowerCase())), local: bones.map((b, n) => (b.parent < 0 ? made.rest[n].clone() : made.rest[b.parent].clone().invert().multiply(made.rest[n]))), barrel: bones.findIndex(b => b.name.toLowerCase() === 'barrel') };
+        const follow = bones.map(b => names.indexOf(b.name.toLowerCase()));
+        weapon = { ...made, follow, loose: jiggler(bones, follow), local: bones.map((b, n) => (b.parent < 0 ? made.rest[n].clone() : made.rest[b.parent].clone().invert().multiply(made.rest[n]))), barrel: bones.findIndex(b => b.name.toLowerCase() === 'barrel') };
       }
       if (setup.name) body.add(...hands.meshes, ...(weapon?.meshes ?? []));
       skins();
@@ -327,24 +329,27 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
       if (p.seq.loops || (p === playing && chosen)) p.cycle %= 1; else p.cycle = Math.min(1, p.cycle);
     }
     fading = fading.filter(f => now - f.since < f.last);
-    pose();
+    pose(passed);
   }
-  function pose() {
+  // Without seconds, the loose parts of the weapon go to where they belong
+  function pose(seconds = 0) {
     const at = hands.joints.map(j => j.matrixWorld);
     if (playing && put) put([[playing.seq, playing.cycle, 1], ...fading.slice().reverse().map(f => [f.seq, f.cycle, eased(1 - (now - f.since) / f.last)])], at);
     else at.forEach((m, n) => m.copy(hands.rest[n]));
     hands.skeleton.update();
     if (!weapon) return;
+    weapon.loose?.begin(seconds, spot.makeTranslation(world.position).multiply(body.matrix));
     weapon.data.mdl.bones.forEach((b, n) => {
       const to = weapon.joints[n].matrixWorld;
       if (weapon.follow[n] >= 0) to.copy(at[weapon.follow[n]]);
       else if (n === weapon.barrel) to.multiplyMatrices(weapon.joints[b.parent].matrixWorld, turn.makeRotationZ(spin).copyPosition(weapon.local[n]));
       else if (b.parent >= 0) to.multiplyMatrices(weapon.joints[b.parent].matrixWorld, weapon.local[n]);
       else to.copy(weapon.local[n]);
+      weapon.loose?.bend(n, to);
     });
     weapon.skeleton.update();
   }
-  const turn = new THREE.Matrix4();
+  const turn = new THREE.Matrix4(), spot = new THREE.Matrix4();
 
   const ray = new THREE.Raycaster(), DOWN = new THREE.Vector3(0, -1, 0), from = new THREE.Vector3(), ahead = new THREE.Vector3();
   function hitWorld(origin, way, far) {
@@ -406,10 +411,10 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     passed = seconds;
     move();
     sway();
+    place();
     if (!paused) { now += passed; if (!chosen) think(); animate(); if (playing) onTime(playing.cycle); }
     if (tapped) held = false;
     fresh = tapped = false;
-    place();
   }
   function render(renderer, stage) {
     renderer.render(stage, world);
@@ -478,13 +483,14 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
     if (!on && locked()) document.exitPointerLock();
     keys.clear();
     held = second = looking = false;
+    weapon?.loose?.rest();
     if (on) { feet.set(0, 0, 0); walk.set(0, 0, 0); fall = 0; canvas.tabIndex = 0; } else canvas.removeAttribute('tabindex');
     report();
   }
   return {
     arm, show, step, render, resize, choose, fov, world, near, eye, feet,
     get on() { return on; },
-    pause(value) { paused = value; },
+    pause(value) { paused = value; weapon?.loose?.rest(); },
     skin(n) { if (!setup) return; setup.skin = n; if (hands) skins(); },
     seek(part) { if (!playing) return; fading = []; playing.cycle = part; pose(); },
     reload() { live(); reload(); }, inspect, press,
