@@ -1,0 +1,77 @@
+# Abilities: Control players, part 3 of 3
+
+Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+
+## rage_taunt
+Makes players taunt.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- through uber "false": If invulnerable players also taunt
+- thriller "false": If to force the Thriller taunt
+- repeat "0": Extra times to repeat the taunt. Affects everyone in range at that moment
+- interval "3.0": Time between repeats
+- boss "false": If the boss taunts
+- target "false": If the target taunts
+- enemies "true": If enemies taunt
+- allies "false": If allies taunt
+- distance "": Max distance of enemies and allies. No max range if left blank
+
+## rage_time_stop
+Freezes enemies, projectiles and buildings in time. Use "rage_overlay" for a visual effect.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "4.0": Duration
+- distance "0.0": Max distance (0=Everywhere)
+- enemies "true": If to stop enemies
+- allies "false": If to stop allies
+- projectiles "true": If to stop projectiles, including new ones
+- buildings "true": If to stop buildings
+- conditions "": Players with any of these conditions are immune
+- damage "later": Damage to stopped players. "later" deals it all at the end, "none" blocks it, "normal" changes nothing. One of: later All at once at the end, none Blocked, normal Normal
+- max damage "0.0": Max damage dealt at the end (0=No limit)
+- turn "false": If projectiles turn to where the boss looks at the end and switch to the boss's side
+- low "10": Lowest slot to activate at the end. Uses "high" if left blank
+- high "10": Highest slot to activate at the end. Uses "low" if left blank
+- Sound: a section "sound_time_stop" of the boss, like sound_begin. Optional
+- Sound: a section "sound_time_start" of the boss, like sound_begin. Optional
+
+## rage_view_kick
+Kicks the view of players when they fire.
+plugin_name "ff2r_power_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "10.0": Duration. 0 lasts until the round ends
+- interval "0.0": Time between kicks. 0 kicks when they fire
+- up "20.0 ; 80.0": Minimum and maximum upward kick in degrees. Below 0 kicks down
+- sideways "25.0": Max sideways kick and tilt in degrees
+- flash "false": If the screen flashes in a random color
+- boss "false": If the boss gets this
+- target "true": If the target gets this
+- enemies "false": If enemies get this
+- allies "false": If allies get this
+- aimed enemy "false": If the enemy under the crosshair gets this
+- nearest enemy "false": If the nearest enemy gets this
+- random enemy "false": If a random enemy gets this
+- distance "": Max distance of enemies and allies. Empty means: No max range
+
+## special_late_kill
+Enemies the boss kills freeze for a moment before dying.
+plugin_name "ff2r_control_abilities". Always on, no slot needed. Works once per boss.
+- delay "3.0": Delay before they die
+- particle "": Particle effect on them
+- hit duration "0.0": Particle effect duration on enemies who survive
+- gib "true": If they gib
+- Sound: a section "sound_late_kill" of the boss, like sound_begin. Optional
+
+## special_water_arena
+The whole map is underwater.
+plugin_name "ff2r_control_abilities". Always on, no slot needed. Works once per boss.
+- overlay "effects/water_warp": Overlay for everyone
+- sound "": Sound loop for the boss's team. Replaces the default underwater sound
+- sound interval "4.75": Time between loops
+- pyro secondary "1.75": Damage multiplier of Pyro secondaries. Fire doesn't work underwater
+- pyro melee "1.5": Damage multiplier of Pyro melee weapons
+- minicrits "true": If Soldier rocket launchers mini-crit
+- replace "true": If to replace flare guns, jetpacks and bows with shotguns and sniper rifles
+- pyro secondary "1.0": Always write this line. It turns off something old that another ability does now
+- pyro melee "1.0": Always write this line. It turns off something old that another ability does now
+- minicrits "false": Always write this line. It turns off something old that another ability does now

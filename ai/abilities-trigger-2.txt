@@ -2,6 +2,33 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
+## special_sense
+Activates slots when a nearby enemy does something dangerous. That enemy becomes the target.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- decloak "800.0": Max distance of a decloaking Spy. 0 to disable
+- sentry "800.0": Max distance of an Engineer building a sentry gun. 0 to disable
+- uber "800.0": Max distance of a player who becomes invulnerable. 0 to disable
+- banner "800.0": Max distance of a Soldier using a banner or a charging Demoman. 0 to disable
+- aim "2000.0": Max distance of a scoped Sniper aiming at the boss. 0 to disable
+- cooldown "10.0": Cooldown per player
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## special_sentry
+Activates slots when the boss builds or shoots. For use with "rage_sentry".
+plugin_name "ff2r_building_abilities". Always on, no slot needed. Works once per boss.
+- build low "-1": Lowest slot to activate when the boss takes out the construction PDA. -1 to disable
+- build high "-1": Highest slot to activate when the boss takes out the construction PDA. Same as the lowest if left blank
+- projectile "": Projectile to replace with the slots below, such as "tf_projectile_pipe"
+- shoot low "-1": Lowest slot to activate when the projectile is fired
+- shoot high "-1": Highest slot to activate when the projectile is fired. Same as the lowest if left blank
+
+## special_stabbed
+Activates slots when a Spy backstabs the boss. The Spy becomes the target.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
 ## special_start
 Activates slots when the round starts or the boss joins later. Use other names for more than one, such as "special_start_late".
 plugin_name "ff2r_trigger_abilities". Always on, no slot needed.

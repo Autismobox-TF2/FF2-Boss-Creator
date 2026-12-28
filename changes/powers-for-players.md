@@ -1,0 +1,2 @@
+- 43 new cards with effects for players, such as flying, being invisible, lagging, homing projectiles, a bomb on a leash and a second life
+- New triggers for when players hit someone and when they use a voice command

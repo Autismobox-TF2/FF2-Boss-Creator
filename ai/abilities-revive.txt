@@ -21,6 +21,24 @@ plugin_name "ff2r_minion_abilities". Happens when its slot is activated.
 - amount "1": Amount of bosses to revive
 - health "0.2": Fraction of their max health
 
+## rage_second_life
+Players only fake their death. A voice command brings them back.
+plugin_name "ff2r_power_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "10.0": Duration. 0 lasts until the round ends
+- health "0.8": Health when they come back, as a fraction of max health
+- less "0.75": Multiplier of that health for each time after the first
+- delay "3.0": Time before they can come back. They always do at the end
+- uber "2.0": ÜberCharge duration when they come back
+- boss "false": If the boss gets this
+- target "true": If the target gets this
+- enemies "false": If enemies get this
+- allies "false": If allies get this
+- aimed enemy "false": If the enemy under the crosshair gets this
+- nearest enemy "false": If the nearest enemy gets this
+- random enemy "false": If a random enemy gets this
+- distance "": Max distance of enemies and allies. Empty means: No max range
+
 ## special_danmaku_waves
 Players have to survive timed waves.
 plugin_name "ff2r_minion_abilities". Always on, no slot needed.
