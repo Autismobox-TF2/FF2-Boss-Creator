@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github.io/FF2-Boss-Creator/) is one version.
 
-<!-- Up to 2a8ab9257955247d0c2bcc11b48003de064c2e10. Written automatically from the files in changes/, see "Changelog" in README.md -->
+<!-- Up to 781e11e287302362b813c4e54c7f6dc7e72c18bf. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 2 (28 December 2026)
 
@@ -21,6 +21,8 @@ Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github
 - Kill feed icons are picked from a list
 - Cards that did the same as another card are gone. Bosses that have them keep them
 - "About this site" at the end of the Guide says what is made with AI and who made the models, sounds and icons
+- Fixed: first person showed no hands with your own arms model in some cases, such as c_mecha_hale_arms.mdl
+- Fixed: a boss without a class, or with one written as "Heavy" or "4", kept the hands of the boss before
 
 ## Version 1 (27 December 2026)
 
