@@ -4,7 +4,7 @@ import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, em
 import { SOURCES, PICTURES } from './convert/kinds.js';
 import { files, unpack, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
-import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classOf, classModel, classOfModel, classOfAnimations, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames, loadFirstPerson, handsModel } from './tf2.js';
+import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classOf, classModel, classOfModel, classOfAnimations, allMoves, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames, loadFirstPerson, handsModel } from './tf2.js';
 import { createViewer } from './viewer.js';
 import { readMdl } from './mdl.js';
 import { evaluate } from './formula.js';
@@ -281,6 +281,7 @@ async function drawModel() {
   const { model } = app.boss.props, cls = classNow(), path = model || (hasTf2() && cls ? classModel(cls) : ''), now = `${path}|${version}`;
   if (now === shown) { modelInfo(info); holdWeapon(); return; }
   shown = now;
+  moves = [];
   const turn = ++drawn;
   if (!findFile(path)) await fetchPacks(packsOf(path));
   if (turn !== drawn) return;
@@ -288,7 +289,29 @@ async function drawModel() {
   // Most models move with the animations of a class of TF2
   const more = hasTf2() ? [...new Set((info?.borrowed ?? []).map(classOfAnimations).filter(Boolean))] : [];
   if (more.length && await fetchPacks(more.map(c => `animations/${c}`)) && turn === drawn) viewer.show(path);
-  if (turn === drawn) holdWeapon();
+  if (turn !== drawn) return;
+  holdWeapon();
+  const all = await allMoves(info?.includes ?? []);
+  if (turn === drawn) { moves = all; modelInfo(info); }
+}
+let moves = []; // all animations of TF2 that fit this model
+// Those that the first list doesn't have, by kind
+function otherMoves(anims) {
+  const listed = new Set(anims.map(a => a.name.toLowerCase())), groups = {};
+  for (const { groups: g } of moves) for (const [kind, names] of Object.entries(g)) (groups[kind] ??= new Set()), names.forEach(n => listed.has(n.toLowerCase()) || groups[kind].add(n));
+  return ['Taunt', ...Object.keys(groups).filter(k => k !== 'Taunt')].filter(k => groups[k]?.size).map(k => el('optgroup', { label: k === 'Taunt' ? 'Taunts' : k }, [...groups[k]].map(n => el('option', { value: n, selected: n === info.anim }, n.replace(', ', ' ').replace('allclass', 'all classes').replaceAll('_', ' ')))));
+}
+// Gets the file with this animation first, when it isn't there yet
+let picking = 0;
+async function pickMove(name) {
+  const turn = ++picking, model = drawn, has = moves.find(m => Object.values(m.groups).some(l => l.includes(name)));
+  if (has && !info.has(name)) {
+    $('view-hint').textContent = 'Loading the animation';
+    if (!await fetchPacks([has.pack])) { if (turn === picking && model === drawn) modelInfo(info); return; }
+    if (turn !== picking || model !== drawn) return;
+    viewer.addMoves(has.file);
+  }
+  viewer.set('anim', name);
 }
 function modelInfo(i) {
   info = i;
@@ -296,7 +319,7 @@ function modelInfo(i) {
   const hint = $('view-hint'), path = app.boss.props.model;
   $('skin-box').hidden = !(i?.skins > 1);
   $('anim-box').hidden = $('time-box').hidden = !i?.anims?.length;
-  if (!i?.anims?.length) fill($('anim')); else fill($('anim'), el('option', { value: '' }, 'Resting pose'), [['From the model', false], ['From TF2', true]].map(([label, tf2]) => { const l = i.anims.filter(a => a.tf2 === tf2).map(a => el('option', { value: a.name, selected: a.name === i.anim }, a.label)); return l.length > 0 && (i.anims.some(a => a.tf2 !== tf2) ? el('optgroup', { label }, l) : l); }));
+  if (!i?.anims?.length) fill($('anim')); else fill($('anim'), el('option', { value: '' }, 'Resting pose'), [['From the model', false], ['From TF2', true]].map(([label, tf2]) => { const l = i.anims.filter(a => a.tf2 === tf2).map(a => el('option', { value: a.name, selected: a.name === i.anim }, a.label)); return l.length > 0 && (i.anims.some(a => a.tf2 !== tf2) || moves.length ? el('optgroup', { label }, l) : l); }), otherMoves(i.anims));
   if (i?.skins > 1) fill($('skin'), [...Array(i.skins)].map((_, n) => el('option', { value: n, selected: n === i.skin }, i.skins === 2 ? ['RED', 'BLU'][n] : `Skin ${n + 1}`)));
   $('time').disabled = !i?.anim;
   hint.textContent = i?.error ?? (i?.unknown ? `The ${CLASS_NAMES[classNow()] ?? 'player'} has no animations for this weapon in TF2.` : !i && path && !findFile(path) && !packsOf(path).length ? 'Drop in the files of this model to see it.' : !i && !path ? noClass() : '');
@@ -709,7 +732,7 @@ async function start() {
   viewer = createViewer($('view'), modelInfo, t => { $('time').value = t; }, firstInfo);
   document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => go(b.dataset.tab); });
   $('skin').onchange = e => (viewer.first?.on ? viewer.first.skin(+e.target.value) : viewer.set('skin', +e.target.value));
-  $('anim').onchange = e => (viewer.first?.on ? viewer.first.choose(e.target.value) : viewer.set('anim', e.target.value));
+  $('anim').onchange = e => (viewer.first?.on ? viewer.first.choose(e.target.value) : pickMove(e.target.value));
   $('first').hidden = !hasTf2() || !viewer.first;
   $('first').onclick = () => showFirst(!viewer.first.on);
   $('first-weapon').onchange = e => { firstWeapon = +e.target.value; armFirst(); };

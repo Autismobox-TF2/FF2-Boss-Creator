@@ -5,7 +5,8 @@ The model is by Maxxy, the voice by Druoxtheshredder. They are not covered by th
 
 | File | What it holds |
 | --- | --- |
-| `saxton_hale.bin` | The model with its textures and animations |
+| `saxton_hale.bin` | The model with its textures and most used animations |
+| `saxton_hale_all.bin` | All animations |
 | `sounds.bin` | Voice lines |
 | `index.json` | The paths of the model and the voice lines and of all models and sounds that come with FF2OT. |
 

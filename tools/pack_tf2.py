@@ -115,7 +115,72 @@ def track_end(m, p, frames, bones):
         p += following
 
 
-def pack_animations(data):
+# What the page calls the groups of all other animations, and what the game's name for one of them looks like
+GROUPS = [
+    ("Voice commands", "act_mp_gesture_vc"), ("Karts", "act_kart|vehicle"), ("PASS Time", ".*passtime"), ("Reload", "act_mp_reload|reload"),
+    ("Attack", "act_mp_(attack|throw|falling_stomp)|act_grapple"), ("Move", "act_mp_(stand|run|walk|crouch|swim|jump|airwalk|doublejump|deployed)"),
+    ("Other", "act_|.*(death|selectionmenu|stun_)|die|ragdoll"),
+]
+PARTS = "ragdollspawn|ragdoll|test|user_ref|a_.*|s_swimalign.*|layer_.*|.*pose_.*|.*_startpose|broom_look_anim|.*_layer"  # these only help other animations
+# Words of the game's names, and what people call them
+WORDS = [
+    ("allclass", "all classes"), ("(?<=[a-z]{2})(?=[0-9])", " "), ("gesture_flinch_chest", "flinch"), ("gesture_vc_", ""), ("fingerpoint", "point"), ("handmouth", "shout"), ("fistpump", "fist pump"),
+    ("thumbsup", "thumbs up"), ("airwalk", "in the air"), ("crouchwalk", "crouch and walk"), ("loserstate|loser", "lost the round"), ("winnerstate", "won the round"), ("cyoa_pda", "contracker"),
+    ("passtime", "PASS Time"), ("highfive|high_five", "high five"), ("brutallegend", "Brutal Legend"), ("dosido", "do-si-do"), ("^rps", "RPS"), ("^(taunt )0", r"\1"),
+]
+
+
+def ahead(m, p, name, wide, tall):
+    """The place in the grid of a sequence that looks straight ahead and runs forward. js/anim.js does the same for models that people open"""
+    runs, sides = re.search("^(?!.*aimmatrix).*(run|walk|swim|move)", name, re.I), []
+    for n, size in enumerate((wide, tall)):
+        of, (first, last) = m.i(p + 76 + n * 4), (struct.unpack_from("<f", m.d, p + o + n * 4)[0] for o in (84, 92))
+        at = m.i(304) + of * 20
+        sides.append((size, first, last, m.s(at + m.i(at)).decode("latin1").lower() if 0 <= of < m.i(300) else ""))
+    if runs and "move_x" not in [s[3] for s in sides]:
+        return wide - 1, (tall - 1) // 2
+    return [min(size - 1, max(0, int(((1 if runs and of == "move_x" else 0) - first) / (last - first) * (size - 1) + .5))) if size > 1 and of and first != last else (size - 1) // 2 for size, first, last, of in sides]
+
+
+def moving(m, seq, anim, depth=0):
+    """Whether any bone moves during a sequence or one of its layers"""
+    p = m.i(192) + seq * 212
+    a, bones = anim(p), m.i(156)
+    frames, length = m.i(a + 16), m.i(a + 84)
+    blocks = [a + m.i(a + m.i(a + 80) + j * 8 + 4) for j in range(frames // length + 1)] if length else [a + m.i(a + 56)]
+    for b in blocks if frames > 1 else []:
+        while m.d[b] != 255 and m.d[b] < bones:
+            if m.d[b + 1] & 12:
+                return True
+            if not m.h(b + 2):
+                break
+            b += m.h(b + 2)
+    return depth < 4 and any(moving(m, m.h(p + m.i(p + 152) + k * 24), anim, depth + 1) for k in range(m.i(p + 148)))
+
+
+def all_names(name, acts, flags, frames, taken):
+    """The animations that the lists above leave out: [(number, label, group)]"""
+    more, used = [], {label.lower() for label in taken.values()}
+    for n, act in enumerate(acts):
+        if n in taken or flags[n] & 1024 or frames[n] < 2 or (not act and re.fullmatch(PARTS, name[n], re.I)):
+            continue
+        group = next((g for g, pattern in GROUPS if re.match(pattern, act or name[n], re.I)), "Taunt")
+        label = re.sub("^act_(mp_)?(gesture_vc_)?", "", act) if act and acts.count(act) == 1 else re.sub("^(taunt_?(?=[a-z])|a_)", "", name[n], flags=re.I)
+        label = re.sub("(?<=[a-z])(?=[A-Z])", "_", label).lower()
+        label = re.sub(f"_({'|'.join(CLASSES)}|demoman)(?=_|$)", "", label)
+        for word, better in WORDS:
+            label = re.sub(word, better, label)
+        label = label.replace("_", " ").strip()
+        label = label[0].upper() + label[1:]
+        while label.lower() in used:
+            label += " 2"
+        used.add(label.lower())
+        more.append((n, label, group))
+    return more
+
+
+def pack_animations(data, everything=False):
+    """The most used animations. With everything, returns all of them and {group: [labels]}"""
     m = Mdl(data)
     count, seqs, anims, bones = m.i(188), m.i(192), m.i(184), m.i(156)
     name = [m.s(seqs + n * 212 + m.i(seqs + n * 212 + 4)).decode("latin1") for n in range(count)]
@@ -135,7 +200,22 @@ def pack_animations(data):
                 keep.append((hit, label))
                 break
         else:
-            print("  no", label)
+            if not everything:
+                print("  no", label)
+    groups = {}
+    if everything:
+        def place(p):
+            wide, tall = max(1, m.i(p + 68)), max(1, m.i(p + 72))
+            x, y = ahead(m, p, m.s(p + m.i(p + 4)).decode("latin1"), wide, tall)
+            return anims + 100 * m.h(p + m.i(p + 60) + (y * wide + x) * 2)
+        flag = [m.i(seqs + n * 212 + 12) for n in range(count)]
+        # One that only adds to another animation, and doesn't move, shows nothing
+        frames = [m.i(place(seqs + n * 212) + 16) if not flag[n] & 4 or moving(m, n, place) else 0 for n in range(count)]
+        more = all_names(name, acts, flag, frames, dict(keep))
+        first = dict((label, "Move") for label, _ in MOVES) | {"Attack": "Attack", "Taunt": "Taunt", "Laugh": "Taunt"}
+        for label, group in [(label, first.get(label.split(", ")[0], "Other")) for _, label in keep] + [(label, group) for _, label, group in more]:
+            groups.setdefault(group, []).append(label)
+        keep += [(n, label) for n, label, _ in more]
     numbers = [n for n, _ in keep]
     for n in numbers:  # and the layers they use
         p = seqs + n * 212
@@ -160,8 +240,8 @@ def pack_animations(data):
         if n not in labels:
             o.set(q + 12, m.i(p + 12) | 1024)
         wide, tall = max(1, m.i(p + 68)), max(1, m.i(p + 72))
-        x = wide - 1 if re.search("^(?!.*aimmatrix).*(run|walk)", name[n], re.I) else (wide - 1) // 2
-        anim = anims + 100 * m.h(p + m.i(p + 60) + ((tall - 1) // 2 * wide + x) * 2)
+        x, y = ahead(m, p, name[n], wide, tall)
+        anim = anims + 100 * m.h(p + m.i(p + 60) + (y * wide + x) * 2)
         for gone in range(20, 32, 4):
             o.set(q + gone, 0)
         for field in (56, 68, 72):
@@ -197,7 +277,14 @@ def pack_animations(data):
         else:
             b = anim + m.i(anim + 56)
             o.set(a + 56, o.add(m.d[b:track_end(m, b, frames, bones)]) - a)
-    return o.done()
+    return (o.done(), groups) if everything else o.done()
+
+
+def write_all(name, path, data, new_path=None):
+    """Packs all animations of a file. Returns what the page needs to list and find them"""
+    packed, groups = pack_animations(data, True)
+    write(f"{name}.bin", [(new_path or path, packed)])
+    return {"pack": name, "file": new_path or path, "groups": groups}
 
 
 def slim_mdl(m):
@@ -569,6 +656,11 @@ if __name__ == "__main__":
         write(f"animations/{c}.bin", [(path, pack_animations((folder / path).read_bytes()))])
         write(f"skeletons/{c}.bin", [(f"skeletons/{c}.mdl", skeleton(Mdl((folder / f"models/player/{c}.mdl").read_bytes()))), (f"skeletons/{c}.phy", (folder / f"models/player/{c}.phy").read_bytes())])
         write(f"classes/{c}.bin", pack_model(folder, f"models/player/{c}.mdl", 512, r"zombie|invun|gib|gold|ice_"))
+    more = {}
+    for c in CLASSES:
+        path, taunts = f"models/player/{c}_animations.mdl", f"models/workshop/player/animations/{c}_workshop_animations.mdl"
+        more[c] = [write_all(f"animations/{c}_all", path, (folder / path).read_bytes(), path[:-4] + "_all.mdl"), write_all(f"animations/{c}_workshop", taunts, (folder / taunts).read_bytes())]
+    (OUT / "animations.json").write_text("{\n" + ",\n".join(f'"{c}":{json.dumps(l, separators=(",", ":"))}' for c, l in more.items()) + "\n}\n")
     # One bone and no moves, for weapons and other things
     write("skeletons/thing.bin", [("skeletons/thing.mdl", skeleton(Mdl((folder / "models/weapons/c_models/c_frying_pan/c_frying_pan.mdl").read_bytes())))])
     eyes = [f"materials/models/player/shared/eye-{e}.vtf" for e in ("iris-blue", "iris-brown", "iris-green", "extra")]

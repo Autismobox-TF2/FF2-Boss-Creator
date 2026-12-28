@@ -22,10 +22,20 @@ export function restMatrices(bones) {
   return bones.map(b => new THREE.Matrix4().set(...b.toBone, 0, 0, 0, 1).invert());
 }
 
+// The place in the grid of a sequence. Every side of the grid belongs to a number such as body_pitch, and says where that starts and ends
+function place(r, p, name, wide, tall) {
+  const runs = /^(?!.*aimmatrix).*(run|walk|swim|move)/i.test(name), sides = [wide, tall].map((size, n) => {
+    const of = r.i32(p + 76 + n * 4), at = r.i32(304) + of * 20, start = r.f32(p + 84 + n * 4), end = r.f32(p + 92 + n * 4);
+    return { size, start, end, of: of >= 0 && of < r.i32(300) ? r.str(at + r.i32(at)).toLowerCase() : '' };
+  });
+  if (runs && !sides.some(s => s.of === 'move_x')) return [wide - 1, (tall - 1) >> 1];
+  return sides.map(({ size, start, end, of }) => (size > 1 && of && start !== end ? Math.min(size - 1, Math.max(0, Math.round((((runs && of === 'move_x' ? 1 : 0) - start) / (end - start)) * (size - 1)))) : (size - 1) >> 1));
+}
+
 // All sequences of a model. ani holds the .ani file, when the model keeps its frames there.
 // A sequence is an animation with a weight for every bone, and often other sequences in layers on top.
-// It can blend up to 3 x 3 animations, and choose(name, wide, tall) says which one to show
-export function readSequences(u8, ani, choose = () => [0, 0]) {
+// It can blend a grid of animations. With ahead, that is the one that looks straight ahead and runs forward, and otherwise the first
+export function readSequences(u8, ani, ahead) {
   const r = reader(u8), bones = [], anims = [], seqs = [];
   for (let n = 0, p = r.i32(160); n < r.i32(156); n++, p += 216) {
     const f3 = o => [0, 4, 8].map(c => r.f32(p + o + c));
@@ -36,7 +46,7 @@ export function readSequences(u8, ani, choose = () => [0, 0]) {
     anims.push({ frames: r.i32(at + 16), fps: r.f32(at + 8) || 30, adds: r.i32(at + 12) & DELTA, bones, source: { r, blocks, at, blockTable, blockCount }, cache: new Map() });
   for (let n = 0, p = r.i32(192); n < r.i32(188); n++, p += 212) {
     const name = r.str(p + r.i32(p + 4)), flags = r.i32(p + 12), wide = Math.max(1, r.i32(p + 68)), tall = Math.max(1, r.i32(p + 72));
-    const [x, y] = choose(name, wide, tall), layers = [];
+    const [x, y] = ahead ? place(r, p, name, wide, tall) : [0, 0], layers = [];
     for (let k = 0, q = p + r.i32(p + 152); k < r.i32(p + 148); k++, q += 24) layers.push({ seq: r.i16(q), flags: r.i32(q + 4), times: [8, 12, 16, 20].map(o => r.f32(q + o) || 0) });
     const weights = r.i32(p + 156) ? bones.map((_, b) => r.f32(p + r.i32(p + 156) + b * 4)) : bones.map(() => 1);
     seqs.push({ name, activity: r.str(p + r.i32(p + 8)), flags, loops: !!(flags & LOOPING), snaps: !!(flags & SNAP), chance: Math.abs(r.i32(p + 20)), fade: [r.f32(p + 104), r.f32(p + 108)], anim: anims[r.i16(p + r.i32(p + 60) + (y * wide + x) * 2)], layers, weights, seqs, bones });
@@ -44,19 +54,24 @@ export function readSequences(u8, ani, choose = () => [0, 0]) {
   return seqs;
 }
 
-// Those that move. Running forward is on the right of a blend, the middle is standing still
-export function readAnimations(u8, ani) {
-  const seqs = readSequences(u8, ani, (name, wide, tall) => [/^(?!.*aimmatrix).*(run|walk|swim|move)/i.test(name) ? wide - 1 : (wide - 1) >> 1, (tall - 1) >> 1]);
-  const works = s => { try { return s.anim?.frames > 1 && moves(s); } catch { return false; } }; // false when frames are missing or damaged
-  const stand = seqs.find(s => /ACT_MP_STAND_MELEE$/i.test(s.activity)) ?? seqs.find(s => !(s.flags & DELTA) && /^stand|^idle/i.test(s.name));
+// Those that move, or all of them. other is how the same body stands in another file, for a file without standing.
+export function readAnimations(u8, ani, other, all) {
+  const seqs = readSequences(u8, ani, true);
+  const works = s => { try { return s.anim?.frames > 1 && (all || moves(s)); } catch { return false; } }; // false when frames are missing or damaged
+  const stand = seqs.find(s => /ACT_MP_STAND_MELEE$/i.test(s.activity)) ?? seqs.find(s => !(s.flags & DELTA) && /^stand|^idle/i.test(s.name))
+    ?? (other?.bones.length === seqs[0]?.bones.length && other.bones.every((b, n) => b.name === seqs[0].bones[n].name) ? other : undefined);
   const whole = seqs.filter(s => !(s.flags & DELTA)), shown = whole.filter(s => !(s.flags & HIDDEN) && works(s));
+  // Attacks, reloads and gestures only add to another animation. They are shown on top of standing, crouching or whatever their name says.
   // Some weapons only have an attack of their own, and stand as the others
-  const under = s => { if (!/attack_/i.test(s.activity)) return; const act = s.activity.toLowerCase().replace('attack_', ''); return [act, act.replace(/(_alt|2)$/, '')].map(a => seqs.find(x => x.activity.toLowerCase() === a)).find(Boolean); };
-  // Attacks only add to another animation, so they are shown on top of standing
-  const attacks = stand ? seqs.filter(s => s.flags & DELTA && /ATTACK_STAND/i.test(s.activity) && works(s)) : [];
+  const under = s => {
+    const act = s.activity.toLowerCase(), way = /crouch|swim|airwalk/.exec(act)?.[0] ?? 'stand', of = /(primary|secondary|melee_allclass|melee|item\d|building|pda|passtime|loserstate)\d?/.exec(act);
+    const wanted = /^act_kart/.test(act) ? ['act_kart_idle'] : !of ? [] : [/deployed/.test(act) && `act_mp_${way === 'crouch' ? 'crouch_' : ''}deployed_${of[1]}`, `act_mp_${way}_${of[0]}`, `act_mp_${way}_${of[1]}`, `act_mp_stand_${of[0]}`, `act_mp_stand_${of[1]}`];
+    return wanted.map(a => a && whole.find(x => x.activity.toLowerCase() === a)).find(Boolean);
+  };
+  const adding = stand ? seqs.filter(s => s.flags & DELTA && !(s.flags & HIDDEN) && works(s)) : [];
   // The same goes for one that leaves bones alone. Those would stay in the resting pose, which is lying down in many models
   const on = s => (s !== stand && (s.flags & DELTA || s.weights.some(w => !(w > 0))) ? { ...s, under: under(s) ?? stand } : s);
-  return shown.length || attacks.length ? [...shown, ...attacks].map(on) : whole.filter(works);
+  return shown.length || adding.length ? [...shown, ...adding].map(on) : whole.filter(works);
 }
 
 function moves(s) {
@@ -68,7 +83,7 @@ function moves(s) {
 }
 const startPose = bones => bones.map(b => { const pos = new THREE.Vector3(...b.pos), quat = new THREE.Quaternion(...b.quat); return { pos, quat, basePos: pos.clone(), baseQuat: quat.clone() }; });
 
-const newQuat = new THREE.Quaternion(), newPos = new THREE.Vector3();
+const newQuat = new THREE.Quaternion(), partQuat = new THREE.Quaternion(), newPos = new THREE.Vector3();
 // Puts a sequence on top of a pose. cycle goes from 0 to 1
 function play(s, cycle, pose, strength = 1, depth = 0) {
   if (s.flags & LOCAL && depth < 4) {
@@ -83,8 +98,8 @@ function play(s, cycle, pose, strength = 1, depth = 0) {
 function mix(s, p, pos, quat, w) {
   if (s.flags & DELTA) {
     p.pos.addScaledVector(pos, w);
-    newQuat.slerpQuaternions(NONE, quat, w);
-    if (s.flags & POST) p.quat.multiply(newQuat); else p.quat.premultiply(newQuat);
+    partQuat.slerpQuaternions(NONE, quat, w); // not into newQuat, which can be quat itself
+    if (s.flags & POST) p.quat.multiply(partQuat); else p.quat.premultiply(partQuat);
   } else { p.pos.lerp(pos, w); p.quat.slerp(quat, w); }
 }
 function single(s, cycle, pose, strength) {
@@ -195,13 +210,16 @@ export function poser(from, bones) {
   const where = bones.map(b => from.bones.findIndex(x => x.name === b.name.toLowerCase()));
   const start = from.bones.map(b => { const n = own.get(b.name); return n === undefined ? b : { pos: bones[n].basePos, quat: bones[n].baseQuat }; });
   const base = bones.map(b => ({ pos: new THREE.Vector3(...b.basePos), quat: new THREE.Quaternion(...b.baseQuat) }));
+  // In a few animations of TF2, the Scout's dog tags fly far away
+  const tags = bones.map(b => /dogtag/i.test(b.name));
   const pose = startPose(start), one = new THREE.Vector3(1, 1, 1), local = new THREE.Matrix4();
   // list has [sequence, cycle from 0 to 1, strength], the lowest first
   return (list, matrices) => {
     for (const p of pose) { p.pos.copy(p.basePos); p.quat.copy(p.baseQuat); }
     for (const [seq, cycle, strength] of list) play(seq, cycle, pose, strength);
     bones.forEach((bone, i) => {
-      const { pos, quat } = pose[where[i]] ?? base[i];
+      let { pos, quat } = pose[where[i]] ?? base[i];
+      if (tags[i] && pos.lengthSq() > 400) pos = pose[where[i]].basePos;
       local.compose(pos, quat, one);
       if (bone.parent < 0) matrices[i].copy(local);
       else matrices[i].multiplyMatrices(matrices[bone.parent], local);
