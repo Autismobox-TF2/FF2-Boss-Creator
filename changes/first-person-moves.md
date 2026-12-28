@@ -1,3 +1,0 @@
-- All first-person moves of every weapon in the list, such as the Sandman's ball, a blocked backstab, the Cow Mangler's charged shot, the Wrangler and the Grappling Hook
-- Weapons without a critical hit of their own say that TF2 plays the normal hit
-- In first person, the right mouse button does what it does in the game
