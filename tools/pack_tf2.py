@@ -31,6 +31,9 @@ OTHERS = [
 ]
 
 
+JIGGLE = 5  # the kind of bone that swings, such as a chain on a weapon
+
+
 class Mdl:
     def __init__(self, data):
         self.d = data
@@ -85,8 +88,12 @@ def start(m, bones=True):
     for n in range(count):
         p, q = first + n * 216, at + n * 216
         o.name(q, q, m.s(p + m.i(p)))
+        loose = m.i(p + 164) == JIGGLE and m.d[p + m.i(p + 168):p + m.i(p + 168) + 140]
         for gone in (164, 168, 172, 176):  # physics, procedural bones and surface
             o.set(q + gone, 0)
+        if loose:
+            o.set(q + 164, JIGGLE)
+            o.set(q + 168, o.add(loose) - q)
     return o
 
 
@@ -700,7 +707,9 @@ def first_person(folder):
         slots = {k.replace("demoman", "demo"): v for k, v in (item.get("used_by_classes") or {}).items() if v not in ("0", "1")}
         if slots:
             one["slots"] = slots
-        given = {speeds[names[k]]: float(a["value"]) for k, a in (item.get("attributes") or {}).items() if k in names and isinstance(a, dict)}
+        # static_attrs has the number right after the name
+        own = {k.lower(): a["value"] if isinstance(a, dict) else a for part in ("static_attrs", "attributes") for k, a in (item.get(part) or {}).items()}
+        given = {speeds[names[k]]: float(v) for k, v in own.items() if k in names}
         if given:
             one["speeds"] = given
         items[row[0]] = one
