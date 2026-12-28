@@ -5,7 +5,7 @@ import { iconOf } from './dom.js';
 import { prepareSetting, setConditions, shortTitle } from './settings.js';
 import { isOneEnemy, placesOf, rulesOf } from './targets.js';
 
-export const parts = { list: [], categories: {}, targets: {} };
+export const parts = { list: [], categories: {}, targets: {}, from: {} };
 let looks, details = {};
 
 // FF2R ignores an ability that no plugin knows. This one says in the config that nothing is what should happen
@@ -24,6 +24,7 @@ export function setParts(data, look, about = {}, conditions = {}) {
   setConditions(conditions);
   parts.categories = { ...looks.categories, other: 'Other' };
   const cards = (list, category) => Object.entries(list).map(([name, [title, icon, about]]) => [name, { name, title, icon, about: about ?? '', popup: about || looks.popup?.[`target:${name}`], category }]);
+  parts.from = looks.from ?? {};
   parts.targets = Object.fromEntries([...cards(looks.targets, 'aim'), ...cards(looks.rules, 'mana')]);
   parts.list = [...data.parts, NOTHING].map(prepare);
   // Not the cards that nothing accepts in this version of the engine
@@ -57,8 +58,10 @@ function prepare(p) {
   // The engine's list has no example for these, and without one it can't tell what kind of value they are
   p.settings.filter(s => isOneEnemy(s.name) && s.type === 'text').forEach(s => { s.type = p.settings.find(x => ['enemies', 'target'].includes(x.name))?.type ?? s.type; });
   const links = linksOf(p.settings, p.pick ? { low: { type: 'row', high: 'high' } } : looks.links[p.name]);
-  const part = { ...p, id: `${p.plugin}/${p.name}`, category, title, icon: icon ?? category, links, hidden: looks.hidden.includes(`${p.plugin}/${p.name}`) };
+  const part = { ...p, id: `${p.plugin}/${p.name}`, category, title, icon: icon ?? category, links, twin: looks.hidden.includes(`${p.plugin}/${p.name}`) };
+  part.hidden = part.twin || looks.retired.includes(p.name); // not in the list of cards
   part.short = looks.short[p.name] ?? shortTitle(title);
+  part.sort = looks.sort?.[p.name];
   // What a description calls "cooldown" is called what its own box says
   const named = (list, own) => name => { const s = list.find(x => x.name === name), other = looks.parts[name]; return s ? `"${prepareSetting(s, own?.[name], () => undefined).label}"` : other && `"${looks.short[name] ?? shortTitle(other[1])}"`; };
   const all = (list, own) => list.map(s => prepareSetting(s, own?.[s.name], named(list, own)));
@@ -110,7 +113,7 @@ export function findPart(name, plugin) {
   const fits = parts.list
     .filter(p => name.startsWith(p.name.toLowerCase()))
     .sort((a, b) => b.name.length - a.name.length);
-  return fits.find(p => !plugin || p.plugin === plugin) ?? (OLD.test(plugin) ? fits.find(p => !p.hidden) : undefined);
+  return fits.find(p => !plugin || p.plugin === plugin) ?? (OLD.test(plugin) ? fits.find(p => !p.twin) : undefined);
 }
 export function partById(id) {
   const [plugin, name] = (id ?? '').split('/');

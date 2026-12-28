@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github.io/FF2-Boss-Creator/) is one version.
 
-<!-- Up to f3456f97d941507dc2712feddaa42dafd5ce327c. Written automatically from the files in changes/, see "Changelog" in README.md -->
+<!-- Up to 261bb82d7fb4355149be67817907bb23cccb5614. Written automatically from the files in changes/, see "Changelog" in README.md -->
 
 ## Version 2 (28 December 2026)
 
@@ -14,6 +14,12 @@ Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github
 - Fixed: weapons in the card animations were next to the players instead of in their hands, and axes pointed the wrong way
 - Dice in the card animations roll like real dice
 - Fixed: some abilities on the board, such as "Disable buildings" and "Stun enemies", had no animation
+- Clearer names on about 50 cards
+- Pick another target in the menu of a target card
+- Any ability can go under "Always on"
+- Giving and taking away conditions are two cards, and so are some triggers that did more than one thing
+- Kill feed icons are picked from a list
+- Cards that did the same as another card are gone. Bosses that have them keep them
 
 ## Version 1 (27 December 2026)
 
