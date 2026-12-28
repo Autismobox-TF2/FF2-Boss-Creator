@@ -657,14 +657,19 @@ function draw() {
 // Who made what is on the site, in the words of README.md, which names the libraries and fonts too
 function aboutSite() {
   const link = (href, text) => el('a', { href, target: '_blank', rel: 'noopener' }, text), repo = 'https://github.com/Autismobox-TF2/FF2-Boss-Creator';
+  const section = (title, ...lines) => [el('h3', {}, title), ...lines.map(l => el('p', {}, l))];
   return el('div', { id: 'about' }, el('h2', {}, 'About this site'),
     el('p', {}, 'Everything stays on your device. Nothing is ever uploaded to a server.'),
-    el('p', {}, 'The code for this website is checked by humans, and generated with AI. Placeholder animations are created by AI. The goal is to replace them with human made ones.'),
     el('p', {}, 'The abilities come from ', link('https://github.com/Autismobox-TF2/Freak-Fortress-2-Overtime', 'Freak Fortress 2: Overtime'), ', which is based on ', link('https://github.com/Batfoxkid/Freak-Fortress-2-Rewrite', 'Freak Fortress 2 Rewrite'), ' by Batfoxkid and others.'),
-    el('p', {}, 'The model of Saxton Hale is by Maxxy, the voice by Druoxtheshredder.'),
-    el('p', {}, 'Everything from Team Fortress 2 was made by Valve, except for some weapons that community members made for the Steam Workshop. This project is not made by or connected to Valve.'),
-    el('p', {}, 'The icons are from ', link('https://game-icons.net', 'game-icons.net'), ', made by Lorc, Delapouite and others, under ', link('https://creativecommons.org/licenses/by/3.0/', 'CC BY 3.0'), '.'),
-    el('p', {}, 'Got an issue or suggestion? ', link(`${repo}/issues`, 'Create an issue'), '. The ', link(repo, 'source code'), ' is under the AGPL-3.0.'));
+    section('AI Disclaimer',
+      ['The code for this website is checked by humans, and generated with AI.', el('br'), 'Placeholder animations are created by AI. The goal is to replace them with human made ones.']),
+    section('Issues',
+      ['Got an issue or suggestion? ', link(`${repo}/issues`, 'Create an issue'), '.']),
+    section('License',
+      ['The ', link(repo, 'source code'), ' is under the AGPL-3.0.'],
+      ['The icons are from ', link('https://game-icons.net', 'game-icons.net'), ', made by Lorc, Delapouite and others, under ', link('https://creativecommons.org/licenses/by/3.0/', 'CC BY 3.0'), '.'],
+      ['The model of Saxton Hale is by Maxxy, the voice by Druoxtheshredder.'],
+      ['Everything from Team Fortress 2 was made by Valve, except for some weapons that community members made for the Steam Workshop. This project is not made by or connected to Valve.']));
 }
 function drawGuide() {
   const make = (name, values, mouths) => { const b = newBlock(parts.list.find(p => p.name === name)); Object.assign(b.values, values); for (const [m, l] of Object.entries(mouths ?? {})) b.mouths[m] = l; return b; };

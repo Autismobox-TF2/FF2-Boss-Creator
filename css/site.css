@@ -305,6 +305,9 @@ ol li { margin-bottom: 8px; }
 #guide li { display: flex; flex-direction: column; align-items: start; gap: 10px; background: var(--tan); border-radius: var(--r); padding: 14px; }
 #guide li textarea { width: 100%; }
 #guide li h3 { display: flex; gap: 10px; align-items: center; }
+#about { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+#about h2 { font-size: var(--big); }
+#about h3 { margin-top: 14px; }
 .example { background: var(--cream); border-radius: var(--r); padding: 14px; max-width: 100%; overflow-x: auto; }
 .example .script { margin: 0; }
 #hello { position: fixed; z-index: 60; display: flex; background: var(--orange); border-radius: var(--r); box-shadow: 0 3px 12px #0005; }
