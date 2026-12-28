@@ -1,16 +1,16 @@
 # All abilities, part 2 of 2
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 ## Conditions and health
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-status-2.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-status-2.txt
 - special_rage_gain: Passive rage gain that increases with fewer enemies left
 - special_rage_regen: Regenerates rage when the boss hasn't used any for a while
 - special_razorback_shield: A Razorback that absorbs damage until it breaks
 - special_water_weakness: Water hurts the boss
 
 ## Weapons
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-weapons.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-weapons.txt
 - rage_ammo: Sets the ammo and metal of players
 - rage_danmaku_resupply: Gives new weapons and can raise the difficulty
 - rage_disarm: Removes weapons
@@ -24,7 +24,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-wea
 - special_danmaku_soul: Changes class and weapons during the round. For projectile bosses
 
 ## Movement
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-move.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-move.txt
 - rage_gravity: Changes the gravity for a while
 - rage_instant_teleport: Teleports to a random player
 - rage_lunge: Dashes in the direction the boss looks. Use "rage_touch" in the same slot to hurt players
@@ -43,7 +43,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-mov
 - special_flap: Hold jump in midair to fly up. Costs rage
 
 ## Movement
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-move-2.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-move-2.txt
 - special_flight: Hold a button to fly up. Uses fuel
 - special_glide: Jump in midair to glide
 - special_mobility: Super Jump or teleport by holding and releasing a button
@@ -56,7 +56,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-mov
 - special_weighdown: Look down and crouch in midair to fall fast
 
 ## Looks and text
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-looks.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-looks.txt
 - rage_color: Colors players or makes them transparent, including weapons and cosmetics
 - rage_fog: Covers the map in fog
 - rage_model: Changes the model
@@ -76,7 +76,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-loo
 - special_hud_text: Always shows a text to the boss
 
 ## Looks and text
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-looks-2.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-looks-2.txt
 - special_kill_icon: Changes the kill feed icon
 - special_noanims: Changes how a custom model is animated
 - special_projectile_effect: Adds a particle effect to the boss's projectiles
@@ -84,7 +84,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-loo
 - special_ragdoll: Changes the ragdolls of players the boss kills
 
 ## Sounds
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-sounds.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-sounds.txt
 - rage_action_sounds: Turns on "special_action_sounds" for a while
 - rage_music: Changes the music for everyone
 - rage_target_sound: Plays a sound from the target
@@ -93,7 +93,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-sou
 - special_robot: Gives the boss robot sounds
 
 ## Minions and other bosses
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-minions.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-minions.txt
 - rage_minions: Brings dead players back as minions
 - rage_switch_team: Makes players fight for the boss for a while. Ends on death. The last enemy never switches
 - rage_target_boss: Turns the target into a boss on the same team as this boss
@@ -102,7 +102,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-min
 - special_mvm_teleporter: Minions spawn at the Engineer minion's teleporter
 
 ## Lives and revives
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-revive.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-revive.txt
 - rage_lives: Gives the boss more lives
 - rage_revive_boss: Revives dead teammate bosses
 - special_danmaku_waves: Players have to survive timed waves
@@ -110,7 +110,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-rev
 - special_revive_markers: Dead enemies leave a revive marker that Medics can heal
 
 ## Buildings
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-buildings.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-buildings.txt
 - rage_bad_dispensers: Dispensers hurt enemies instead of healing them
 - rage_haywire: Sentry guns start spinning around and firing rockets
 - rage_sentry: Places or throws a sentry gun

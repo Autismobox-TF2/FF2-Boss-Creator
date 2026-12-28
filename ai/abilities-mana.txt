@@ -1,6 +1,6 @@
 # Abilities: Spells and mana
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 ## rage_ability_management
 Gives a list of spells that cost rage and activate slots.

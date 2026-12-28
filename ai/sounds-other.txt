@@ -1,6 +1,6 @@
 # Sounds of TF2, everything else, part 1 of 5
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 ambient/alarms/doomsday_lift_alarm.wav
 ambient/arrowlight.wav

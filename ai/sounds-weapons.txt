@@ -1,6 +1,6 @@
 # Sounds of TF2, weapons, part 1 of 3
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 weapons/3rd_degree_hit_01 to 04.wav
 weapons/3rd_degree_hit_world_01 to 04.wav

@@ -1,6 +1,6 @@
 # Sounds of TF2, other voices, part 3 of 4
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 vo/halloween_merasmus/sf14_merasmus_possession_01 to 20.mp3
 vo/halloween_merasmus/sf14_merasmus_round_return_01 to 16.mp3

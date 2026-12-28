@@ -1,6 +1,6 @@
 # Abilities: Triggers, part 2 of 2
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 ## special_start
 Activates slots when the round starts or the boss joins later. Use other names for more than one, such as "special_start_late".

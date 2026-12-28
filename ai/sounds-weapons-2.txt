@@ -1,6 +1,6 @@
 # Sounds of TF2, weapons, part 2 of 3
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 weapons/fx/rics/arrow_impact_concrete4.wav
 weapons/fx/rics/arrow_impact_crossbow_heal.wav

@@ -1,6 +1,6 @@
 # Sounds of TF2, everything else, part 4 of 5
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 player/taunt_didgeridoo_stand_up.wav
 player/taunt_didgeridoo_start.wav

@@ -5,11 +5,11 @@
 ## What to do
 
 1. Ask what the boss should be like, or use what the person said.
-2. Pick abilities from the list: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities.txt and https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-2.txt. It has one line per ability, and links to pages with every setting. Read the page of each ability you use. Don't invent abilities, settings or plugin names. FF2OT ignores what it doesn't know.
+2. Pick abilities from the list: https://bosscreator.autismobox.com/ai/abilities.txt and https://bosscreator.autismobox.com/ai/abilities-2.txt. It has one line per ability, and links to pages with every setting. Read the page of each ability you use. Don't invent abilities, settings or plugin names. FF2OT ignores what it doesn't know.
 3. Write the config.
 4. Give it to the person in one of these ways:
-   - As text in a code block. They open https://autismobox-tf2.github.io/FF2-Boss-Creator/, press Open, then "Paste a config". This always works.
-   - As a link that opens the boss: https://autismobox-tf2.github.io/FF2-Boss-Creator/#config= followed by the config, percent-encoded like encodeURIComponent does. If you can run code, use https://autismobox-tf2.github.io/FF2-Boss-Creator/#config64= followed by the config as base64url, plain or compressed with zlib. Only give a link that was made by code or that is short. The page first asks if it should open the boss, and the person has to press Open.
+   - As text in a code block. They open https://bosscreator.autismobox.com/, press Open, then "Paste a config". This always works.
+   - As a link that opens the boss: https://bosscreator.autismobox.com/#config= followed by the config, percent-encoded like encodeURIComponent does. If you can run code, use https://bosscreator.autismobox.com/#config64= followed by the config as base64url, plain or compressed with zlib. Only give a link that was made by code or that is short. The page first asks if it should open the boss, and the person has to press Open.
    - If you control their browser, see "In a browser" below.
 5. Tell them to look at the warnings in the Abilities and Export tabs, and to test the boss on a server.
 
@@ -121,7 +121,7 @@ What this boss does: the rage (slot 0) looks for the enemy under the crosshair. 
 
 ### Weapons
 
-A section named after the weapon class, with "index" (the item number), "show" "true" to make it visible, and "attributes" as "number ; value" pairs. "2 ; 3.1" is 3.1 times the damage, which is usual for a boss. All weapons: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/weapons.txt and https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/weapons-2.txt. All attributes: https://wiki.teamfortress.com/wiki/List_of_item_attributes
+A section named after the weapon class, with "index" (the item number), "show" "true" to make it visible, and "attributes" as "number ; value" pairs. "2 ; 3.1" is 3.1 times the damage, which is usual for a boss. All weapons: https://bosscreator.autismobox.com/ai/weapons.txt and https://bosscreator.autismobox.com/ai/weapons-2.txt. All attributes: https://wiki.teamfortress.com/wiki/List_of_item_attributes
 
 ### Abilities and slots
 
@@ -146,7 +146,7 @@ To use an ability twice, add a suffix to the second one: "rage_stun" and "rage_s
 
 Some abilities ask who they are for with "boss", "target", "enemies", "allies", "aimed enemy" (under the crosshair), "nearest enemy" and "random enemy", each "true" or "false". Some have "where" instead, for a place: "look" is where the boss looks, and the other values are the same names. "target" only works after another ability picked one, such as rage_target_aim, in the slot that it activates. Without one, use "enemies" where the ability has it.
 
-Conditions, such as an ÜberCharge, are numbers: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/conditions.txt
+Conditions, such as an ÜberCharge, are numbers: https://bosscreator.autismobox.com/ai/conditions.txt
 
 Distances are in units. A Soldier is 82 units tall. The rage of Saxton Hale reaches 800.
 
@@ -163,7 +163,7 @@ A section per moment, with "path" "value" pairs. Paths leave out "sound/". The g
 - catch_phrase: plays instead of the voice lines of the class. Value ""
 - catch_replace: plays instead of one kind of voice line. Needs two rows per sound: "1" "path" and "vo1" with a part of the line's name, then "2" and "vo2". Names are "_pains" when hurt, "_paincr" when dying, "_medic0" for a Medic call and "_battlecry"
 
-Only use sounds that come with TF2, or files the person has. Lists of what TF2 has: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds.txt
+Only use sounds that come with TF2, or files the person has. Lists of what TF2 has: https://bosscreator.autismobox.com/ai/sounds.txt
 
 ### Common mistakes
 

@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { parts, setParts, partById } from '../js/parts.js';
 
-const root = new URL('../', import.meta.url), site = 'https://autismobox-tf2.github.io/FF2-Boss-Creator/', MOST = 9000;
+const root = new URL('../', import.meta.url), site = 'https://bosscreator.autismobox.com/', MOST = 9000;
 const json = f => JSON.parse(readFileSync(new URL(f, root), 'utf8'));
 const conditions = json('data/conditions.json');
 setParts(json('data/parts.json'), json('data/block-looks.json'), json('data/setting-looks.json'), conditions);

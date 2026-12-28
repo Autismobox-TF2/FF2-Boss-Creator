@@ -1,9 +1,9 @@
 # All abilities, part 1 of 2
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 ## Triggers
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-trigger.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-trigger.txt
 - rage_gaze: Activates slots for every enemy who looks at the boss. That enemy becomes the target
 - rage_next_hit: The boss's next hits activate slots. The hurt enemy becomes the target
 - special_airblast: Activates slots when the boss airblasts an enemy, who becomes the target
@@ -21,14 +21,14 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-tri
 - special_stabbed: Activates slots when a Spy backstabs the boss. The Spy becomes the target
 
 ## Triggers
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-trigger-2.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-trigger-2.txt
 - special_start: Activates slots when the round starts or the boss joins later. Use other names for more than one, such as "special_start_late"
 - special_swing: Activates slots when the boss attacks. Can cost rage
 - special_timer: Repeatedly activates slots during the round. Use other names for up to four, such as "special_timer_slow"
 - special_water: Repeatedly activates slots while the boss is in water
 
 ## Timing and choices
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-flow.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-flow.txt
 - rage_button_uses: Gives uses for a "special_button" with "limited"
 - rage_change_setting: Changes a setting of another ability for the rest of the round. Use other names for more than one
 - rage_check: Activates slots if all requirements are met
@@ -46,7 +46,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-flo
 - special_rerolls: Shows "rage_dice" rolls to the boss and allows rerolls
 
 ## Attacks
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-damage.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-damage.txt
 - rage_attack: The boss attacks automatically
 - rage_beam: A piercing beam from the boss's eyes
 - rage_blink_ball: A slow piercing ball the boss can teleport to
@@ -61,7 +61,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-dam
 - rage_lightning_orb: A ball of lightning in front of or on the boss
 
 ## Attacks
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-damage-2.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-damage-2.txt
 - rage_parasite: A parasite that hurts enemies and spreads when they touch each other
 - rage_pierce: The boss's hits remove protective conditions, such as an ÜberCharge
 - rage_projectiles: Shoots projectiles
@@ -71,7 +71,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-dam
 - rage_spell: Casts a Halloween spell
 
 ## Attacks
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-damage-3.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-damage-3.txt
 - rage_strike: A delayed beam from the sky that damages an area
 - rage_touch: Hurts players the boss walks into
 - rage_trap: A trap that hurts enemies who touch it, such as a saw blade
@@ -84,14 +84,14 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-dam
 - special_rockets: Changes the rockets of the boss's weapon. Use other names for more than one, such as "special_rockets_split"
 
 ## Spells and mana
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-mana.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-mana.txt
 - rage_ability_management: Gives a list of spells that cost rage and activate slots
 - rage_mana: Changes the boss's mana
 - rage_menu_mode: Changes the spells in the menu. Bosses start in mode 0
 - special_spell_menu: Gives a spell menu with multiple types of mana
 
 ## Control players
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-control.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-control.txt
 - rage_abduct: Beams around the boss that stun and lift players
 - rage_bad_pickups: Turns random health and ammo packs into traps that hurt the next enemy
 - rage_charm: Forces players to look at and walk to the boss
@@ -108,7 +108,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-con
 - rage_reverse: Reverses the movement keys of players
 
 ## Control players
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-control-2.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-control-2.txt
 - rage_scramble: Randomly interrupts the controls of players
 - rage_shuffle: Shuffles the positions of players
 - rage_slow_time: Slows down the whole game
@@ -119,7 +119,7 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-con
 - special_water_arena: The whole map is underwater
 
 ## Conditions and health
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-status.txt
+All settings: https://bosscreator.autismobox.com/ai/abilities-status.txt
 - rage_attributes: Gives players attributes for a while, see https://wiki.teamfortress.com/wiki/List_of_item_attributes. Most weapon attributes affect all their weapons
 - rage_charge: Adds or removes rage
 - rage_condition: Gives conditions, see https://wiki.teamfortress.com/wiki/Cheats#addcond. 22 ignites players and 25 makes them bleed. A duration of 0 removes the condition
