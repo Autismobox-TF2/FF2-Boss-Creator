@@ -1,0 +1,3 @@
+- Fixed: weapons in the card animations were next to the players instead of in their hands, and axes pointed the wrong way
+- Dice in the card animations roll like real dice
+- Fixed: some abilities on the board, such as "Disable buildings" and "Stun enemies", had no animation

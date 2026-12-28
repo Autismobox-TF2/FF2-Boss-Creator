@@ -1,6 +1,6 @@
 // A hit seems to kill the boss, who is invisible and walks away
 import { COLORS as C, boss, during, ease, go, land, mix, part, wave } from '../kit.js';
-import { gun, leftward } from '../things.js';
+import { gun } from '../things.js';
 
 export default {
   seconds: 4.8, still: 2.4,
@@ -12,6 +12,6 @@ export default {
     s.puff(at, t - BACK + 0.06, C.ice);
     if (t < HIT && t > 1.1) s.thing([mix(3.4, 2, part(t, 1.1, HIT)), 1.6, 0.6], b => b.line([[0, 0], [0.2, 0]], 0.05, C.fireLight));
     s.crumbs([1.7, 1.6, 0.7], t - HIT, [C.red, C.redDark]);
-    s.man([3.9, 1.4], { kind: 'engineer', look: t < BACK + 0.1 ? -0.8 : 0.8, reach: 1, hold: leftward(gun), left: during(t, 1.8, 2.8) }, { squash: land(t - 1.1) * 0.4 });
+    s.man([3.9, 1.4], { kind: 'engineer', look: t < BACK + 0.1 ? -0.8 : 0.8, reach: 1, hold: gun, left: during(t, 1.8, 2.8) }, { squash: land(t - 1.1) * 0.4 });
   },
 };
