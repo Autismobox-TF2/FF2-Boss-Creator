@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to a16897029f2a0141e1f3dfd98335d2092ad41f08. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 3067fe7c3843cb9d590725ccd5409673aaa9b0dc. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2026.12.28
 
@@ -52,6 +52,12 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - Turning the 3D preview with the mouse is smooth now. The camera sped up and slowed down with the signals of the mouse
 - The 3D preview runs smoother on slow computers and in browsers with protection against tracking
 - With ?fps after the address of the site, the preview shows how smooth it runs
+- The row of categories under Abilities no longer jumps when you reach one of its ends, and its scroll bar no longer covers the names.
+- "New" says more clearly that your previous edits get removed.
+- The "!" next to the version is further inside its label.
+- In first person, the view starts at the right height at once
+- The list of animations in first person shows what the hands do right now, and picking one repeats it until you attack
+- Walking around in first person is gone
 
 ## Version 1.2026.12.27
 
