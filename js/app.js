@@ -243,7 +243,7 @@ function showFirst(on) {
   $('first').setAttribute('aria-pressed', on);
   $('first-box').hidden = !on;
   if (!on) $('first-weapon-box').hidden = true;
-  viewer.first.show(on, bossClass());
+  viewer.first.show(on, classNow());
   modelInfo(info);
   armFirst();
 }

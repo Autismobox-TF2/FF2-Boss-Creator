@@ -369,7 +369,7 @@ export function createFirstPerson({ canvas, build, lights, onInfo, onTime }) {
     if (!setup) return;
     passed = seconds;
     if (!paused) { now += passed; if (!chosen) think(); animate(); if (playing) onTime(playing.cycle); }
-    if (playing && playing.seq !== said) { said = playing.seq; onInfo({ playing: said.name }); }
+    if (playing && playing.seq !== said) { said = playing.seq; onInfo({ playing: chosen || said.name }); }
     if (tapped) held = false;
     fresh = tapped = false;
   }
