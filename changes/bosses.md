@@ -1,0 +1,3 @@
+- New has four bosses to start from: Saxton Hale, Horseless Headless Horsemann Jr., Christian Brutal Sniper and Vagineer
+- Their downloads have all their files, the same as in Overtime
+- Sounds with a name from TF2, such as Halloween.HeadlessBossBoo, play and give no warning

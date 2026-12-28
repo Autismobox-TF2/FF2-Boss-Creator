@@ -435,7 +435,12 @@ def pack_model(folder, path, size, skip=r"(?!)"):
     files = [(path, slim_mdl(m)), (f"{stem}.vvd", slim_vvd(read(f"{stem}.vvd"))), (f"{stem}.dx90.vtx", slim_vtx(read(f"{stem}.dx90.vtx")))]
     names = [m.s(m.i(208) + n * 64 + m.i(m.i(208) + n * 64)).decode("latin1").replace("\\", "/") for n in range(m.i(204))]
     paths = [m.s(m.i(m.i(216) + n * 4)).decode("latin1").replace("\\", "/") for n in range(m.i(212))] or [""]
-    done = {f for f, _ in files}
+    return files + pack_materials(read, names, paths, size, skip)
+
+
+def pack_materials(read, names, paths, size, skip=r"(?!)"):
+    """Materials with their textures. names are looked up in every folder of paths"""
+    files, done = [], set()
     for name in names:
         for where in paths:
             f = f"materials/{where}/{name}.vmt".lower().replace("//", "/")
@@ -463,6 +468,33 @@ def pack_model(folder, path, size, skip=r"(?!)"):
         else:
             print("  no material", name)
     return files
+
+
+def sound_names(folder):
+    """The names that TF2 has for sounds, such as Halloween.HeadlessBossBoo, each with the first file that it plays"""
+    listed = {path for group in json.loads((OUT / "sounds.json").read_text()) for path in group}
+    names = {}
+    for file in sorted((folder / "scripts").glob("game_sounds*.txt")):
+        if re.search("phonemes|manifest", file.name):
+            continue
+        depth, name = 0, ""
+        for m in re.finditer(r'"([^"]*)"|([{}])|([^\s"{}]+)', re.sub(r"//[^\n]*", "", file.read_text("latin1"))):
+            word = m[1] if m[1] is not None else m[3]
+            if m[2]:
+                depth += 1 if m[2] == "{" else -1
+            elif not depth:
+                name = word.lower()
+                names.setdefault(name, None)
+            elif not names[name]:
+                path = re.sub(r"^\W+", "", word.replace("\\", "/").lower())
+                names[name] = path if path in listed else None
+    (OUT / "sound-names.bin").write_bytes(zlib.compress(json.dumps(names, separators=(",", ":")).encode(), 9))
+
+
+def bosses(folder):
+    """Materials that the bosses in ff2ot/ borrow from TF2, and that no class has"""
+    read = lambda p: (folder / p).read_bytes() if (folder / p).exists() else None
+    return pack_materials(read, ["bots/headless_hatman/headless_hatman", "bots/headless_hatman/hhh_pumpkin", "weapons/c_items/pumpkin_axe", "weapons/c_items/c_arrow"], ["models"], 512)
 
 
 def skeleton(m):
@@ -665,8 +697,10 @@ if __name__ == "__main__":
     write("skeletons/thing.bin", [("skeletons/thing.mdl", skeleton(Mdl((folder / "models/weapons/c_models/c_frying_pan/c_frying_pan.mdl").read_bytes())))])
     eyes = [f"materials/models/player/shared/eye-{e}.vtf" for e in ("iris-blue", "iris-brown", "iris-green", "extra")]
     write("eyes.bin", [(e, picture((folder / e).read_bytes(), 128)) for e in eyes])  # used by models that borrow them
+    write("bosses.bin", bosses(folder))
     weapons(folder)
     first_person(folder)
     sounds(folder)
-    sizes = {str(p.relative_to(OUT).with_suffix("")): p.stat().st_size for p in sorted(OUT.rglob("*.bin")) if p.parent.name != "sounds"}
+    sound_names(folder)
+    sizes = {str(p.relative_to(OUT).with_suffix("")): p.stat().st_size for p in sorted(OUT.rglob("*.bin")) if p.parent.name != "sounds" and p.stem != "sound-names"}
     (OUT / "index.json").write_text(json.dumps({"sizes": sizes}, indent=0, separators=(",", ":")) + "\n")

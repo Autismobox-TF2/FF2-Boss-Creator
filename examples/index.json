@@ -1,1 +1,6 @@
-[{ "file": "saxtonhale.txt", "name": "Saxton Hale", "about": "The normal Hale, with Super Jump, Weighdown and stun rage" }]
+[
+  {"file": "saxtonhale.txt", "name": "Saxton Hale", "about": "Super Jump and a rage that stuns"},
+  {"file": "hhh_hale.txt", "name": "Horseless Headless Horsemann Jr.", "about": "Teleports to enemies, and a rage that stuns"},
+  {"file": "brutal_sniper_hale.txt", "name": "Christian Brutal Sniper", "about": "Super Jump and a rage with a bow"},
+  {"file": "vagineer_hale.txt", "name": "Vagineer", "about": "Super Jump and a rage that stuns and makes him invincible"}
+]
