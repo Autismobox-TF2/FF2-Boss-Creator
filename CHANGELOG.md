@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github.io/FF2-Boss-Creator/) is one version.
 
-<!-- Up to 261bb82d7fb4355149be67817907bb23cccb5614. Written automatically from the files in changes/, see "Changelog" in README.md -->
+<!-- Up to 2a8ab9257955247d0c2bcc11b48003de064c2e10. Written automatically from the files in changes/, see "Changelog" in README.md -->
 
 ## Version 2 (28 December 2026)
 
@@ -20,6 +20,7 @@ Every day with an update of the [FF2 Boss Creator](https://autismobox-tf2.github
 - Giving and taking away conditions are two cards, and so are some triggers that did more than one thing
 - Kill feed icons are picked from a list
 - Cards that did the same as another card are gone. Bosses that have them keep them
+- "About this site" at the end of the Guide says what is made with AI and who made the models, sounds and icons
 
 ## Version 1 (27 December 2026)
 
