@@ -42,23 +42,21 @@ export function demo(card) {
   return box;
 }
 
-// People who turned movement off see the first moment of these, and a click plays them
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// A click pauses these too. A paused picture goes back to its first moment
 async function video(src) {
-  const node = el('video', { src, muted: true, loop: true, playsInline: true, autoplay: !still(), ariaHidden: 'true' });
+  const node = el('video', { src, muted: true, loop: true, playsInline: true, autoplay: true, ariaHidden: 'true' });
   await new Promise((done, fail) => { node.onloadeddata = done; node.onerror = fail; node.load(); });
-  if (still()) node.addEventListener('click', () => (node.paused ? node.play() : node.pause()));
+  node.addEventListener('click', () => (node.paused ? node.play() : node.pause()));
   return node;
 }
 async function image(src) {
   const node = el('img', { src, alt: '' });
   await node.decode();
-  if (!still()) return node;
   const first = el('canvas', { width: node.naturalWidth || 480, height: node.naturalHeight || 256, ariaHidden: 'true' });
   first.getContext('2d').drawImage(node, 0, 0, first.width, first.height);
   first.addEventListener('click', () => first.replaceWith(node));
   node.addEventListener('click', () => node.replaceWith(first));
-  return first;
+  return node;
 }
 
 // ---------- The pop-up of a card ----------

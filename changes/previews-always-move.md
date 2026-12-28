@@ -1,0 +1,2 @@
+- Fixed: the animations of the cards stood still when the system asks for less movement, which Windows does when "Animation effects" is off
+- A click on an animation in the details pauses it
