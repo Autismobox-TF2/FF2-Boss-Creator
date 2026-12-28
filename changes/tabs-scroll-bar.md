@@ -1,0 +1,2 @@
+- The categories under Abilities have a scroll bar again. It stays in view and does not cover the names
+- The bottom row of cards under Abilities fades out while there are more below

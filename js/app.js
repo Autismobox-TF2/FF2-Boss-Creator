@@ -1,4 +1,4 @@
-import { $, el, fill, icon, toast } from './dom.js';
+import { $, el, fadeEnd, fill, icon, toast } from './dom.js';
 import { parts, loadParts } from './parts.js';
 import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, emptySlots, slug, allSounds, soundFile } from './boss.js';
 import { SOURCES, PICTURES } from './convert/kinds.js';
@@ -652,7 +652,7 @@ async function initChangelog() {
     show();
     const list = el('div', { id: 'changelog', tabIndex: 0, autofocus: true }, versions.map(v => [el('h3', {}, v.name), el('ul', {}, v.lines.map(l => el('li', {}, l)))]));
     // The last two rows fade out while there is more below them
-    const fade = () => list.style.setProperty('--fade', `${Math.max(0, Math.min(45, list.scrollHeight - list.clientHeight - list.scrollTop))}px`);
+    const fade = () => fadeEnd(list);
     list.onscroll = fade;
     new ResizeObserver(fade).observe(list);
     fill(d, el('div.top', {}, el('h2', {}, 'What is new'), flip('notify', 'Update notifications', wanted, on => { wanted = on; put(QUIET, on ? '' : '1'); show(); })), list, el('button.x', { title: 'Close', onclick: () => d.close() }, '×'));

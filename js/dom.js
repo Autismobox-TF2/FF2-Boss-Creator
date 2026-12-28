@@ -41,22 +41,46 @@ function watchBox(box, look) {
   new MutationObserver(watch).observe(box, { childList: true, attributes: true, attributeFilter: ['hidden'] });
   watch();
 }
+// How much of the end of a box fades out, for --fade in site.css. Nothing once people are there
+export const fadeEnd = box => box.style.setProperty('--fade', `${Math.max(0, Math.min(45, box.scrollHeight - box.clientHeight - box.scrollTop))}px`);
 // A button that scrolls a box down, to put next to it. It is only there while the box goes on, because many browsers hide the
 // scroll bar until people scroll
 export function scrollButton(box, text) {
   const button = moreButton('down', text, () => scrollBy(box, { top: 0.8 * box.clientHeight }));
-  watchBox(box, () => { button.hidden = box.hidden || box.scrollHeight - box.clientHeight - box.scrollTop < 6; });
+  watchBox(box, () => { button.hidden = box.hidden || box.scrollHeight - box.clientHeight - box.scrollTop < 6; fadeEnd(box); });
   return button;
+}
+// A scroll bar below a row. Those of browsers can hide, or cover what is in the row. Keys don't need it, because they go through
+// the row itself
+function scrollBar(box) {
+  const thumb = el('i'), bar = el('div.scroll-bar', { ariaHidden: 'true' }, thumb);
+  let grip = null; // where on the thumb people hold it
+  const go = e => { const { left, width } = bar.getBoundingClientRect(); box.scrollLeft = ((e.clientX - left - grip) / width) * box.scrollWidth; };
+  bar.onpointerdown = e => {
+    const { left, width } = thumb.getBoundingClientRect(), on = e.clientX >= left && e.clientX <= left + width;
+    grip = on ? e.clientX - left : width / 2;
+    bar.setPointerCapture(e.pointerId);
+    go(e);
+  };
+  bar.onpointermove = e => { if (grip !== null) go(e); };
+  bar.onpointerup = bar.onpointercancel = () => { grip = null; };
+  const look = () => {
+    bar.hidden = box.scrollWidth <= box.clientWidth;
+    thumb.style.width = `${(box.clientWidth / box.scrollWidth) * 100}%`;
+    thumb.style.left = `${(box.scrollLeft / box.scrollWidth) * 100}%`;
+  };
+  return { bar, look };
 }
 // A row between two arrows that scroll it. Both arrows are there or neither, so nothing moves aside at the ends of the row.
 // look() updates them right away
 export function scrollRow(box, before, after) {
   const by = part => () => scrollBy(box, { left: part * box.clientWidth }), left = moreButton('left', before, by(-0.8)), right = moreButton('right', after, by(0.8));
-  const row = el('div.tab-row', {}, left, box, right);
+  const { bar, look: move } = scrollBar(box), row = el('div.tab-row', {}, left, el('div.scrolls', {}, box, bar), right);
   const look = () => {
     left.hidden = right.hidden = box.scrollWidth <= row.clientWidth;
     left.disabled = box.scrollLeft < 1;
     right.disabled = box.scrollWidth - box.clientWidth - box.scrollLeft < 1;
+    move();
   };
   watchBox(box, look);
   return { row, look };
