@@ -22,7 +22,7 @@ import { IMAGES, VIDEOS, cardName, demoFile, fileName } from '../js/demos.js';
 import { TRIGGERS } from '../js/boss.js';
 import { drawDemo } from '../demos/kit.js';
 
-const LIVE = 'https://raw.githubusercontent.com/Autismobox-TF2/Freak-Fortress-2-Rewrite/main/docs/parts.json';
+const LIVE = 'https://raw.githubusercontent.com/Autismobox-TF2/Freak-Fortress-2-Overtime/main/docs/parts.json';
 const root = new URL('../', import.meta.url), file = f => new URL(f, root), json = f => JSON.parse(readFileSync(file(f), 'utf8'));
 const args = process.argv.slice(2), problems = [], notes = [];
 
