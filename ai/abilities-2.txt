@@ -1,58 +1,9 @@
-# All abilities, part 2 of 3
+# All abilities, part 2 of 2
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-## Control players
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-control-2.txt
-- rage_hop: Players can't stop jumping
-- rage_lag: Teleports players back to where they just were
-- rage_lock_up: A homing trap that flies after enemies and locks up the first one it touches
-- rage_no_stairs: Players can't walk up stairs without jumping
-- rage_paranoia: Players hear and see Spies that aren't there
-- rage_pull: Pulls players to the boss. Use "rage_target_aim" first to pull the player the boss looks at
-- rage_reverse: Reverses the movement keys of players
-- rage_scramble: Randomly interrupts the controls of players
-- rage_shake: Shakes the screen of players. Gets weaker over time
-- rage_shuffle: Shuffles the positions of players
-- rage_slow_blast: Players slow down until they get hurt by a blast, over and over
-- rage_slow_time: Slows down the whole game
-- rage_swallow: The boss inhales enemies, swallows them, and spits them out
-
-## Control players
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-control-3.txt
-- rage_taunt: Makes players taunt
-- rage_time_stop: Freezes enemies, projectiles and buildings in time. Use "rage_overlay" for a visual effect
-- rage_view_kick: Kicks the view of players when they fire
-- special_late_kill: Enemies the boss kills freeze for a moment before dying
-- special_water_arena: The whole map is underwater
-
-## Conditions and health
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-status.txt
-- rage_attributes: Gives players attributes for a while, see https://wiki.teamfortress.com/wiki/List_of_item_attributes. Most weapon attributes affect all their weapons
-- rage_aura_conditions: Players give conditions to themselves and their teammates nearby
-- rage_aura_heal: Players heal themselves and their teammates nearby
-- rage_bat_swarm: Voice commands turn players into a slow, invulnerable swarm of bats, and back
-- rage_charge: Adds or removes rage
-- rage_condition: Gives conditions, see https://wiki.teamfortress.com/wiki/Cheats#addcond. 22 ignites players and 25 makes them bleed. A duration of 0 removes the condition
-- rage_disguise: Disguises the boss as an enemy
-- rage_dodge_hitscan: Slows down time and lets the boss dodge attacks
-- rage_feign: The next hit fakes the boss's death and turns the boss invisible
-- rage_full_meters: Keeps the meters of players full
-- rage_heal: Heals players
-- rage_invisible: Makes players invisible
-- rage_meters: Randomizes player meters, such as cloak and ÜberCharge
-- rage_next_crit: The next attack of players crits
-
 ## Conditions and health
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-status-2.txt
-- rage_scale: Changes the size. Players can get stuck when growing in a tight space
-- rage_set_health: Sets the health of players
-- rage_shield: A shield that reduces or blocks damage
-- rage_steal_conditions: Steals conditions from the target, such as Mannpower powerups
-- rage_uber: Makes the boss invulnerable
-- special_class_damage: Changes how much damage each class deals to the boss
-- special_condition: Permanent conditions, or conditions toggled with a button for rage. Use other names for up to four, such as "special_condition_fast"
-- special_immune: Makes the boss immune to conditions
 - special_rage_gain: Passive rage gain that increases with fewer enemies left
 - special_rage_regen: Regenerates rage when the boss hasn't used any for a while
 - special_razorback_shield: A Razorback that absorbs damage until it breaks
@@ -63,21 +14,9 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-wea
 - rage_ammo: Sets the ammo and metal of players
 - rage_danmaku_resupply: Gives new weapons and can raise the difficulty
 - rage_disarm: Removes weapons
-- rage_endless_ammo: Players don't use ammo
-- rage_explosive_shots: Arrows and crossbow bolts of players explode
 - rage_give_weapon: Gives players a weapon
-- rage_heavy_shots: Rockets of players fall down
-- rage_homing_shots: Projectiles of players turn towards their enemies
-- rage_multiply_ammo: Multiplies the ammo of players
 - rage_restore_loadout: Resets the boss's class, model and weapons to the config. Keeps health and lives
 - rage_target_copy_weapons: Copies the target's weapons
-- rage_throwables: Sets how many throwables players have, such as baseballs, Jarate and Sandviches
-- rage_traitor_shots: Projectiles of players that miss come back as fireballs
-
-## Weapons
-All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-weapons-2.txt
-- rage_weapon_cases: Packs the primary and secondary weapons of players into cases. Breaking a case gives the weapon back
-- rage_weapon_mixup: Players switch to their next weapon after every shot
 - rage_weapon_steal: Lets the boss pick up and use dropped weapons
 - special_cbs_multimelee: Switches to a random melee weapon on kill
 - special_danmaku_changes: Changes the weapon attributes of players
@@ -86,7 +25,6 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-wea
 
 ## Movement
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-move.txt
-- rage_fly: Players can fly. They can't go through walls
 - rage_gravity: Changes the gravity for a while
 - rage_instant_teleport: Teleports to a random player
 - rage_lunge: Dashes in the direction the boss looks. Use "rage_touch" in the same slot to hurt players
@@ -102,10 +40,10 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-mov
 - special_bhop: Hold jump to bunny hop without losing speed
 - special_climb: Hold a button in midair to cling to walls. Look up or down and walk to climb. Jump to leap off
 - special_democharge: Shield charge that uses rage
+- special_flap: Hold jump in midair to fly up. Costs rage
 
 ## Movement
 All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-move-2.txt
-- special_flap: Hold jump in midair to fly up. Costs rage
 - special_flight: Hold a button to fly up. Uses fuel
 - special_glide: Jump in midair to glide
 - special_mobility: Super Jump or teleport by holding and releasing a button
@@ -144,3 +82,40 @@ All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-loo
 - special_projectile_effect: Adds a particle effect to the boss's projectiles
 - special_projectile_model: Changes the model of the boss's projectiles
 - special_ragdoll: Changes the ragdolls of players the boss kills
+
+## Sounds
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-sounds.txt
+- rage_action_sounds: Turns on "special_action_sounds" for a while
+- rage_music: Changes the music for everyone
+- rage_target_sound: Plays a sound from the target
+- special_action_sounds: Plays the sounds below when the boss jumps, attacks and kills
+- special_announcer: Plays the Mann vs. Machine announcer's lines
+- special_robot: Gives the boss robot sounds
+
+## Minions and other bosses
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-minions.txt
+- rage_minions: Brings dead players back as minions
+- rage_switch_team: Makes players fight for the boss for a while. Ends on death. The last enemy never switches
+- rage_target_boss: Turns the target into a boss on the same team as this boss
+- special_bomb_point: A bomb that can be carried to the control point
+- special_minion_master: Stuns minions when the boss dies
+- special_mvm_teleporter: Minions spawn at the Engineer minion's teleporter
+
+## Lives and revives
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-revive.txt
+- rage_lives: Gives the boss more lives
+- rage_revive_boss: Revives dead teammate bosses
+- special_danmaku_waves: Players have to survive timed waves
+- special_respawn: Enemies respawn a limited number of times. The round still ends when all enemies are dead
+- special_revive_markers: Dead enemies leave a revive marker that Medics can heal
+
+## Buildings
+All settings: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/abilities-buildings.txt
+- rage_bad_dispensers: Dispensers hurt enemies instead of healing them
+- rage_haywire: Sentry guns start spinning around and firing rockets
+- rage_sentry: Places or throws a sentry gun
+- rage_sentry_boost: Refills and upgrades the boss's sentry guns
+- rage_sentry_hijack: Takes control of enemy sentry guns
+- rage_sentry_level: Downgrades sentry guns
+- rage_stunsg: Disables nearby buildings
+- rage_totem: Places a Dispenser that gives conditions to nearby players until destroyed

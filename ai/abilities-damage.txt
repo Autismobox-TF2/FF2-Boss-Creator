@@ -1,24 +1,6 @@
-# Abilities: Attacks, part 1 of 4
+# Abilities: Attacks, part 1 of 3
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
-
-## rage_ambush
-A crocodile snaps at everyone where players stand.
-plugin_name "ff2r_power_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- duration "10.0": Duration. 0 lasts until the round ends
-- delay "1.0": Time before it snaps
-- radius "100.0": Radius
-- damage "150.0": Damage to their enemies
-- self damage "150.0": Damage to the player
-- boss "false": If the boss gets this
-- target "true": If the target gets this
-- enemies "false": If enemies get this
-- allies "false": If allies get this
-- aimed enemy "false": If the enemy under the crosshair gets this
-- nearest enemy "false": If the nearest enemy gets this
-- random enemy "false": If a random enemy gets this
-- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_attack
 The boss attacks automatically.
@@ -109,25 +91,6 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - spy "1.0": Damage multiplier against Spies. No change if left blank
 - engineer "1.0": Damage multiplier against Engineers. No change if left blank
 
-## rage_cough
-Players cough, which hurts them and infects their enemies nearby.
-plugin_name "ff2r_power_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- duration "10.0": Duration. 0 lasts until the round ends
-- damage "5.0 ; 10.0": Minimum and maximum damage per cough
-- interval "2.0 ; 4.0": Minimum and maximum time between coughs
-- radius "100.0": Radius to infect enemies. 0 infects nobody
-- infected coughs "3": Times infected enemies cough
-- infected damage "0.8": Damage multiplier for infected enemies
-- boss "false": If the boss gets this
-- target "true": If the target gets this
-- enemies "false": If enemies get this
-- allies "false": If allies get this
-- aimed enemy "false": If the enemy under the crosshair gets this
-- nearest enemy "false": If the nearest enemy gets this
-- random enemy "false": If a random enemy gets this
-- distance "": Max distance of enemies and allies. Empty means: No max range
-
 ## rage_damage
 Damages players.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
@@ -175,3 +138,40 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - colors "false": If each piece has a random color
 - model "models/gibs/hgibs.mdl": Model. Needs physics. A path that ends in .mdl
 - Sound: a section "sound_debris" of the boss, like sound_begin. Optional
+
+## rage_explosive_dance
+Explosions around the boss.
+plugin_name "ff2r_default_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- initial "0.15": Initial delay before explosions
+- delay "0.12": Delay between ticks
+- count "35": Amount of ticks
+- taunt "true": Force taunt on first explosion
+- amount "5": Amount of explosions per a tick
+- damage "180.0": Explosion damage force
+- distance "350.0": Max spawn distance from the boss
+- magnitude "280": Explosion magnitude
+- radius "200": Explosion radius
+- taunt "false": Always write this line. It turns off something old that another ability does now
+
+## rage_light_cross
+Beams of light to the left, right and top of the boss.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "3.0": Duration
+- side "700.0": Max length of the side beams
+- up "1250.0": Length of the upward beam
+- width "100.0": Beam width
+- color "255 ; 186 ; 1 ; 255": Color
+
+## rage_lightning_orb
+A ball of lightning in front of or on the boss.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "3.0": Duration
+- speed "0.0": Flying speed in the direction the boss looks. 0 stays in place
+- harmless "false": If it deals no damage
+- follow "false": If it stays on the boss. Flies after the boss if "speed" is set
+- damage "": Damage per hit. Replaces the default damage. Empty means: TF2's own damage
+- pull "0.0": Pull speed next to the orb. Lower further away
+- radius "600.0": Pull radius

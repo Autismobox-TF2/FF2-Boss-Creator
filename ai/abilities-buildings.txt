@@ -11,16 +11,6 @@ plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 - interval "0.1": Time between hits
 - color "0 ; 0 ; 0 ; 255": Dispenser color
 
-## rage_dispenser
-Places a Dispenser.
-plugin_name "ff2r_building_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- level "1": Dispenser level
-- distance "80.0": Distance in front of the boss
-- duration "0.0": Time before it breaks. 0 means never
-- max "0": Max Dispensers. Breaks the first one at the limit. 0 means no limit
-- by target "false": If the target places it instead of the boss
-
 ## rage_haywire
 Sentry guns start spinning around and firing rockets.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.

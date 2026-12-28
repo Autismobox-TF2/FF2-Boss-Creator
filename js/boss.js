@@ -343,7 +343,7 @@ function slots(nodes, link) {
 
 // FF2R starts slot 0 (the whole rage), 10 or 20 when these have no slot to start. So with nothing connected they get a slot
 // without abilities. A config that leaves the slot out on purpose keeps it that way ("bare")
-const NEVER_BARE = new Set(['rage_sequence:slots', 'rage_choice:', 'rage_dice:', 'rage_random_slot:', 'rage_hold_button:', 'rage_power:', 'special_power:', 'special_interval:', 'special_menu_manager:', 'special_spell_menu:', 'rage_ability_management:cast_', 'rage_hits:', 'rage_voice:']);
+const NEVER_BARE = new Set(['rage_sequence:slots', 'rage_choice:', 'rage_dice:', 'rage_random_slot:', 'rage_hold_button:', 'rage_power:', 'special_power:', 'special_interval:', 'special_menu_manager:', 'special_spell_menu:', 'rage_ability_management:cast_']);
 const neverBare = (part, link) => NEVER_BARE.has(`${part?.name}:${link.key}`);
 const bareLinks = (part, links, nodes) => { const l = links.filter(x => neverBare(part, x) && !find(nodes, x.low) && !find(nodes, x.high ?? '')).map(x => x.key); return l.length ? { bare: l } : {}; };
 
@@ -611,7 +611,7 @@ const NEEDS = {
 };
 // If a target has been picked by the time this block runs. When that can't be known, the answer is yes
 export function hasTarget(boss, block) {
-  const picks = b => { const p = b.part && partById(b.part); return p ? /targets? |becomes the target/i.test(p.description) || !['when', 'flow'].includes(p.category) || (p.name === 'rage_dice' && ['target', 'enemies', 'allies', 'boss', 'aimed enemy', 'nearest enemy', 'random enemy'].some(k => isOn(b.values?.[k]))) : b.on != null && !['0', '-1'].includes(b.on); };
+  const picks = b => { const p = b.part && partById(b.part); return p ? /targets? |becomes the target/i.test(p.description) || !['when', 'flow'].includes(p.category) : b.on != null && !['0', '-1'].includes(b.on); };
   const look = (list, had) => {
     for (const b of list) {
       if (b === block) return had;

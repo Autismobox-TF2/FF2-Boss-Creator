@@ -2,20 +2,6 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-## rage_fly
-Players can fly. They can't go through walls.
-plugin_name "ff2r_power_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- duration "10.0": Duration. 0 lasts until the round ends
-- boss "false": If the boss gets this
-- target "true": If the target gets this
-- enemies "false": If enemies get this
-- allies "false": If allies get this
-- aimed enemy "false": If the enemy under the crosshair gets this
-- nearest enemy "false": If the nearest enemy gets this
-- random enemy "false": If a random enemy gets this
-- distance "": Max distance of enemies and allies. Empty means: No max range
-
 ## rage_gravity
 Changes the gravity for a while.
 plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
@@ -182,3 +168,13 @@ plugin_name "ff2r_default_abilities". Always on. Keep the slot below. Works once
 - minimum "10.0": Minimum charge amount
 - maximum "90.0": Maximum charge amount
 - rage "1.0": Charge to drain if within minimum and maximum
+
+## special_flap
+Hold jump in midair to fly up. Costs rage.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
+- upward "750.0": Upward speed per flap
+- forward "50.0": Speed added in the direction the boss looks
+- interval "0.5": Time between flaps
+- cost "5.0": Rage cost per flap
+- cost "0.0": Always write this line. It turns off something old that another ability does now
+- Sound: a section "sound_flap" of the boss, like sound_begin. Optional

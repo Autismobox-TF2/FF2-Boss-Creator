@@ -2,16 +2,6 @@
 
 Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
 
-## special_flap
-Hold jump in midair to fly up. Costs rage.
-plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
-- upward "750.0": Upward speed per flap
-- forward "50.0": Speed added in the direction the boss looks
-- interval "0.5": Time between flaps
-- cost "5.0": Rage cost per flap
-- cost "0.0": Always write this line. It turns off something old that another ability does now
-- Sound: a section "sound_flap" of the boss, like sound_begin. Optional
-
 ## special_flight
 Hold a button to fly up. Uses fuel.
 plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.

@@ -14,25 +14,6 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - low "10": Lowest slot to activate. Uses "high" if left blank
 - high "10": Highest slot to activate. Uses "low" if left blank
 
-## rage_hits
-Hits of players activate slots. The hurt player becomes the target.
-plugin_name "ff2r_power_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- duration "10.0": Duration. 0 lasts until the round ends
-- minimum "5.0": Minimum damage of the hit
-- cooldown "0.0": Cooldown per player
-- melee "true": If melee hits count
-- low "10": Lowest slot to activate. Uses "high" if left blank
-- high "10": Highest slot to activate. Uses "low" if left blank
-- boss "false": If the boss gets this
-- target "true": If the target gets this
-- enemies "false": If enemies get this
-- allies "false": If allies get this
-- aimed enemy "false": If the enemy under the crosshair gets this
-- nearest enemy "false": If the nearest enemy gets this
-- random enemy "false": If a random enemy gets this
-- distance "": Max distance of enemies and allies. Empty means: No max range
-
 ## rage_next_hit
 The boss's next hits activate slots. The hurt enemy becomes the target.
 plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
@@ -43,24 +24,6 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - melee "true": If only melee hits count
 - low "10": Lowest slot to activate. Uses "high" if left blank
 - high "10": Highest slot to activate. Uses "low" if left blank
-
-## rage_voice
-Voice commands of players activate slots. The player becomes the target.
-plugin_name "ff2r_power_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- duration "10.0": Duration. 0 lasts until the round ends
-- cooldown "2.0": Cooldown per player
-- uses "0": Max uses per player. 0 means no limit
-- low "10": Lowest slot to activate. Uses "high" if left blank
-- high "10": Highest slot to activate. Uses "low" if left blank
-- boss "false": If the boss gets this
-- target "true": If the target gets this
-- enemies "false": If enemies get this
-- allies "false": If allies get this
-- aimed enemy "false": If the enemy under the crosshair gets this
-- nearest enemy "false": If the nearest enemy gets this
-- random enemy "false": If a random enemy gets this
-- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## special_airblast
 Activates slots when the boss airblasts an enemy, who becomes the target.
@@ -167,3 +130,30 @@ plugin_name "ff2r_trigger_abilities". Always on, no slot needed.
 - win_high "": Highest slot to activate when the boss wins. Uses "win_low" if left blank
 - lose_low "": Lowest slot to activate when the boss loses. Uses "lose_high" if left blank
 - lose_high "": Highest slot to activate when the boss loses. Uses "lose_low" if left blank
+
+## special_sense
+Activates slots when a nearby enemy does something dangerous. That enemy becomes the target.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- decloak "800.0": Max distance of a decloaking Spy. 0 to disable
+- sentry "800.0": Max distance of an Engineer building a sentry gun. 0 to disable
+- uber "800.0": Max distance of a player who becomes invulnerable. 0 to disable
+- banner "800.0": Max distance of a Soldier using a banner or a charging Demoman. 0 to disable
+- aim "2000.0": Max distance of a scoped Sniper aiming at the boss. 0 to disable
+- cooldown "10.0": Cooldown per player
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
+## special_sentry
+Activates slots when the boss builds or shoots. For use with "rage_sentry".
+plugin_name "ff2r_building_abilities". Always on, no slot needed. Works once per boss.
+- build low "-1": Lowest slot to activate when the boss takes out the construction PDA. -1 to disable
+- build high "-1": Highest slot to activate when the boss takes out the construction PDA. Same as the lowest if left blank
+- projectile "": Projectile to replace with the slots below, such as "tf_projectile_pipe"
+- shoot low "-1": Lowest slot to activate when the projectile is fired
+- shoot high "-1": Highest slot to activate when the projectile is fired. Same as the lowest if left blank
+
+## special_stabbed
+Activates slots when a Spy backstabs the boss. The Spy becomes the target.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
