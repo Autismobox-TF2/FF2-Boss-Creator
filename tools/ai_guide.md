@@ -94,7 +94,7 @@ Only use sounds that come with TF2, or files the person has. Lists of what TF2 h
 
 Everything works with clicks, without dragging.
 
-- New starts with the whole Saxton Hale or with an empty boss. Open has "Paste a config", which is the fastest way in
+- New starts with one of the four default bosses or with an empty boss. Open has "Paste a config", which is the fastest way in
 - Abilities: click a trigger, or an empty place that says "Drop here", then click a card at the bottom. The card goes there. Click a card in the tree for its settings
 - Warnings are listed at the top of Abilities, and all of them in Export
 - Export has "Download boss", "Copy config" and "Copy link"

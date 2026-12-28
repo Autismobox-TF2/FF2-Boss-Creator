@@ -94,6 +94,7 @@ export const rowName = (b, link, n) => (typeof b.values[link.names] === 'string'
 
 // A boss that was saved with an earlier list of parts
 export function upgrade(boss) {
+  if (boss.file === 'saxton-hale') boss.file = 'saxtonhale'; // his name in the engine
   eachBlock(boss, b => {
     if (b.branches) { b.rows = { '': b.branches }; delete b.branches; }
     const part = b.part && partById(b.part);

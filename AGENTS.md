@@ -19,7 +19,7 @@
 | `js/stage.js` | The piece of koth_badlands behind the model |
 | `js/anim.js` | Reads and plays the animations inside a model |
 | `js/tf2.js`, `tf2/` | TF2's own models, animations and sounds, each loaded only when someone picks it. `tf2/hands/` and `tf2/first-person.json` are for the first-person view: the hands of each class with their animations, and which weapon uses which animation. `tf2/animations.json` lists the rarer animations of each class. Those are in `<class>_all.bin` and `<class>_workshop.bin`, which load when someone picks one |
-| `ff2ot/`, `examples/` | The normal Saxton Hale, the boss that opens first. A new boss gets his abilities |
+| `ff2ot/`, `examples/` | The four default bosses, which New starts from. Saxton Hale opens first. Run `tools/pack_ff2r.py` again when one of them changes in the engine, so the downloads stay the same |
 | `tools/pack_tf2.py`, `tools/pack_map.py`, `tools/pack_ff2r.py` | Make the files in `tf2/` and `ff2ot/` |
 | `js/keyvalues.js`, `js/zip.js`, `js/formula.js`, `js/files.js` | Config text, zip files, health formulas and dropped files |
 | `data/parts.json` | A copy of `docs/parts.json` of the newest engine release, so every boss works on servers with that release. Do not edit it here, but copy it again after a release |
@@ -32,7 +32,7 @@
 
 A new ability shows up once `data/parts.json` has it. Add a line to `data/block-looks.json` to give it a name and an icon, and make its animation, see `demos/README.md`. The pop-up of a card shows its description under the name. When that doesn't say enough, put a text in `popup`. A card does one thing: an ability that does more gets several cards under `variants`. Who it hits and where are target cards. The site finds the shared settings of the engine for those, and `places` is for abilities with settings of their own. `rules` are the cards for when a spell can be used. The animation can be added here before the ability is in the engine.
 
-Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. Saxton Hale in `ff2ot/` is the only model made by others here, see `ff2ot/README.md`. Do not add more of those.
+Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. The four bosses in `ff2ot/` are the only models made by others here, see `ff2ot/README.md`. Do not add more of those.
 
 ## Pull requests
 
