@@ -13,7 +13,7 @@ import { writeKV, parseKV, get, find } from './keyvalues.js';
 import { writeZip } from './zip.js';
 
 const KEY = 'ff2-boss-creator', GUIDED = 'ff2-boss-creator-guide', SEEN = 'ff2-boss-creator-notes', QUIET = 'ff2-boss-creator-quiet';
-const SITE = 'https://autismobox-tf2.github.io/FF2-Boss-Creator/';
+const SITE = 'https://bosscreator.autismobox.com/';
 const app = { boss: null, change, soundInput, soundAdder, confirm, reveal, checks, eventName: e => EVENTS[e] ?? capital(e.replace(/^sound_/, '').replace(/_/g, ' ')), files: () => [...files.keys()] };
 let opened = []; // what is wrong with the text of the config that was just opened, until the first change
 let undo = [], redo = [], lastKey = null, viewer, tab = 'boss';

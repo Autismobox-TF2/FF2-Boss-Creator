@@ -1,6 +1,6 @@
 # Weapons: item number, name, section name in the config, slot, part 1 of 2
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 0 Bat, tf_weapon_bat, melee
 1 Bottle, tf_weapon_bottle, melee

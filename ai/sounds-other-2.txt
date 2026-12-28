@@ -1,6 +1,6 @@
 # Sounds of TF2, everything else, part 2 of 5
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 ambient_mp3/lair/cap_1_tone_metal_movement1 to 7.mp3
 ambient_mp3/lair/cap_3_rolling_thunder1 to 3.mp3

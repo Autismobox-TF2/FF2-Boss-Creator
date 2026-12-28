@@ -1,6 +1,6 @@
 # Sounds of TF2, voice of the soldier, part 2 of 2
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 vo/taunts/soldier/soldier_taunt_rps_int_03.mp3
 vo/taunts/soldier/soldier_taunt_rps_int_05.mp3

@@ -1,0 +1,1 @@
+- The site has its own address, bosscreator.autismobox.com. Old links still work

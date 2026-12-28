@@ -1,6 +1,6 @@
 # Sounds of TF2, voice of the scout, part 2 of 2
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 vo/taunts/scout/scout_taunt_rps_win_34.mp3
 vo/taunts/scout/scout_taunt_rps_win_36.mp3

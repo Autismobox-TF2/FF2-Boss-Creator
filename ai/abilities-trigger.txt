@@ -1,6 +1,6 @@
 # Abilities: Triggers, part 1 of 2
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 ## rage_gaze
 Activates slots for every enemy who looks at the boss. That enemy becomes the target.

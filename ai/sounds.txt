@@ -1,27 +1,27 @@
 # Lists of the sounds of TF2
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
-- voice of the scout, vo/scout_activatecharge01 and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-scout.txt
-- voice of the scout, vo/taunts/scout/scout_taunt_rps_win_34.mp3 and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-scout-2.txt
-- voice of the soldier, vo/soldier_activatecharge01 and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-soldier.txt
-- voice of the soldier, vo/taunts/soldier/soldier_taunt_rps_int_03.mp3 and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-soldier-2.txt
-- voice of the pyro: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-pyro.txt
-- voice of the demoman: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-demoman.txt
-- voice of the heavy: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-heavy.txt
-- voice of the engineer: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-engineer.txt
-- voice of the medic: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-medic.txt
-- voice of the sniper: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-sniper.txt
-- voice of the spy: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-spy.txt
-- other voices, vo/announcer_alert.mp3 and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-voices.txt
-- other voices, vo/halloween_merasmus/hall2015_fightmeras_win_01 and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-voices-2.txt
-- other voices, vo/halloween_merasmus/sf14_merasmus_possession_01 and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-voices-3.txt
-- other voices, vo/taunts/demo/taunt_demo_dose_fun_07 and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-voices-4.txt
-- weapons, weapons/3rd_degree_hit_01 and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-weapons.txt
-- weapons, weapons/fx/rics/arrow_impact_concrete4.wav and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-weapons-2.txt
-- weapons, weapons/sniper_railgun_single_crit.wav and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-weapons-3.txt
-- everything else, ambient/alarms/doomsday_lift_alarm.wav and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-other.txt
-- everything else, ambient_mp3/lair/cap_1_tone_metal_movement1 and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-other-2.txt
-- everything else, misc/outer_space_transition_01.wav and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-other-3.txt
-- everything else, player/taunt_didgeridoo_stand_up.wav and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-other-4.txt
-- everything else, ui/duel_challenge.wav and on: https://autismobox-tf2.github.io/FF2-Boss-Creator/ai/sounds-other-5.txt
+- voice of the scout, vo/scout_activatecharge01 and on: https://bosscreator.autismobox.com/ai/sounds-scout.txt
+- voice of the scout, vo/taunts/scout/scout_taunt_rps_win_34.mp3 and on: https://bosscreator.autismobox.com/ai/sounds-scout-2.txt
+- voice of the soldier, vo/soldier_activatecharge01 and on: https://bosscreator.autismobox.com/ai/sounds-soldier.txt
+- voice of the soldier, vo/taunts/soldier/soldier_taunt_rps_int_03.mp3 and on: https://bosscreator.autismobox.com/ai/sounds-soldier-2.txt
+- voice of the pyro: https://bosscreator.autismobox.com/ai/sounds-pyro.txt
+- voice of the demoman: https://bosscreator.autismobox.com/ai/sounds-demoman.txt
+- voice of the heavy: https://bosscreator.autismobox.com/ai/sounds-heavy.txt
+- voice of the engineer: https://bosscreator.autismobox.com/ai/sounds-engineer.txt
+- voice of the medic: https://bosscreator.autismobox.com/ai/sounds-medic.txt
+- voice of the sniper: https://bosscreator.autismobox.com/ai/sounds-sniper.txt
+- voice of the spy: https://bosscreator.autismobox.com/ai/sounds-spy.txt
+- other voices, vo/announcer_alert.mp3 and on: https://bosscreator.autismobox.com/ai/sounds-voices.txt
+- other voices, vo/halloween_merasmus/hall2015_fightmeras_win_01 and on: https://bosscreator.autismobox.com/ai/sounds-voices-2.txt
+- other voices, vo/halloween_merasmus/sf14_merasmus_possession_01 and on: https://bosscreator.autismobox.com/ai/sounds-voices-3.txt
+- other voices, vo/taunts/demo/taunt_demo_dose_fun_07 and on: https://bosscreator.autismobox.com/ai/sounds-voices-4.txt
+- weapons, weapons/3rd_degree_hit_01 and on: https://bosscreator.autismobox.com/ai/sounds-weapons.txt
+- weapons, weapons/fx/rics/arrow_impact_concrete4.wav and on: https://bosscreator.autismobox.com/ai/sounds-weapons-2.txt
+- weapons, weapons/sniper_railgun_single_crit.wav and on: https://bosscreator.autismobox.com/ai/sounds-weapons-3.txt
+- everything else, ambient/alarms/doomsday_lift_alarm.wav and on: https://bosscreator.autismobox.com/ai/sounds-other.txt
+- everything else, ambient_mp3/lair/cap_1_tone_metal_movement1 and on: https://bosscreator.autismobox.com/ai/sounds-other-2.txt
+- everything else, misc/outer_space_transition_01.wav and on: https://bosscreator.autismobox.com/ai/sounds-other-3.txt
+- everything else, player/taunt_didgeridoo_stand_up.wav and on: https://bosscreator.autismobox.com/ai/sounds-other-4.txt
+- everything else, ui/duel_challenge.wav and on: https://bosscreator.autismobox.com/ai/sounds-other-5.txt

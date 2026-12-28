@@ -1,6 +1,6 @@
 # Abilities: Sounds
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 ## rage_action_sounds
 Turns on "special_action_sounds" for a while.

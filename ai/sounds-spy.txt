@@ -1,6 +1,6 @@
 # Sounds of TF2, voice of the spy
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 vo/spy_activatecharge01 to 03.mp3
 vo/spy_autocappedcontrolpoint01 to 03.mp3

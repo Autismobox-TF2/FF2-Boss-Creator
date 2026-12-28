@@ -1,6 +1,6 @@
 # Weapons: item number, name, section name in the config, slot, part 2 of 2
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 811 Huo-Long Heater, tf_weapon_minigun, primary
 812 Flying Guillotine, tf_weapon_cleaver, secondary

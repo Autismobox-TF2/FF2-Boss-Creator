@@ -1,6 +1,6 @@
 # Abilities: Minions and other bosses
 
-Part of the guide at https://autismobox-tf2.github.io/FF2-Boss-Creator/llms.txt
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 ## rage_minions
 Brings dead players back as minions.
