@@ -1,1 +1,0 @@
-- Bosses are BLU in the preview, as in the game

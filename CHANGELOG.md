@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 14a3c0bd756d4fbe94ea54b7efa599e043ce8cf7. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to df47c1183f8729d76da616ef47d70ae42255681c. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2026.12.28
 
@@ -38,6 +38,10 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - The site has its own address, bosscreator.autismobox.com. Old links still work
 - First person: holding F keeps looking at the weapon, and letting go puts it back, as in TF2
 - The title leads to Freak Fortress 2: Overtime on GitHub, and the new GitHub icon to the site itself
+- Bosses are BLU in the preview, as in the game
+- New has four bosses to start from: Saxton Hale, Horseless Headless Horsemann Jr., Christian Brutal Sniper and Vagineer
+- Their downloads have all their files, the same as in Overtime
+- Sounds with a name from TF2, such as Halloween.HeadlessBossBoo, play and give no warning
 
 ## Version 1.2026.12.27
 
