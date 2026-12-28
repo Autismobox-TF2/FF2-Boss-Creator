@@ -26,8 +26,8 @@ const MOVES = [
   ['Critical hit or backstab', 'ACT_VM_SWINGHARD', KNIFE], ['Critical hit', 'ACT_VM_SWINGHARD', /^(?!.*(knife|robot_arm))/],
   ['Hit the ball', 'ACT_VM_PRIMARYATTACK', BALL], ['Grab a ball', 'ACT_VM_PULLBACK_SPECIAL', BALL],
   ['Blow the horn', 'ACT_VM_SECONDARYATTACK', HORN], ['Attack', 'ACT_VM_PRIMARYATTACK', /^(?!.*(buff_item|laser_pointer|grapplinghook|bat_))/],
-  ['Airblast', 'ACT_VM_SECONDARYATTACK', /flamethrower/], ['Keep spinning', 'ACT_VM_SECONDARYATTACK', /minigun/], ['Charged shot', 'ACT_PRIMARY_VM_PRIMARYATTACK_3', /particle_cannon/], ['Shove', 'ACT_SECONDARY_VM_ALTATTACK', /handgun_scout_primary/],
-  ['Pull back', 'ACT_VM_PULLBACK', /^(?!.*(compound_bow|bat_|flamethrower))/], ['Start firing', 'ACT_MP_ATTACK_STAND_PREFIRE'], ['Stop firing', 'ACT_MP_ATTACK_STAND_POSTFIRE'],
+  ['Airblast', 'ACT_VM_SECONDARYATTACK', /flamethrower|fireball/], ['Keep spinning', 'ACT_VM_SECONDARYATTACK', /minigun/], ['Charged shot', 'ACT_PRIMARY_VM_PRIMARYATTACK_3', /particle_cannon/], ['Shove', 'ACT_SECONDARY_VM_ALTATTACK', /handgun_scout_primary/],
+  ['Pull back', 'ACT_VM_PULLBACK', /^(?!.*(compound_bow|bat_|flamethrower|fireball))/], ['Start firing', 'ACT_MP_ATTACK_STAND_PREFIRE'], ['Stop firing', 'ACT_MP_ATTACK_STAND_POSTFIRE'],
   ['Fire the sentry', 'ACT_ITEM1_VM_RELOAD', POINTER], ['Stop firing the sentry', 'ACT_ITEM1_RELOAD_FINISH', POINTER],
   ['Pull the string', 'ACT_ITEM2_VM_CHARGE', /bow/], ['Aim', 'ACT_ITEM2_VM_IDLE_2', /bow/], ['Aim for too long', 'ACT_ITEM2_VM_CHARGE_IDLE_3', /bow/], ['Keep aiming for too long', 'ACT_ITEM2_VM_IDLE_3', /bow/], ['Lower the bow', 'ACT_ITEM2_VM_DRYFIRE', /bow/],
   ['Start reloading', 'ACT_RELOAD_START', /^(?!.*laser_pointer)/], ['Reload', 'ACT_VM_RELOAD', /^(?!.*laser_pointer)/], ['Stop reloading', 'ACT_RELOAD_FINISH', /^(?!.*laser_pointer)/],
@@ -196,7 +196,7 @@ export function createFirstPerson({ canvas, build, lights, floor, onInfo, onTime
   // What the right mouse button does. The minigun and fists are in holdOn and think, and the bow is in chargeOn
   function other() {
     const { name } = setup;
-    if (BALL.test(name) && now >= ballAt) { send('ACT_VM_PRIMARYATTACK'); attackAt = now + 0.25; ballAt = now + 10; } else if (/handgun_scout_primary/.test(name)) { send('ACT_SECONDARY_VM_ALTATTACK'); attackAt = now + 0.6; shoveAt = now + 1.5; reloading = ''; } else if (/flamethrower/.test(name)) { mode = ''; send('ACT_VM_SECONDARYATTACK'); attackAt = now + 1; } else if (/particle_cannon/.test(name)) {
+    if (BALL.test(name) && now >= ballAt) { send('ACT_VM_PRIMARYATTACK'); attackAt = now + 0.25; ballAt = now + 10; } else if (/handgun_scout_primary/.test(name)) { send('ACT_SECONDARY_VM_ALTATTACK'); attackAt = now + 0.6; shoveAt = now + 1.5; reloading = ''; } else if (/flamethrower|fireball/.test(name)) { mode = ''; send('ACT_VM_SECONDARYATTACK'); attackAt = now + 1; } else if (/particle_cannon/.test(name)) {
       if (clip < shots()) { reload(); return; }
       send('ACT_PRIMARY_VM_PRIMARYATTACK_3');
       clip = 0;
