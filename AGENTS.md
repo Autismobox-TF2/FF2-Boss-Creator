@@ -24,7 +24,7 @@
 | `tools/pack_tf2.py`, `tools/pack_map.py`, `tools/pack_ff2r.py` | Make the files in `tf2/` and `ff2ot/` |
 | `js/keyvalues.js`, `js/zip.js`, `js/formula.js`, `js/files.js` | Config text, zip files, health formulas and dropped files |
 | `data/parts.json` | A copy of `docs/parts.json` of the newest engine release, so every boss works on servers with that release. Do not edit it here, but run `node tools/new_release.mjs VERSION PARTS.JSON` after a release |
-| `data/releases.json` | Which abilities came with which release, so the export can say which one a boss needs |
+| `data/releases.json` | Which abilities and settings came with which release, so the export can say which one a boss needs |
 | `data/block-looks.json` | The category, name and icon of each ability |
 | `data/setting-looks.json`, `data/conditions.json` | Names, units and choices of settings where the engine's list isn't clear enough, and TF2's conditions. `off` is for an old setting that is on when a config leaves it out: new bosses get that value |
 | `llms.txt`, `ai/` | How to write a boss, as plain text for AI assistants. `tools/make_ai_pages.mjs` makes them from `data/`, `tools/ai_guide.md` and `tools/ai_example.cfg`. Run it after changing any of those |

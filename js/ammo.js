@@ -16,7 +16,7 @@ const BY_CLASS = {
   12: 'compound_bow',
   1: 'jar jar_milk cleaver lunchbox lunchbox_drink bat_wood bat_giftwrap',
 };
-const BY_ITEM = { 130: '36', 237: '60', 265: '72', 527: '200' }; // Scottish Resistance, Rocket Jumper, Sticky Jumper, Widowmaker
+const BY_ITEM = { 22: '200', 130: '36', 237: '60', 265: '72', 527: '200' }; // The Engineer's Pistol, Scottish Resistance, Rocket Jumper, Sticky Jumper, Widowmaker
 const ammo = Object.fromEntries(Object.entries(BY_CLASS).flatMap(([n, names]) => names.split(' ').map(x => [`tf_weapon_${x}`, n])));
 
 // undefined for a weapon without ammo

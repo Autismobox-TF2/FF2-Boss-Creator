@@ -520,7 +520,7 @@ function drawExport() {
   const problems = checks(), name = slug(app.boss);
   fill($('checks'), problems.length ? problems.map(c => el(`li.${c.level}`, {}, el('span', {}, c.text), Object.keys(c.at).length > 0 && el('button', { onclick: () => reveal(c) }, 'Show'))) : el('li.good', {}, 'No problems found. Test the boss on a server before you share it.'));
   const release = neededRelease(app.boss);
-  $('release').textContent = release ? `The server needs FF2: Overtime ${release} or newer. Older ones skip some of these abilities.` : '';
+  $('release').textContent = release ? `The server needs FF2: Overtime ${release} or newer. Older ones skip some of its abilities or settings.` : '';
   if (document.activeElement !== $('file')) $('file').value = app.boss.file || name;
   $('listname').textContent = `"${name}" ""`;
 }

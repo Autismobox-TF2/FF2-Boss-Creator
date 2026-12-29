@@ -377,11 +377,21 @@ function joined(list) {
   return out;
 }
 
-// The release of FF2: Overtime that has all abilities of the boss. undefined when every release with these abilities will do
+// The oldest release of FF2: Overtime that has every ability and setting that the boss uses. undefined when 1.3.717 has them.
+// A setting at its usual value doesn't count, because an older release does the same without it
 export function neededRelease(boss) {
-  const used = new Set(), newest = (a, b) => a.localeCompare(b, 'en', { numeric: true });
-  eachBlock(boss, b => { if (b.part) used.add(partById(b.part)?.name); });
-  return Object.keys(parts.releases ?? {}).filter(r => r !== 'about' && parts.releases[r].some(n => used.has(n))).sort(newest).at(-1);
+  const blocks = [];
+  eachBlock(boss, b => { const part = b.part && partById(b.part); if (part) blocks.push([b, part]); });
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase() || (a.trim() !== '' && b.trim() !== '' && +a === +b);
+  const uses = ([b, part], setting) => {
+    const [name, value] = setting.split('='), link = part.links.find(l => l.low === name || l.high === name), now = b.values?.[name];
+    if (link && b.mouths?.[link.key]?.length) return true;
+    if (now == null || now === '' || Array.isArray(now)) return !!now?.length;
+    const s = part.settings.find(x => x.name === name);
+    return value ? same(now, value) : !same(String(now), (s?.default ?? s?.example ?? '').replace(/"/g, ''));
+  };
+  const needs = r => blocks.some(x => r.abilities?.includes(x[1].name) || r.settings?.[x[1].name]?.some(s => uses(x, s))) || r.twice?.some(n => blocks.filter(x => x[1].name === n).length > 1);
+  return Object.entries(parts.releases ?? {}).filter(([version, r]) => version !== 'about' && needs(r)).map(([version]) => version).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1);
 }
 
 export function writeConfig(boss, files = []) {
@@ -616,7 +626,7 @@ const needsMenu = (_v, boss) => !hasPart(boss, 'special_spell_menu', 'special_me
 const forOne = formula => { try { return evaluate(formula, 1); } catch { return NaN; } };
 const NEEDS = {
   // For anyone but the boss's team, the boss is the only enemy
-  rage_give_weapon: v => /\bn\b/.test(v.ammo ?? '') && +usualAmmo(v.classname, v.index) > 1 && ['target', 'enemies', 'aimed enemy', 'nearest enemy', 'random enemy'].some(k => v[k] === 'true') && forOne(v.ammo) <= 1 && 'gives only 1 ammo, because n is the number of enemies of the player who gets it',
+  rage_give_weapon: v => /\bn\b/.test(v.ammo ?? '') && +usualAmmo(v.classname, v.index) > 1 && ['target', 'enemies', 'aimed enemy', 'nearest enemy', 'random enemy'].some(k => isOn(v[k])) && forOne(v.ammo) <= 1 && 'gives only 1 ammo, because n is the number of enemies of the player who gets it',
   rage_mana: (v, boss) => needsMenu(v, boss) || (flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet'),
   rage_menu_mode: needsMenu,
   special_projectile_model: noList('a projectile'),
