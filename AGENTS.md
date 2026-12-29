@@ -16,6 +16,7 @@
 | `js/mdl.js`, `js/vtf.js`, `js/materials.js`, `js/viewer.js` | Read and show TF2 models and textures |
 | `js/convert/` | Turns models from other programs into models of TF2: `read.js` opens them, `fit.js` gives them the skeleton of a class, `write.js` makes the files and `dialog.js` is the window. `sound.js` turns sounds into ones that TF2 plays |
 | `js/settings.js` | How each setting of an ability looks |
+| `js/lists.js` | The boxes to search in a long list of TF2, such as particle effects and attributes. The lists are in `tf2/lists.json`, made by `tools/pack_lists.py` |
 | `js/firstperson.js` | The first-person view: which animation plays when, the hands and the weapon. It follows Valve's code, so check that before you change something |
 | `js/stage.js` | The piece of koth_badlands behind the model |
 | `js/anim.js` | Reads and plays the animations inside a model |

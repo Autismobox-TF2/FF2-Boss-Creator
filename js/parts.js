@@ -64,6 +64,7 @@ function prepare(p) {
   part.hidden = part.twin || looks.retired.includes(p.name); // not in the list of cards
   part.short = looks.short[p.name] ?? shortTitle(title);
   part.sort = looks.sort?.[p.name];
+  part.word = looks.rows?.[p.name]; // what an option is called
   // What a description calls "cooldown" is called what its own box says
   const named = (list, own) => name => { const s = list.find(x => x.name === name), other = looks.parts[name]; return s ? `"${prepareSetting(s, own?.[name], () => undefined).label}"` : other && `"${looks.short[name] ?? shortTitle(other[1])}"`; };
   const all = (list, own) => list.map(s => prepareSetting(s, own?.[s.name], named(list, own)));
@@ -92,6 +93,10 @@ function prepare(p) {
     const settings = part.settings.map(s => ({ ...s, start: start[s.name] ?? (is[s.name]?.[0] === '!' ? undefined : is[s.name]) ?? s.start, hidden: s.hidden || hide.includes(s.name) || (s.name in is && is[s.name][0] !== '!') }));
     return { ...part, about: about[`${p.name}:${value}`] ?? part.about, popup: looks.popup?.[`${p.name}:${value}`] ?? (about[`${p.name}:${value}`] || part.popup), title: t, short: looks.short[`${p.name}:${value}`] ?? shortTitle(t), icon: sign, value, is, settings, unlinked: links.filter(l => hide.includes(l.low)).map(l => l.key), places: placesOf(settings, looks.places[p.name]) };
   });
+  // The same ability with other values to start with. With "is", a block with those values has that name too
+  part.presets = (looks.presets?.[p.name] ?? []).map(({ title: t, short, icon: sign, start = {}, is, popup, category: c = category }) => ({
+    ...part, title: t, short: short ?? shortTitle(t), icon: sign ?? part.icon, popup, about: popup, category: c, is, preset: true, settings: part.settings.map(s => ({ ...s, start: start[s.name] ?? s.start })),
+  }));
   return part;
 }
 
@@ -100,8 +105,9 @@ const number = v => (/^-?\d*\.?\d+$/.test(v) ? String(+v) : v);
 export function partOf(b) {
   const part = partById(b.part);
   const usual = name => { const s = part.settings.find(x => x.name === name); return s?.start ?? s?.example ?? ''; };
-  const has = (name, want) => { const now = number(b.values?.[name] ?? usual(name)); return want[0] === '!' ? now !== want.slice(1) : now === want; };
-  return part?.variants?.find(v => Object.entries(v.is).every(([name, want]) => has(name, want))) ?? part;
+  const has = (name, want) => { const now = number(b.values?.[name] ?? usual(name)); return want[0] === '!' ? now !== want.slice(1) : want === '<0' ? +now < 0 : now === want; };
+  const fits = v => v.is && Object.entries(v.is).every(([name, want]) => has(name, want));
+  return part?.variants?.find(fits) ?? part?.presets?.find(fits) ?? part;
 }
 
 export const mouthLabel = (part, key) => looks.mouths[`${part.name}:${key}`] ?? looks.mouths[key] ?? (key.replace(/_/g, ' ').trim() || 'then');
