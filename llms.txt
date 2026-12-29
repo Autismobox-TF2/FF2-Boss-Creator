@@ -37,7 +37,8 @@ Pairs of "name" "value" and sections in braces, everything in double quotes. Wri
 	{
 		"index"			"6"
 		"show"			"true"
-		"attributes"	"2 ; 3.1"
+		"override"		"true"
+		"attributes"	"2 ; 3.1 ; 275 ; 1"
 	}
 
 	"special_mobility"
@@ -117,11 +118,11 @@ What this boss does: the rage (slot 0) looks for the enemy under the crosshair. 
 - sound_block_vo: 1 mutes the normal voice lines of the class
 - fversion: always 2
 - healing: 0 means nobody can heal the boss, 1 only the boss, 2 only others, 3 both
-- triple: 1 does extra damage against players. crits: 1 allows random crits. knockback: 0 is no rocket jumping, 1 is without self-damage, 2 is with self-damage
+- triple: 1 does extra damage against players. crits: 0 turns off random crits. They are on if left out. knockback: 0 is no rocket jumping, 1 is without self-damage, 2 is with self-damage
 
 ### Weapons
 
-A section named after the weapon class, with "index" (the item number), "show" "true" to make it visible, and "attributes" as "number ; value" pairs. "2 ; 3.1" is 3.1 times the damage, which is usual for a boss. All weapons: https://bosscreator.autismobox.com/ai/weapons.txt and https://bosscreator.autismobox.com/ai/weapons-2.txt. All attributes: https://wiki.teamfortress.com/wiki/List_of_item_attributes
+A section named after the weapon class, with "index" (the item number), "show" "true" to make it visible, "override" "true", and "attributes" as "number ; value" pairs. "2 ; 3.1" is 3.1 times the damage, which is usual for a boss, and "275 ; 1" is no fall damage. Without "override", FF2 adds both by itself, and "2 ; 3.1" on top makes it 9.61 times the damage. All weapons: https://bosscreator.autismobox.com/ai/weapons.txt and https://bosscreator.autismobox.com/ai/weapons-2.txt. All attributes: https://wiki.teamfortress.com/wiki/List_of_item_attributes
 
 ### Abilities and slots
 
@@ -178,7 +179,7 @@ Only use sounds that come with TF2, or files the person has. Lists of what TF2 h
 
 Everything works with clicks, without dragging.
 
-- New starts with one of the four default bosses or with an empty boss. Open has "Paste a config", which is the fastest way in
+- New starts with one of the default bosses or with an empty boss. Open has "Paste a config", which is the fastest way in
 - Abilities: click a trigger, or an empty place that says "Drop here", then click a card at the bottom. The card goes there. Click a card in the tree for its settings
 - Warnings are listed at the top of Abilities, and all of them in Export
 - Export has "Download boss", "Copy config" and "Copy link"

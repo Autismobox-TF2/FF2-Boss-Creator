@@ -53,7 +53,7 @@ function sectionType(name) {
 export function emptyBoss() {
   return {
     file: '', props: { name: '', class: 'heavy', model: '', health_formula: '(((760.8 + n) * (n - 1)) ^ 1.0341) + 2046', ragedamage: '1900', maxspeed: '340', sound_block_vo: '1', fversion: '2', triple: '1', crits: '0', knockback: '0', healing: '0', description_en: '' },
-    weapons: [{ name: 'tf_weapon_fists', nodes: [{ k: 'index', v: '5' }, { k: 'show', v: 'true' }, { k: 'attributes', v: '2 ; 3.1' }] }],
+    weapons: [newWeapon('tf_weapon_fists', '5')],
     scripts: [{ id: newId(), trigger: '0', blocks: [] }, { id: newId(), trigger: 'always', blocks: [] }],
     sounds: [], downloads: [], extras: [],
   };
@@ -80,6 +80,41 @@ function addLinks(b, part) {
     else b.mouths[l.key] ??= [];
   }
 }
+
+// ---------- Damage of a weapon ----------
+
+// Attributes 2 and 1 of TF2, "damage bonus" and "damage penalty". Both are a multiplier. A list of attributes has their numbers, a
+// section their names. FF2 gives a weapon 3.1 times the damage by itself, unless "override" is on (TF2Items_CreateFromStruct in
+// tf2items.sp). A list comes on top of that, so "2 ; 2" is 6.2 times the damage. A name in a section replaces it. Measured in the game
+const DAMAGE = [/^[12]$/, /^damage (bonus|penalty)$/i], BY_FF2 = 3.1;
+export const hasDamage = w => /^(tf_weapon_|saxxy)/.test(w.name);
+const overrides = w => isOn(get(w.nodes, 'override', ''));
+export const usualDamage = w => (overrides(w) ? '1' : String(BY_FF2));
+const pairs = text => { const l = text.split(';').map(t => t.trim()), out = []; for (let n = 0; n < l.length; n += 2) if (l[n]) out.push({ k: l[n], v: l[n + 1] ?? '' }); return out; };
+const isDamage = a => n => n.v != null && DAMAGE[a?.c ? 1 : 0].test(n.k);
+// The multiplier in the game, as text, because it can be a formula. Empty when the config names none
+export function damageOf(w) {
+  const a = find(w.nodes, 'attributes'), found = (a?.c ?? pairs(a?.v ?? '')).filter(isDamage(a)).map(n => n.v);
+  if (!found.length) return '';
+  if (!a.c && !overrides(w)) found.unshift(String(BY_FF2));
+  if (found.length === 1) return found[0];
+  return found.every(v => v && !isNaN(v)) ? String(+found.reduce((x, v) => x * v, 1).toFixed(4)) : found.map(v => `(${v})`).join(' * ');
+}
+export function setDamage(w, damage) {
+  const v = damage.replace(/[;"{}]/g, '').trim(), a = find(w.nodes, 'attributes'), list = a?.c ?? pairs(a?.v ?? ''), is = isDamage(a), first = list.find(is);
+  const left = list.filter(n => !is(n) || (v && n === first));
+  if (v) { if (first) first.v = v; else left.unshift({ k: a?.c ? 'damage bonus' : '2', v }); }
+  if (a?.c) { a.c = left; return; }
+  // Without FF2's own 3.1. The other thing that FF2 adds, no fall damage, stays
+  if (v && !overrides(w)) {
+    set(w.nodes, 'override', 'true');
+    if (!left.some(n => n.k === '275')) left.push({ k: '275', v: '1' });
+  }
+  if (left.length) set(w.nodes, 'attributes', left.map(n => `${n.k} ; ${n.v}`).join(' ; ')); else w.nodes = w.nodes.filter(n => n !== a);
+}
+// Someone who writes "2 ; 3.1" in a list mostly means 3.1 times the damage
+const doubled = w => hasDamage(w) && !overrides(w) && pairs(find(w.nodes, 'attributes')?.v ?? '').some(n => n.k === '2' && +n.v > 1);
+export const newWeapon = (name, index) => ({ name, nodes: [{ k: 'index', v: index }, { k: 'show', v: 'true' }, { k: 'override', v: 'true' }, { k: 'attributes', v: '2 ; 3.1 ; 275 ; 1' }] });
 
 // How many options a row has, when another setting of the block says so
 export function rowCount(b, link) {
@@ -682,6 +717,7 @@ export function check(boss, files, known = () => false, counts = new Map()) {
   if (p.model && gone(p.model)) warn('The model is not among your files.', 'boss', { ids: ['f-model'] });
   if (!boss.weapons.length) bad('The boss has no weapon.', 'boss', { ids: ['add-weapon'] });
   boss.weapons.forEach((w, n) => { const m = get(w.nodes, 'worldmodel'); if (m && gone(m)) warn(`The model of weapon ${n + 1} is not among your files.`, 'boss', { ids: [`w${n}-worldmodel`] }); });
+  boss.weapons.forEach((w, n) => { if (doubled(w)) warn(`Weapon ${n + 1} does ${damageOf(w)} times the damage. FF2 already gives it ${BY_FF2} times, and the attributes come on top.`, 'boss', { ids: [`w${n}-damage`] }); });
   if (!Object.entries(p).some(([k, v]) => k.startsWith('description') && v)) warn('The boss has no description.', 'boss', { ids: ['f-description_en'] });
   if (!boss.scripts.find(s => s.trigger === '0')?.blocks.length) warn('Nothing happens when the boss uses their rage.', 'abilities', { script: '0' });
   const run = new Set(), once = new Map(), inBlocks = new Map(), late = [], lost = [], nobody = [];
