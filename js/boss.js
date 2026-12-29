@@ -16,6 +16,8 @@
 import { parseKV, writeKV, find, get } from './keyvalues.js';
 import { OLD, findPart, partById, partOf, parts, linksOf, linked } from './parts.js';
 import { ALWAYS, titleBits } from './settings.js';
+import { evaluate } from './formula.js';
+import { usualAmmo } from './ammo.js';
 import { apply, cardsIn, putCard, takeCard } from './targets.js';
 
 export const TRIGGERS = {
@@ -375,6 +377,24 @@ function joined(list) {
   return out;
 }
 
+// The oldest release of FF2: Overtime that has every ability and setting that the boss uses. undefined when 1.3.717 has them.
+// A setting at its usual value doesn't count, because an older release does the same without it
+export function neededRelease(boss) {
+  const blocks = [];
+  eachBlock(boss, b => { const part = b.part && partById(b.part); if (part) blocks.push([b, part]); });
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase() || (a.trim() !== '' && b.trim() !== '' && +a === +b);
+  const uses = ([b, part], setting) => {
+    const [name, value] = setting.split('='), link = part.links.find(l => l.low === name || l.high === name), now = b.values?.[name];
+    if (link && b.mouths?.[link.key]?.length) return true;
+    if (value != null) return now != null && same(String(now), value);
+    if (now == null || now === '' || Array.isArray(now)) return !!now?.length;
+    const s = part.settings.find(x => x.name === name), usual = (s?.default ?? s?.example ?? '').replace(/"/g, '');
+    return s?.type === 'boolean' ? isOn(now) !== isOn(usual) : !same(String(now), usual);
+  };
+  const needs = r => blocks.some(x => r.abilities?.includes(x[1].name) || r.settings?.[x[1].name]?.some(s => uses(x, s))) || r.twice?.some(n => blocks.filter(x => x[1].name === n).length > 1);
+  return Object.entries(parts.releases ?? {}).filter(([version, r]) => version !== 'about' && needs(r)).map(([version]) => version).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1);
+}
+
 export function writeConfig(boss, files = []) {
   const taken = new Set(), abilities = [], sounds = [], names = new Set(), summary = [];
   eachBlock(boss, b => { if (isNumber(b.values?.slot)) taken.add(+b.values.slot); });
@@ -528,7 +548,8 @@ export function writeConfig(boss, files = []) {
     emit(s.blocks, s.trigger === 'always' ? 0 : slotOf.get(s.id), s.trigger === 'always');
   }
 
-  const out = [], p = { ...boss.props, fversion: '2' };
+  const out = [], p = { ...boss.props, fversion: '2' }, release = neededRelease(boss);
+  if (release) out.push({ comment: `Needs FF2: Overtime ${release} or newer` });
   for (const k of PROPS) if (p[k] != null && p[k] !== '') out.push({ k, v: p[k] });
   for (const [k, v] of Object.entries(p)) if (!PROPS.includes(k) && v !== '') out.push({ k, v });
   for (const w of boss.weapons) out.push({ blank: true }, { k: w.name, c: w.nodes });
@@ -603,7 +624,10 @@ const flat = (values, names, none) => names.every(n => !values[n] || +values[n] 
 const noList = (what, ...names) => v => !Object.entries(v).some(([k, x]) => Array.isArray(x) && x.length && (!names.length || names.includes(k))) && `changes nothing without ${what}`;
 const hasPart = (boss, ...names) => { let any = false; eachBlock(boss, b => { if (names.includes(partById(b.part)?.name)) any = true; }); return any; };
 const needsMenu = (_v, boss) => !hasPart(boss, 'special_spell_menu', 'special_menu_manager') && 'needs the card "Spells that cost mana"';
+const forOne = formula => { try { return evaluate(formula, 1); } catch { return NaN; } };
 const NEEDS = {
+  // For anyone but the boss's team, the boss is the only enemy
+  rage_give_weapon: v => /\bn\b/.test(v.ammo ?? '') && +usualAmmo(v.classname, v.index) > 1 && ['target', 'enemies', 'aimed enemy', 'nearest enemy', 'random enemy'].some(k => isOn(v[k])) && forOne(v.ammo) <= 1 && 'gives only 1 ammo, because n is the number of enemies of the player who gets it',
   rage_mana: (v, boss) => needsMenu(v, boss) || (flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet'),
   rage_menu_mode: needsMenu,
   special_projectile_model: noList('a projectile'),

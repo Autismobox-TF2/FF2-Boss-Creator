@@ -14,12 +14,13 @@ const NOTHING = { name: 'rage_nothing', plugin: 'ff2r_trigger_abilities', kind: 
 
 export async function loadParts() {
   const json = url => fetchFile(url).then(r => (r.ok ? r.json() : Promise.reject(new Error(url))));
-  const [look, about, conditions] = await Promise.all(['block-looks', 'setting-looks', 'conditions'].map(n => json(`data/${n}.json`)));
+  const [look, about, conditions, releases] = await Promise.all(['block-looks', 'setting-looks', 'conditions', 'releases'].map(n => json(`data/${n}.json`)));
   // The list of the FF2 release that is out now. The engine's main can have abilities that no server has yet
-  setParts(await json('data/parts.json'), look, about, conditions);
+  setParts(await json('data/parts.json'), look, about, conditions, releases);
 }
 
-export function setParts(data, look, about = {}, conditions = {}) {
+export function setParts(data, look, about = {}, conditions = {}, releases = {}) {
+  parts.releases = releases;
   looks = look;
   details = about.settings ?? {};
   setConditions(conditions);

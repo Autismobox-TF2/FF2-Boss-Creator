@@ -1,0 +1,4 @@
+- Fixed: a given weapon kept the ammo of the Huntsman, so a Flame Thrower had 1 ammo. Choosing a weapon now gives it its own ammo
+- A warning when a given weapon only gets 1 ammo
+- The export says which release of FF2: Overtime a boss needs
+- Fixed: a boss made from Saxton Hale was still called Saxton Hale in the game after a new name

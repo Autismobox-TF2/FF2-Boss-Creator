@@ -1,6 +1,7 @@
 // The settings of a card: what they are called, in what unit they are, and the boxes to fill them in.
 // The names come from the descriptions in the engine's list, with data/setting-looks.json for those that need more.
 
+import { usualAmmo } from './ammo.js';
 import { el, fill } from './dom.js';
 import { parseKV, writeKV } from './keyvalues.js';
 import { WHO, isOneEnemy, whoOf } from './targets.js';
@@ -180,11 +181,18 @@ function sectionEditor(value, put) {
 }
 
 // The weapons of TF2 by name. Choosing one fills in the weapon class and the item number
+// The clip, ammo and slot of the last weapon don't fit another one. Without a clip and slot, FF2R takes those of the weapon
+const FOR_THE_BOW = '2 ; 3.0 ; 6 ; 0.5 ; 37 ; 0.0'; // the engine's example. 37 takes away all ammo of a primary weapon
+const otherWeapon = (values, s, x) => ({
+  classname: x.class, [s.name]: String(x.index), clip: null, ammo: usualAmmo(x.class, x.index) ?? null, max: null, maxammo: null,
+  ...(values['weapon slot'] !== '-2' && { 'weapon slot': null }),
+  ...(values.attributes === FOR_THE_BOW && { attributes: '2 ; 3.0 ; 6 ; 0.5' }),
+});
 function weaponEditor(values, s, put) {
   const pick = el('select', {}, el('option', { value: '' }, values[s.name] ? `Item ${values[s.name]}` : 'Choose a weapon'));
   loadWeapons().then(list => {
     pick.append(...list.map(x => el('option', { value: x.index, selected: String(x.index) === values[s.name] }, x.name)).sort((a, b) => a.textContent.localeCompare(b.textContent)));
-    pick.onchange = () => { const x = list.find(i => String(i.index) === pick.value); if (x) put({ classname: x.class, [s.name]: String(x.index) }, true); };
+    pick.onchange = () => { const x = list.find(i => String(i.index) === pick.value); if (x) put(otherWeapon(values, s, x), true); };
   });
   return pick;
 }

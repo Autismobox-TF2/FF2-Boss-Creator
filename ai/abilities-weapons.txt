@@ -80,16 +80,15 @@ Gives players a weapon.
 plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - classname "tf_weapon_compound_bow": Weapon classname
-- attributes "2 ; 3.0 ; 6 ; 0.5 ; 37 ; 0.0": Weapon attributes (Values can be formulas)
-- weapon slot "0": Weapon slot to replace. Based on the classname if left blank. -2 replaces all weapons
+- attributes "2 ; 3.0 ; 6 ; 0.5": Weapon attributes (Values can be formulas)
+- weapon slot "": Weapon slot to replace. Based on the classname if left blank. -2 replaces all weapons
 - index "1005": Weapon index
 - level "101": Weapon level
 - quality "5": Weapon quality
 - preserve "true": If to keep the weapon's default attributes
 - rank "19": Weapon strange rank
-- clip "1": Weapon clip (Can be a formula)
-- ammo "n": Weapon ammo (Can be a formula)
-- max "5": Max ammo, for formulas
+- clip "": Weapon clip (Can be a formula). Empty means: A full one
+- ammo "12": Weapon ammo (Can be a formula). Empty means: Keeps the ammo they had
 - show "true": If others can see the weapon. Always visible in first person
 - worldmodel "": Weapon model. Empty means: The normal model. A path that ends in .mdl
 - alpha "255": Weapon alpha
