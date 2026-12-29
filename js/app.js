@@ -9,6 +9,7 @@ import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
 import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classOf, classModel, classOfModel, classOfAnimations, allMoves, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames, loadFirstPerson, handsModel, defaultBosses, loadWhole } from './tf2.js';
 import { createViewer } from './viewer.js';
 import { readMdl } from './mdl.js';
+import { isHands } from './anim.js';
 import { evaluate } from './formula.js';
 import { writeKV, parseKV, get, find } from './keyvalues.js';
 import { writeZip } from './zip.js';
@@ -226,6 +227,17 @@ let arming = 0, firstWeapon = 0;
 function borrowed(path) {
   try { return readMdl(findFile(path)).includes.flatMap(f => packsOf(f.replace(/_animations\.mdl$/i, '_arms.mdl'))); } catch { return []; }
 }
+// Some plugins give a boss hands of its own without a word about it in the config. Those are among the files, as a model with the
+// moves of hands, or with those of a class of TF2 next to it
+let handsOf = -1, dropped = '';
+function droppedHands() {
+  if (handsOf === version) return dropped;
+  handsOf = version;
+  const others = new Set([app.boss.props.model, ...app.boss.weapons.map(w => get(w.nodes, 'worldmodel', ''))].map(m => (m ?? '').toLowerCase()));
+  const fits = path => { try { return !others.has(path.toLowerCase()) && !!findFile(`${path.slice(0, -4)}.vvd`) && (isHands(findFile(path)) || readMdl(findFile(path)).includes.some(f => /c_\w+_(arms|animations)\.mdl$/i.test(f))); } catch { return false; } };
+  dropped = [...files.keys()].find(p => /\.mdl$/i.test(p) && fits(p)) ?? '';
+  return dropped;
+}
 // Puts the hands of the boss in view, with the chosen weapon
 async function armFirst() {
   if (!viewer.first?.on) return;
@@ -241,14 +253,14 @@ async function armFirst() {
   $('first-weapon-box').hidden = list.length < 2;
   const speeds = w ? speedsOf(w, item, rules) : {}, shared = w && Object.entries(SHARED).find(([k]) => (k === 'saxxy' ? w.name.startsWith(k) : w.name === k))?.[1];
   const name = !w ? '' : shared ? `tf_weapon_${shared[cls] ?? 'shotgun_soldier'}` : w.name;
-  const other = app.boss.scripts.flatMap(s => s.blocks).find(b => b.name === 'special_arms' && b.values.model && (!b.values.classname || b.values.classname === name))?.values.model;
+  const other = app.boss.scripts.flatMap(s => s.blocks).find(b => b.name === 'special_arms' && b.values.model && (!b.values.classname || b.values.classname === name))?.values.model || droppedHands();
   const own = other && (findFile(other) || packsOf(other).length) ? other : '', hands = own || handsModel(speeds.gunslinger ? 'gunslinger' : cls), weapon = item?.none ? '' : [item?.models?.[cls], x?.model].find(m => m && packsOf(m).length) ?? '';
   // Hands of another class bring their own moves
   if (!await fetchPacks([`hands/${cls}`, ...(speeds.gunslinger ? ['hands/engineer', 'hands/gunslinger'] : []), ...packsOf(own), ...borrowed(own), ...packsOf(weapon)])) { empty('The hands of TF2 did not load. Try again later.'); return; }
   if (turn !== arming || !viewer.first.on) return;
   viewer.first.arm({
     hands, weapon, cls, name, item: item || undefined, slot: x?.slot, speeds, skin: $('skin-box').hidden || +$('skin').value === 1 ? 1 : 0, crits: truthy(app.boss.props.crits),
-    rules: rules.classes[name] ?? { role: 'melee' }, custom: !!(w && get(w.nodes, 'worldmodel', '')), arms: !!other && !own, version,
+    rules: rules.classes[name] ?? { role: 'melee' }, custom: !!(w && get(w.nodes, 'worldmodel', '')), arms: !!other && !own, own: !!findFile(own), version,
   });
 }
 let listOpen = false; // the list of animations is open

@@ -54,6 +54,14 @@ export function readSequences(u8, ani, ahead) {
   return seqs;
 }
 
+// If a model has the moves of hands in first person, such as ACT_MELEE_VM_IDLE. Weapons have none, or only a few of their own
+export function isHands(u8) {
+  const r = reader(u8);
+  let count = 0;
+  for (let n = 0, p = r.i32(192); n < r.i32(188); n++, p += 212) if (/^act_\w*vm_/i.test(r.str(p + r.i32(p + 8)))) count++;
+  return count > 3;
+}
+
 // Those that move, or all of them. other is how the same body stands in another file, for a file without standing.
 export function readAnimations(u8, ani, other, all) {
   const seqs = readSequences(u8, ani, true);
