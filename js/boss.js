@@ -386,9 +386,10 @@ export function neededRelease(boss) {
   const uses = ([b, part], setting) => {
     const [name, value] = setting.split('='), link = part.links.find(l => l.low === name || l.high === name), now = b.values?.[name];
     if (link && b.mouths?.[link.key]?.length) return true;
+    if (value != null) return now != null && same(String(now), value);
     if (now == null || now === '' || Array.isArray(now)) return !!now?.length;
-    const s = part.settings.find(x => x.name === name);
-    return value ? same(now, value) : !same(String(now), (s?.default ?? s?.example ?? '').replace(/"/g, ''));
+    const s = part.settings.find(x => x.name === name), usual = (s?.default ?? s?.example ?? '').replace(/"/g, '');
+    return s?.type === 'boolean' ? isOn(now) !== isOn(usual) : !same(String(now), usual);
   };
   const needs = r => blocks.some(x => r.abilities?.includes(x[1].name) || r.settings?.[x[1].name]?.some(s => uses(x, s))) || r.twice?.some(n => blocks.filter(x => x[1].name === n).length > 1);
   return Object.entries(parts.releases ?? {}).filter(([version, r]) => version !== 'about' && needs(r)).map(([version]) => version).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1);
