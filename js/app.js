@@ -1,6 +1,6 @@
 import { $, el, fadeEnd, fill, icon, toast } from './dom.js';
 import { parts, loadParts } from './parts.js';
-import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, emptySlots, slug, allSounds, soundFile } from './boss.js';
+import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, emptySlots, slug, neededRelease, allSounds, soundFile } from './boss.js';
 import { SOURCES, PICTURES } from './convert/kinds.js';
 import { convertSounds } from './convert/sound.js';
 import { fetchFile } from './get.js';
@@ -55,7 +55,7 @@ function counts() {
   for (const [f, data] of files) if (/\.mdl$/i.test(f)) out.set(f, { bones: at(data, 156), vertices: at(findFile(`${f.slice(0, -4)}.vvd`), 16) });
   return out;
 }
-function checks() { return [...check(app.boss, [...files.keys()], comesWithGame, counts()), ...opened.map(text => ({ level: 'warn', text, tab: 'abilities', at: {} }))]; }
+function checks() { return [...check(app.boss, [...files.keys()], comesWithGame, counts()), ...leftovers(), ...opened.map(text => ({ level: 'warn', text, tab: 'abilities', at: {} }))]; }
 function status() {
   $('undo').disabled = !undo.length;
   $('redo').disabled = !redo.length;
@@ -82,6 +82,27 @@ const part = (name, ...inside) => el('details.part', { open: open.get(name) ?? t
 const flip = (id, label, on, put, hint) => el('label.switch', { title: hint }, el('input', { type: 'checkbox', role: 'switch', id, checked: on, onchange: e => put(e.target.checked) }), el('span', {}, label));
 const truthy = v => /^(1|true)$/i.test(v ?? '');
 
+// The default bosses come with their name in other languages, which FF2 shows before the plain name. A boss made from one gets a
+// name of its own, so those go. The same name in another language goes along, and a translation that someone wrote stays
+const defaultProps = [];
+const LANGUAGES = { en: 'English', ru: 'Russian' };
+const namesLeft = p => Object.keys(p).filter(k => /^name_/.test(k) && p[k] && defaultProps.some(d => d.name !== p.name && d[k] === p[k]));
+function rename(boss, name) {
+  const p = boss.props, before = p.name;
+  p.name = name;
+  for (const k of namesLeft(p)) delete p[k];
+  for (const k of Object.keys(p)) if (/^name_/.test(k) && p[k] === before) p[k] = name;
+  // Nor does it replace the default boss on the server
+  if (defaultProps.some(d => d.file === boss.file && d.name !== name)) boss.file = '';
+}
+function leftovers() {
+  const p = app.boss.props, from = defaultProps.find(d => d.description_en === p.description_en && d.name !== p.name);
+  return [
+    ...namesLeft(p).map(k => ({ level: 'warn', text: `Players with TF2 in ${LANGUAGES[k.slice(5)] ?? k.slice(5)} see the name "${p[k]}".`, tab: 'boss', at: { ids: [`f-${k}`] } })),
+    ...(from ? [{ level: 'warn', text: `The description is still the one of ${from.name}.`, tab: 'boss', at: { ids: ['f-description_en'] } }] : []),
+  ];
+}
+
 function drawForm() {
   const p = app.boss.props;
   const put = (k, v) => { change(() => { p[k] = v; }, k); };
@@ -102,7 +123,10 @@ function drawForm() {
   const now = bossClass();
   fill($('form'),
     part('Boss',
-      text('name', 'Name', { className: 'big', placeholder: 'Name your boss' }),
+      el('label', {}, 'Name', el('input', { id: 'f-name', className: 'big', placeholder: 'Name your boss', value: p.name ?? '', spellcheck: false, oninput: e => {
+        change(() => rename(app.boss, e.target.value), 'name');
+        for (const k of extraKeys) { const box = $(`f-${k}`); if (box && p[k] == null) box.closest('label').remove(); else if (box) box.value = p[k]; }
+      } })),
       el('fieldset.classes', {}, el('legend', {}, 'Class'), CLASSES.map(c => el('label', {}, el('input', { type: 'radio', name: 'class', id: `class-${c}`, value: c, checked: now === c, onchange: () => { put('class', c); drawModel(); } }), el('span', {}, capital(c))))),
       el('label', {}, 'Description', el('textarea', { id: 'f-description_en', rows: 5, value: (p.description_en ?? '').replace(/\\n/g, '\n'), oninput: e => put('description_en', e.target.value.replace(/\n/g, '\\n')) })),
       extraKeys.map(k => text(k, `${capital(k.split('_')[0])} (${k.replace(/^[a-z]+_/, '')})`))),
@@ -495,6 +519,8 @@ function exported() {
 function drawExport() {
   const problems = checks(), name = slug(app.boss);
   fill($('checks'), problems.length ? problems.map(c => el(`li.${c.level}`, {}, el('span', {}, c.text), Object.keys(c.at).length > 0 && el('button', { onclick: () => reveal(c) }, 'Show'))) : el('li.good', {}, 'No problems found. Test the boss on a server before you share it.'));
+  const release = neededRelease(app.boss);
+  $('release').textContent = release ? `The server needs FF2: Overtime ${release} or newer. Older ones skip some of these abilities.` : '';
   if (document.activeElement !== $('file')) $('file').value = app.boss.file || name;
   $('listname').textContent = `"${name}" ""`;
 }
@@ -776,7 +802,7 @@ async function start() {
   try { app.boss = upgrade(JSON.parse(localStorage.getItem(KEY))); } catch { /* start fresh */ }
   if (!app.boss?.scripts) app.boss = examples[0] ? readConfig(await example(examples[0].file), examples[0].file) : emptyBoss();
 
-  await Promise.all(examples.map(x => example(x.file).then(text => originals.set(writeConfig(readConfig(text, x.file), []), text)).catch(() => {})));
+  await Promise.all(examples.map(x => example(x.file).then(text => { const boss = readConfig(text, x.file); originals.set(writeConfig(boss, []), text); defaultProps.push({ ...boss.props, file: boss.file }); }).catch(() => {})));
 
   initBlocks(app);
   initChangelog().catch(() => {}); // the site works without it

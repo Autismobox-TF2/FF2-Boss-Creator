@@ -10,6 +10,7 @@
 | `js/blocks.js` | The Abilities screen |
 | `js/demos.js`, `demos/` | The small animations of the cards. They are placeholders made with AI, and the goal is to replace them with ones made by humans, in any style. `demos/README.md` says how to add one |
 | `js/boss.js` | Turns a boss into a config and back, and checks it for mistakes |
+| `js/ammo.js` | How much spare ammo each weapon has |
 | `js/parts.js` | Turns the engine's list of parts into blocks |
 | `js/targets.js` | The cards inside a block that say who it hits and where |
 | `js/mdl.js`, `js/vtf.js`, `js/materials.js`, `js/viewer.js` | Read and show TF2 models and textures |
@@ -22,7 +23,8 @@
 | `ff2ot/`, `examples/` | The four default bosses, which New starts from. Saxton Hale opens first. Run `tools/pack_ff2r.py` again when one of them changes in the engine, so the downloads stay the same |
 | `tools/pack_tf2.py`, `tools/pack_map.py`, `tools/pack_ff2r.py` | Make the files in `tf2/` and `ff2ot/` |
 | `js/keyvalues.js`, `js/zip.js`, `js/formula.js`, `js/files.js` | Config text, zip files, health formulas and dropped files |
-| `data/parts.json` | A copy of `docs/parts.json` of the newest engine release, so every boss works on servers with that release. Do not edit it here, but copy it again after a release |
+| `data/parts.json` | A copy of `docs/parts.json` of the newest engine release, so every boss works on servers with that release. Do not edit it here, but run `node tools/new_release.mjs VERSION PARTS.JSON` after a release |
+| `data/releases.json` | Which abilities came with which release, so the export can say which one a boss needs |
 | `data/block-looks.json` | The category, name and icon of each ability |
 | `data/setting-looks.json`, `data/conditions.json` | Names, units and choices of settings where the engine's list isn't clear enough, and TF2's conditions. `off` is for an old setting that is on when a config leaves it out: new bosses get that value |
 | `llms.txt`, `ai/` | How to write a boss, as plain text for AI assistants. `tools/make_ai_pages.mjs` makes them from `data/`, `tools/ai_guide.md` and `tools/ai_example.cfg`. Run it after changing any of those |

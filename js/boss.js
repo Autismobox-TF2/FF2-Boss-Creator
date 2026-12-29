@@ -16,6 +16,8 @@
 import { parseKV, writeKV, find, get } from './keyvalues.js';
 import { OLD, findPart, partById, partOf, parts, linksOf, linked } from './parts.js';
 import { ALWAYS, titleBits } from './settings.js';
+import { evaluate } from './formula.js';
+import { usualAmmo } from './ammo.js';
 import { apply, cardsIn, putCard, takeCard } from './targets.js';
 
 export const TRIGGERS = {
@@ -375,6 +377,13 @@ function joined(list) {
   return out;
 }
 
+// The release of FF2: Overtime that has all abilities of the boss. undefined when every release with these abilities will do
+export function neededRelease(boss) {
+  const used = new Set(), newest = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+  eachBlock(boss, b => { if (b.part) used.add(partById(b.part)?.name); });
+  return Object.keys(parts.releases ?? {}).filter(r => r !== 'about' && parts.releases[r].some(n => used.has(n))).sort(newest).at(-1);
+}
+
 export function writeConfig(boss, files = []) {
   const taken = new Set(), abilities = [], sounds = [], names = new Set(), summary = [];
   eachBlock(boss, b => { if (isNumber(b.values?.slot)) taken.add(+b.values.slot); });
@@ -528,7 +537,8 @@ export function writeConfig(boss, files = []) {
     emit(s.blocks, s.trigger === 'always' ? 0 : slotOf.get(s.id), s.trigger === 'always');
   }
 
-  const out = [], p = { ...boss.props, fversion: '2' };
+  const out = [], p = { ...boss.props, fversion: '2' }, release = neededRelease(boss);
+  if (release) out.push({ comment: `Needs FF2: Overtime ${release} or newer` });
   for (const k of PROPS) if (p[k] != null && p[k] !== '') out.push({ k, v: p[k] });
   for (const [k, v] of Object.entries(p)) if (!PROPS.includes(k) && v !== '') out.push({ k, v });
   for (const w of boss.weapons) out.push({ blank: true }, { k: w.name, c: w.nodes });
@@ -603,7 +613,10 @@ const flat = (values, names, none) => names.every(n => !values[n] || +values[n] 
 const noList = (what, ...names) => v => !Object.entries(v).some(([k, x]) => Array.isArray(x) && x.length && (!names.length || names.includes(k))) && `changes nothing without ${what}`;
 const hasPart = (boss, ...names) => { let any = false; eachBlock(boss, b => { if (names.includes(partById(b.part)?.name)) any = true; }); return any; };
 const needsMenu = (_v, boss) => !hasPart(boss, 'special_spell_menu', 'special_menu_manager') && 'needs the card "Spells that cost mana"';
+const forOne = formula => { try { return evaluate(formula, 1); } catch { return NaN; } };
 const NEEDS = {
+  // For anyone but the boss's team, the boss is the only enemy
+  rage_give_weapon: v => /\bn\b/.test(v.ammo ?? '') && +usualAmmo(v.classname, v.index) > 1 && ['target', 'enemies', 'aimed enemy', 'nearest enemy', 'random enemy'].some(k => v[k] === 'true') && forOne(v.ammo) <= 1 && 'gives only 1 ammo, because n is the number of enemies of the player who gets it',
   rage_mana: (v, boss) => needsMenu(v, boss) || (flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet'),
   rage_menu_mode: needsMenu,
   special_projectile_model: noList('a projectile'),
