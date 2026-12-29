@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to b2e0cb3619f8c0cb60d1bbb67e23514c600e44ab. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 561cd196d7dcb22e2edfa12bcc54b26b2403220e. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2026.12.29
 
@@ -17,6 +17,10 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - Super Jump and Teleport can be on the same boss, each with its own button
 - A boss can have several cards that multiply its damage
 - Removed cards that others do too: Slam, Water hurts the boss, Attacks dash to enemies, the homing trap, Teleport to a random player and Bodies dissolve. Bosses that have them keep them
+- Fixed: a given weapon kept the ammo of the Huntsman, so a Flame Thrower had 1 ammo. Choosing a weapon now gives it its own ammo
+- A warning when a given weapon only gets 1 ammo
+- The export says which release of FF2: Overtime a boss needs
+- Fixed: a boss made from Saxton Hale was still called Saxton Hale in the game after a new name
 
 ## Version 1.2026.12.28
 
