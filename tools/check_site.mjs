@@ -41,7 +41,7 @@ const address = `http://127.0.0.1:${server.address().port}/`;
 // ---------- The list of scripts in index.html ----------
 
 const list = readFileSync(join(HERE, 'index.html'), 'utf8').match(/const scripts = '([^']*)'/)[1].split(' ').map(s => `${s}.js`);
-const scripts = ['js', 'js/convert', 'demos'].flatMap(d => readdirSync(join(HERE, d)).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`));
+const scripts = ['js', 'js/convert'].flatMap(d => readdirSync(join(HERE, d)).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`));
 for (const s of scripts) if (!list.includes(s)) problems.push(`${s} is not on the list of scripts in index.html`);
 for (const s of list) if (!scripts.includes(s)) problems.push(`index.html has ${s} on its list of scripts, but that file is gone`);
 
@@ -57,7 +57,7 @@ function watch(page, where, bare = true) {
   page.on('response', r => { if (r.status() >= 400) add(`${r.url().replace(address, '')} gives error ${r.status()}`); });
   if (bare) page.on('request', r => {
     const path = r.url().replace(address, '');
-    if (/^(js|css|data|demos|examples|icons)\b.*\.(js|css|json|svg|txt)$/.test(path)) add(`${path} is loaded without "?v=". Use address() or fetchFile() from js/get.js, or the list in index.html`);
+    if (/^(js|css|data|examples|icons)\b.*\.(js|css|json|svg|txt)$/.test(path)) add(`${path} is loaded without "?v=". Use address() or fetchFile() from js/get.js, or the list in index.html`);
   });
   return add;
 }

@@ -8,7 +8,7 @@
 | --- | --- |
 | `js/app.js` | The page, undo, saving, and the Boss, Sounds and Export screens |
 | `js/blocks.js` | The Abilities screen |
-| `js/demos.js`, `demos/` | The small animations of the cards. They are placeholders made with AI, and the goal is to replace them with ones made by humans, in any style. `demos/README.md` says how to add one |
+| `js/demos.js`, `tf2/cards/` | The clips of the cards, recorded in TF2. `tf2/cards/README.md` says how to add one |
 | `js/boss.js` | Turns a boss into a config and back, and checks it for mistakes |
 | `js/parts.js` | Turns the engine's list of parts into blocks |
 | `js/targets.js` | The cards inside a block that say who it hits and where |
@@ -26,14 +26,14 @@
 | `data/block-looks.json` | The category, name and icon of each ability |
 | `data/setting-looks.json`, `data/conditions.json` | Names, units and choices of settings where the engine's list isn't clear enough, and TF2's conditions. `off` is for an old setting that is on when a config leaves it out: new bosses get that value |
 | `llms.txt`, `ai/` | How to write a boss, as plain text for AI assistants. `tools/make_ai_pages.mjs` makes them from `data/`, `tools/ai_guide.md` and `tools/ai_example.cfg`. Run it after changing any of those |
-| `tools/check_demos.mjs` | Checks that every card has an animation, and that it was looked at after the ability changed. Runs on every pull request |
+| `tools/check_demos.mjs` | Checks that every card has a clip or a picture, and that it was looked at after the ability changed. Runs on every pull request |
 | `tools/check_site.mjs` | Opens the site in Chromium and Firefox and fails on any error, also with files of the version before still in the browser. Runs on every pull request |
 | `tools/check_fps.mjs` | Measures the fps and the stutter of the 3D preview next to the version before, on the same machine, and fails when it got clearly slower or the camera turns unevenly. With `?fps` after the address, the site shows the same numbers. Does not run by itself: use it when you change how the preview draws or turns |
 | `js/get.js`, the script at the top of `index.html` | Give the site's files new addresses at every update, so a browser never mixes old and new ones. A new script goes on the list in `index.html`, and everything a script loads goes through `address()` or `fetchFile()`. A new version of a library in `vendor/` needs a new file name |
 | `CHANGELOG.md`, `changes/`, `tools/changelog.mjs` | The changelog, see below |
 | `icons.svg` | All icons |
 
-A new ability shows up once `data/parts.json` has it. Add a line to `data/block-looks.json` to give it a name and an icon, and make its animation, see `demos/README.md`. The pop-up of a card shows its description under the name. When that doesn't say enough, put a text in `popup`. A card does one thing: an ability that does more gets several cards under `variants`. Who it hits and where are target cards. The site finds the shared settings of the engine for those, and `places` is for abilities with settings of their own. `rules` are the cards for when a spell can be used. The animation can be added here before the ability is in the engine.
+A new ability shows up once `data/parts.json` has it. Add a line to `data/block-looks.json` to give it a name and an icon, and make its clip, see `tf2/cards/README.md`. The pop-up of a card shows its description under the name. When that doesn't say enough, put a text in `popup`. A card does one thing: an ability that does more gets several cards under `variants`. Who it hits and where are target cards. The site finds the shared settings of the engine for those, and `places` is for abilities with settings of their own. `rules` are the cards for when a spell can be used. The clip can be added here before the ability is in the engine.
 
 Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. The four bosses in `ff2ot/` are the only models made by others here, see `ff2ot/README.md`. Do not add more of those.
 

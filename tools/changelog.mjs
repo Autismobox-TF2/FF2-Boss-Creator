@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 
 const FILE = 'CHANGELOG.md', DONE = /<!-- Up to ([0-9a-f]{7,40})\. .*? -->/;
-const SITE = /^(ai|css|data|demos|examples|ff2ot|fonts|js|tf2|vendor)\/|^(index\.html|llms\.txt|icons?\.svg)$/;
+const SITE = /^(ai|css|data|examples|ff2ot|fonts|js|tf2|vendor)\/|^(index\.html|llms\.txt|icons?\.svg)$/;
 const NEWEST = /^## Version 1\.(\d{4}\.\d\d\.\d\d)$/m; // these sort as text
 const CHANGE = /^changes\/(?!README\.md$)[^/]+\.md$/;
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28 });

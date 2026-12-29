@@ -12,6 +12,7 @@ The site works without this folder.
 | `skeletons/` | The class models without their shape, one file per class, and the skeleton of a weapon. A model that someone drops in gets one of these |
 | `weapons/`, `weapons.json` | Models of the regular weapons, one file each, and the list of weapons |
 | `sounds/`, `sounds.json` | Sounds to listen to, in small groups, and the list of which sound is in which group |
+| `cards/` | The clips and pictures of the cards. `cards/README.md` says how they are made |
 | `bosses.bin` | Textures of TF2 that the bosses in `ff2ot/` use |
 | `sound-names.bin` | TF2's names for sounds, such as `Halloween.HeadlessBossBoo`, each with a file that it plays |
 | `names.bin` | The names of all models and sounds of TF2, so that the site doesn't warn about those |
