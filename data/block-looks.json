@@ -607,14 +607,14 @@
     "special_speed:health": "The boss gets faster or slower while losing health",
     "rage_matrix_attack:dash": "For a while, every attack jumps to an enemy and hits them",
     "rage_dodge_hitscan:dodge": "Bullets miss the boss for a while",
-    "special_mobility:2": "To a random player. Hold the button, look up and let go"
+    "special_mobility:2": "To the player closest to the crosshair. Hold the button and let go"
   },
   "about_card": {
     "special_announcer": "Speaks when robots arrive or die, about the bomb and Sentry Busters, and when the round ends. Use Play a sound for one line of your choice",
     "rage_mana": "For bosses with the card Spells that cost mana",
     "rage_menu_mode": "For bosses with the card Spells that cost mana",
     "special_mobility:1": "Hold the button, look up and let go",
-    "special_mobility:2": "Hold the button, look up and let go",
+    "special_mobility:2": "Hold the button, look at a player and let go",
     "special_anchor": "Crouching makes the boss harder to push",
     "rage_attributes": "Most weapon attributes affect all their weapons. See https://wiki.teamfortress.com/wiki/List_of_item_attributes",
     "rage_button_uses": "For \"special_button\" cards with \"Only works with uses\" on. Every press takes one use",
