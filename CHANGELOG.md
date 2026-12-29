@@ -2,7 +2,12 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 7df4a948b670c7b20022eda0f3914abc9bb7cde1. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 4b5d0f15af8c68a782e4fe61d70cc82761a6c2c6. Written automatically from the files in changes/, see changes/README.md -->
+
+## Version 1.2026.12.29
+
+- A boss can have both the Super Jump and the teleport to a player, each with its own button. Works with the next release of FF2:OT
+- Fixed: the teleport to a player said that it picks a random one
 
 ## Version 1.2026.12.28
 

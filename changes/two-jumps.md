@@ -1,2 +1,0 @@
-- A boss can have both the Super Jump and the teleport to a player, each with its own button. Works with the next release of FF2:OT
-- Fixed: the teleport to a player said that it picks a random one
