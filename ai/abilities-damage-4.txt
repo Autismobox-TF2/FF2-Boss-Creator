@@ -1,0 +1,170 @@
+# Abilities: Attacks, part 4 of 5
+
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
+
+## rage_spell
+Casts a Halloween spell.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- spell "fireball": Spell (fireball, bats, orb, meteor, monoculus, skeletons, pumpkins, teleport), "random", or a projectile classname. Picks one at random from a list, such as "fireball ; bats". One of: fireball Fireball, bats Swarm of bats, orb Ball of lightning, meteor Meteor shower, monoculus Monoculus, skeletons Skeletons, pumpkins Pumpkin bombs, teleport Shadow leap, random Random
+- speed "1100.0": Speed
+- crit "0.05": Crit chance (0.0 to 1.0). Doesn't work with "tf_projectile_rocket", use "rage_projectiles" for that
+- spread "0.0": Spread in degrees
+- by target "false": If the target casts it instead of the boss
+
+## rage_star_orb
+Players cast a slow orb that shoots stars at their enemies. A new one replaces the last one.
+plugin_name "ff2r_power_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- speed "200.0": Orb speed
+- lifetime "3.5": Orb lifetime
+- delay "1.0": Time before the first star
+- interval "0.25": Time between stars
+- damage "15.0": Star damage
+- star speed "800.0": Star speed
+- turn "360.0": Star turn speed in degrees per second
+- boss "false": If the boss gets this
+- target "true": If the target gets this
+- enemies "false": If enemies get this
+- allies "false": If allies get this
+- aimed enemy "false": If the enemy under the crosshair gets this
+- nearest enemy "false": If the nearest enemy gets this
+- random enemy "false": If a random enemy gets this
+- distance "": Max distance of enemies and allies. Empty means: No max range
+
+## rage_strike
+A delayed beam from the sky that damages an area.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- where "look": Where it hits. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
+- share "1.0": Fraction of enemies in range that get a beam, picked at random (0.0 to 1.0). Always at least one
+- delay "6.0": Delay before the hit. Beams close in as a warning
+- damage "800.0": Damage at the center
+- radius "500.0": Damage radius
+- falloff "1.0": Damage falloff at the edge (0.0=None, 1.0=No damage at the edge)
+- push "1000.0": Knockback away from the center. Below 0 pulls players in
+- color "0 ; 255 ; 255 ; 255": Red, green, blue and alpha of the beams
+- beams "true": If to show the beams and the ring
+- particle "asplode_hoodoo": Particle effect on hit. No effect if left blank
+- particle2 "": Second particle effect on hit
+- curve "1.0": Damage falloff curve. Above 1.0 drops faster near the center
+- buildings "0.0": Damage multiplier against enemy buildings (0.0=None)
+- airborne "true": If players in midair get hit
+- shake "false": If the ground shakes
+- hammer "false": If a giant Helltower hammer drops on the spot. Looks best with a delay of 1.3
+- Sound: a section "sound_strike_warning" of the boss, like sound_begin. Optional
+- Sound: a section "sound_strike" of the boss, like sound_begin. Optional
+
+## rage_tether_bomb
+Ties players to a bomb that kills them at the end, unless it is destroyed.
+plugin_name "ff2r_power_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "10.0": Duration. 0 lasts until the round ends
+- health "780": Bomb health
+- range "128.0": Max distance from the bomb
+- pull "300.0": Speed at which they are pulled back
+- boss "false": If the boss gets this
+- target "true": If the target gets this
+- enemies "false": If enemies get this
+- allies "false": If allies get this
+- aimed enemy "false": If the enemy under the crosshair gets this
+- nearest enemy "false": If the nearest enemy gets this
+- random enemy "false": If a random enemy gets this
+- distance "": Max distance of enemies and allies. Empty means: No max range
+
+## rage_touch
+Hurts players the boss walks into.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "10.0": Duration
+- damage "500.0": Touch damage
+- type "1": Damage types added together (1=Crush, 8=Fire, 8192=Always gibs)
+- interval "0.5": Time before the same player can get hurt again
+- push "0.0": Knockback
+- reach "4.0": Reach around the boss
+- buildings "0.0": Damage to enemy buildings the boss walks into
+- particle "": Particle effect on hurt players
+- front "true": If it only hurts players in front of the boss
+- through "true": If the boss can walk through players during this
+- Sound: a section "sound_touch" of the boss, like sound_begin. Optional
+
+## rage_toxic
+Players hurt their enemies nearby.
+plugin_name "ff2r_power_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "10.0": Duration. 0 lasts until the round ends
+- damage "20.0": Damage per hit
+- interval "0.2": Time between hits. Higher than "duration" hits once
+- radius "192.0": Radius
+- particle "god_rays_fog": Particle effect for each hit. No effect if left blank
+- boss "false": If the boss gets this
+- target "true": If the target gets this
+- enemies "false": If enemies get this
+- allies "false": If allies get this
+- aimed enemy "false": If the enemy under the crosshair gets this
+- nearest enemy "false": If the nearest enemy gets this
+- random enemy "false": If a random enemy gets this
+- distance "": Max distance of enemies and allies. Empty means: No max range
+
+## rage_trap
+A trap that hurts enemies who touch it, such as a saw blade.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- model "models/props_forest/sawblade_moving.mdl": Model. A path that ends in .mdl
+- where "look": Where to place it. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
+- scale "1.0": Size
+- animation "idle": Animation while active
+- height "90.0": Distance from the wall or ground
+- throw "0.0": Throw speed. 0 places it where the boss looks
+- minimum speed "200.0": Minimum speed to deal damage when thrown. Damage scales with speed
+- delay "2.0": Delay before it works
+- duration "30.0": Duration
+- health "0": Health. 0 means it can't be destroyed
+- damage "100.0": Damage
+- interval "0.5": Time before the same enemy can get hurt again
+- bleed "0.0": Bleed duration
+- reach "15.0": Touch radius
+- Sound: a section "sound_trap" of the boss, like sound_begin. Optional
+- Sound: a section "sound_trap_hit" of the boss, like sound_begin. Optional
+
+## special_black_hole
+The boss's rockets leave a black hole that pulls enemies in.
+plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
+- classname "tf_projectile_rocket": Projectile classname, such as "tf_projectile_pipe" for grenades
+- duration "4.0": Duration
+- radius "300.0": Pull radius
+- force "200.0": Pull strength. Below 0 pushes away
+- damage "5.0": Damage every 0.1 seconds
+- limit "5": Max black holes at a time
+- particle "": Particle effect
+
+## special_burning_damage
+The boss deals more damage to burning players.
+plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
+- multiply "1.5": Damage multiplier
+- melee "true": If only melee hits count
+
+## special_damage_limit
+Caps the boss's damage per hit before crits. Prevents a Half-Zatoichi from one-shotting another Half-Zatoichi.
+plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
+- damage "65.0": Max damage
+- classname "": Classname of the weapon. Affects all weapons if left blank
+
+## special_damage_multi
+Changes the damage the boss deals. Other names, such as "special_damage_multi_2", multiply on top of each other.
+plugin_name "ff2r_attack_abilities". Always on, no slot needed.
+- players "2.0": Damage against players
+- buildings "2.0": Damage against buildings
+
+## special_drain_beam
+Hold attack to damage the enemy in front of the boss with a beam. Meant for a Medi Gun.
+plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
+- weapon "tf_weapon_medigun": Classname of the weapon the boss has to hold
+- interval "0.15": Time between hits
+- damage "6.0": Damage per hit
+- heal "0.0": Health the boss gets per hit
+- distance "450.0": Max distance
+- width "40.0": Max distance from the crosshair
+- color "255 ; 60 ; 60 ; 255": Red ; Green ; Blue ; Alpha

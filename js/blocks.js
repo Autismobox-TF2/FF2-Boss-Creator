@@ -4,7 +4,7 @@ import { parts, partById, partOf, linked, mouthLabel } from './parts.js';
 import { ALWAYS, group as grouped, settingRow, titleBits, shownValue, unused } from './settings.js';
 import { apply, cardsIn, putCard, settingsIn, swapCard, takeCard } from './targets.js';
 import { demo, demoOf, tip } from './demos.js';
-import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, isHalf, mostOf, freeButton } from './boss.js';
+import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, mostOf, freeButton } from './boss.js';
 
 let app, selected = null, chosen = null, search = '', group = 'trigger';
 // The selected target card: { place, name } of the selected block. spot is an empty place that the next clicked target card goes to: { id, key }
@@ -52,7 +52,7 @@ function used(part) {
   let n = 0;
   const most = mostOf(part);
   if (most) { eachBlock(app.boss, b => { if (partById(b.part)?.id === part.id) n++; }); return n >= most; }
-  if (part?.single || isHalf(part)) eachBlock(app.boss, b => { if (partById(b.part)?.id === part.id && (part.single || partOf(b).value === part.value)) n++; });
+  if (part?.single) eachBlock(app.boss, b => { if (partById(b.part)?.id === part.id) n++; });
   return n > 0;
 }
 // The triggers that a list is in, and if a card or anything in it is one of those
@@ -445,7 +445,7 @@ function drawCanvas() {
 
 // ---------- Settings of the selected block ----------
 
-const hasSingle = b => partById(b.part)?.single || isHalf(partOf(b)) || (mostOf(partById(b.part)) && used(partById(b.part))) || lists(b).flat().some(hasSingle);
+const hasSingle = b => partById(b.part)?.single || (mostOf(partById(b.part)) && used(partById(b.part))) || lists(b).flat().some(hasSingle);
 
 // The box for a setting. Typing in the same box counts as one step for Undo
 const row = (values, s, key) => settingRow(values, s, (edits, again, merge) => {

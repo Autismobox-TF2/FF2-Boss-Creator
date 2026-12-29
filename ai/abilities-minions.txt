@@ -28,6 +28,9 @@ plugin_name "ff2r_minion_abilities". Happens when its slot is activated.
 - uber "1.0": Invulnerability duration after switching
 - target "false": If the target switches
 - enemies "true": If enemies switch
+- aimed enemy "false": If the enemy under the crosshair switches
+- nearest enemy "false": If the nearest enemy switches
+- random enemy "false": If a random enemy switches
 - distance "800.0": Max distance of enemies
 - back "false": If to return everyone who switched instead
 - Sound: a section "sound_switch_team" of the boss, like sound_begin. Optional
@@ -39,6 +42,13 @@ plugin_name "ff2r_minion_abilities". Happens when its slot is activated.
 - minion "false": If the new boss doesn't need to die for the round to end
 - allow bosses "false": If it works on targets who are already a boss
 - character (section): Boss config of the new boss
+- target "true": If to change the target
+- enemies "false": If to change a random one of the enemies in range
+- allies "false": If to change a random ally in range
+- aimed enemy "false": If to change the enemy under the crosshair
+- nearest enemy "false": If to change the nearest enemy
+- random enemy "false": If to change a random enemy
+- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## special_bomb_point
 A bomb that can be carried to the control point.
@@ -51,6 +61,7 @@ Stuns minions when the boss dies.
 plugin_name "ff2r_minion_abilities". Always on, no slot needed.
 - stun on death "20.0": Time to stun team's minions on death
 - boss refund "40.0": RAGE refund for killing a boss minion
+- refund by health "false": If a hurt boss minion gives less refund, by the health and lives it has left
 
 ## special_mvm_teleporter
 Minions spawn at the Engineer minion's teleporter.

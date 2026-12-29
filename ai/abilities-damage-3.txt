@@ -1,137 +1,138 @@
-# Abilities: Attacks, part 3 of 3
+# Abilities: Attacks, part 3 of 5
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
-## rage_strike
-A delayed beam from the sky that damages an area.
+## rage_projectiles
+Shoots projectiles.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- aim "true": If it hits where the boss looks. Hits where the boss stands if false
-- target "false": If it hits the target's position instead
-- enemies "false": If every enemy gets their own beam
-- distance "": Max distance of enemies. Empty means: No max range
-- share "1.0": Fraction of enemies in range that get a beam, picked at random (0.0 to 1.0). Always at least one
-- count "1": Number of strikes. Follows players if "target" or "enemies" is on
-- interval "0.5": Time between repeats
-- delay "6.0": Delay before the hit. Beams close in as a warning
-- damage "800.0": Damage at the center
-- radius "500.0": Damage radius
-- falloff "1.0": Damage falloff at the edge (0.0=None, 1.0=No damage at the edge)
-- push "1000.0": Knockback away from the center. Below 0 pulls players in
-- color "0 ; 255 ; 255 ; 255": Red, green, blue and alpha of the beams
-- beams "true": If to show the beams and the ring
-- particle "asplode_hoodoo": Particle effect on hit
-- particle2 "": Second particle effect on hit
-- curve "1.0": Damage falloff curve. Above 1.0 drops faster near the center
-- buildings "0.0": Damage multiplier against enemy buildings (0.0=None)
-- airborne "true": If players in midair get hit
-- shake "false": If the ground shakes
-- hammer "false": If a giant Helltower hammer drops on the spot. Looks best with a delay of 1.3
-- Sound: a section "sound_strike_warning" of the boss, like sound_begin. Optional
-- Sound: a section "sound_strike" of the boss, like sound_begin. Optional
+- classname "tf_projectile_rocket": Projectile classname, such as "tf_projectile_energy_ball", "tf_projectile_pipe" or "tf_projectile_spellfireball". One of: tf_projectile_rocket Rocket, tf_projectile_sentryrocket Sentry rocket, tf_projectile_energy_ball Cow Mangler shot, tf_projectile_pipe Grenade, tf_projectile_pipe_remote Stickybomb, tf_projectile_arrow Arrow, tf_projectile_healing_bolt Crusader's Crossbow bolt, tf_projectile_flare Flare, tf_projectile_jar Jarate, tf_projectile_jar_milk Mad Milk, tf_projectile_cleaver Flying Guillotine, tf_projectile_stun_ball Sandman ball, tf_projectile_ball_ornament Wrap Assassin ornament, tf_projectile_energy_ring Righteous Bison shot, tf_projectile_spellfireball Fireball spell, tf_projectile_spellbats Bats spell, tf_projectile_lightningorb Ball of lightning spell, tf_projectile_spellmeteorshower Meteor shower spell, tf_projectile_spellmirv Pumpkin bombs spell
+- count "1": Amount
+- interval "0.0": Time between shots. 0 fires all at once
+- turn "0.0": Degrees to turn between shots. 36 makes a full circle with ten shots
+- pitch "0.0": Upward angle in degrees with "eyes". Below 0 aims down
+- auto aim "0.0": Max angle in degrees to auto aim at a visible enemy with "eyes". Doesn't fire without one. 0 shoots straight ahead
+- from "eyes": Where projectiles come from. "eyes" shoots where the boss looks, "sky" drops them, "ground" throws them up. One of: eyes Where the boss looks, sky The sky, ground The ground
+- where "boss": Place for "sky" and "ground". "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
+- radius "450.0": Radius around the boss with "sky" and "ground"
+- height "800.0": Height above the boss with "sky"
+- steepness "50.0": Lowest angle they fall at with "sky", in degrees. 90.0 is straight down
+- homing "0.0": Turn speed towards the closest enemy in view, in degrees per second. 0 means no homing. Not for pipes
+- hover "0.0": Time they hang in the air near the shooter before they fly
+- spread "0.0": Spread in degrees with "eyes"
+- speed "1100.0": Speed
+- damage "60.0": Damage. Doesn't change spells. If left blank, rockets and pipes deal 60, energy balls deal none and others use their default
+- fuse "0.0": Time before pipes explode. 0 uses TF2's default of about 2.15 seconds
+- cannonball "false": If pipes act like Loose Cannon cannonballs. They push players and only explode after "fuse"
+- crit "false": If they crit, or the crit chance (0.0 to 1.0)
+- hit low "": Lowest slot to activate for every enemy a projectile touches, who becomes the target. Uses "hit high" if left blank
+- hit high "": Highest slot to activate for every enemy a projectile touches. Uses "hit low" if left blank
+- blast "0.0": Damage to enemies near the impact
+- blast radius "150.0": Blast radius
+- blast buildings "0.0": Damage to enemy buildings near the impact
+- blast low "": Lowest slot to activate for every enemy in the blast, who becomes the target. Uses "blast high" if left blank
+- blast high "": Highest slot to activate for every enemy in the blast. Uses "blast low" if left blank
+- splash "true": If rockets explode. If false, they only hurt who they hit
+- model "": Projectile model
+- model scale "1.0": Projectile model scale
+- spin "0.0": Spin in degrees per second
+- particle "": Particle trail
+- by target "false": If the target shoots them instead of the boss
 
-## rage_touch
-Hurts players the boss walks into.
+## rage_pumpkins
+Places a line of pumpkin bombs in front of players.
+plugin_name "ff2r_power_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- count "5": Amount
+- interval "0.25": Time between pumpkins
+- space "100.0": Distance between pumpkins
+- fuse "1.0": Time before a pumpkin explodes
+- damage "80.0": Damage
+- radius "150.0": Explosion radius
+- boss "false": If the boss gets this
+- target "true": If the target gets this
+- enemies "false": If enemies get this
+- allies "false": If allies get this
+- aimed enemy "false": If the enemy under the crosshair gets this
+- nearest enemy "false": If the nearest enemy gets this
+- random enemy "false": If a random enemy gets this
+- distance "": Max distance of enemies and allies. Empty means: No max range
+
+## rage_quake_machine
+Drops a machine that shakes the ground and hurts nearby enemies.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
+- model "": Machine model
+- where "boss": Where to drop it. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
 - duration "10.0": Duration
-- damage "500.0": Touch damage
-- type "1": Damage types added together (1=Crush, 8=Fire, 8192=Always gibs)
-- interval "0.5": Time before the same player can get hurt again
-- push "0.0": Knockback
-- reach "4.0": Reach around the boss
-- buildings "0.0": Damage to enemy buildings the boss walks into
-- particle "": Particle effect on hurt players
-- front "true": If it only hurts players in front of the boss
-- through "true": If the boss can walk through players during this
-- Sound: a section "sound_touch" of the boss, like sound_begin. Optional
+- radius "1000.0": Radius
+- height "80.0": Enemies higher above the ground than this don't get hurt
+- damage "60.0": Max damage per hit. Lower further away
+- curve "1.0": Damage falloff curve. Higher drops faster near the machine
+- interval "0.5": Time between hits
+- buildings "1.0": Damage multiplier against buildings
+- water "true": If enemies in water get hurt
+- knock "450.0": Knockback speed in random directions
+- knock up "300.0": Upward knockback speed
+- knock chance "3.0": Knockback chance next to the machine. Lower further away. 1.0 is always
+- knock interval "1.5": Time between throws
+- gravity "3.0": Gravity multiplier while it falls
+- hit damage "100.0": Damage to the first enemy it lands on
+- hit push "1000.0": Knockback on the first enemy it lands on
+- width "80.0": Hitbox width while it falls
+- one "true": If the boss can only have one. Refunds the rage when used again
+- shake "false": If screens shake
+- color "": Color of the shockwave rings, such as "49 ; 101 ; 203 ; 255". No rings if left blank
+- particle "": Particle effect on the machine
+- land particle "": Particle effect on landing
+- Sound: a section "sound_quake" of the boss, like sound_begin. Optional
+- Sound: a section "sound_quake_land" of the boss, like sound_begin. Optional
 
-## rage_trap
-A trap that hurts enemies who touch it, such as a saw blade.
+## rage_rocket_ring
+A ring of rockets that spirals away from the boss.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- model "models/props_forest/sawblade_moving.mdl": Model. A path that ends in .mdl
-- scale "1.0": Size
-- animation "idle": Animation while active
-- height "90.0": Distance from the wall or ground
-- throw "0.0": Throw speed. 0 places it where the boss looks
-- minimum speed "200.0": Minimum speed to deal damage when thrown. Damage scales with speed
-- delay "2.0": Delay before it works
-- duration "30.0": Duration
-- health "0": Health. 0 means it can't be destroyed
-- damage "100.0": Damage
-- interval "0.5": Time before the same enemy can get hurt again
-- bleed "0.0": Bleed duration
-- reach "15.0": Touch radius
-- Sound: a section "sound_trap" of the boss, like sound_begin. Optional
-- Sound: a section "sound_trap_hit" of the boss, like sound_begin. Optional
-
-## special_black_hole
-The boss's rockets leave a black hole that pulls enemies in.
-plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
-- classname "tf_projectile_rocket": Projectile classname, such as "tf_projectile_pipe" for grenades
-- duration "4.0": Duration
-- radius "300.0": Pull radius
-- force "200.0": Pull strength. Below 0 pushes away
-- damage "5.0": Damage every 0.1 seconds
-- limit "5": Max black holes at a time
-- particle "": Particle effect
-
-## special_burning_damage
-The boss deals more damage to burning players.
-plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
-- multiply "1.5": Damage multiplier
-- melee "true": If only melee hits count
-
-## special_damage_limit
-Caps the boss's damage per hit before crits. Prevents a Half-Zatoichi from one-shotting another Half-Zatoichi.
-plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
-- damage "65.0": Max damage
-- classname "": Classname of the weapon. Affects all weapons if left blank
-
-## special_damage_multi
-Changes the damage the boss deals.
-plugin_name "ff2r_attack_abilities". Always on, no slot needed.
-- players "2.0": Damage against players
-- buildings "2.0": Damage against buildings
-
-## special_drain_beam
-Hold attack to damage the enemy in front of the boss with a beam. Meant for a Medi Gun.
-plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
-- weapon "tf_weapon_medigun": Classname of the weapon the boss has to hold
-- interval "0.15": Time between hits
-- damage "6.0": Damage per hit
-- heal "0.0": Health the boss gets per hit
-- distance "450.0": Max distance
-- width "40.0": Max distance from the crosshair
-- color "255 ; 60 ; 60 ; 255": Red ; Green ; Blue ; Alpha
-
-## special_projectile_blast
-The boss's projectiles explode near enemies.
-plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
-- projectile "tf_projectile_stun_ball": Projectile classname. Affects all projectiles if left blank
-- distance "80.0": Distance from an enemy that sets it off
-- radius "80.0": Explosion radius
-- damage "40.0": Explosion damage
-- particle "ExplosionCore_MidAir": Explosion particle effect
-- sound "weapons/explode3.wav": Explosion sound
-
-## special_rockets
-Changes the rockets of the boss's weapon. Use other names for more than one, such as "special_rockets_split".
-plugin_name "ff2r_attack_abilities". Always on, no slot needed.
-- index "-1": Weapon item index. -1 means every weapon
-- turn "90": Homing turn speed in degrees per second. 0 means no homing
-- aim angle "60.0": Max angle in degrees to find an enemy
-- lose angle "75.0": Angle in degrees to lose an enemy
-- retarget "true": If rockets can find a new enemy after losing one
-- drift "0.0": Random drift in degrees per second
-- extra "0": Extra rockets per shot
-- spread "22.5": Angle of the extra rockets
-- split "false": If the first rocket also goes to the side. Splits two rockets apart
-- explosions "0": Extra explosions that spread out in four directions
-- explosion interval "0.2": Time between explosions
-- explosion distance "100.0": Distance between explosions
-- explosion radius "150.0": Explosion radius
-- explosion damage "1.0": Damage multiplier of the explosions
+- count "20": Amount of rockets
+- spin "70.0": Degrees turned per second
+- damage "120.0": Rocket damage
+- duration "20.0": Max duration
+- speed "200.0": Starting speed
+- end speed "3800.0": Final speed
+- growth "1.0": Acceleration. 2.0 reaches the final speed halfway
+- tilt "false": If the ring tilts with the boss's aim
 - model "": Rocket model. Uses the default model if left blank
 - particle "": Particle effect on the rockets
+- hit_low "": Lowest slot to activate on hit. The hurt enemy becomes the target. Uses "hit_high" if left blank
+- hit_high "": Highest slot to activate on hit. Uses "hit_low" if left blank
+
+## rage_sentry_buster
+Explodes like a Sentry Buster.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- death "false": If the boss also explodes on death. True if left blank
+- thirdperson "false": If the boss plays in third person
+- magnitude "750": Explosion magnitude
+- radius "300": Explosion radius
+- force "200.0": Explosion push force
+
+## rage_smite
+Lightning strikes players and keeps shocking them.
+plugin_name "ff2r_power_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "10.0": Duration. 0 lasts until the round ends
+- damage "0.2": Damage of the lightning, as a fraction of max health. Never kills
+- shock damage "0.04": Damage of each tick, as a fraction of max health
+- ticks "3": Damage ticks per shock
+- interval "2.3 ; 3.3": Minimum and maximum time between shocks. Taking damage makes it 1 second shorter
+- slowdown "0.2": Speed multiplier during a shock
+- crits "true": If they crit during a shock
+- boss "false": If the boss gets this
+- target "true": If the target gets this
+- enemies "false": If enemies get this
+- allies "false": If allies get this
+- aimed enemy "false": If the enemy under the crosshair gets this
+- nearest enemy "false": If the nearest enemy gets this
+- random enemy "false": If a random enemy gets this
+- distance "": Max distance of enemies and allies. Empty means: No max range

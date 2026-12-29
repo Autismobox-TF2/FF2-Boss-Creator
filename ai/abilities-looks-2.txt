@@ -2,6 +2,95 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+## rage_text
+Shows a text.
+plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- text "HELLO": Text. Can use "text_en", etc. {boss} is the boss's player name, {target} is the target's
+- type "hud": Text type. "hud", "center", "hint" or "chat". Chat supports colors such as {olive}, and {teamcolor} for the boss's team. One of: hud On the screen, center In the center, hint Hint box, chat Chat
+- duration "5.0": Duration of "hud" text
+- x "-1.0": Horizontal position of "hud" text (-1.0=Center)
+- y "0.3": Vertical position of "hud" text
+- color "255 ; 255 ; 255 ; 255": Red ; Green ; Blue ; Alpha of "hud" text
+- boss "true": If the boss sees the text
+- target "false": If the target sees the text
+- enemies "true": If enemies see the text
+- allies "true": If allies see the text
+- aimed enemy "false": If the enemy under the crosshair sees the text
+- nearest enemy "false": If the nearest enemy sees the text
+- random enemy "false": If a random enemy sees the text
+- dead "true": If dead players and spectators see the text
+- distance "": Max distance of enemies and allies. Empty means: No max range
+
+## rage_tradespam
+Covers screens with pictures at an increasing speed.
+plugin_name "ff2r_default_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- path "freak_fortress_2/demopan/trade_": Filepath (Numbers are added to the end with the count)
+- duration "6.0": Overlay duration
+- blind "0": If to blind the player (1 = Last Only, 2 = All)
+- muffle "1": If to confuse the player (1 = Last Only, 2 = All)
+- boss "false": If to show them to the boss
+- target "false": If to show them to the target
+- enemies "true": If to show them to enemies
+- allies "false": If to show them to allies
+- nearest enemy "false": If to show them to the nearest enemy
+- random enemy "false": If to show them to a random enemy. Another one with each picture
+- aimed enemy "false": If to show them to the enemy under the crosshair
+- distance "600.0": Max distance. No max range if removed, but Batfoxkid's version reaches nobody then
+- count "12": Amount of phases
+- delay "1.0 / n": Delay between phases (n is phase here)
+- Sound: a section "sound_tradespam" of the boss, like sound_begin. Optional
+
+## spawn_many_objects_on_death
+Drops pickups when the boss dies.
+plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
+- model "models/player/saxton_hale/w_easteregg.mdl": Pickup model. A path that ends in .mdl
+- skin "1": Model skin
+- amount "4": Pickup count
+- distance "30.0": Spawn position offset upwards
+
+## spawn_many_objects_on_kill
+Drops pickups from players the boss kills.
+plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
+- model "models/player/saxton_hale/w_easteregg.mdl": Pickup model. A path that ends in .mdl
+- skin "1": Model skin
+- amount "n / 3": Pickup count
+- distance "30.0": Spawn position offset upwards
+
+## special_arms
+Changes the boss's viewmodel arms.
+plugin_name "ff2r_weapon_abilities". Always on, no slot needed. Works once per boss.
+- model "models/weapons/c_models/c_scout_arms.mdl": Arms model. A path that ends in .mdl
+- classname "": Weapon classname that uses these arms. All weapons if left blank
+
+## special_dropprop
+Killed players drop a prop.
+plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
+- model "models/freak_fortress_2/demopan/giant_shako.mdl": Model. A path that ends in .mdl
+- remove ragdolls "true": Remove ragdoll
+- duration "120.0": Prop lifetime
+
+## special_footsteps
+The boss's footsteps shake the ground. Custom footstep sounds go in "sound_footstep".
+plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
+- distance "500.0": Shake radius
+- strength "15.0": Shake strength near the boss. 0 means no shake
+- level "75": Sound range (75=Normal, 90=Far, 150=Everywhere)
+
+## special_hud_text
+Always shows a text.
+plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
+- text "HELLO": Text. Can use "text_en", etc
+- boss "true": If the boss sees it
+- enemies "false": If enemies see it
+- allies "false": If allies see it
+- x "-1.0": Horizontal position (0.0 to 1.0). -1.0 is the center
+- y "0.78": Vertical position (0.0 to 1.0). -1.0 is the center
+- red "255": Text color
+- green "255": Text green
+- blue "255": Text blue
+
 ## special_kill_icon
 Changes the kill feed icon.
 plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
@@ -35,4 +124,4 @@ plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per 
 ## special_ragdoll
 Changes the ragdolls of players the boss kills.
 plugin_name "ff2r_effect_abilities". Always on, no slot needed. Works once per boss.
-- type "ice": Ragdoll type. "ice", "gold", "ash", "fire", "electro", "gibs", "cloak" or "none". One of: ice Turns to ice, gold Turns to gold, ash Turns to ash, fire Burns, electro Electrocuted, gibs Falls apart, cloak Fades away, none Disappears
+- type "ice": Ragdoll type. "ice", "gold", "ash", "fire", "electro", "gibs", "cloak", "dissolve" or "none". One of: ice Turns to ice, gold Turns to gold, ash Turns to ash, fire Burns, electro Electrocuted, gibs Falls apart, cloak Fades away, dissolve Dissolves, none Disappears

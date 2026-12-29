@@ -1,11 +1,14 @@
-# All abilities, part 1 of 2
+# All abilities, part 1 of 3
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 ## Triggers
 All settings: https://bosscreator.autismobox.com/ai/abilities-trigger.txt
 - rage_gaze: Activates slots for every enemy who looks at the boss. That enemy becomes the target
+- rage_hits: Hits of players activate slots. The hurt player becomes the target
 - rage_next_hit: The boss's next hits activate slots. The hurt enemy becomes the target
+- rage_next_voice: The boss's next voice commands, such as calling for a Medic, activate slots
+- rage_voice: Voice commands of players activate slots. The player becomes the target
 - special_airblast: Activates slots when the boss airblasts an enemy, who becomes the target
 - special_button: Activates slots with a button. Use other names for up to four, such as "special_button_slam"
 - special_countdown: A countdown for everyone that activates slots at the end
@@ -13,19 +16,20 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-trigger.txt
 - special_hit: Activates slots when the boss hurts an enemy, who becomes the target. Use other names for up to four, such as "special_hit_freeze"
 - special_jar: Activates slots for each player hit by the boss's thrown jar, who becomes the target. Needs a "tf_weapon_jar"
 - special_kill_streak: Activates slots on a killstreak
+- special_land: Activates slots when the boss lands on the ground after a jump or fall
 - special_players_left: Activates slots when only a few enemies are left
+
+## Triggers
+All settings: https://bosscreator.autismobox.com/ai/abilities-trigger-2.txt
 - special_power: Dead enemies raise the boss's power from 0.0 to 1.0. Each power level activates a slot
 - special_round_end: Activates slots when the round ends, even if the boss is dead
 - special_sense: Activates slots when a nearby enemy does something dangerous. That enemy becomes the target
 - special_sentry: Activates slots when the boss builds or shoots. For use with "rage_sentry"
 - special_stabbed: Activates slots when a Spy backstabs the boss. The Spy becomes the target
-
-## Triggers
-All settings: https://bosscreator.autismobox.com/ai/abilities-trigger-2.txt
 - special_start: Activates slots when the round starts or the boss joins later. Use other names for more than one, such as "special_start_late"
 - special_swing: Activates slots when the boss attacks. Can cost rage
 - special_timer: Repeatedly activates slots during the round. Use other names for up to four, such as "special_timer_slow"
-- special_water: Repeatedly activates slots while the boss is in water
+- special_water: Repeatedly activates slots while a player is in water. Another player than the boss becomes the target
 
 ## Timing and choices
 All settings: https://bosscreator.autismobox.com/ai/abilities-flow.txt
@@ -39,47 +43,70 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-flow.txt
 - rage_mark: Gives enemies random marks with different effects, such as card suits
 - rage_nothing: Nothing happens
 - rage_power: Activates a slot based on "special_power" and uses up power
+- rage_repeat: Activates slots several times
 - rage_sequence: Activates the next slot in a list each use
 - rage_target_aim: Targets the enemy under the crosshair
 - rage_target_class: Activates a slot based on the target's class
+
+## Timing and choices
+All settings: https://bosscreator.autismobox.com/ai/abilities-flow-2.txt
 - rage_target_near: Targets the nearest enemy
 - special_rerolls: Shows "rage_dice" rolls to the boss and allows rerolls
 
 ## Attacks
 All settings: https://bosscreator.autismobox.com/ai/abilities-damage.txt
+- rage_ambush: A crocodile snaps at everyone where players stand
 - rage_attack: The boss attacks automatically
 - rage_beam: A piercing beam from the boss's eyes
 - rage_blink_ball: A slow piercing ball the boss can teleport to
 - rage_bombs: The boss throws bombs in all directions
 - rage_chain: Lightning that chains between enemies near each other
 - rage_class_damage: Changes the boss's damage against each class until used again
+- rage_cough: Players cough, which hurts them and infects their enemies nearby
 - rage_damage: Damages players
 - rage_danmaku_condition: Gives conditions and a damage boost
 - rage_debris: The boss throws up a stream of debris that hurts players
-- rage_explosive_dance: Explosions around the boss
-- rage_light_cross: Beams of light to the left, right and top of the boss
-- rage_lightning_orb: A ball of lightning in front of or on the boss
 
 ## Attacks
 All settings: https://bosscreator.autismobox.com/ai/abilities-damage-2.txt
+- rage_explosive_dance: Explosions around the boss
+- rage_firework: Launches players into the air, where they explode
+- rage_hammer: A giant Helltower hammer hits where players stand. It hurts everyone there, except for bosses
+- rage_head_bomb: Turns the head of players into a bomb that explodes at the end
+- rage_heartbeat: Players lose health with every heartbeat until they hurt someone
+- rage_light_cross: Beams of light to the left, right and top of the boss
+- rage_light_spear: Players throw a spear of lightning. It slows down enemies and speeds up teammates
+- rage_lightning_orb: A ball of lightning in front of or on the boss
+- rage_mirror: Players take the damage they deal
 - rage_parasite: A parasite that hurts enemies and spreads when they touch each other
 - rage_pierce: The boss's hits remove protective conditions, such as an ÜberCharge
-- rage_projectiles: Shoots projectiles
-- rage_quake_machine: Drops a machine that shakes the ground and hurts nearby enemies
-- rage_rocket_ring: A ring of rockets that spirals away from the boss
-- rage_sentry_buster: Explodes like a Sentry Buster
-- rage_spell: Casts a Halloween spell
 
 ## Attacks
 All settings: https://bosscreator.autismobox.com/ai/abilities-damage-3.txt
+- rage_projectiles: Shoots projectiles
+- rage_pumpkins: Places a line of pumpkin bombs in front of players
+- rage_quake_machine: Drops a machine that shakes the ground and hurts nearby enemies
+- rage_rocket_ring: A ring of rockets that spirals away from the boss
+- rage_sentry_buster: Explodes like a Sentry Buster
+- rage_smite: Lightning strikes players and keeps shocking them
+
+## Attacks
+All settings: https://bosscreator.autismobox.com/ai/abilities-damage-4.txt
+- rage_spell: Casts a Halloween spell
+- rage_star_orb: Players cast a slow orb that shoots stars at their enemies. A new one replaces the last one
 - rage_strike: A delayed beam from the sky that damages an area
+- rage_tether_bomb: Ties players to a bomb that kills them at the end, unless it is destroyed
 - rage_touch: Hurts players the boss walks into
+- rage_toxic: Players hurt their enemies nearby
 - rage_trap: A trap that hurts enemies who touch it, such as a saw blade
 - special_black_hole: The boss's rockets leave a black hole that pulls enemies in
 - special_burning_damage: The boss deals more damage to burning players
 - special_damage_limit: Caps the boss's damage per hit before crits. Prevents a Half-Zatoichi from one-shotting another Half-Zatoichi
-- special_damage_multi: Changes the damage the boss deals
+- special_damage_multi: Changes the damage the boss deals. Other names, such as "special_damage_multi_2", multiply on top of each other
 - special_drain_beam: Hold attack to damage the enemy in front of the boss with a beam. Meant for a Medi Gun
+
+## Attacks
+All settings: https://bosscreator.autismobox.com/ai/abilities-damage-5.txt
 - special_projectile_blast: The boss's projectiles explode near enemies
 - special_rockets: Changes the rockets of the boss's weapon. Use other names for more than one, such as "special_rockets_split"
 
@@ -94,44 +121,13 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-mana.txt
 All settings: https://bosscreator.autismobox.com/ai/abilities-control.txt
 - rage_abduct: Beams around the boss that stun and lift players
 - rage_bad_pickups: Turns random health and ammo packs into traps that hurt the next enemy
+- rage_beacon: A sound and a ring show where players are
+- rage_blind: Turns the screen of players dark
 - rage_charm: Forces players to look at and walk to the boss
 - rage_class: Changes the class of players. Keeps their health. Bosses and minions keep their weapons
 - rage_daze: Stuns players for an exact duration
 - rage_dizzy: Makes the view of players sway
 - rage_drown: Enemies drown as if they are underwater
+- rage_drunk_walk: Every step of players has a random speed and turns their view
 - rage_freeze: Freezes players in a block of ice. Players in midair freeze after landing
 - rage_friendly_fire: Enables friendly fire
-- rage_grab: The boss can grab and throw players
-- rage_hold: Stops players from moving, aiming and attacking
-- rage_lock_up: A homing trap that flies after enemies and locks up the first one it touches
-- rage_pull: Pulls players to the boss. Use "rage_target_aim" first to pull the player the boss looks at
-- rage_reverse: Reverses the movement keys of players
-
-## Control players
-All settings: https://bosscreator.autismobox.com/ai/abilities-control-2.txt
-- rage_scramble: Randomly interrupts the controls of players
-- rage_shuffle: Shuffles the positions of players
-- rage_slow_time: Slows down the whole game
-- rage_swallow: The boss inhales enemies, swallows them, and spits them out
-- rage_taunt: Makes players taunt
-- rage_time_stop: Freezes enemies, projectiles and buildings in time. Use "rage_overlay" for a visual effect
-- special_late_kill: Enemies the boss kills freeze for a moment before dying
-- special_water_arena: The whole map is underwater
-
-## Conditions and health
-All settings: https://bosscreator.autismobox.com/ai/abilities-status.txt
-- rage_attributes: Gives players attributes for a while, see https://wiki.teamfortress.com/wiki/List_of_item_attributes. Most weapon attributes affect all their weapons
-- rage_charge: Adds or removes rage
-- rage_condition: Gives conditions, see https://wiki.teamfortress.com/wiki/Cheats#addcond. 22 ignites players and 25 makes them bleed. A duration of 0 removes the condition
-- rage_disguise: Disguises the boss as an enemy
-- rage_dodge_hitscan: Slows down time and lets the boss dodge attacks
-- rage_feign: The next hit fakes the boss's death and turns the boss invisible
-- rage_heal: Heals players
-- rage_meters: Randomizes player meters, such as cloak and ÜberCharge
-- rage_scale: Changes the size. Players can get stuck when growing in a tight space
-- rage_shield: A shield that reduces or blocks damage
-- rage_steal_conditions: Steals conditions from the target, such as Mannpower powerups
-- rage_uber: Makes the boss invulnerable
-- special_class_damage: Changes how much damage each class deals to the boss
-- special_condition: Permanent conditions, or conditions toggled with a button for rage. Use other names for up to four, such as "special_condition_fast"
-- special_immune: Makes the boss immune to conditions

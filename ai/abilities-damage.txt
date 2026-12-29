@@ -1,6 +1,24 @@
-# Abilities: Attacks, part 1 of 3
+# Abilities: Attacks, part 1 of 5
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
+
+## rage_ambush
+A crocodile snaps at everyone where players stand.
+plugin_name "ff2r_power_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "10.0": Duration. 0 lasts until the round ends
+- delay "1.0": Time before it snaps
+- radius "100.0": Radius
+- damage "150.0": Damage to their enemies
+- self damage "150.0": Damage to the player
+- boss "false": If the boss gets this
+- target "true": If the target gets this
+- enemies "false": If enemies get this
+- allies "false": If allies get this
+- aimed enemy "false": If the enemy under the crosshair gets this
+- nearest enemy "false": If the nearest enemy gets this
+- random enemy "false": If a random enemy gets this
+- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_attack
 The boss attacks automatically.
@@ -55,7 +73,7 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - interval "0.32": Time between throws
 - minimum "3": Minimum bombs per throw
 - maximum "5": Maximum bombs per throw
-- damage "55.0": Bomb damage
+- damage "55.0": Bomb damage. Only the explosion hurts, a direct hit does nothing
 - fuse "0.0": Time before a bomb explodes. 0 uses TF2's default of about 2.15 seconds
 - speed "500.0": Max horizontal speed
 - model "": Bomb model, such as "models/props_lakeside_event/bomb_temp.mdl"
@@ -91,14 +109,38 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - spy "1.0": Damage multiplier against Spies. No change if left blank
 - engineer "1.0": Damage multiplier against Engineers. No change if left blank
 
+## rage_cough
+Players cough, which hurts them and infects their enemies nearby.
+plugin_name "ff2r_power_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "10.0": Duration. 0 lasts until the round ends
+- damage "5.0 ; 10.0": Minimum and maximum damage per cough
+- interval "2.0 ; 4.0": Minimum and maximum time between coughs
+- radius "100.0": Radius to infect enemies. 0 infects nobody
+- infected coughs "3": Times infected enemies cough
+- infected damage "0.8": Damage multiplier for infected enemies
+- boss "false": If the boss gets this
+- target "true": If the target gets this
+- enemies "false": If enemies get this
+- allies "false": If allies get this
+- aimed enemy "false": If the enemy under the crosshair gets this
+- nearest enemy "false": If the nearest enemy gets this
+- random enemy "false": If a random enemy gets this
+- distance "": Max distance of enemies and allies. Empty means: No max range
+
 ## rage_damage
 Damages players.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
+- boss "": Damage to the boss
 - target "": Damage to the target
 - enemies "25.0": Damage to enemies
+- allies "": Damage to allies
+- aimed enemy "": Damage to the enemy under the crosshair
+- nearest enemy "": Damage to the nearest enemy
+- random enemy "": Damage to a random enemy
 - max health "0.0": Extra damage based on the victim's max health (1.0=All of it)
-- distance "500.0": Max distance of enemies
+- distance "500.0": Max distance of enemies and allies
 - share "1.0": Fraction of enemies in range that get hurt, picked at random. 0.5 is half of them. Always at least one
 - angle "0.0": Max angle from the boss's crosshair, in degrees. Needs line of sight. 0 hits all around the boss
 - combo "0.0": Added to the damage multiplier each time this hits anyone
@@ -107,8 +149,6 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - minimum "0.0": Minimum damage after "falloff"
 - type "0": Damage types added together. Add up: 8 Fire, 64 Explosion, 256 Electric, 1048576 Critical hit
 - heal "0.0": Fraction of the damage the boss heals
-- repeat "0": Extra times to repeat the damage. Hits everyone in range at that moment
-- interval "0.5": Time between repeats
 
 ## rage_danmaku_condition
 Gives conditions and a damage boost.
@@ -138,40 +178,3 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - colors "false": If each piece has a random color
 - model "models/gibs/hgibs.mdl": Model. Needs physics. A path that ends in .mdl
 - Sound: a section "sound_debris" of the boss, like sound_begin. Optional
-
-## rage_explosive_dance
-Explosions around the boss.
-plugin_name "ff2r_default_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- initial "0.15": Initial delay before explosions
-- delay "0.12": Delay between ticks
-- count "35": Amount of ticks
-- taunt "true": Force taunt on first explosion
-- amount "5": Amount of explosions per a tick
-- damage "180.0": Explosion damage force
-- distance "350.0": Max spawn distance from the boss
-- magnitude "280": Explosion magnitude
-- radius "200": Explosion radius
-- taunt "false": Always write this line. It turns off something old that another ability does now
-
-## rage_light_cross
-Beams of light to the left, right and top of the boss.
-plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- duration "3.0": Duration
-- side "700.0": Max length of the side beams
-- up "1250.0": Length of the upward beam
-- width "100.0": Beam width
-- color "255 ; 186 ; 1 ; 255": Color
-
-## rage_lightning_orb
-A ball of lightning in front of or on the boss.
-plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- duration "3.0": Duration
-- speed "0.0": Flying speed in the direction the boss looks. 0 stays in place
-- harmless "false": If it deals no damage
-- follow "false": If it stays on the boss. Flies after the boss if "speed" is set
-- damage "": Damage per hit. Replaces the default damage. Empty means: TF2's own damage
-- pull "0.0": Pull speed next to the orb. Lower further away
-- radius "600.0": Pull radius

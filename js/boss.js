@@ -350,10 +350,9 @@ const bareLinks = (part, links, nodes) => { const l = links.filter(x => neverBar
 
 const linksOfBlock = b => partById(b.part)?.links ?? b.links ?? Object.keys(b.mouths ?? {}).map(m => ({ key: m, low: m + 'low', high: m + 'high', type: 'range' }));
 
-// Two cards that are halves of one ability, which works once for each boss
+// Two cards that are halves of one ability. Next to each other they become one in the config
 const HALVES = { special_damage_multi: ['players', 'buildings'] };
-export const isHalf = part => !!(part?.value && HALVES[part.name]);
-// Abilities that work a few times on a boss, each with a button of its own, and how often. A list of parts from before that says "single"
+// Abilities that work a few times on a boss, each with a button of its own, and how often.
 const SEVERAL = { special_mobility: 2 }, buttonOf = b => b.values.button ?? partById(b.part).settings.find(s => s.name === 'button').example;
 export const mostOf = part => (part?.single ? undefined : SEVERAL[part?.name]);
 // A new card, and the cards in it, get a button that no other card of the ability uses
@@ -625,7 +624,7 @@ const NEEDS = {
 };
 // If a target has been picked by the time this block runs. When that can't be known, the answer is yes
 export function hasTarget(boss, block) {
-  const picks = b => { const p = b.part && partById(b.part); return p ? /targets? |becomes the target/i.test(p.description) || !['when', 'flow'].includes(p.category) : b.on != null && !['0', '-1'].includes(b.on); };
+  const picks = b => { const p = b.part && partById(b.part); return p ? /targets? |becomes the target/i.test(p.description) || !['when', 'flow'].includes(p.category) || (p.name === 'rage_dice' && ['target', 'enemies', 'allies', 'boss', 'aimed enemy', 'nearest enemy', 'random enemy'].some(k => isOn(b.values?.[k]))) : b.on != null && !['0', '-1'].includes(b.on); };
   const look = (list, had) => {
     for (const b of list) {
       if (b === block) return had;
@@ -678,9 +677,8 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     }
     for (const k of strangeSettings(part, b.values)) warn(`"${title(part)}" has no setting called "${k}".`, 'abilities', here);
     if (part?.name === 'rage_delay' && script.trigger === '5') late.push(b.id);
-    // Each half of one ability can be there once
     const all = partById(b.part);
-    if (all?.single || HALVES[all?.name]) once.set(all.single ? all : part, [...(once.get(all.single ? all : part) ?? []), b.id]);
+    if (all?.single) once.set(all, [...(once.get(all) ?? []), b.id]);
     for (const l of part?.links ?? []) if (b.rows?.[l.key]) {
       const row = rowOf(b, l), empty = row.filter(x => !x.length).length;
       if (empty && empty < row.length && l.type !== 'list') warn(`${title(part)}: ${empty === 1 ? 'one option does' : `${empty} options do`} nothing.`, 'abilities', here);

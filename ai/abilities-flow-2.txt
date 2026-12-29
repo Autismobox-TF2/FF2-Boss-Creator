@@ -1,0 +1,27 @@
+# Abilities: Timing and choices, part 2 of 2
+
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
+
+## rage_target_near
+Targets the nearest enemy.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- distance "800.0": Max distance. No max range if left blank
+- random "false": If to target a random enemy in range instead
+- count "1": Amount of enemies. Activates the slots for each one
+- low "10": Lowest slot to activate if a target was found. Uses "high" if left blank
+- high "10": Highest slot to activate if a target was found. Uses "low" if left blank
+- miss_low "": Lowest slot to activate without a target
+- miss_high "": Highest slot to activate without a target. Uses "miss_low" if left blank
+
+## special_rerolls
+Shows "rage_dice" rolls to the boss and allows rerolls.
+plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
+- start "2": Starting rerolls
+- maximum "5": Max rerolls
+- damage "1000.0": Damage to earn a reroll (0=None)
+- button "13": Reroll button (11=M2, 13=Reload, 25=M3)
+- time "4.0": Time to reroll before the roll counts
+- cooldown "10.0": Cooldown between rerolls
+- text "{result}. Press RELOAD to roll again ({left} left)": Text shown to the boss. Can use "text_en", etc
+- sound "": Reroll sound

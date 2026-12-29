@@ -26,6 +26,14 @@ Plays a sound from the target.
 plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - slot "0": Ability slot. Also the value of the sound in "sound_target"
 - count "1": Times to play the sound at once. Raise it for quiet sounds
+- target "true": If to play it from the target
+- enemies "false": If to play it from a random one of the enemies in range
+- allies "false": If to play it from a random ally in range
+- aimed enemy "false": If to play it from the enemy under the crosshair
+- nearest enemy "false": If to play it from the nearest enemy
+- random enemy "false": If to play it from a random enemy
+- everyone "false": If to play it from every chosen player. Only one of them if false
+- distance "": Max distance of enemies and allies. Empty means: No max range
 - Sound: a section "sound_target" of the boss, like sound_begin. Optional
 
 ## special_action_sounds
