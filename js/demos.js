@@ -12,7 +12,7 @@ const INSTEAD = { rage_rockets: 'rage_projectiles:eyes', rage_meteors: 'rage_pro
 export const partCard = part => (!part ? null : part.variants?.length ? cardName(part.variants[0]) : INSTEAD[part.name] ?? cardName(part));
 export const demoOf = b => (b.target ? `target:${b.target}` : b.on != null ? `trigger:${b.on}` : b.sound ? 'sound' : b.run ? 'chain' : partCard(partOf(b)));
 export const fileName = card => card.replace(/[: ]/g, '-');
-export const VIDEOS = ['webm', 'mp4'], IMAGES = ['gif', 'webp', 'png', 'svg'];
+export const VIDEOS = ['webm', 'mp4'], IMAGES = ['jpg', 'png', 'webp'];
 
 let list;
 const known = () => (list ??= fetchFile('tf2/cards/index.json').then(r => (r.ok ? r.json() : {})).catch(() => ({})));

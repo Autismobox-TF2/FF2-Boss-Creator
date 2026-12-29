@@ -1,1 +1,27 @@
-{}
+{
+  "chain": "dc659f5ddb chain.jpg",
+  "rage_action_sounds": "dcbf259bad rage_action_sounds.webm",
+  "rage_change_setting": "8f904927f6 rage_change_setting.jpg",
+  "rage_danmaku_resupply": "07970959ef rage_danmaku_resupply.jpg",
+  "rage_music": "d95fe16acc rage_music.jpg",
+  "rage_no_stairs": "8c88c57320 rage_no_stairs.jpg",
+  "rage_nothing": "559283c8f9 rage_nothing.jpg",
+  "rage_restore_loadout": "a67ae2a785 rage_restore_loadout.jpg",
+  "rage_slow_time": "62f4b5e89a rage_slow_time.jpg",
+  "rage_target_sound": "307843162b rage_target_sound.webm",
+  "sound": "3d52cb3380 sound.webm",
+  "special_action_sounds": "c9d6ea2e59 special_action_sounds.webm",
+  "special_announcer": "e859acf95b special_announcer.webm",
+  "special_bomb_point": "dcdbf737e0 special_bomb_point.jpg",
+  "special_danmaku_changes": "9923090880 special_danmaku_changes.jpg",
+  "special_danmaku_killtrack": "3dbf97adc5 special_danmaku_killtrack.jpg",
+  "special_danmaku_soul": "aa78bb00f3 special_danmaku_soul.jpg",
+  "special_danmaku_waves": "d80dcab640 special_danmaku_waves.jpg",
+  "special_mvm_teleporter": "c574837434 special_mvm_teleporter.jpg",
+  "special_noanims": "ae7898646f special_noanims.jpg",
+  "special_robot": "3894ef695e special_robot.jpg",
+  "special_round_end": "fb4787278f special_round_end.jpg",
+  "special_start": "3c3c2985e8 special_start.jpg",
+  "target:always listed": "7483882c67 target-always-listed.jpg",
+  "target:not sapped": "a6701e95d2 target-not-sapped.jpg"
+}
