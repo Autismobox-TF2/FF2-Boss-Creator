@@ -1,0 +1,43 @@
+# All abilities, part 3 of 3
+
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
+
+## Sounds
+All settings: https://bosscreator.autismobox.com/ai/abilities-sounds.txt
+- rage_action_sounds: Turns on "special_action_sounds" for a while
+- rage_music: Changes the music for everyone
+- rage_target_sound: Plays a sound from the target
+- special_action_sounds: Plays the sounds below when the boss jumps, attacks and kills
+- special_announcer: Plays the Mann vs. Machine announcer's lines
+- special_robot: Gives the boss robot sounds
+
+## Minions and other bosses
+All settings: https://bosscreator.autismobox.com/ai/abilities-minions.txt
+- rage_minions: Brings dead players back as minions
+- rage_switch_team: Makes players fight for the boss for a while. Ends on death. The last enemy never switches
+- rage_target_boss: Turns the target into a boss on the same team as this boss
+- special_bomb_point: A bomb that can be carried to the control point
+- special_minion_master: Stuns minions when the boss dies
+- special_mvm_teleporter: Minions spawn at the Engineer minion's teleporter
+
+## Lives and revives
+All settings: https://bosscreator.autismobox.com/ai/abilities-revive.txt
+- rage_lives: Gives the boss more lives
+- rage_revive_boss: Revives dead teammate bosses
+- rage_second_life: Players only fake their death. A voice command brings them back
+- special_danmaku_waves: Players have to survive timed waves
+- special_respawn: Enemies respawn a limited number of times
+- special_revive_markers: Dead enemies leave a revive marker that Medics can heal
+
+## Buildings
+All settings: https://bosscreator.autismobox.com/ai/abilities-buildings.txt
+- rage_bad_dispensers: Dispensers hurt enemies instead of healing them
+- rage_dispenser: Places a Dispenser
+- rage_haywire: Sentry guns start spinning around and firing rockets
+- rage_sentry: Places or throws a sentry gun
+- rage_sentry_boost: Refills and upgrades the boss's sentry guns
+- rage_sentry_hijack: Takes control of enemy sentry guns
+- rage_sentry_level: Downgrades sentry guns
+- rage_sentry_remove: Removes the boss's sentry guns
+- rage_stunsg: Disables nearby buildings
+- rage_totem: Places a Dispenser that gives conditions to nearby players until destroyed

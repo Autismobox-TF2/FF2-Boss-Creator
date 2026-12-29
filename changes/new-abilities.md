@@ -1,0 +1,9 @@
+- 54 new cards, for everything in the newest FF2 release
+- New cards: launch players into the air, make them drop, a giant hammer, slaps, a countdown, homing projectiles, a Dispenser and more
+- New triggers: when the boss lands, on voice commands and on hits by players
+- 42 cards with effects for players, such as flying, being invisible, lagging, a bomb on a leash and a second life
+- Most cards can target the enemy under the crosshair, the nearest enemy or a random enemy
+- Traps, beams, Sentry guns, dashes and teleports can happen at the boss, at a player or where the boss looks
+- Super Jump and Teleport can be on the same boss, each with its own button
+- A boss can have several cards that multiply its damage
+- Removed cards that others do too: Slam, Water hurts the boss, Attacks dash to enemies, the homing trap, Teleport to a random player and Bodies dissolve. Bosses that have them keep them

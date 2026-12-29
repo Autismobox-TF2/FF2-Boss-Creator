@@ -1,0 +1,12 @@
+# Abilities: Movement, part 3 of 3
+
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
+
+## special_weighdown
+Look down and crouch in midair to fall fast.
+plugin_name "ff2r_default_abilities". Always on. Keep the slot below. Works once per boss.
+- slot "2": Charge slot (Only used for sound_ability)
+- delay "3.0": Airtime before being able to use
+- gravity "6.0": Weighdown gravity
+- velocity "1000.0": Downward velocity
+- Sound: a section "sound_ability" of the boss, like sound_begin. Optional

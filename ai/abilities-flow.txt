@@ -1,4 +1,4 @@
-# Abilities: Timing and choices
+# Abilities: Timing and choices, part 1 of 2
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
@@ -27,6 +27,9 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - target condition "": Condition the target needs. No requirement if left blank
 - lives "0": Exact amount of lives left. 0 means any
 - ground "false": If the boss has to be on the ground
+- enemies "0": Amount of enemies needed within "distance"
+- odd "false": If there has to be an odd number of enemies within "distance"
+- distance "": Max distance of enemies for the two above. No max range if left blank
 - low "11": Lowest slot to activate. Uses "high" if left blank
 - high "11": Highest slot to activate. Uses "low" if left blank
 - else low "": Lowest slot to activate if a requirement isn't met. Uses "else high" if left blank
@@ -62,8 +65,25 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - low "10": Lowest slot
 - high "15": Highest slot
 - names "Snake eyes ; Nothing ; Full house": Name of each slot, from lowest to highest. Shown to the boss
+- boss "false": If the boss also gets their own roll and becomes the target. Only with another group
+- target "false": If the target gets their own roll
 - enemies "false": If every enemy gets their own roll and becomes the target. Can't be rerolled
 - allies "false": If every ally gets their own roll. Use a second "rage_dice" for the boss
+- aimed enemy "false": If the enemy under the crosshair gets their own roll
+- nearest enemy "false": If the nearest enemy gets their own roll
+- random enemy "false": If a random enemy gets their own roll
+- distance "": Max distance of enemies and allies. No max range if left blank
+- no repeats "0": Last rolls a player can't get again (0 to 4)
+- rolls (section): More about each slot, for players who get their own roll
+  - 1 (section): Number of the slot, 1 is the lowest one
+    - name "Snake eyes": Name. Replaces the one in "names"
+    - description "": Text after the name in chat
+    - sound "": Sound from the player
+    - time "0.0": Seconds to count down next to the name on the player's screen
+    - kind "": Kind, such as "good". Every kind has the same chance, however many slots it has
+    - class "": Classes that can get it, such as "scout ; spy". Every class if left blank
+    - weapon "": Weapons of which the player needs one, such as "tf_weapon_medigun ; tf_weapon_jar". The start of the classname is enough
+    - again "false": If the player also rolls once more
 
 ## rage_hold_button
 Activates slots based on how long a button is held. Start it with a "special_button" on the same button.
@@ -108,6 +128,16 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - low "20": Slot of the first level. Each next level uses the next slot
 - use "0.0": Fraction of the power to use up (1.0=All)
 
+## rage_repeat
+Activates slots several times.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- count "3": Amount of times
+- interval "1.0": Time between them
+- restart "false": If using it again stops the earlier series. Both continue if false
+- low "10": Lowest slot to activate. Uses "high" if left blank
+- high "10": Highest slot to activate. Uses "low" if left blank
+
 ## rage_sequence
 Activates the next slot in a list each use.
 plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
@@ -142,27 +172,3 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - sniper "18": Slot for Snipers
 - spy "19": Slot for Spies
 - cooldown "0.0": Cooldown
-
-## rage_target_near
-Targets the nearest enemy.
-plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- distance "800.0": Max distance. No max range if left blank
-- random "false": If to target a random enemy in range instead
-- count "1": Amount of enemies. Activates the slots for each one
-- low "10": Lowest slot to activate if a target was found. Uses "high" if left blank
-- high "10": Highest slot to activate if a target was found. Uses "low" if left blank
-- miss_low "": Lowest slot to activate without a target
-- miss_high "": Highest slot to activate without a target. Uses "miss_low" if left blank
-
-## special_rerolls
-Shows "rage_dice" rolls to the boss and allows rerolls.
-plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per boss.
-- start "2": Starting rerolls
-- maximum "5": Max rerolls
-- damage "1000.0": Damage to earn a reroll (0=None)
-- button "13": Reroll button (11=M2, 13=Reload, 25=M3)
-- time "4.0": Time to reroll before the roll counts
-- cooldown "10.0": Cooldown between rerolls
-- text "{result}. Press RELOAD to roll again ({left} left)": Text shown to the boss. Can use "text_en", etc
-- sound "": Reroll sound

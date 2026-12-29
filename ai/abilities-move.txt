@@ -1,6 +1,39 @@
-# Abilities: Movement, part 1 of 2
+# Abilities: Movement, part 1 of 3
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
+
+## rage_drop
+Players in midair fall fast until they land.
+plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- boss "true": If the boss drops
+- target "false": If the target drops
+- enemies "false": If enemies drop
+- allies "false": If allies drop
+- aimed enemy "false": If the enemy under the crosshair drops
+- nearest enemy "false": If the nearest enemy drops
+- random enemy "false": If a random enemy drops
+- distance "": Max distance of enemies and allies. Empty means: No max range
+- speed "1000.0": Downward speed at the start
+- gravity "6.0": Gravity until they land. 1.0 is normal
+- fall damage "false": If the landing hurts players other than the boss
+- low "": Lowest slot to activate when they land. Another player who lands becomes the target. A boss who is already on the ground lands at once. Uses "high" if left blank
+- high "": Highest slot to activate when they land. Uses "low" if left blank
+- Sound: a section "sound_drop" of the boss, like sound_begin. Optional
+
+## rage_fly
+Players can fly. They can't go through walls.
+plugin_name "ff2r_power_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "10.0": Duration. 0 lasts until the round ends
+- boss "false": If the boss gets this
+- target "true": If the target gets this
+- enemies "false": If enemies get this
+- allies "false": If allies get this
+- aimed enemy "false": If the enemy under the crosshair gets this
+- nearest enemy "false": If the nearest enemy gets this
+- random enemy "false": If a random enemy gets this
+- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_gravity
 Changes the gravity for a while.
@@ -10,50 +43,45 @@ plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - target "": Gravity of the target
 - enemies "": Gravity of enemies
 - allies "": Gravity of allies
+- aimed enemy "": Gravity of the enemy under the crosshair
+- nearest enemy "": Gravity of the nearest enemy
+- random enemy "": Gravity of a random enemy
 - distance "500.0": Max distance of enemies and allies
 - duration "10.0": Duration
 
-## rage_instant_teleport
-Teleports to a random player.
-plugin_name "ff2r_default_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- friendly "false": If to prefer teleporting to allies
-- stun "2.0": Self stun time
-- slowdown "0.0": Stun slowdown
-- flags "97": Stun flags. Add up: 1 Slows movement, 2 Bonk stun, with stars, 4 Limits movement, 8 Cheer sound, 32 No sound or effect, 64 Third person view and no weapon, 128 Ghost effect, 256 Stun sound
-- sound "false": Stun sound
-- particle "": Stun particle effect
-
-## rage_lunge
-Dashes in the direction the boss looks. Use "rage_touch" in the same slot to hurt players.
+## rage_launch
+Launches players into the air. "boss" with "forward" is a Super Jump.
 plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
+- boss "1000.0": Upward speed of the boss
+- target "": Upward speed of the target
+- enemies "": Upward speed of enemies
+- allies "": Upward speed of allies
+- aimed enemy "": Upward speed of the enemy under the crosshair
+- nearest enemy "": Upward speed of the nearest enemy
+- random enemy "": Upward speed of a random enemy
+- distance "": Max distance of enemies and allies. Empty means: No max range
+- forward "1.0": Multiplier of the speed they already have in other directions. 0 launches them straight up
+- push "0.0": Speed added where they look
+- Sound: a section "sound_launch" of the boss, like sound_begin. Optional
+
+## rage_lunge
+Dashes where the boss looks or to a player. Use "rage_touch" in the same slot to hurt players.
+plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- where "look": Where to dash. "look" is where the boss looks. Also "target", "allies", "enemies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the player from "where". No dash if nobody is that close. No max range if left blank
 - speed "1100.0": Dash speed
 - duration "1.0": Max duration
 - up "45.0": Max upward angle (0-90)
 - down "45.0": Max downward angle (0-90)
 - upward "": Fixed upward speed. The dash ignores the vertical aim when set
-- steer "false": If the boss can steer during the dash
-- land "true": If it ends when the boss lands on the ground or in water
+- steer "false": If the boss can steer during the dash. A dash to a player follows them
+- land "true": If it ends when the boss lands on the ground or in water. A dash to a player also ends when it reaches them
 - conditions "28 ; 83": Conditions during the dash
 - low "": Lowest slot to activate when it ends. Uses "high" if left blank
 - high "": Highest slot to activate when it ends. Uses "low" if left blank
 - Sound: a section "sound_lunge" of the boss, like sound_begin. Optional
-
-## rage_matrix_attack
-Slows down time. Attacks dash to an enemy and hit them.
-plugin_name "ff2r_default_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- timescale "0.1": Server timescale
-- duration "6.0": Ability duration (Timescale taken into account)
-- initial "0.5": Initial delay between strikes (Timescale taken into account)
-- delay "2.0": Delay between strikes (Timescale taken into account)
-- speed "2012.0": Strike push force
-- distance "1500.0": Max strike distance
-- damage "850.0": Strike damage
-- particle "scout_dodge_blue": Particle effect on the boss. Uses the dodge trail of the boss's team if removed. Empty means: The dodge trail of the team
-- Sound: a section "sound_time_speedup" of the boss, like sound_begin. Optional
-- Sound: a section "sound_time_speeddown" of the boss, like sound_begin. Optional
 
 ## rage_noclip
 Lets the boss fly through walls. Returns to the last free spot if stuck.
@@ -92,20 +120,6 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - end_high "": Highest slot to activate when the boss returns. Uses "end_low" if left blank
 - Sound: a section "sound_dive_arm" of the boss, like sound_begin. Optional
 
-## rage_slam
-The boss rises and slams down. Use "rage_strike" in the landing slot to hurt players.
-plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- freeze "0.1": Freeze duration before rising
-- upward "800.0": Rising speed
-- delay "1.1": Total time before the boss drops
-- gravity "10.0": Gravity while dropping. 1.0 is normal
-- conditions "28": Conditions until the boss lands
-- thirdperson "true": If the boss is in third person until landing
-- low "11": Lowest slot to activate on landing. Uses "high" if left blank
-- high "11": Highest slot to activate on landing. Uses "low" if left blank
-- Sound: a section "sound_slam" of the boss, like sound_begin. Optional
-
 ## rage_speed
 Sets the movement speed. Scouts have 400, most classes 300. "* 0.5" halves the current speed, "+ 100" adds to it.
 plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
@@ -114,6 +128,10 @@ plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - target "": Speed of the target
 - enemies "": Speed of enemies
 - allies "": Speed of allies
+- aimed enemy "": Speed of the enemy under the crosshair
+- nearest enemy "": Speed of the nearest enemy
+- random enemy "": Speed of a random enemy
+- no health "": Speed near death. The speeds above are for full health then, and health decides what is in between. No change if left blank
 - distance "500.0": Max distance of enemies and allies
 - duration "10.0": Duration
 
@@ -121,11 +139,20 @@ plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 Swaps the positions of the boss and the target.
 plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
+- target "true": If to swap with the target
+- enemies "false": If to swap with a random one of the enemies in range
+- allies "false": If to swap with a random ally in range
+- aimed enemy "false": If to swap with the enemy under the crosshair
+- nearest enemy "false": If to swap with the nearest enemy
+- random enemy "false": If to swap with a random enemy
+- distance "": Max distance of enemies and allies. Empty means: No max range
 
 ## rage_teleport_aim
 Teleports the boss to where it looks.
 plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
+- where "look": Where to teleport. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
 - distance "9999.9": Max distance
 - preserve "false": If the boss keeps its speed
 - oldparticle "": Particle effect at the old position
@@ -145,36 +172,3 @@ plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per
 - keep "1.0": Fraction of the speed kept per jump
 - add "0.0": Speed added per jump
 - maximum "0.0": Max speed. 0 means no limit
-
-## special_climb
-Hold a button in midair to cling to walls. Look up or down and walk to climb. Jump to leap off.
-plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
-- button "11": Cling button (11=M2, 13=Reload, 25=M3)
-- distance "45.0": Max distance to the wall from the boss's center
-- speed "400.0": Climbing speed
-- look "25.0": Minimum up or down angle to climb, in degrees
-- turn "45.0": Max angle the boss can look away from the wall, in degrees. 180 means no limit
-- jump "550.0": Leap speed
-- jump angle "25.0": Upward leap angle in degrees
-- airblast "0.75": Time without climbing after an airblast. 0 ignores airblasts
-- attack "true": If the boss can attack while clinging
-- Sound: a section "sound_climb" of the boss, like sound_begin. Optional
-
-## special_democharge
-Shield charge that uses rage.
-plugin_name "ff2r_default_abilities". Always on. Keep the slot below. Works once per boss.
-- slot "0": Charge slot
-- button "13": Button type (11=M2, 13=Reload, 25=M3)
-- minimum "10.0": Minimum charge amount
-- maximum "90.0": Maximum charge amount
-- rage "1.0": Charge to drain if within minimum and maximum
-
-## special_flap
-Hold jump in midair to fly up. Costs rage.
-plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
-- upward "750.0": Upward speed per flap
-- forward "50.0": Speed added in the direction the boss looks
-- interval "0.5": Time between flaps
-- cost "5.0": Rage cost per flap
-- cost "0.0": Always write this line. It turns off something old that another ability does now
-- Sound: a section "sound_flap" of the boss, like sound_begin. Optional

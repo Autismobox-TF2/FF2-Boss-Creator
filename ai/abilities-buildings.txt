@@ -11,6 +11,16 @@ plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 - interval "0.1": Time between hits
 - color "0 ; 0 ; 0 ; 255": Dispenser color
 
+## rage_dispenser
+Places a Dispenser.
+plugin_name "ff2r_building_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- level "1": Dispenser level
+- distance "80.0": Distance in front of the boss
+- duration "0.0": Time before it breaks. 0 means never
+- max "0": Max Dispensers. Breaks the first one at the limit. 0 means no limit
+- by target "false": If the target places it instead of the boss
+
 ## rage_haywire
 Sentry guns start spinning around and firing rockets.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
@@ -28,14 +38,18 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 Places or throws a sentry gun.
 plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
+- where "": Where to place it. In front of the boss if left blank. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
 - level "1": Sentry level. One of: 1 1, 2 2, 3 3
 - max "0": Max sentry guns. Moves the furthest one here when at the limit. 0 means no limit
 - speed "0.0": Throw speed. 0 places it in front of the boss
 - distance "80.0": Distance in front of the boss
 - health "0": Health cost. Never kills the boss
+- duration "0.0": Time before it breaks. 0 means never
 - sound "": Sound when it appears
 - particle "": Particle effect on the sentry gun
 - beam "": Particle beam from the boss to the sentry gun, such as "dxhr_sniper_rail_blue"
+- by target "false": If the target places it instead of the boss
 
 ## rage_sentry_boost
 Refills and upgrades the boss's sentry guns.
@@ -62,6 +76,12 @@ plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 - distance "": Max distance from the boss. No max range if left blank
 - particle "": Particle effect on each sentry gun
 
+## rage_sentry_remove
+Removes the boss's sentry guns.
+plugin_name "ff2r_building_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- break "false": If they break apart. They vanish if false
+
 ## rage_stunsg
 Disables nearby buildings.
 plugin_name "ff2r_default_abilities". Happens when its slot is activated.
@@ -71,7 +91,7 @@ plugin_name "ff2r_default_abilities". Happens when its slot is activated.
 - health "0.6": Building health multiplier
 - ammo "0.5": Building ammo/metal multiplier
 - rocket "0.4": Sentry rocket multiplier
-- particle "yikes_fx": Stun particle effect
+- particle "yikes_fx": Stun particle effect. No effect if left blank
 - building "1": Building types (1 = Sentry, 2 = Dispenser, 4 = Teleporter)
 - friendly "": Friendly fire (Auto detects if removed). Empty means: Follows the server's friendly fire
 - add "1.0": Duration added per building hit
@@ -82,6 +102,8 @@ plugin_name "ff2r_default_abilities". Happens when its slot is activated.
 Places a Dispenser that gives conditions to nearby players until destroyed.
 plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
+- where "look": Where to place it. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
 - health "450": Dispenser health
 - duration "0.0": Lifetime (0=Unlimited)
 - distance "1000.0": Max placement distance
