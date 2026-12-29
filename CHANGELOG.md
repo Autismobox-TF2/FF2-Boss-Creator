@@ -2,12 +2,21 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 4b5d0f15af8c68a782e4fe61d70cc82761a6c2c6. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to b2e0cb3619f8c0cb60d1bbb67e23514c600e44ab. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2026.12.29
 
 - A boss can have both the Super Jump and the teleport to a player, each with its own button. Works with the next release of FF2:OT
 - Fixed: the teleport to a player said that it picks a random one
+- 54 new cards, for everything in the newest FF2 release
+- New cards: launch players into the air, make them drop, a giant hammer, slaps, a countdown, homing projectiles, a Dispenser and more
+- New triggers: when the boss lands, on voice commands and on hits by players
+- 42 cards with effects for players, such as flying, being invisible, lagging, a bomb on a leash and a second life
+- Most cards can target the enemy under the crosshair, the nearest enemy or a random enemy
+- Traps, beams, Sentry guns, dashes and teleports can happen at the boss, at a player or where the boss looks
+- Super Jump and Teleport can be on the same boss, each with its own button
+- A boss can have several cards that multiply its damage
+- Removed cards that others do too: Slam, Water hurts the boss, Attacks dash to enemies, the homing trap, Teleport to a random player and Bodies dissolve. Bosses that have them keep them
 
 ## Version 1.2026.12.28
 
