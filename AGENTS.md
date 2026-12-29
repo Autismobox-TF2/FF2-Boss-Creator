@@ -46,6 +46,8 @@ Every pull request solves an issue. Test it, and add a `## Proof` section to its
 - Use Saxton Hale or TF2's own models, not other models made by others. Leave out names and other personal details.
 - Upload the files with the text on GitHub. Do not commit them.
 
+If an agent makes your commits, each one ends with the line `Co-authored-by: Your Name <ID+username@users.noreply.github.com>`, so GitHub lists you as a contributor too. Your own noreply address is in your [email settings](https://github.com/settings/emails).
+
 ## Changelog
 
 Every day with an update of the site is one version, called after its date, such as 1.2026.12.28. All updates of that day are in it, and a day without an update has none. The site shows `CHANGELOG.md` behind the version number at the top, and every version is a [release](https://github.com/Autismobox-TF2/FF2-Boss-Creator/releases) too.
