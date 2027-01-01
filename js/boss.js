@@ -784,8 +784,8 @@ export const SUMS = ['add', 'multiply'];
 export function namesFor(boss, b) {
   const name = b.values && partById(b.part)?.name, to = ['rage_button_uses', 'rage_change_setting'].includes(name) && cardByName(boss, b.values.ability);
   if (name === 'rage_button_uses') return { ability: to ? buttonName(to) : 'a button' };
-  const s = to && partOf(to).settings.find(x => x.name === b.values.setting);
-  return to ? { ability: `"${partOf(to).short}"`, ...(s && { setting: `"${s.label}"`, ...(!SUMS.includes(b.values.change) && { value: shownValue({ [s.name]: b.values.value }, s) }) }) } : {};
+  const part = to ? partOf(to) : name === 'rage_change_setting' && b.values.ability && findPart(b.values.ability), s = part && part.settings.find(x => x.name === b.values.setting);
+  return part ? { ability: `"${part.short}"`, ...(s && { setting: `"${s.label}"`, ...(!SUMS.includes(b.values.change) && { value: shownValue({ [s.name]: b.values.value }, s) }) }) } : {};
 }
 const NEEDS = {
   // For anyone but the boss's team, the boss is the only enemy
