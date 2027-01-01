@@ -19,6 +19,8 @@
 | `js/lists.js` | The boxes to search in a long list of TF2, such as particle effects and attributes. The lists are in `tf2/lists.json`, made by `tools/pack_lists.py` |
 | `js/firstperson.js` | The first-person view: which animation plays when, the hands and the weapon. It follows Valve's code, so check that before you change something |
 | `js/stage.js` | The piece of koth_badlands behind the model |
+| `js/range.js` | The picture next to a setting that is a distance. Any number in units with "distance", "radius", "range" or "reach" in its name gets one by itself. `FROM` has the ones that are not measured from where you would expect, so check a new one there. `createRangeView` makes the same picture for another place on the page |
+| `js/figure.js` | Reads a model into meshes, and makes one that stands still |
 | `js/anim.js` | Reads and plays the animations inside a model |
 | `js/tf2.js`, `tf2/` | TF2's own models, animations and sounds, each loaded only when someone picks it. `tf2/hands/` and `tf2/first-person.json` are for the first-person view: the hands of each class with their animations, and which weapon uses which animation. `tf2/animations.json` lists the rarer animations of each class. Those are in `<class>_all.bin` and `<class>_workshop.bin`, which load when someone picks one |
 | `ff2ot/`, `examples/` | The four default bosses, which New starts from. Saxton Hale opens first. Run `tools/pack_ff2r.py` again when one of them changes in the engine, so the downloads stay the same |

@@ -5,6 +5,7 @@ import { ALWAYS, group as grouped, settingRow, titleBits, shownValue } from './s
 import { loadNames } from './lists.js';
 import { apply, cardsIn, offered, putCard, settingsIn, swapCard, takeCard } from './targets.js';
 import { demo, demoOf, tip } from './demos.js';
+import { rangeOf, rangeTip } from './range.js';
 import { loadTutorials, openTutorial, tutorialFor, tutorialOf } from './tutorial.js';
 import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowNames, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, mostOf, freshCard, cardByName, cardChoices, namesFor } from './boss.js';
 
@@ -502,11 +503,15 @@ function drawCanvas() {
 const hasSingle = b => partById(b.part)?.single || (mostOf(partById(b.part)) && used(partById(b.part))) || lists(b).flat().some(hasSingle);
 
 // The box for a setting. Typing in the same box counts as one step for Undo
-const row = (values, s, key) => settingRow(values, s, (edits, again, merge) => {
-  app.change(() => { for (const [k, v] of Object.entries(edits)) if (v == null) delete values[k]; else values[k] = v; }, merge && `${key}/${merge}`);
-  drawCanvas();
-  if (again) drawInspector(true);
-}, app.files());
+// part is the ability it belongs to. With that, a distance gets a picture of its range
+const row = (values, s, key, part) => {
+  const node = settingRow(values, s, (edits, again, merge) => {
+    app.change(() => { for (const [k, v] of Object.entries(edits)) if (v == null) delete values[k]; else values[k] = v; }, merge && `${key}/${merge}`);
+    drawCanvas();
+    if (again) drawInspector(true);
+  }, app.files());
+  return part ? rangeTip(node, () => rangeOf(part, values, s), app.bossModel) : node;
+};
 
 // Text with web addresses as links
 const linkify = text => text.split(/(https:\/\/[^\s,]*[^\s,.])/).map((t, n) => (n % 2 ? el('a', { href: t, target: '_blank', rel: 'noopener' }, 'the list on the TF2 Wiki') : t));
@@ -561,7 +566,7 @@ function drawTargetInspector(box, b, place) {
     tutorialButton(`target:${card.name}`, title, b),
     el('div.acts', {}, el('button', { onclick: () => select(b.id) }, icon('return-arrow'), nameOf(b)), takeCard(place, values, card.name) && el('button.main', { onclick: () => removeTarget() }, icon('trash-can'), 'Delete')),
     about && el('p', {}, `${about}.`),
-    names.map(k => settingsOf(b, place).find(s => s.name === k)).filter(Boolean).map(s => row(values, s, `${b.id}/${card.name}`)),
+    names.map(k => settingsOf(b, place).find(s => s.name === k)).filter(Boolean).map(s => row(values, s, `${b.id}/${card.name}`, partOf(b))),
     place.kind !== 'addons' && shared.length > 0 && names.length > 0 && el('p.hint', {}, `Also changes the distance of "${shared.join('" and "')}"`));
 }
 // "rolls" has a numbered section for each result, so the ones after a removed result move up
@@ -600,8 +605,8 @@ function drawInspector(force = false) {
     const who = targetName(app.boss, b), about = s => (who && /the player from the trigger/i.test(s.label) ? { ...s, label: s.label.replace(/the player from the trigger/i, who[0].toLowerCase() + who.slice(1)) } : s);
     const all = [...(part ? shownSettings(part, b.values, hidden) : []), ...Object.keys(b.values).filter(k => !known.has(k)).map(name => ({ name, label: name, type: 'text' }))];
     const [main, extra] = splitSettings(part, all);
-    rows.push(main.map(s => row(b.values, aboutCards(b, about(s)), b.id)));
-    if (extra.length) rows.push(el('details.more', { open: moreOpen, ontoggle: e => { moreOpen = e.target.open; } }, el('summary', {}, `${extra.length} more settings`), el('div', {}, extra.map(s => row(b.values, about(s), b.id)))));
+    rows.push(main.map(s => row(b.values, aboutCards(b, about(s)), b.id, part)));
+    if (extra.length) rows.push(el('details.more', { open: moreOpen, ontoggle: e => { moreOpen = e.target.open; } }, el('summary', {}, `${extra.length} more settings`), el('div', {}, extra.map(s => row(b.values, about(s), b.id, part)))));
     for (const l of part?.links ?? []) if (b.rows?.[l.key] && l.names !== 'names' && !rowCount(b, l)) {
       const options = b.rows[l.key];
       rows.push(el('div.row', {}, act(`Add a ${part.word ?? 'option'}`, () => options.push([])), act(`Remove the last ${part.word ?? 'option'}`, () => options.pop(), options.length < 2 || options.at(-1).length > 0)));

@@ -1,0 +1,1 @@
+- Distances and radiuses show their range in a picture next to the setting, while you type or hold the mouse over it

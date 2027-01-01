@@ -318,9 +318,10 @@ function wearClass(name) {
 }
 
 // Without a model of its own, the boss looks like a normal player of its class
+app.bossModel = () => { const cls = classNow(); return app.boss.props.model || (hasTf2() && cls ? classModel(cls) : ''); };
 let drawn = 0, shown = '', info = null, version = 0;
 async function drawModel() {
-  const { model } = app.boss.props, cls = classNow(), path = model || (hasTf2() && cls ? classModel(cls) : ''), now = `${path}|${version}`;
+  const path = app.bossModel(), now = `${path}|${version}`;
   if (now === shown) { modelInfo(info); holdWeapon(); return; }
   shown = now;
   moves = [];
