@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to e2891ac390dfd8ecf86cfe24ec4f261eba8a1b01. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 05d0e45c930f34f82cf9952c994d0019ea52df03. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
@@ -75,6 +75,9 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - "Crouch to be hard to push" no longer changes the crouch speed of a new boss. There is a card for that, which goes into it
 - "Hold a button to fly" is silent on a new boss. Its sounds are cards that go into it
 - New sounds and particle effects for the toxic cloud, healing teammates, invisible players and taunts
+- Fixed: the card "Change the music" kept a length of 60 seconds for every song. It now fills in the length of the song
+- Fixed: a sound typed with "sound/" in front, or with a space around it, now plays, and a song typed like that gets its length too
+- Added: a "Reset" button next to the length of a song, which turns it back to how long the song really is
 
 ## Version 1.2026.12.29
 

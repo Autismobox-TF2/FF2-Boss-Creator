@@ -1,3 +1,0 @@
-- Fixed: the card "Change the music" kept a length of 60 seconds for every song. It now fills in the length of the song
-- Fixed: a sound typed with "sound/" in front, or with a space around it, now plays, and a song typed like that gets its length too
-- Added: a "Reset" button next to the length of a song, which turns it back to how long the song really is
