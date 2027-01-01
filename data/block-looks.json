@@ -1,5 +1,5 @@
 {
-  "about": "How blocks look in the editor. A part that is not listed here still works: it gets a title made from its name. Text in {braces} is a setting shown on the block. \"links\" describes connections that the names of the settings do not explain, see linksOf in js/parts.js. In a title, {who} lists who a card is for and {each} lists the values per group. \"variants\" makes several cards out of one ability. \"is\" has the settings that make it that card (! means any other value), \"start\" what a new card starts with, and \"hide\" the settings that do nothing there. \"targets\" are the cards for who an ability hits and where, and \"places\" says how an ability takes them when the names of its settings don't, see js/targets.js. \"retired\" are abilities that other cards do too. A boss that has one still shows it. \"from\" is what the card for the target is called inside a trigger or behind one of its connections (*:hit_ is that connection of every ability), \"sort\" a name for the order in the list of cards. \"rules\" are the cards for when a spell can be used, with their number in the flags of the spell, below 0 for a card that means that the number is not there. \"short\" is a title for in the list of cards, \"about_card\" the text above the settings, and \"popup\" the text in the pop-up of the card, for when the description of the ability doesn't say enough there. \"presets\" are cards in the list that are another ability with other values, and \"is\" gives a block with those values that name too. \"rows\" is what one option of an ability is called. \"alone\" are triggers that can't go inside another one. \"main\" has the settings that are on the card, in their order. The others are folded in below them. Every card with more than seven settings needs it, and name:value is for one of its variants. A card does one thing. \"extras\" has the settings of an ability that do something else too, each as a small card that goes into it: [setting, value without the card, value of a new card, other settings of it]. \"addons\" are those cards: [title, icon, pop-up]. \"filled\" are the abilities that do nothing without one, with the ones that a new card starts with. A preset with \"split\" is the only card with its values, so the first card of the ability has no box for them.",
+  "about": "How blocks look in the editor. A part that is not listed here still works: it gets a title made from its name. Text in {braces} is a setting shown on the block. \"links\" describes connections that the names of the settings do not explain, see linksOf in js/parts.js. In a title, {who} lists who a card is for and {each} lists the values per group. \"variants\" makes several cards out of one ability. \"is\" has the settings that make it that card (! means any other value), \"start\" what a new card starts with, and \"hide\" the settings that do nothing there. \"targets\" are the cards for who an ability hits and where, and \"places\" says how an ability takes them when the names of its settings don't, see js/targets.js. \"retired\" are abilities that other cards do too. A boss that has one still shows it. \"from\" is what the card for the target is called inside a trigger or behind one of its connections (*:hit_ is that connection of every ability), \"sort\" a name for the order in the list of cards. \"rules\" are the cards for when a spell can be used, with their number in the flags of the spell, below 0 for a card that means that the number is not there. \"short\" is a title for in the list of cards, \"about_card\" the text above the settings, and \"popup\" the text in the pop-up of the card, for when the description of the ability doesn't say enough there. \"presets\" are cards in the list that are another ability with other values, and \"is\" gives a block with those values that name too. \"rows\" is what one option of an ability is called. \"alone\" are triggers that can't go inside another one. \"main\" has the settings that are on the card, in their order. The others are folded in below them. Every card with more than seven settings needs it, and name:value is for one of its variants. A card does one thing. \"extras\" has the settings of an ability that do something else too, each as a small card that goes into it: [setting, value without the card, value of a new card, other settings of it]. \"addons\" are those cards: [title, icon, pop-up]. \"filled\" are the abilities that do nothing without one, with the ones that a new card starts with. A preset with \"split\" is the only card with its values, so the first card of the ability has no box for them, and none for the settings in \"own\" either. \"needs\" has the add-ons that only do something next to another one.",
   "categories": {
     "trigger": "Triggers",
     "aim": "Aim and targets",
@@ -114,6 +114,7 @@
     "special_damage_limit": ["damage", "Limit damage to {damage} per hit", "health-decrease"],
     "rage_class_damage": ["damage", "Change the damage the boss does to each class", "bullseye"],
     "special_burning_damage": ["damage", "More damage to burning players", "burning-dot"],
+    "special_airblast_speed": ["damage", "Airblasts speed up projectiles", "wind-slap"],
     "rage_spell": ["damage", "Cast the spell {spell}", "spell-book"],
     "special_damage_multi": ["damage", "Multiply damage by {players} against players and {buildings} against buildings", "crossed-swords"],
     "rage_sentry_buster": ["damage", "Explode like a Sentry Buster", "mine-explosion"],
@@ -194,6 +195,7 @@
     "rage_dodge_hitscan": ["status", "Slow down time and dodge bullets for {duration} seconds", "dodging"],
     "special_menu_manager": ["mana", "Spells that cost mana", "spell-book"],
     "rage_target_boss": ["minions", "Turn a player into another boss", "crown"],
+    "rage_target_player": ["minions", "Turn bosses into normal players", "person"],
     "special_respawn": ["revive", "Give enemies {lives} extra lives", "return-arrow"],
     "special_revive_markers": ["revive", "Dead players leave a revive marker", "medical-pack"],
     "rage_revive_boss": ["revive", "Revive teammate bosses", "raise-zombie"],
@@ -236,6 +238,7 @@
     "rage_condition": ["status", "Give conditions: {each}", "aura"],
     "special_condition": ["status", "Conditions that stay, or with a button", "aura"],
     "special_immune": ["status", "Immune to: {conditions}", "checked-shield"],
+    "rage_immune": ["status", "Make {who} immune for {duration} seconds: {conditions}", "checked-shield"],
     "rage_heal": ["status", "Heal {who}", "health-increase"],
     "rage_shield": ["status", "Shield {who} for {duration} seconds", "energy-shield"],
     "rage_attributes": ["status", "Give {who} attributes for {duration} seconds: {attributes}", "upgrade"],
@@ -328,6 +331,7 @@
     "special_water": ["when", "While in water, every {interval} seconds", "waves"],
     "rage_target_aim": ["flow", "For the enemy under the crosshair, up to {distance} units away", "crosshair"],
     "rage_target_near": ["flow", "For the nearest enemy, up to {distance} units away", "radar-sweep"],
+    "rage_target_each": ["flow", "For each target", "three-friends"],
     "rage_random_slot": ["flow", "Do {count} of these at random", "perspective-dice-six-faces-random"],
     "special_interval": ["when", "Every {mintime} to {maxtime} seconds", "stopwatch"],
     "rage_target_copy_weapons": ["weapons", "Copy a player's weapons", "card-exchange"],
@@ -360,6 +364,8 @@
     "miss_": "found nobody",
     "hit_": "when it hits an enemy",
     "rage_target_near:": "found someone",
+    "rage_target_each:": "for each of them",
+    "rage_hits:cooldown ": "during the cooldown",
     "rage_hold_button:": "when let go early",
     "rage_hold_button:half ": "when held for a while",
     "rage_hold_button:full ": "when held long",
@@ -447,8 +453,8 @@
     },
     "rage_stunsg": {
       "disable": {"title": "Disable buildings within {distance} units for {duration} seconds", "icon": "power-button", "hide": [], "is": {"health": "1", "ammo": "1", "rocket": "1"}},
-      "damage": {"title": "Damage buildings within {distance} units", "icon": "broken-axe", "hide": ["add", "max", "solo", "particle"], "is": {"duration": "0", "solo": "0", "add": "0", "ammo": "1", "rocket": "1"}},
-      "drain": {"title": "Take ammo from buildings within {distance} units", "icon": "ammo-box", "hide": ["max", "particle"], "is": {"duration": "0", "solo": "0", "add": "0", "health": "1"}}
+      "damage": {"title": "Damage buildings within {distance} units", "icon": "broken-axe", "hide": ["add", "max", "solo", "particle", "scaling"], "is": {"duration": "0", "solo": "0", "add": "0", "ammo": "1", "rocket": "1"}},
+      "drain": {"title": "Take ammo from buildings within {distance} units", "icon": "ammo-box", "hide": ["max", "particle", "scaling"], "is": {"duration": "0", "solo": "0", "add": "0", "health": "1"}}
     },
     "special_condition": {
       "always": {"title": "Conditions for the whole round: {always}", "icon": "aura", "hide": ["start", "hold", "minimum", "cost", "drain", "drain from", "drain to", "cooldown", "low", "end_low"], "is": {"button": "0", "start": ""}},
@@ -527,6 +533,7 @@
     "rage_gaze": "The enemy who looks",
     "rage_target_aim": "The enemy under the crosshair",
     "rage_target_near": "The nearest enemy",
+    "rage_target_each": "The chosen player",
     "rage_projectiles": "The hit player",
     "rage_drop": "The player who lands",
     "special_water": "The player in water",
@@ -538,6 +545,13 @@
   },
   "rows": {"rage_sequence": "step", "rage_dice": "result", "rage_choice": "choice", "rage_random_slot": "choice", "rage_mark": "mark", "rage_menu_mode": "mode", "special_power": "level", "rage_power": "level"},
   "presets": {
+    "rage_charge": [
+      {"title": "Set the rage to {amount}%", "short": "Set the rage", "icon": "enrage", "split": true, "start": {"set": "true", "amount": "50"}, "is": {"set": "true"}, "popup": "It doesn't matter how much rage the boss had. 0 empties the meter"}
+    ],
+    "rage_change_setting": [
+      {"title": "Add {value} to {setting} of {ability}", "short": "Add to a setting of another ability", "icon": "settings-knobs", "split": true, "start": {"change": "add", "value": "1"}, "is": {"change": "add"}, "own": ["minimum", "maximum"], "popup": "Each use adds to it again, such as a little more damage after every rage. Below 0 makes it less"},
+      {"title": "Multiply {setting} of {ability} by {value}", "short": "Multiply a setting of another ability", "icon": "settings-knobs", "split": true, "start": {"change": "multiply", "value": "2"}, "is": {"change": "multiply"}, "own": ["minimum", "maximum"], "popup": "Each use multiplies it again. 2 doubles it, and 0.5 makes it half"}
+    ],
     "rage_launch": [
       {"title": "Super Jump right away", "icon": "jump-across", "start": {"boss": "1000", "push": "250"}, "is": {"boss": "!", "push": "!0", "target": "", "enemies": "", "allies": "", "aimed enemy": "", "nearest enemy": "", "random enemy": ""}, "popup": "Jumps without holding a button first, so it fits under a rage"}
     ],
@@ -589,6 +603,7 @@
     "rage_lunge": {"where": {"label": "To", "names": ["look", "target", "enemies", "allies", "aimed enemy", "nearest enemy", "random enemy"]}},
     "rage_sentry": {"where": {"none": "In front of the boss"}},
     "rage_dice": {"who": {"none": "The boss"}},
+    "special_airblast_speed": {"who": {"label": "Airblasts by"}},
     "rage_totem": {"who": {"more": {"enemies": ["enemy distance"], "allies": ["ally distance"]}}},
     "rage_damage": {"who": {"more": {"*": ["distance", "angle"]}}},
     "rage_pull": {"who": {"more": {"*": ["distance", "angle"]}}},
@@ -625,6 +640,7 @@
     "rage_mark": "Put marks on enemies",
     "special_razorback_shield": "Razorback that absorbs damage",
     "special_immune": "Immune to conditions",
+    "rage_immune": "Make players immune to conditions",
     "special_flight": "Hold a button to fly",
     "rage_text": "Show a text",
     "special_hud_text": "Always show a text",
@@ -665,6 +681,9 @@
   },
   "popup": {
     "rage_attack": "Without holding the attack button",
+    "rage_immune": "These conditions don't work on them until the time is over or they die. \"Immune to conditions\" is for a boss who always is",
+    "rage_target_player": "They get the class and weapons they picked themselves, and fight against this boss. The last boss of a team stays a boss",
+    "special_airblast_speed": "Each airblast makes a rocket or other projectile faster than it was, until it reaches the max speed",
     "special_projectile_blast": "They don't have to hit anyone, such as baseballs that burst in the air",
     "spawn_many_objects_on_kill": "They give ammo, and can have any model",
     "special_projectile_model": "Such as rockets that look like eyeballs",
@@ -740,6 +759,7 @@
     "rage_reverse": "Forward becomes back, and left becomes right",
     "rage_charge": "Adds to the rage that the boss has, or takes some away",
     "rage_target_near": "All cards inside work on that same enemy",
+    "rage_target_each": "Picks the players once, and does everything inside for each of them. So all cards inside work on the same players",
     "rage_target_aim": "All cards inside work on that same enemy",
     "rage_target_class": "Every class can start other cards",
     "rage_check": "The next cards only start if the boss and the player from the trigger meet the requirements",
@@ -889,6 +909,7 @@
   },
   "addons": {
     "only chance": ["Only by chance", "rolling-dices", "Each time there is a chance that it happens"],
+    "one at a time": ["Not during their last roll", "stopwatch", "For players who get their own roll. They have to wait until the time of their last result is over"],
     "only some": ["Only some of them, at random", "card-random", "The others are left alone"],
     "only ground": ["Only on the ground", "footprint", "Nothing happens in midair"],
     "only midair": ["Not on the ground", "falling", "Nothing happens while the boss stands on the ground"],
@@ -941,6 +962,7 @@
     "lands on push": ["Pushes who it lands on", "wind-slap", "Only the first enemy under it"],
     "damage": ["Damage", "punch-blast", "Also hurts players"],
     "shock damage": ["Damage of the shocks", "lightning-trio", "The shocks after the strike hurt too"],
+    "shocks": ["Shocks afterwards", "lightning-trio", "Players get shocked again and again until it ends"],
     "self damage": ["Hurts the player too", "health-decrease", "The player it is for gets damage as well"],
     "blast": ["Explosion", "bright-explosion", "Also hurts players near the impact"],
     "blast buildings": ["Explosion against buildings", "broken-axe", "Also hurts enemy buildings near the impact"],
@@ -954,6 +976,7 @@
     "ignites": ["Sets on fire", "burning-dot", "The players burn"],
     "slows": ["Slows down", "speedometer", "Players are slower for a moment"],
     "speeds allies": ["Speeds up teammates", "sprint", "When it hits someone of the same team"],
+    "crouch speed": ["Other crouch speed", "speedometer", "The boss walks at this speed while crouching"],
     "pulls": ["Pulls players in", "magnet", "Players near it get pulled to it"],
     "homing": ["Homing", "bullseye", "Turns towards enemies"],
     "splits": ["Extra rockets", "missile-launcher", "Each shot fires more rockets at once"],
@@ -966,6 +989,7 @@
     "protection": ["Protection afterwards", "shield", "They can't get hurt for a moment after it"],
     "crits": ["Crits", "sparkles", "Their attacks crit during it"],
     "hides players": ["Makes them invisible", "ghost", "Nobody sees the players during this"],
+    "bumps": ["Also shows after a bump", "punch", "Bumping into an enemy makes them visible for a moment too"],
     "death mark": ["Marks for death", "death-note", "The player takes more damage"],
     "marks players": ["Marks above players", "position-marker", "They see where other players are"],
     "heals shielded": ["Heals with blocked damage", "health-increase", "The player gets a part of the blocked damage as health"],
@@ -1011,6 +1035,9 @@
     "closest": ["Uses the closest enemy", "radar-sweep", "Instead of the player from the trigger"],
     "particle": ["Particle effect", "sparkles", "Only for looks"],
     "particle on hit": ["Particle effect on players", "sparkles", "On everyone who gets hit"],
+    "show particle": ["Particle effect when they show", "sparkles", "When something makes them visible for a moment"],
+    "edge particle": ["Particle effects at the edge", "sparkles", "At a random spot on the edge, with every hit"],
+    "heal particle": ["Particle effect on who is healed", "sparkles", "Only for looks"],
     "old particle": ["Particle effect where the boss was", "sparkles", "Only for looks"],
     "new particle": ["Particle effect where the boss goes", "sparkles", "Only for looks"],
     "mark particle": ["Particle effects", "sparkles", "One for each mark, so people can tell them apart"],
@@ -1018,6 +1045,9 @@
     "beam": ["Beam", "laser-blast", "A line between the boss and it. Only for looks"],
     "color": ["Color", "paint-bucket", "Only for looks"],
     "sound": ["Sound", "sound-on", "Everyone close by hears it"],
+    "show sound": ["Sound when they show", "sound-on", "When something makes them visible for a moment"],
+    "end sound": ["Sound at the end", "sound-on", "Everyone close by hears it"],
+    "full sound": ["Sound at full health", "sound-on", "From every player who gets to full health"],
     "shakes": ["Shakes the ground", "quake-stomp", "The screens of players close by shake"],
     "flashes": ["Screen flashes", "tv", "The screen gets random colors"],
     "view": ["Changes the field of view", "semi-closed-eye", "Makes everything look further away or closer"],
@@ -1095,7 +1125,14 @@
     "rage_blind": {"marks players": ["marks", "false", "true"]},
     "rage_beacon": {"sound": ["sound", "", "buttons/blip1.wav"]},
     "rage_hop": {"sound": ["sounds", "", "misc/halloween/duck_pickup_neg_01.wav"]},
-    "rage_smite": {"shock damage": ["shock damage", "0.0", "0.04", "ticks"], "slows": ["slowdown", "1.0", "0.2"], "crits": ["crits", "false", "true"]},
+    "rage_smite": {"shocks": ["shocks", "false", "true", "duration", "interval"], "shock damage": ["shock damage", "0.0", "0.04", "ticks"], "slows": ["slowdown", "1.0", "0.2"], "crits": ["crits", "false", "true"]},
+    "rage_dice": {"one at a time": ["one at a time", "false", "true"]},
+    "rage_taunt": {"sound": ["sounds", "", "misc/happy_birthday.wav"]},
+    "rage_invisible": {"bumps": ["bump", "false", "true"], "show particle": ["particle", "", "ghost_smoke"], "show sound": ["sound", "", "player/spy_uncloak.wav"]},
+    "rage_aura_heal": {"heal particle": ["particle", "", "repair_claw_heal_red"], "sound": ["sound", "", "items/medcharge4.wav"], "full sound": ["full sound", "", "items/smallmedkit1.wav"]},
+    "rage_toxic": {"edge particle": ["edge particle", "", "ghost_smoke"], "sound": ["sound", "", "ambient/gas/steam_loop1.wav", "pitch"]},
+    "special_flight": {"sound": ["sound", "", "weapons/flame_thrower_dg_loop.wav"], "end sound": ["end sound", "", "weapons/flame_thrower_end.wav"]},
+    "special_anchor": {"crouch speed": ["speed", "-1", "175.0"]},
     "rage_bat_swarm": {"slows": ["speed", "1.0", "0.25"]},
     "rage_weapon_cases": {"heals breaker": ["heal", "false", "true"]},
     "rage_head_bomb": {"ignites": ["ignite", "false", "true"], "kills": ["kill", "false", "true"], "less damage player": ["resistance", "1.0", "0.75"], "less headshots": ["headshot", "1.0", "0.1"]},
@@ -1131,6 +1168,9 @@
     "rage_restore_loadout": {"reset class": ["class", "false", "true"], "reset model": ["model", "false", "true"], "reset weapons": ["weapons", "false", "true"]},
     "rage_weapon_steal": {"changes class": ["classswap", "false", "true"], "class animations": ["animswap", "false", "true"], "class arms": ["hands", "", "models/weapons/c_models/c_scout_arms.mdl"]},
     "special_danmaku_soul": {"removes projectiles": ["projectiles", "false", "true"]}
+  },
+  "needs": {
+    "rage_smite": {"shock damage": "shocks", "slows": "shocks", "crits": "shocks"}
   },
   "texts": {
     "rage_grab": {"throws": ["text", "Hold: SPECIAL ATTACK (%d)", "Hold: SPECIAL ATTACK (%d)\\nThrow: RELOAD (%d)"]}

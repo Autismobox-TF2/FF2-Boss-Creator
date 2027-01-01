@@ -801,7 +801,9 @@ const NEEDS = {
   rage_command: v => (v.command ? `runs "${v.command}" on your server. Only use this boss if you trust who made it` : 'needs a command'),
   rage_change_setting: (v, boss) => {
     if (!v.ability) return 'needs a card to change';
-    if (cardByName(boss, v.ability)) return false;
+    const to = cardByName(boss, v.ability);
+    // FF2 doesn't know what the other ability uses when a setting isn't there
+    if (to) return ['add', 'multiply'].includes(v.change) && v.setting && !/^\s*-?\d*\.?\d+\s*$/.test(to.values[v.setting] ?? '') && { text: `can only change a plain number. Put one in "${labelOf(to, v.setting)}" of "${partOf(to).short}"`, blocks: [to.id, b.id] };
     const part = findPart(v.ability), own = part?.kind === 'passive' && v.ability.toLowerCase().startsWith(part.name) && !/ /.test(v.ability);
     return { text: `changes "${own ? part.short : v.ability}", but the boss doesn't have that card`, solve: own && (() => addTo(boss, 'always', part.name, {}, v.ability)) };
   },
@@ -912,6 +914,10 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     if (part?.places.some(p => p.kind !== 'where' && !p.none && !cardsIn(p, b.values).length)) nobody.push(b.id);
     // These do nothing by themselves
     if (part?.places.some(p => p.filled && !cardsIn(p, b.values).length) && part.name !== 'rage_mark' && !b.values.model) warn(`"${title(part)}" does nothing yet. Put an add-on in it.`, 'abilities', here);
+    for (const p of part?.places.filter(x => x.kind === 'addons') ?? []) for (const n of cardsIn(p, b.values)) {
+      const other = p.needs[n];
+      if (other && !cardsIn(p, b.values).includes(other)) warn(`"${parts.targets[n].title}" on "${title(part)}" does nothing without "${parts.targets[other].title}".`, 'abilities', here, () => { apply(b.values, putCard(p, b.values, other)); return b; });
+    }
     const need = part && NEEDS[part.name]?.(b.values, boss, b);
     if (need) warn(`"${title(part)}" ${need.text ?? need}.`, 'abilities', need.blocks ? { blocks: need.blocks } : here, need.solve);
     if (!part) {

@@ -19,9 +19,9 @@ let wrong = 0, count = 0;
 for (const p of parts.list) for (const { key, setting } of Object.values(p.places.find(x => x.kind === 'addons')?.addons ?? {})) {
   const code = `${read(`${p.plugin}.sp`)}\n${shared}`.split('\n').filter(l => !/^\s*("|\/\/)/.test(l)).join('\n');
   // The default is the last thing between the brackets. Without one, FF2 uses nothing, 0 or false
-  const found = [...code.matchAll(new RegExp(`\\b(GetInt|GetFloat|GetBool|GetString|GetStringOrBlank|GetFormula|GetSection|GetListPart|SetConditions|GetColor|Sense)\\((?:[^;"\\n]*"\\w+" : |[^;"\\n]*)"${key}"((?:sizeof\\([^)]*\\)|"[^"]*"|[^)"\\n])*)`, 'g'))].map(([, how, rest]) => {
+  const found = [...code.matchAll(new RegExp(`\\b(GetInt|GetFloat|GetBool|GetString|GetStringOrBlank|GetFormula|GetSection|GetListPart|SetConditions|GetColor|Sense|PlayFlightSound)\\((?:[^;"\\n]*"\\w+" : |[^;"\\n]*)"${key}"((?:sizeof\\([^)]*\\)|"[^"]*"|[^)"\\n])*)`, 'g'))].map(([, how, rest]) => {
     const end = rest.split(',').slice(1).at(-1)?.trim() ?? '';
-    if (/String/.test(how)) return /"([^"]*)"$/.exec(rest)?.[1] ?? '';
+    if (/String|FlightSound/.test(how)) return /"([^"]*)"$/.exec(rest)?.[1] ?? '';
     return ['GetListPart', 'SetConditions', 'GetColor', 'GetSection', 'Sense'].includes(how) ? '' : end;
   });
   const now = String(setting.unset ?? setting.example ?? '');

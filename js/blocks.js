@@ -544,13 +544,14 @@ function aboutCards(b, s) {
     const now = b.values.ability, own = to && partById(to.part).name === 'special_button';
     return { ...s, type: 'choice', options: [...(own || !now ? [] : [{ value: now, text: 'No button yet' }]), ...list(cardChoices(boss, 'special_button'))], blank: 'No button yet', also: () => ({}) };
   }
-  const settings = to ? settingsOfCard(to) : [], of = n => (to && partOf(to).settings.find(x => x.name === n));
+  // Only a number can get higher or lower, and it starts with how much instead of the value that is there
+  const sum = ['add', 'multiply'].includes(b.values.change), settings = to ? settingsOfCard(to).filter(x => !sum || ['number', 'formula'].includes(x.type)) : [], of = n => (to && partOf(to).settings.find(x => x.name === n));
   const nowOf = (card, x) => String(card.values[x.name] ?? x.start ?? x.example ?? '');
   if (s.name === 'ability') return { ...s, type: 'choice', blank: 'Choose a card', options: [...(to ? [] : [{ value: b.values.ability ?? '', text: b.values.ability ? `${b.values.ability}, not on this boss` : 'Choose a card' }]), ...list(cardChoices(boss))],
-    also: v => { const card = cardByName(boss, v), first = card && settingsOfCard(card)[0]; return first ? { setting: first.name, value: nowOf(card, first) } : {}; } };
-  if (s.name === 'setting' && settings.length) { const now = b.values.setting, known = settings.some(x => x.name === now); return { ...s, type: 'choice', options: [...(known || !now ? [] : [{ value: now, text: of(now)?.label ?? now }]), ...settings.map(x => ({ value: x.name, text: x.label }))], also: v => ({ value: nowOf(to, of(v)) }) }; }
+    also: v => { const card = cardByName(boss, v), first = card && settingsOfCard(card).find(x => !sum || ['number', 'formula'].includes(x.type)); return first ? { setting: first.name, ...(!sum && { value: nowOf(card, first) }) } : {}; } };
+  if (s.name === 'setting' && settings.length) { const now = b.values.setting, known = settings.some(x => x.name === now); return { ...s, type: 'choice', options: [...(known || !now ? [] : [{ value: now, text: of(now)?.label ?? now }]), ...settings.map(x => ({ value: x.name, text: x.label }))], also: v => (sum ? {} : { value: nowOf(to, of(v)) }) }; }
   const kind = s.name === 'value' && of(b.values.setting);
-  return kind && kind.type !== 'section' ? { ...kind, name: 'value', label: s.label, clear: false, top: false, also: undefined } : s;
+  return kind && kind.type !== 'section' ? { ...kind, name: 'value', label: s.label, ...(b.values.change === 'multiply' && { unit: '', hint: '' }), clear: false, top: false, also: undefined } : s;
 }
 // The sounds that go with an ability, such as "sound_freeze". They are sounds of the boss, so they are in the Sounds screen too.
 // Those that need the slot of the ability are in the block itself, and Super Jump and Weigh-down only show those of their own slot
