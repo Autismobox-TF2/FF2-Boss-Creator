@@ -70,11 +70,16 @@ Distances are in units. A Soldier is 82 units tall. The rage of Saxton Hale reac
 
 A section per moment, with "path" "value" pairs. Paths leave out "sound/". The game picks one of them.
 
-- sound_begin, sound_win, sound_death, sound_lastman, sound_kspree, sound_lifeloss, sound_stabbed, sound_marketed, sound_hit, sound_full_rage: value ""
+The value has to be exactly what is listed here. With another value, the sound never plays.
+
+- sound_begin, sound_win, sound_fail (the boss loses), sound_death, sound_lastman, sound_first_blood, sound_kspree, sound_kill_buildable, sound_stabbed, sound_marketed, sound_cabered, sound_telefraged, sound_full_rage: value ""
+- sound_nextlife: the boss loses a life. Value ""
+- sound_lifeloss: the same, but only with this number of lives left. Value "1" for the last life
 - sound_kill: value "" or a class, for a kill of that class
 - sound_ability: value is the slot. "0" plays with the rage, "1" with the jump
-- Some abilities have a sound section of their own, such as sound_freeze. Their pages say so. Value ""
-- sound_bgm: music. Value is the length in seconds
+- Some abilities have a sound section of their own, such as sound_freeze. Their pages say so. Value "", but for sound_target and sound_rockets the slot of the ability
+- sound_bgm: music during the round. Not a value but a section with the length in seconds, and if you like the title and artist, which players see: "ui/gamestartup1.mp3" { "time" "71.7" "name" "Team Fortress 2" "artist" "Valve Studio Orchestra" }
+- sound_intromusic before the round, and sound_outtromusic, sound_outtromusic_win, sound_outtromusic_lose and sound_outtromusic_stalemate after it. Value "". Those after the round need music during the round
 
 - catch_phrase: plays instead of the voice lines of the class. Value ""
 - catch_replace: plays instead of one kind of voice line. Needs two rows per sound: "1" "path" and "vo1" with a part of the line's name, then "2" and "vo2". Names are "_pains" when hurt, "_paincr" when dying, "_medic0" for a Medic call and "_battlecry"
