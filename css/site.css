@@ -38,6 +38,9 @@ input[type=range] { accent-color: var(--orange); flex: 1; margin: 0; }
 .error { color: var(--dark-red); font-weight: 700; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .row > input { flex: 1; width: auto !important; }
+.span { flex-wrap: nowrap; }
+.span input { min-width: 0; width: 100% !important; }
+.span > .unit { flex: 1; min-width: 0; }
 .marked { outline: 4px solid var(--orange) !important; outline-offset: 2px; }
 
 /* A switch, for things that are on or off */

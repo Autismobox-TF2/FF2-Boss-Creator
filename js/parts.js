@@ -24,6 +24,8 @@ export function setParts(data, look, about = {}, conditions = {}, releases = {})
   looks = look;
   details = about.settings ?? {};
   setConditions(conditions);
+  // The choices of another setting, such as the projectiles
+  for (const all of Object.values(details)) for (const s of Object.values(all)) if (typeof s.o === 'string') { const [name, from] = s.o.split('/'); s.o = details[name][from].o; }
   parts.categories = { ...looks.categories, other: 'Other' };
   const cards = (list, category) => Object.entries(list).map(([name, [title, icon, about]]) => [name, { name, title, icon, about: about ?? '', popup: about || looks.popup?.[`target:${name}`], category }]);
   parts.from = looks.from ?? {};

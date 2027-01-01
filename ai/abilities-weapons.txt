@@ -31,7 +31,7 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 Removes weapons.
 plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- slots "0 ; 1": Weapon slots to remove. 0 is primary, 1 is secondary, 2 is melee
+- slots "0 ; 1": Weapon slots to remove. 0 is primary, 1 is secondary, 2 is melee. One of: 0 Primary, 1 Secondary, 2 Melee
 - random "0": Amount of random slots to remove. 0 removes all of them
 - duration "0.0": Time before they get their weapons back. 0 means never
 - boss "false": If to affect the boss
@@ -81,7 +81,7 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - classname "tf_weapon_compound_bow": Weapon classname
 - attributes "2 ; 3.0 ; 6 ; 0.5": Weapon attributes (Values can be formulas)
-- weapon slot "": Weapon slot to replace. Based on the classname if left blank. -2 replaces all weapons
+- weapon slot "": Weapon slot to replace. Based on the classname if left blank. -2 replaces all weapons. One of:  Depends on the weapon, 0 Primary, 1 Secondary, 2 Melee, -2 All of them
 - index "1005": Weapon index
 - level "101": Weapon level
 - quality "5": Weapon quality
@@ -176,18 +176,4 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - aimed enemy "false": If to copy the enemy under the crosshair
 - nearest enemy "false": If to copy the nearest enemy
 - random enemy "false": If to copy a random enemy
-- distance "": Max distance of enemies and allies. Empty means: No max range
-
-## rage_throwables
-Sets how many throwables players have, such as baseballs, Jarate and Sandviches.
-plugin_name "ff2r_power_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- amount "20": Amount
-- boss "false": If the boss gets this
-- target "true": If the target gets this
-- enemies "false": If enemies get this
-- allies "false": If allies get this
-- aimed enemy "false": If the enemy under the crosshair gets this
-- nearest enemy "false": If the nearest enemy gets this
-- random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range

@@ -45,7 +45,7 @@ export function prepareSetting(s, own, titleOf) {
   const { rest, notes } = inlineNotes(over.t ?? s.description ?? '');
   let text = rest.trim(), hints = [];
   const listed = /^\s*(?:\d+|-\d+)$/.test(String(s.options?.[0]?.value ?? '')) && !inlineNotes(s.description ?? '').notes.length ? s.options.map(o => [String(o.value), o.text]) : inlineNotes(s.description ?? '').notes;
-  if (over.o) out.options = over.o.map(([value, t]) => ({ value, text: t }));
+  if (over.o) out.options = [...(over.any ? [['', over.any]] : []), ...over.o].map(([value, t]) => ({ value, text: t }));
   else if (listed.length) out.options = listed.map(([value, t]) => ({ value: DECIMAL.test(value) ? String(+value) : value, text: t }));
   if (over.y) out.type = over.y;
   else if (over.o) out.type = s.type === 'flags' && bits(over.o) ? 'flags' : 'choice';
@@ -53,7 +53,7 @@ export function prepareSetting(s, own, titleOf) {
     const whole = listed.length > 1 && listed.every(([v]) => /^-?\d+$/.test(v));
     if (!whole) { out.type = 'number'; hints.push(...notes.map(([v, t]) => `${v} means ${t[0].toLowerCase()}${t.slice(1)}`)); } else out.type = s.type === 'flags' && bits(listed) ? 'flags' : 'choice';
   }
-  if (!['choice', 'flags', 'suggest', 'class', 'model'].includes(out.type)) delete out.options;
+  if (!['choice', 'flags', 'suggest', 'class', 'model', 'item', 'checks'].includes(out.type)) delete out.options;
   if (out.type === 'text' && /colou?r/i.test(s.name) && !/colors/.test(s.name)) out.type = 'color';
   if (/^(target )?(condition|without)$|^while$/.test(s.name)) out.type = 'condition';
   if (out.type === 'text' && /particles?2?$/.test(s.name)) out.type = 'particle';
@@ -128,6 +128,7 @@ export function shownValue(values, s) {
   if (o) return BUTTONS[o.text] ?? o.text;
   if (s.type === 'attributes') return pairs(v).map(p => attributeText(...p) || `attribute ${p[0]}`).join(' and ') || 'no';
   if (s.type === 'weapon') return weaponName(v) ?? (v ? `item ${v}` : '…');
+  if (s.type === 'item') return weaponName(v) ?? v ?? '…';
   if (s.type === 'class') return CLASSES.find(c => c[0] === v)?.[1] ?? v ?? '…';
   if (s.type === 'conditions' || s.type === 'conditionlist') return v ? conditionNames(v, s.type === 'conditions') : 'nothing';
   if (s.type === 'model' && v) return v.replace(/^.*\/|\.mdl$/g, '');
@@ -215,6 +216,23 @@ const otherWeapon = (values, s, x) => ({
   ...(values['weapon slot'] !== '-2' && { 'weapon slot': null }),
   ...(values.attributes === FOR_THE_BOW && { attributes: '2 ; 3.0 ; 6 ; 0.5' }),
 });
+// Every kind of weapon, by the weapons that are one
+const classGroups = () => loadWeapons().then(list => {
+  const of = new Map();
+  for (const w of list) of.set(w.class, [...(of.get(w.class) ?? []), w.name]);
+  return [['Weapons', [...of].map(([c, n]) => [c, n.length > 3 ? `${n.slice(0, 2).join(', ')} and ${n.length - 2} more` : n.join(', ')]).sort((a, b) => a[1].localeCompare(b[1]))]];
+});
+// "5.0 ; 10.0" as two boxes
+function pairEditor(value, put, unit) {
+  const now = String(value ?? '').split(';').map(x => x.trim());
+  const box = (n, name) => unitBox(el('input', { value: now[n] ?? '', placeholder: name, ariaLabel: name, title: name, inputMode: 'decimal', oninput: e => { now[n] = e.target.value.replace(/;/g, '').trim(); put(now[0] || now[1] ? [now[0] || now[1], now[1] || now[0]].join(' ; ') : ''); } }), n && unit);
+  return el('div.row.span', {}, box(0, 'Lowest'), 'to', box(1, 'Highest'));
+}
+// "0 ; 2" as a switch for each choice
+function checksEditor(value, put, options) {
+  const on = new Set(String(value ?? '').split(/[;,\s]+/).filter(Boolean).map(x => x.toLowerCase())), known = options.map(o => String(o.value));
+  return options.map(o => el('label.switch', {}, el('input', { type: 'checkbox', role: 'switch', checked: on.has(String(o.value)), onchange: e => { on[e.target.checked ? 'add' : 'delete'](String(o.value)); put([...known.filter(k => on.has(k)), ...[...on].filter(k => !known.includes(k))].join(' ; ')); } }), el('span', {}, o.text)));
+}
 const SLOT_NAMES = [['primary', 'Primary'], ['secondary', 'Secondary'], ['melee', 'Melee']];
 const weaponGroups = () => loadWeapons().then(list => {
   const row = w => [String(w.index), w.name], by = f => list.filter(f).map(row).sort((a, b) => a[1].localeCompare(b[1]));
@@ -262,11 +280,13 @@ export function settingRow(values, s, change, files) {
   // A long list that is the usual one is one line, until someone wants to change it
   if (s.usual && same(v ?? '', s.example)) return set(el('div.row', {}, el('span', {}, s.usual), el('button', { type: 'button', onclick: e => e.target.closest('.row').replaceWith(conditionEditor(v, x => put(x), s.type === 'conditions')) }, 'Change')));
   if (s.type === 'conditions' || s.type === 'conditionlist') return set(conditionEditor(v, x => put(x), s.type === 'conditions'));
+  if (s.type === 'pair') return set(pairEditor(v, x => put(x, true), s.unit));
+  if (s.type === 'checks') return set(checksEditor(v, x => put(x), s.options));
   if (s.type === 'condition') return box(conditionPicker(v ?? '', x => put(x), s.blank ?? 'Not needed'));
   if (s.type === 'weapon' && hasTf2()) return set(weaponEditor(values, s, change));
   if (hasTf2()) {
     if (s.type === 'attributes') return set(attributeEditor(v, x => put(x, true)));
-    const list = s.type === 'particle' ? particleGroups(s.kind) : s.type === 'model' ? modelGroups(s.kind, files, (s.options ?? []).map(o => [o.value, o.text])) : null;
+    const list = s.type === 'particle' ? particleGroups(s.kind) : s.type === 'model' ? modelGroups(s.kind, files, (s.options ?? []).map(o => [o.value, o.text])) : s.type === 'item' ? weaponGroups().then(g => [['', (s.options ?? []).map(o => [String(o.value), o.text])], ...g]) : s.type === 'weaponclass' ? classGroups() : null;
     if (list && s.many) return set(manyPicker(v, x => put(x, true), { groups: list, label: s.label }, s.many));
     if (list) return set(picker({ value: v, groups: list, none: s.blank ?? 'None', label: s.label, put: x => put(x ?? '') }));
   }
