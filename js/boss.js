@@ -31,7 +31,7 @@ export const TRIGGERS = {
   '2': 'Five times a second, slot 2',
   '3': 'Five times a second, slot 3',
 };
-export const PROPS = ['name', 'class', 'model', 'health_formula', 'lives', 'ragedamage', 'ragemax', 'maxspeed', 'sound_block_vo', 'fversion', 'triple', 'crits', 'knockback', 'healing'];
+export const PROPS = ['name', 'class', 'model', 'health_formula', 'lives', 'ragedamage', 'ragefromdamage', 'ragemax', 'maxspeed', 'sound_block_vo', 'fversion', 'triple', 'crits', 'knockback', 'healing'];
 const FIRST_FREE_SLOT = 10;
 const MOST_BONES = 128, MOST_VERTICES = 65536; // MAXSTUDIOBONES and MAXSTUDIOVERTS in studio.h of the Source SDK
 
@@ -379,6 +379,21 @@ function joined(list) {
   return out;
 }
 
+// Without rage from damage, only these abilities fill the rage meter
+const FILLS_RAGE = ['rage_charge', 'special_rage_regen', 'special_rage_gain', 'special_minion_master', 'special_danmaku_soul'];
+function neverRages(boss) {
+  const p = boss.props;
+  if (isOn(p.ragefromdamage || '1') || !boss.scripts.find(s => s.trigger === '0')?.blocks.length) return false;
+  // Up to 1, the rage is always ready. An unknown ability could fill it too
+  if (p.ragedamage && +p.ragedamage <= 1) return false;
+  let fills = false;
+  eachBlock(boss, (b, script) => {
+    const name = partById(b.part)?.name;
+    if (b.part == null && b.name || FILLS_RAGE.includes(name) && (name !== 'rage_charge' || script.trigger !== '0')) fills = true;
+  });
+  return !fills;
+}
+
 // The oldest release of FF2: Overtime that has every ability and setting that the boss uses. undefined when 1.3.717 has them.
 // A setting at its usual value doesn't count, because an older release does the same without it
 export function neededRelease(boss) {
@@ -393,7 +408,7 @@ export function neededRelease(boss) {
     const s = part.settings.find(x => x.name === name), usual = (s?.default ?? s?.example ?? '').replace(/"/g, '');
     return s?.type === 'boolean' ? isOn(now) !== isOn(usual) : !same(String(now), usual);
   };
-  const needs = r => blocks.some(x => r.abilities?.includes(x[1].name) || r.settings?.[x[1].name]?.some(s => uses(x, s))) || r.twice?.some(n => blocks.filter(x => x[1].name === n).length > 1);
+  const needs = r => r.boss?.some(s => { const [name, value] = s.split('='); return !!boss.props[name] && isOn(boss.props[name]) === isOn(value); }) || blocks.some(x => r.abilities?.includes(x[1].name) || r.settings?.[x[1].name]?.some(s => uses(x, s))) || r.twice?.some(n => blocks.filter(x => x[1].name === n).length > 1);
   return Object.entries(parts.releases ?? {}).filter(([version, r]) => version !== 'about' && needs(r)).map(([version]) => version).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1);
 }
 
@@ -697,6 +712,7 @@ export function check(boss, files, known = () => false, counts = new Map()) {
   boss.weapons.forEach((w, n) => { const m = get(w.nodes, 'worldmodel'); if (m && gone(m)) warn(`The model of weapon ${n + 1} is not among your files.`, 'boss', { ids: [`w${n}-worldmodel`] }); });
   if (!Object.entries(p).some(([k, v]) => k.startsWith('description') && v)) warn('The boss has no description.', 'boss', { ids: ['f-description_en'] });
   if (!boss.scripts.find(s => s.trigger === '0')?.blocks.length) warn('Nothing happens when the boss uses their rage.', 'abilities', { script: '0' });
+  if (neverRages(boss)) warn('Nothing fills the rage meter. Add an ability that does, or turn on "Gain rage from taking damage".', 'boss', { ids: ['f-ragefromdamage'] });
   const run = new Set(), once = new Map(), inBlocks = new Map(), late = [], lost = [], nobody = [];
   eachBlock(boss, (b, script) => {
     const here = { blocks: [b.id] };

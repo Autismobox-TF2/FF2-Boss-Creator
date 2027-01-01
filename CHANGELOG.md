@@ -2,7 +2,11 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 561cd196d7dcb22e2edfa12bcc54b26b2403220e. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to aaa40e68b13f19dcb39514dea0fd6997ce1fa082. Written automatically from the files in changes/, see changes/README.md -->
+
+## Version 1.2027.01.01
+
+- Turn off that the boss gains rage from taking damage, under "Health and rage"
 
 ## Version 1.2026.12.29
 

@@ -1,5 +1,5 @@
 {
- "about": "What came with each release of FF2: Overtime after 1.3.717. tools/new_release.mjs adds to it. An ability that moved to another plugin counts as new, because an older release looks for it in the old one. By hand: a new value of an old setting as \"setting=value\", or \"setting=\" for a blank one, and in twice the abilities that a boss can have more than once since then.",
+ "about": "What came with each release of FF2: Overtime after 1.3.717. tools/new_release.mjs adds to it. An ability that moved to another plugin counts as new, because an older release looks for it in the old one. By hand: a new value of an old setting as \"setting=value\", or \"setting=\" for a blank one, in boss the settings of the boss itself that are on or off, and in twice the abilities that a boss can have more than once since then.",
  "1.3.743": {
   "abilities": [ "rage_ability_management", "rage_danmaku_condition", "rage_danmaku_resupply", "rage_danmaku_teleport", "rage_dodge_hitscan", "rage_random_slot", "rage_sentry_buster", "rage_weapon_steal", "special_announcer", "special_bomb_point", "special_damage_multi", "special_danmaku_changes", "special_danmaku_killtrack", "special_danmaku_soul", "special_danmaku_waves", "special_interval", "special_minion_master", "special_mvm_teleporter", "special_razorback_shield", "special_robot", "special_wall_jump" ],
   "settings": {
