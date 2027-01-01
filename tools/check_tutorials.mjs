@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Checks the tutorials of the cards: everything in them exists, and every example is a boss without warnings. See docs/tutorials.md
 import { readFileSync } from 'node:fs';
-import { parts, setParts } from '../js/parts.js';
-import { check } from '../js/boss.js';
+import { partOf, parts, setParts } from '../js/parts.js';
+import { check, eachBlock } from '../js/boss.js';
 import { cardName } from '../js/demos.js';
 import { checkTutorial } from '../js/tutorial.js';
 
@@ -14,7 +14,9 @@ const all = [...parts.list.filter(p => !p.hidden).flatMap(p => p.variants ?? [p]
 for (const [card, t] of Object.entries(cards)) {
   if (!all.includes(card)) problems.push(`${card}: there is no such card`);
   try {
-    const wrong = check(checkTutorial(t), [], () => true).filter(c => c.at.blocks?.length);
+    const boss = checkTutorial(t), wrong = check(boss, [], () => true).filter(c => c.at.blocks?.length);
+    // Most abilities end at once with a duration of 0. The others say what it does
+    eachBlock(boss, b => { const s = partOf(b)?.settings.find(x => x.name === 'duration'); if (s && !s.hidden && b.values.duration != null && +b.values.duration === 0 && !/\b0\b/.test(s.description)) problems.push(`${card}: "${b.name}" has a duration of 0, and nothing says that it lasts then`); });
     problems.push(...wrong.map(c => `${card}: the example gives a warning: ${c.text}`));
   } catch (e) { problems.push(`${card}: ${e.message}`); }
 }

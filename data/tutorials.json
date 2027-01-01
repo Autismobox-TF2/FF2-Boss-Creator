@@ -247,7 +247,7 @@
       "example": {"0": [["rage_projectiles:sky", {"where": "look", "count": "30", "interval": "0.1", "radius": "450.0"}]]},
       "steps": [
         {"card": "rage_projectiles:sky", "target": "look", "text": "Drop a card on it for where they fall."},
-        {"card": "rage_projectiles:sky", "settings": ["radius", "height"], "text": "Set how wide the area is and how high they start. They need open sky."},
+        {"card": "rage_projectiles:sky", "settings": ["radius", "height"], "text": "Set how wide the area is and how high they start."},
         {"card": "rage_projectiles:sky", "settings": ["count", "interval"], "text": "The amount times the time between them is how long it lasts."}
       ]
     },
@@ -275,7 +275,7 @@
       "steps": [
         {"card": "special_black_hole", "settings": ["classname"], "text": "Fill in which projectile leaves one. The boss needs a weapon or ability that shoots it."},
         {"card": "special_black_hole", "settings": ["radius", "force"], "text": "Set how far it pulls and how hard."},
-        {"card": "special_black_hole", "settings": ["limit"], "text": "With more rockets than this, the oldest hole goes away."}
+        {"card": "special_black_hole", "settings": ["limit"], "text": "At this number, a new rocket leaves no hole until an old one is gone."}
       ]
     },
     "rage_beam": {
@@ -310,7 +310,7 @@
       "example": {"always": [["special_drain_beam", {"damage": "8.0", "heal": "5.0"}]]},
       "steps": [
         {"card": "special_drain_beam", "settings": ["weapon"], "text": "The boss needs this weapon. Add a Medi Gun in the Boss screen."},
-        {"card": "special_drain_beam", "settings": ["damage", "heal"], "text": "Set what each hit takes, and how much of it the boss gets back."},
+        {"card": "special_drain_beam", "settings": ["damage", "heal"], "text": "Set the damage of each hit, and the health that the boss gets for it."},
         {"card": "special_drain_beam", "settings": ["width"], "text": "A bigger distance from the crosshair makes aiming easier."}
       ]
     },
@@ -459,12 +459,12 @@
       ]
     },
     "rage_toxic": {
-      "result": "Hitting an enemy poisons the air around them for 6 seconds.",
-      "example": {"always": [["special_hit", {}, {"": [["rage_toxic", {"duration": "6.0", "damage": "5.0"}]]}]]},
+      "result": "The air around the boss is poison for 6 seconds.",
+      "example": {"0": [["rage_toxic", {"target": null, "enemies": null, "boss": "true", "duration": "6.0", "damage": "5.0"}]]},
       "steps": [
-        {"card": "rage_toxic", "target": "target", "text": "The cloud hangs around the player on the target card. Here that is who the boss hit."},
+        {"card": "rage_toxic", "target": "boss", "text": "Drop a target card on it for who the cloud hangs around. It hurts the other team of that player, so on an enemy it hurts the boss."},
         {"card": "rage_toxic", "settings": ["damage", "interval"], "text": "This is the damage of one hit, five times per second here."},
-        {"card": "rage_toxic", "settings": ["radius"], "text": "Teammates have to stay this far away from them."}
+        {"card": "rage_toxic", "settings": ["radius"], "text": "Enemies have to stay this far away."}
       ]
     },
     "rage_mirror": {
@@ -485,12 +485,12 @@
       ]
     },
     "rage_cough": {
-      "result": "The nearest enemy starts to cough, and infects teammates who are close.",
-      "example": {"0": [["rage_cough", {"target": null, "enemies": null, "nearest enemy": "true"}]]},
+      "result": "The boss coughs for 10 seconds, and infects enemies who are close.",
+      "example": {"0": [["rage_cough", {"target": null, "enemies": null, "boss": "true"}]]},
       "steps": [
-        {"card": "rage_cough", "target": "nearest enemy", "text": "Drop target cards on it for who gets sick first."},
-        {"card": "rage_cough", "settings": ["damage", "interval"], "text": "Each cough does a random amount of damage between the two numbers."},
-        {"card": "rage_cough", "settings": ["radius", "infected coughs"], "text": "Teammates this close start coughing too, but not for as long."}
+        {"card": "rage_cough", "target": "boss", "text": "Drop a target card on it for who coughs. They infect the other team."},
+        {"card": "rage_cough", "settings": ["damage", "interval"], "text": "Each cough also hurts the one who coughs, with a random amount between the two numbers."},
+        {"card": "rage_cough", "settings": ["radius", "infected coughs"], "text": "Enemies this close start coughing too, this many times."}
       ]
     },
     "rage_smite": {
@@ -512,12 +512,12 @@
       ]
     },
     "rage_head_bomb": {
-      "result": "The head of a random enemy explodes after 10 seconds.",
-      "example": {"0": [["rage_head_bomb", {"target": null, "enemies": null, "random enemy": "true"}]]},
+      "result": "The head of the boss explodes after 5 seconds and hurts all enemies who are close. The boss survives.",
+      "example": {"0": [["rage_head_bomb", {"target": null, "enemies": null, "boss": "true", "duration": "5.0", "kill": "false"}]]},
       "steps": [
-        {"card": "rage_head_bomb", "target": "random enemy", "text": "Drop target cards on it for whose head it is."},
-        {"card": "rage_head_bomb", "settings": ["damage", "radius"], "text": "It hurts their own teammates, so they should run away from them."},
-        {"card": "rage_head_bomb", "settings": ["kill"], "text": "Turn this off to let the player survive."}
+        {"card": "rage_head_bomb", "target": "boss", "text": "Drop a target card on it for whose head it is. It hurts the other team of that player."},
+        {"card": "rage_head_bomb", "settings": ["damage", "radius"], "text": "Enemies can hide behind a wall."},
+        {"card": "rage_head_bomb", "settings": ["kill"], "text": "With this on, the player dies in the explosion."}
       ]
     },
     "rage_firework": {
@@ -530,12 +530,12 @@
       ]
     },
     "rage_ambush": {
-      "result": "A crocodile snaps at the enemy under the crosshair after a second.",
-      "example": {"0": [["rage_ambush", {"target": null, "enemies": null, "aimed enemy": "true"}]]},
+      "result": "A crocodile snaps at everyone close to the boss after a second.",
+      "example": {"0": [["rage_ambush", {"target": null, "enemies": null, "boss": "true", "self damage": "0.0"}]]},
       "steps": [
-        {"card": "rage_ambush", "target": "aimed enemy", "text": "Drop target cards on it for who it goes after."},
-        {"card": "rage_ambush", "settings": ["delay", "radius"], "text": "Everyone who is this close after the delay gets hurt."},
-        {"card": "rage_ambush", "settings": ["damage", "self damage"], "text": "Set the damage for the players around them, and for the player themselves."}
+        {"card": "rage_ambush", "target": "boss", "text": "Drop a target card on it for where the crocodile comes up. It hurts the other team of that player."},
+        {"card": "rage_ambush", "settings": ["delay", "radius"], "text": "Enemies who are this close after the delay get hurt."},
+        {"card": "rage_ambush", "settings": ["damage", "self damage"], "text": "Set the damage for those enemies, and for the player on the target card."}
       ]
     },
     "rage_pumpkins": {
@@ -940,7 +940,7 @@
     },
     "special_power": {
       "result": "The boss gets faster when half of the enemies are dead, and faster again near the end.",
-      "example": {"always": [["special_power", {"levels": "0.0 ; 0.5 ; 1.0"}, {"": [[["rage_speed", {"boss": "340.0", "duration": "0.0"}]], [["rage_speed", {"boss": "400.0", "duration": "0.0"}]], [["rage_speed", {"boss": "460.0", "duration": "0.0"}]]]}]]},
+      "example": {"always": [["special_power", {"levels": "0.0 ; 0.5 ; 1.0"}, {"": [[["rage_speed", {"boss": "340.0", "duration": "600.0"}]], [["rage_speed", {"boss": "400.0", "duration": "600.0"}]], [["rage_speed", {"boss": "460.0", "duration": "600.0"}]]]}]]},
       "steps": [
         {"card": "special_power", "settings": ["half", "full"], "text": "Power 0.5 comes when this part of the enemies is dead, and 1.0 at the second number."},
         {"card": "special_power", "settings": ["levels"], "text": "Each number is a level. The cards of a level start when the power gets that high."},
@@ -1210,11 +1210,11 @@
       ]
     },
     "rage_slow_blast": {
-      "result": "Each hit makes the enemy slower and slower, until a blast hurts them. For 8 seconds it starts over each time.",
+      "result": "Hitting an enemy makes them fast, then slower and slower until a blast hurts them. It starts over for 8 seconds.",
       "example": {"always": [["special_hit", {}, {"": [["rage_slow_blast", {"duration": "8.0"}]]}]]},
       "steps": [
         {"card": "rage_slow_blast", "target": "target", "text": "It works on the player on the target card. Here that is who the boss hit."},
-        {"card": "rage_slow_blast", "settings": ["slowdown", "stop"], "text": "They keep getting slower until the blast comes at the second number."},
+        {"card": "rage_slow_blast", "settings": ["speed", "slowdown", "stop"], "text": "They start at the first number, 2.0 is twice their speed. The blast comes at the last one."},
         {"card": "rage_slow_blast", "settings": ["damage"], "text": "The blast does a random amount of damage between the two numbers."}
       ]
     },
@@ -1505,17 +1505,17 @@
       "result": "Bullets miss the boss for 7 seconds.",
       "example": {"0": [["rage_dodge_hitscan:dodge", {"duration": "7.0"}]]},
       "steps": [
-        {"card": "rage_dodge_hitscan:dodge", "settings": ["duration"], "text": "Set how long it works. Rockets, grenades and melee still hit."},
+        {"card": "rage_dodge_hitscan:dodge", "settings": ["duration"], "text": "Set how long it works. Rockets and grenades still hit."},
         {"card": "rage_dodge_hitscan:dodge", "settings": ["speed"], "text": "The boss runs this fast during it."}
       ]
     },
     "rage_aura_conditions": {
-      "result": "The boss gives crits to teammates who are close for 10 seconds.",
+      "result": "The boss and teammates who are close get crits for 10 seconds.",
       "example": {"0": [["rage_aura_conditions", {"target": null, "enemies": null, "boss": "true", "conditions": "11", "duration": "10.0"}]]},
       "steps": [
         {"card": "rage_aura_conditions", "target": "boss", "text": "Drop a target card on it for who the effect comes from."},
-        {"card": "rage_aura_conditions", "settings": ["conditions"], "text": "Pick what the teammates get. The boss needs minions or other bosses for this."},
-        {"card": "rage_aura_conditions", "settings": ["radius"], "text": "They have to stay this close."}
+        {"card": "rage_aura_conditions", "settings": ["conditions"], "text": "Pick what they get. The boss gets it too, also without teammates."},
+        {"card": "rage_aura_conditions", "settings": ["radius"], "text": "Teammates have to stay this close."}
       ]
     },
     "rage_aura_heal": {
@@ -2050,7 +2050,7 @@
       "example": {"always": [["special_spell_menu", {"manas": [{"k": "4", "c": [{"k": "name", "v": "Mana"}, {"k": "start", "v": "50.0"}, {"k": "maximum", "v": "100.0"}, {"k": "ontick", "v": "0.5"}]}]}, {"spells": [[{"name": "Freeze", "delay": "0.0", "cooldown": "10.0", "global cooldown": "1.0", "cost": [{"k": "4", "v": "40.0"}]}, {"": [["rage_freeze", {"duration": "3.0", "target": null, "enemies": "true"}]]}], [{"name": "Shield", "delay": "0.0", "cooldown": "20.0", "global cooldown": "1.0", "cost": [{"k": "4", "v": "60.0"}]}, {"": [["rage_uber", {"duration": "3.0"}]]}]]}]]},
       "steps": [
         {"card": "special_spell_menu", "settings": ["manas"], "text": "Add a type of mana. Set how much the boss starts with and how they get more."},
-        {"card": "special_spell_menu", "spell": 0, "settings": ["name", "cooldown"], "text": "Add spells. The cost of a spell is the number of its mana and how much it takes, such as \"4\" \"40.0\"."},
+        {"card": "special_spell_menu", "spell": 0, "settings": ["name", "cooldown", "cost"], "text": "Add spells. The cost of a spell is the number of its mana and how much it takes, such as \"4\" \"40.0\"."},
         {"card": "rage_freeze", "text": "Put what a spell does behind its name."}
       ]
     },
@@ -2102,7 +2102,7 @@
       "steps": [
         {"card": "rage_freeze", "text": "Put what the first rage does behind step 1."},
         {"card": "rage_projectiles:eyes", "text": "Put the next one behind step 2, and so on."},
-        {"card": "rage_sequence", "settings": ["repeat"], "text": "With this off, nothing happens after the last step."}
+        {"card": "rage_sequence", "settings": ["repeat"], "text": "With this off, every rage after the last step does the last step again."}
       ]
     },
     "rage_delay": {
