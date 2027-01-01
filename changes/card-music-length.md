@@ -1,0 +1,1 @@
+- Fixed: the card "Change the music" kept a length of 60 seconds for every song. It now fills in the length of the song

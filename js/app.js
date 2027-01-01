@@ -424,21 +424,22 @@ async function hear(path) {
   return { data, type: is('RIFF') ? 'audio/wav' : is('\x1a\x45\xdf\xa3') ? 'audio/webm' : 'audio/mpeg' };
 }
 // The box for a sound. put gets the path at every letter, and chosen(path) once there is a whole one
+// chosen gets the path of a sound that can play here, and a function that finds out how many seconds it lasts
 function soundInput(value, put, chosen = () => {}, blank = 'folder/sound.mp3') {
   const list = el('datalist', { id: `sounds-${Math.random().toString(36).slice(2)}` }, [...files.keys()].filter(f => f.startsWith('sound/')).map(f => el('option', { value: f.slice(6) })));
-  const ready = () => { play.disabled = !canPlay(input.value); };
-  const input = el('input', { value: value ?? '', ariaLabel: 'Sound file', placeholder: blank, spellcheck: false, oninput: e => { put(e.target.value.trim().replace(/^sound\//, '')); ready(); }, onchange: () => { if (canPlay(input.value)) chosen(input.value); } });
+  const ready = () => { play.disabled = !canPlay(input.value); }, pick = path => chosen(path, () => lengthOf(path, hear).then(t => t && String(Math.ceil(t * 10) / 10)));
+  const input = el('input', { value: value ?? '', ariaLabel: 'Sound file', placeholder: blank, spellcheck: false, oninput: e => { put(e.target.value.trim().replace(/^sound\//, '')); ready(); }, onchange: () => { if (canPlay(input.value)) pick(input.value); } });
   input.setAttribute('list', list.id);
   const play = playButton(() => input.value, hear);
   ready();
   if (hasTf2() && play.disabled) loadSounds().then(ready);
-  const browse = hasTf2() && el('button', { type: 'button', title: 'Choose a sound from TF2', onclick: () => browseSounds(path => { input.value = path; put(path); ready(); status(); chosen(path); }) }, 'From TF2');
+  const browse = hasTf2() && el('button', { type: 'button', title: 'Choose a sound from TF2', onclick: () => browseSounds(path => { input.value = path; put(path); ready(); status(); pick(path); }) }, 'From TF2');
   return el('span.sound', {}, input, play, browse, list);
 }
 // One sound of the boss with everything that belongs to it: when it plays, or the length and name of music. again() draws the sounds anew
 function soundLine(s, again) {
   const at = () => `sound${app.boss.sounds.indexOf(s)}/${s.event}`, kind = VALUES[momentOf(s.event)], value = valueOf(s), music = isMusic(s.event);
-  const time = path => music && lengthOf(path, hear).then(t => { if (t && s.path === path) { change(() => setMusic(s, 'time', String(Math.ceil(t * 10) / 10))); again(); } });
+  const time = (path, seconds) => music && seconds().then(t => { if (t && s.path === path) { change(() => setMusic(s, 'time', t)); again(); } });
   return el('div.line', { dataset: { sound: s.path } }, momentOf(s.event) === 'voice' && lineSelect(s, again),
     soundInput(s.path, v => change(() => { s.path = v; }, at()), time),
     kind && el('label.note', {}, kind.label, el('select', { onchange: e => { change(() => setValue(s, e.target.value)); again(); } },

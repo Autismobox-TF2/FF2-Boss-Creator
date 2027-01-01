@@ -92,6 +92,7 @@ export function prepareSetting(s, own, titleOf) {
   if (over.top) out.top = true;
   if (over.d != null) out.unset = over.d; // what FF2 uses when a config leaves it out
   if (over.many) out.many = over.many;
+  if (over.length) out.length = over.length;
   if (over.from) out.from = over.from;
   if (over.least) out.least = over.least;
   if (over.each) out.each = over.each;
@@ -302,7 +303,9 @@ export function settingRow(values, s, change, files, soundInput) {
   // An empty box means no sound, also when the ability has a usual one. For the ability that is not the same as a missing one
   if (s.type === 'sound' && soundInput) {
     const save = x => put(x, true);
-    if (s.name !== 'sounds') return set(soundInput(v, save, undefined, s.blank));
+    // The length of a song goes in its own setting, or FF2 starts it over too soon or too late
+    const length = s.length && ((path, seconds) => seconds().then(t => { if (t && values[s.name] === path) change({ [s.length]: t }, true); }));
+    if (s.name !== 'sounds') return set(soundInput(v, save, length || undefined, s.blank));
     const list = (v ?? '').split(';').map(x => x.trim()), rows = el('div.rows');
     const store = () => save(list.filter(Boolean).join(' ; '));
     const draw = () => fill(rows, list.map((x, n) => soundInput(x, now => { list[n] = now; store(); }, undefined, s.blank)), el('button', { type: 'button', onclick: () => { list.push(''); draw(); } }, 'Add another sound'));

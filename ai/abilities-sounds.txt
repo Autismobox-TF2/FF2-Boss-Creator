@@ -16,7 +16,7 @@ Changes the music for everyone.
 plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - path "ui/gamestartup1.mp3": File path without "sound"
-- time "60.0": Music length. Loops after this
+- time "71.6": Music length. Loops after this
 - name "": Music name shown in chat
 - artist "": Artist shown in chat
 - duration "0.0": Time before the boss's own music returns (0=Not until the round ends)
