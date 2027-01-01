@@ -2,6 +2,35 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+## rage_parasite
+A parasite that hurts enemies and spreads when they touch each other.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- where "boss": Where it starts. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
+- where distance "": Max distance of the players from "where". No max range if left blank
+- delay "1.0": Delay before it can stick to someone
+- duration "60.0": Total duration
+- stay "10.0": Max time on one enemy
+- immunity "3.0": Time before it can stick to the same enemy again
+- jump "true": If it can spread to another enemy
+- reach "49.0": Distance to catch it
+- damage "10.0": Damage per hit
+- interval "0.5": Time between hits
+- radius "0.0": Radius around the carrier where enemies also get hurt
+- through uber "true": If it hurts invulnerable players
+- blast off "true": If self damage removes it, such as a rocket jump
+- model "": Model. Only shows the particle effect if left blank. A path that ends in .mdl
+- particle "": Particle effect
+- height "70.0": Height above the carrier's feet
+- Sound: a section "sound_parasite" of the boss, like sound_begin. Optional
+
+## rage_pierce
+The boss's hits remove protective conditions, such as an ÜberCharge.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "8.0": Duration
+- conditions "5 ; 8 ; 14 ; 26 ; 42 ; 51 ; 52 ; 57 ; 58 ; 59 ; 60 ; 67 ; 68 ; 69 ; 70": Conditions to remove
+
 ## rage_projectiles
 Shoots projectiles.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
@@ -34,7 +63,7 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - blast low "": Lowest slot to activate for every enemy in the blast, who becomes the target. Uses "blast high" if left blank
 - blast high "": Highest slot to activate for every enemy in the blast. Uses "blast low" if left blank
 - splash "true": If rockets explode. If false, they only hurt who they hit
-- model "": Projectile model
+- model "": Projectile model. A path that ends in .mdl
 - model scale "1.0": Projectile model scale
 - spin "0.0": Spin in degrees per second
 - particle "": Particle trail
@@ -63,7 +92,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 Drops a machine that shakes the ground and hurts nearby enemies.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- model "": Machine model
+- model "": Machine model. A path that ends in .mdl
 - where "boss": Where to drop it. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
 - where distance "": Max distance of the players from "where". No max range if left blank
 - duration "10.0": Duration
@@ -102,7 +131,7 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - end speed "3800.0": Final speed
 - growth "1.0": Acceleration. 2.0 reaches the final speed halfway
 - tilt "false": If the ring tilts with the boss's aim
-- model "": Rocket model. Uses the default model if left blank
+- model "": Rocket model. Uses the default model if left blank. A path that ends in .mdl
 - particle "": Particle effect on the rockets
 - hit_low "": Lowest slot to activate on hit. The hurt enemy becomes the target. Uses "hit_high" if left blank
 - hit_high "": Highest slot to activate on hit. Uses "hit_low" if left blank
@@ -116,23 +145,3 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - magnitude "750": Explosion magnitude
 - radius "300": Explosion radius
 - force "200.0": Explosion push force
-
-## rage_smite
-Lightning strikes players and keeps shocking them.
-plugin_name "ff2r_power_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- duration "10.0": Duration. 0 lasts until the round ends
-- damage "0.2": Damage of the lightning, as a fraction of max health. Never kills
-- shock damage "0.04": Damage of each tick, as a fraction of max health
-- ticks "3": Damage ticks per shock
-- interval "2.3 ; 3.3": Minimum and maximum time between shocks. Taking damage makes it 1 second shorter
-- slowdown "0.2": Speed multiplier during a shock
-- crits "true": If they crit during a shock
-- boss "false": If the boss gets this
-- target "true": If the target gets this
-- enemies "false": If enemies get this
-- allies "false": If allies get this
-- aimed enemy "false": If the enemy under the crosshair gets this
-- nearest enemy "false": If the nearest enemy gets this
-- random enemy "false": If a random enemy gets this
-- distance "": Max distance of enemies and allies. Empty means: No max range

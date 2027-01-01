@@ -69,7 +69,7 @@ plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - duration "10.0": Duration (0=Until it breaks or the round ends)
 - damage "0.0": Damage multiplier (0.0=None, 0.25=A quarter)
 - fight back "": Damage multiplier for attackers who were hurt by the player during this. Uses "damage" if left blank
-- types "bullet ; blast ; fire ; melee": Damage types to block. Blocks everything if left blank
+- types "bullet ; blast ; fire ; melee": Damage types to block. Blocks everything if left blank. One of: bullet Bullets, blast Explosions, fire Fire, melee Melee
 - backstab "false": If it works on backstabs
 - angle "180.0": Max angle to each side (60=Only the front, 180=All around)
 - health "0.0": Damage it can block before breaking (0=Doesn't break)

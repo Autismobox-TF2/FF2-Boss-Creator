@@ -723,17 +723,17 @@ def first_person(folder):
 
 
 def sounds(folder):
-    """Sounds in groups of about 200 KB, neighbours together. FOLDER/sounds has a small mp3 for every sound: NAME.wav.mp3,
-    made with ffmpeg -vn -map_metadata -1 -ac 1 -ar 22050 -b:a 24k -write_xing 0 -id3v2_version 0"""
+    """Sounds in groups of about 300 KB, neighbours together. FOLDER/sound has a copy of every sound in Opus: NAME.webm,
+    made with tools/encode_sounds.py"""
     groups, size = [[]], 0
-    for file in sorted((folder / "sounds").rglob("*.mp3"), key=lambda p: p.as_posix()):
-        if not file.name.endswith((".wav.mp3", ".mp3.mp3")):
-            continue
-        if size > 200_000:
+    for file in sorted((folder / "sound").rglob("*.webm"), key=lambda p: p.as_posix()):
+        if size > 300_000:
             groups.append([])
             size = 0
-        groups[-1].append((file.relative_to(folder / "sounds").as_posix()[:-4], file.read_bytes()))
+        groups[-1].append((file.relative_to(folder).as_posix()[:-5], file.read_bytes()))
         size += file.stat().st_size
+    for old in (OUT / "sounds").glob("*.bin"):
+        old.unlink()
     for n, group in enumerate(groups):
         write(f"sounds/{n}.bin", group)
     lists = [[path.removeprefix("sound/") for path, _ in group] for group in groups]

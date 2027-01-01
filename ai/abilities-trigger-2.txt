@@ -37,7 +37,7 @@ Activates slots when the boss builds or shoots. For use with "rage_sentry".
 plugin_name "ff2r_building_abilities". Always on, no slot needed. Works once per boss.
 - build low "-1": Lowest slot to activate when the boss takes out the construction PDA. -1 to disable
 - build high "-1": Highest slot to activate when the boss takes out the construction PDA. Same as the lowest if left blank
-- projectile "": Projectile to replace with the slots below, such as "tf_projectile_pipe"
+- projectile "": Projectile to replace with the slots below, such as "tf_projectile_pipe". One of: tf_projectile_rocket Rocket, tf_projectile_sentryrocket Sentry rocket, tf_projectile_energy_ball Cow Mangler shot, tf_projectile_pipe Grenade, tf_projectile_pipe_remote Stickybomb, tf_projectile_arrow Arrow, tf_projectile_healing_bolt Crusader's Crossbow bolt, tf_projectile_flare Flare, tf_projectile_jar Jarate, tf_projectile_jar_milk Mad Milk, tf_projectile_cleaver Flying Guillotine, tf_projectile_stun_ball Sandman ball, tf_projectile_ball_ornament Wrap Assassin ornament, tf_projectile_energy_ring Righteous Bison shot, tf_projectile_spellfireball Fireball spell, tf_projectile_spellbats Bats spell, tf_projectile_lightningorb Ball of lightning spell, tf_projectile_spellmeteorshower Meteor shower spell, tf_projectile_spellmirv Pumpkin bombs spell
 - shoot low "-1": Lowest slot to activate when the projectile is fired
 - shoot high "-1": Highest slot to activate when the projectile is fired. Same as the lowest if left blank
 

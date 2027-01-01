@@ -15,7 +15,7 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - width "40.0": Max distance from the crosshair
 - speed "3000.0": Throw speed
 - damage "125.0": Throw damage
-- text "Hold: SPECIAL ATTACK (%d)\nThrow: RELOAD (%d)": Text shown to the boss
+- text "Hold: SPECIAL ATTACK (%d)": Text shown to the boss
 - Sound: a section "sound_grab_hold" of the boss, like sound_begin. Optional
 - Sound: a section "sound_grab_throw" of the boss, like sound_begin. Optional
 
@@ -44,7 +44,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - up "300.0": Upward speed of the jumps
 - forward "0.0": Speed in the direction they walk. Above 0 they can only move by jumping
 - interval "0.25": Time on the ground before the next jump
-- sounds "misc/halloween/duck_pickup_neg_01.wav": Sounds of the jumps, picked at random. No sound if left blank
+- sounds "": Sounds of the jumps, picked at random. No sound if left blank
 - boss "false": If the boss gets this
 - target "true": If the target gets this
 - enemies "false": If enemies get this

@@ -137,7 +137,7 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 Puts a prop on players. Use "rage_hold" and "hide" to turn them into it.
 plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- model "models/props_gameplay/resupply_locker.mdl": Model. "player" copies the player's model and pose. A path that ends in .mdl
+- model "models/props_gameplay/resupply_locker.mdl": Model. "player" copies the player's model and pose. One of: player Copy of the player. A path that ends in .mdl
 - duration "5.0": Duration
 - scale "1.0": Size
 - skin "0": Skin number. "team" uses 0 on RED and 1 on BLU

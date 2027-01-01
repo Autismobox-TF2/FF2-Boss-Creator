@@ -15,6 +15,7 @@ The site works without this folder.
 | `bosses.bin` | Textures of TF2 that the bosses in `ff2ot/` use |
 | `sound-names.bin` | TF2's names for sounds, such as `Halloween.HeadlessBossBoo`, each with a file that it plays |
 | `names.bin` | The names of all models and sounds of TF2, so that the site doesn't warn about those |
+| `lists.json` | Particle effects, models and attributes to choose from |
 | `map/badlands.bin` | The middle of koth_badlands, behind the model |
 | `map/loading.webp` | A picture of it, for until it has loaded |
 | `eyes.bin` | Eye textures that many models share |
