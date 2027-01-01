@@ -1,7 +1,7 @@
 # Files from Freak Fortress 2: Overtime
 
-The four default bosses as templates. The files come from `custom/ff2r_defaults` in the [FF2OT](https://github.com/Autismobox-TF2/Freak-Fortress-2-Overtime).
-Saxton Hale's model is by Maxxy, his voice by Druoxtheshredder. The other three are by vasya and Lizard of Oz. The music of Christian Brutal Sniper is The Millionaire's Holiday by Combustible Edison. They are not covered by the license of this repository.
+Default bosses as templates. The files come from `custom/ff2r_defaults` in the [FF2OT](https://github.com/Autismobox-TF2/Freak-Fortress-2-Overtime).
+Saxton Hale's model is by Maxxy, his voice by Druoxtheshredder. The others are by vasya and Lizard of Oz. The music of Christian Brutal Sniper is The Millionaire's Holiday by Combustible Edison. They are not covered by the license of this repository.
 
 | File | What it holds |
 | --- | --- |

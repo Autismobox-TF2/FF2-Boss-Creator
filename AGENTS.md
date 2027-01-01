@@ -25,7 +25,7 @@
 | `js/figure.js` | Reads a model into meshes, and makes one that stands still |
 | `js/anim.js` | Reads and plays the animations inside a model |
 | `js/tf2.js`, `tf2/` | TF2's own models, animations and sounds, each loaded only when someone picks it. `tf2/hands/` and `tf2/first-person.json` are for the first-person view: the hands of each class with their animations, and which weapon uses which animation. `tf2/animations.json` lists the rarer animations of each class. Those are in `<class>_all.bin` and `<class>_workshop.bin`, which load when someone picks one |
-| `ff2ot/`, `examples/` | The four default bosses, which New starts from. Saxton Hale opens first. Run `tools/pack_ff2r.py` again when one of them changes in the engine, so the downloads stay the same |
+| `ff2ot/`, `examples/` | Default bosses, which New starts from. Saxton Hale opens first. Run `tools/pack_ff2r.py` again when one of them changes in the engine, so the downloads stay the same |
 | `tools/pack_tf2.py`, `tools/pack_map.py`, `tools/pack_ff2r.py` | Make the files in `tf2/` and `ff2ot/` |
 | `tools/encode_sounds.py` | Makes the copies of TF2's sounds that `pack_tf2.py` puts in `tf2/sounds/`. All of them together are about 330 MB, and GitHub Pages allows 1 GB for the whole site, so don't raise the quality without looking at the size |
 | `js/keyvalues.js`, `js/zip.js`, `js/formula.js`, `js/files.js` | Config text, zip files, health formulas and dropped files |
@@ -48,7 +48,7 @@ A new ability shows up once `data/parts.json` has it. Add a line to `data/block-
 
 When the engine reads a setting by position, such as the third effect for the third mark or the section "3" for the third result, an empty place has to stay empty, and removing one has to move the rest along. Give such a setting `each` in `data/setting-looks.json`. Also look up what the engine does with a number that is too high: if that breaks something, add a warning to `NEEDS` in `js/boss.js`.
 
-Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. The four bosses in `ff2ot/` are the only models made by others here, see `ff2ot/README.md`. Do not add more of those.
+Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. The bosses in `ff2ot/` are the only models made by others here, see `ff2ot/README.md`. Do not add more of those.
 
 ## Bosses of older versions
 

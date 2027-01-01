@@ -1,6 +1,6 @@
 import { $, el, fadeEnd, fill, icon, toast } from './dom.js';
 import { parts, loadParts } from './parts.js';
-import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, describe, emptySlots, slug, neededRelease, allSounds, soundFile } from './boss.js';
+import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, describe, emptySlots, slug, neededRelease, allSounds, soundFile, hasDamage, usualDamage, damageOf, setDamage, newWeapon } from './boss.js';
 import { SOURCES, PICTURES } from './convert/kinds.js';
 import { convertSounds } from './convert/sound.js';
 import { fromOld, leftText } from './convert/old.js';
@@ -133,6 +133,7 @@ function drawForm() {
       } })),
       el('fieldset.classes', {}, el('legend', {}, 'Class'), CLASSES.map(c => el('label', {}, el('input', { type: 'radio', name: 'class', id: `class-${c}`, value: c, checked: now === c, onchange: () => { put('class', c); drawModel(); } }), el('span', {}, capital(c))))),
       el('label', {}, 'Description', el('textarea', { id: 'f-description_en', rows: 5, value: (p.description_en ?? '').replace(/\\n/g, '\n'), oninput: e => put('description_en', e.target.value.replace(/\n/g, '\\n')) })),
+      p.companion != null && text('companion', 'Companion', { title: 'The config of the boss that plays along', placeholder: 'No companion' }),
       extraKeys.map(k => text(k, `${capital(k.split('_')[0])} (${k.replace(/^[a-z]+_/, '')})`))),
     part('Health and rage',
       formula('health_formula', 'Health', '(((760.8 + n) * (n - 1)) ^ 1.0341) + 2046', 'hp', 750),
@@ -142,16 +143,44 @@ function drawForm() {
     part('Movement and damage',
       el('div.pair', {}, text('maxspeed', 'Speed', { placeholder: '340', inputMode: 'numeric', title: 'A Scout has 400, a Heavy 230' }),
         el('label', {}, 'Rocket and sticky jumping', el('select', { id: 'f-knockback', onchange: e => put('knockback', e.target.value) }, ['Off', 'On, without self-damage', 'On, with self-damage'].map((t, n) => el('option', { value: n, selected: String(n) === (p.knockback || '0') }, t))))),
+      damageBox('f-damage', () => app.boss.weapons.filter(hasDamage), 'Damage multiplier of all weapons'),
       flip('f-triple', 'Do normal damage with weapons', !truthy(p.triple), v => put('triple', v ? '0' : '1'), 'Off means triple damage against players, for hits of up to 160 damage'),
-      flip('f-crits', 'Random critical hits', truthy(p.crits), v => put('crits', v ? '1' : '0')),
+      // FF2 allows them when the config doesn't say
+      flip('f-crits', 'Random critical hits', truthy(p.crits ?? '1'), v => put('crits', v ? '1' : '0')),
       flip('f-sound_block_vo', 'Mute the normal voice lines of the class', truthy(p.sound_block_vo), v => put('sound_block_vo', v ? '1' : '0'), 'The sounds you add still play')),
     part('Weapons',
       app.boss.weapons.map((w, n) => drawWeapon(w, n)),
-      el('button', { type: 'button', id: 'add-weapon', onclick: () => { change(() => app.boss.weapons.push({ name: 'tf_weapon_shovel', nodes: [{ k: 'index', v: '6' }, { k: 'show', v: 'true' }, { k: 'attributes', v: '2 ; 3.1' }] })); drawForm(); drawModel(); } }, 'Add a weapon')),
+      el('button', { type: 'button', id: 'add-weapon', onclick: () => { change(() => app.boss.weapons.push(newWeapon('tf_weapon_shovel', '6'))); drawForm(); drawModel(); } }, 'Add a weapon')),
     part('Model', drawLooks(text)),
   );
   modelInfo(info);
 }
+
+// The damage of one weapon, or of all of them. The other boxes and the attributes on the page follow
+function damageBox(id, weapons, label) {
+  const error = el('span.error');
+  const box = el('input', { id, inputMode: 'decimal', spellcheck: false, oninput: () => {
+    const l = weapons(), v = box.value.trim();
+    error.textContent = '';
+    if (v) try { evaluate(v, 8); } catch (x) { error.textContent = x.message; return; }
+    change(() => l.forEach(w => setDamage(w, v)), id);
+    showDamage(box);
+  } });
+  box.show = () => {
+    const l = weapons(), all = [...new Set(l.map(damageOf))], usual = [...new Set(l.map(usualDamage))];
+    box.value = all.length === 1 ? all[0] : '';
+    box.disabled = !l.length;
+    box.placeholder = !l.length ? 'The boss has no weapon' : all.length > 1 || usual.length > 1 ? 'Different for each weapon' : usual[0];
+    error.textContent = '';
+  };
+  box.show();
+  return el('label', {}, label, box, error);
+}
+function showDamage(except) {
+  for (const box of document.querySelectorAll('#f-damage, .weapon-damage input')) if (box !== except) box.show();
+  app.boss.weapons.forEach((w, n) => { const box = $(`w${n}-attributes`); if (box) box.value = attributesText(w); });
+}
+const attributesText = w => { const a = find(w.nodes, 'attributes'); return a?.c ? writeKV(a.c) : a?.v ?? ''; };
 
 function drawLooks(text) {
   const look = (key, label, picture) => el('button.look', { type: 'button', ariaPressed: viewer.options[key], onclick: e => { const on = !viewer.options[key]; e.currentTarget.setAttribute('aria-pressed', on); viewer.set(key, on); } }, picture, label);
@@ -179,11 +208,12 @@ function drawWeapon(w, n) {
     el('div.pair', {},
       el('label', {}, 'Item number', el('input', { id: `w${n}-index`, value: get(w.nodes, 'index', ''), inputMode: 'numeric', oninput: e => { put('index', e.target.value); holdWeapon(); } })),
       el('label', {}, 'Weapon class', el('input', { id: `w${n}-name`, value: w.name, spellcheck: false, oninput: e => { change(() => { w.name = e.target.value; }, key('name')); holdWeapon(); } }))),
+    hasDamage(w) && el('div.weapon-damage', {}, damageBox(`w${n}-damage`, () => [w], 'Damage multiplier')),
     el('label', {}, 'Custom model', el('div.row', {}, el('input', { id: `w${n}-worldmodel`, value: get(w.nodes, 'worldmodel', ''), placeholder: 'The normal model of the weapon', spellcheck: false, oninput: e => { put('worldmodel', e.target.value); holdWeapon(); } }),
       el('button', { type: 'button', onclick: () => pick(n) }, 'Choose files'))),
-    el('label', { title: 'Attribute number ; value. 2 ; 3.1 means 3.1 times the damage' }, 'Attributes', el('textarea', { id: `w${n}-attributes`, rows: a?.c ? 5 : 2, spellcheck: false, placeholder: '2 ; 3.1', value: a?.c ? writeKV(a.c) : a?.v ?? '', onchange: e => {
+    el('label', { title: 'Attribute number ; value. 2 ; 1.5 means 1.5 times the damage' }, 'Attributes', el('textarea', { id: `w${n}-attributes`, rows: a?.c ? 5 : 2, spellcheck: false, placeholder: '2 ; 1.5', value: attributesText(w), onchange: e => {
       const t = e.target.value.trim();
-      try { put('attributes', /"/.test(t) ? parseKV(t) : t); error.textContent = ''; } catch (x) { error.textContent = x.message; }
+      try { put('attributes', /"/.test(t) ? parseKV(t) : t); error.textContent = ''; showDamage(); } catch (x) { error.textContent = x.message; }
     } }), error),
     flip(`w${n}-show`, 'Visible in the boss’s hands', truthy(get(w.nodes, 'show', '')), v => { put('show', String(v)); holdWeapon(); }),
     el('button', { type: 'button', onclick: () => { change(() => app.boss.weapons.splice(n, 1)); drawForm(); holdWeapon(); } }, 'Remove weapon')));
@@ -263,7 +293,7 @@ async function armFirst() {
   if (!await fetchPacks([`hands/${cls}`, ...(speeds.gunslinger ? ['hands/engineer', 'hands/gunslinger'] : []), ...packsOf(own), ...borrowed(own), ...packsOf(weapon)])) { empty('The hands of TF2 did not load. Try again later.'); return; }
   if (turn !== arming || !viewer.first.on) return;
   viewer.first.arm({
-    hands, weapon, cls, name, item: item || undefined, slot: x?.slot, speeds, skin: $('skin-box').hidden || +$('skin').value === 1 ? 1 : 0, crits: truthy(app.boss.props.crits),
+    hands, weapon, cls, name, item: item || undefined, slot: x?.slot, speeds, skin: $('skin-box').hidden || +$('skin').value === 1 ? 1 : 0, crits: truthy(app.boss.props.crits ?? '1'),
     rules: rules.classes[name] ?? { role: 'melee' }, custom: !!(w && get(w.nodes, 'worldmodel', '')), arms: !!other && !own, own: !!findFile(own), version,
   });
 }
@@ -503,6 +533,12 @@ function drawSounds() {
 }
 
 // ---------- Files screen ----------
+
+// What went wrong with files stays on this page until people close it
+function warnFiles(text) {
+  const note = el('div.file-note', {}, el('span', {}, text), el('button.x', { title: 'Close', onclick: () => note.remove() }, '×'));
+  $('file-notes').append(note);
+}
 function drawFiles() {
   const used = new Set(allSounds(app.boss).map(s => soundFile(s).toLowerCase())), size = n => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.ceil(n / 1e3)} KB`);
   const all = [...files].sort(([a], [b]) => a.localeCompare(b)), parts = bossParts();
@@ -521,9 +557,10 @@ const namesOf = p => [p, p.replace(/(\.dx90)?\.\w+$/, '')]; // a "download" part
 function bossParts() {
   const text = writeConfig({ ...app.boss, downloads: [] }, []).toLowerCase().replace(/\\/g, '/'), whole = unchanged(), asked = new Set(app.boss.downloads.map(n => n.k.toLowerCase().replace(/\\/g, '/')));
   return defaultBosses().map(b => {
-    const model = text.includes(b.model), all = whole && model, asks = p => namesOf(p).some(n => asked.has(n)), made = b.whole.every(([p]) => asks(p));
-    const uses = p => all || (p.startsWith('sound/') ? text.includes(`${p.slice(6)}"`) : model) || (!made && asks(p)), mine = b.whole.filter(([p]) => !findFile(p));
-    return { ...b, whole: mine.filter(([p]) => uses(p)), left: made ? mine.filter(([p]) => !uses(p)).map(([p]) => p) : [] };
+    const model = !!b.model && text.includes(b.model), all = whole && model, asks = p => namesOf(p).some(n => asked.has(n)), made = b.whole.every(([p]) => asks(p));
+    // Some files are not for the model of the boss, but for something else that the config names
+    const uses = ([p, , of]) => all || (p.startsWith('sound/') ? text.includes(`${p.slice(6)}"`) : of ? text.includes(of) : model) || (!made && asks(p)), mine = b.whole.filter(([p]) => !findFile(p));
+    return { ...b, whole: mine.filter(uses), left: made ? mine.filter(f => !uses(f)).map(([p]) => p) : [] };
   });
 }
 // An unchanged default boss stays exactly as the engine has it
@@ -594,17 +631,25 @@ async function download() {
 
 // ---------- Opening and adding files ----------
 
+// Says what went wrong with files: on the Files page until people close it, and for a moment on the other pages
+function failed(text, pasted = false) {
+  if (!pasted) warnFiles(text);
+  if (pasted || tab !== 'files') toast(text); else $('toast').hidden = true;
+}
+
 // more is for when it fails, also for when it works
 function openConfig(text, name, more = '', also = '') {
+  const warned = also && tab === 'files';
   try {
     const past = fromOld(text), boss = readConfig(past?.text ?? text, name), called = boss.props.name || name || 'the boss', without = new Set(past?.lost.filter(([, plugin]) => plugin).map(([ability]) => ability)).size;
-    replaceBoss(boss, `${past?.old ? `Converted ${called} from an older Freak Fortress 2.${without ? ` ${without} of its abilities ${without === 1 ? 'has' : 'have'} no card here, see the warnings.` : ''}` : `Opened ${called}.`}${also}`);
+    replaceBoss(boss, `${past?.old ? `Converted ${called} from an older Freak Fortress 2.${without ? ` ${without} of its abilities ${without === 1 ? 'has' : 'have'} no card here, see the warnings.` : ''}` : `Opened ${called}.`}${warned ? '' : also}`);
+    if (also) warnFiles(also.trim());
     opened = [...emptySlots(past?.text ?? text), leftText(past?.left ?? [])].filter(Boolean);
     $('hello').hidden = true;
     draw();
     status();
     return true;
-  } catch (e) { toast(`${name}: ${e.message}.${more}`); return false; }
+  } catch (e) { failed(`${name}: ${e.message}.${more}`, !name); return false; }
 }
 
 async function take(found, { event, weapon } = {}) {
@@ -640,11 +685,11 @@ async function take(found, { event, weapon } = {}) {
   });
   draw();
   status();
-  if (!opened && !config) toast([
+  const problem = left(skipped) + silent, tell = problem || !added.length ? failed : toast;
+  if (!opened && !config) tell([
     added.length ? `Added ${added.length} ${added.length === 1 ? 'file' : 'files'}.` : 'There was nothing in there that a boss uses.',
     converted ? ` Converted ${converted} ${converted === 1 ? 'sound' : 'sounds'}.` : '',
-    left(skipped),
-    silent,
+    problem,
   ].join(''));
 }
 // One of the bosses in a download, or nothing
@@ -688,7 +733,10 @@ function confirm(title, text, action, run) {
 }
 function ask(title, ...buttons) {
   const d = $('dialog');
-  fill(d, el('h2', {}, title), buttons.map(([text, help, run]) => el('button.choice', { onclick: () => { d.close(); run(); } }, el('b', {}, text), help)), el('button', { onclick: () => d.close() }, 'Cancel'));
+  // A long list goes in two columns, so it fits on the screen
+  d.classList.toggle('many', buttons.length > 6);
+  d.addEventListener('close', () => d.classList.remove('many'), { once: true });
+  fill(d, el('h2', {}, title), el('div.choices', {}, buttons.map(([text, help, run]) => el('button.choice', { onclick: () => { d.close(); run(); } }, el('b', {}, text), help))), el('button', { onclick: () => d.close() }, 'Cancel'));
   d.showModal();
 }
 const example = file => fetchFile(`examples/${file}`).then(r => (r.ok ? r.text() : Promise.reject(new Error('The example did not load'))));
@@ -884,7 +932,7 @@ async function start() {
   $('copy').onclick = () => navigator.clipboard.writeText(exported()).then(() => toast('Copied the config.'), () => toast('Your browser refused to copy.'));
   $('link').onclick = () => makeLink().then(l => navigator.clipboard.writeText(l)).then(() => toast('Copied a link that opens this boss. Your own files are not in it.'), () => toast('Your browser refused to copy.'));
   $('file').oninput = e => change(() => { app.boss.file = e.target.value; }, 'file');
-  $('picker').onchange = async e => { const list = [...e.target.files].map(f => [f.name, f]); e.target.value = ''; await take(list, { weapon: pickFor }).catch(fail); };
+  $('picker').onchange = async e => { const list = [...e.target.files].map(f => [f.name, f]); e.target.value = ''; await take(list, { weapon: pickFor }).catch(x => failed(x.message)); };
 
   const fail = e => toast(e.message);
   let depth = 0;
@@ -898,7 +946,7 @@ async function start() {
     depth = 0;
     $('drop').hidden = true;
     const event = e.target.closest?.('[data-event]')?.dataset.event, weapon = e.target.closest?.('[data-weapon]')?.dataset.weapon;
-    try { await take(await collect(e.dataTransfer), { event, weapon }); } catch (x) { fail(x); }
+    try { await take(await collect(e.dataTransfer), { event, weapon }); } catch (x) { failed(x.message); }
   });
   addEventListener('keydown', e => {
     if (!(e.ctrlKey || e.metaKey) || e.target.closest('dialog')) return;

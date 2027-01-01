@@ -358,6 +358,11 @@ ol li { margin-bottom: 8px; }
 
 /* Files */
 #files { overflow: auto; padding: 20px 16px; }
+/* What went wrong with files, in view until people close it */
+#file-notes { position: sticky; top: 0; z-index: 5; max-width: 900px; margin: 0 auto; }
+.file-note { display: flex; gap: 14px; align-items: center; justify-content: space-between; margin-bottom: 8px; padding: 6px 6px 6px 16px; background: var(--ink); color: var(--cream); border-radius: var(--r); }
+.file-note span { overflow-wrap: anywhere; }
+.file-note .x { flex: none; color: inherit; font-size: var(--big); line-height: 1; }
 #files-list { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
 #files-list ul { list-style: none; padding: 0; margin: 0; }
 #files-list li { display: flex; gap: 14px; align-items: center; background: var(--tan); border-radius: var(--r); padding: 5px 6px 5px 12px; margin-bottom: 4px; }
@@ -394,6 +399,8 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
 .preview canvas { position: absolute; inset: 0; cursor: grab; }
 .choice { display: block; width: 100%; text-align: left; margin-bottom: 8px; padding: 10px 14px; background: var(--tan); }
 .choice b { display: block; }
+dialog.many { width: min(760px, calc(100vw - 32px)); }
+.many .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 8px; }
 .fatal { padding: 40px; }
 .nogl { margin: 60px 20px; padding: 12px 16px; background: var(--cream); border-radius: var(--r); width: fit-content; }
 

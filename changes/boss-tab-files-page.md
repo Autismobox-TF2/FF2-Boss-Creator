@@ -1,0 +1,7 @@
+- Easter Bunny, Seeman, Seeldier, Demopan and Ninja Spy under New
+- Set the damage of weapons under Movement and damage, or for each weapon
+- Fixed: the first weapon of a new boss did 9.61 times the damage instead of 3.1
+- Warnings about files stay on the Files page until you close them
+- The steps for installing a boss are open by default, with the full path of the config file
+- Fixed: Random critical hits was shown as off for bosses that have them
+- A warning for bosses with a companion, because both have to be on the server
