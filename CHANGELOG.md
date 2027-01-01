@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to b57ea2e82aac3ae3d93071f092931252e089389e. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 9a9bec7c69ab23a04998d8e6686c976430813d57. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
@@ -21,6 +21,11 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - Cards with a duration of 0 seconds say how long that lasts, such as "until the round ends"
 - Older bosses with a random choice open with the choices apart. They all happened at once before
 - "Pick one at random" warns when it picks more than it has choices, because that breaks the ability in the game
+- The settings that matter most are on each card, and only the finer ones are under "more settings"
+- Cards with a cooldown say so, instead of "every 10 seconds"
+- Buttons show which key they are, such as "Reload (R)"
+- "Make players jump nonstop" no longer starts with a sound
+- Fixed: a sound or effect that was cleared came back in the game
 
 ## Version 1.2026.12.29
 
