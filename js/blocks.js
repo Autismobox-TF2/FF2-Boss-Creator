@@ -5,7 +5,7 @@ import { ALWAYS, group as grouped, settingRow, titleBits, shownValue } from './s
 import { loadNames } from './lists.js';
 import { apply, cardsIn, putCard, settingsIn, swapCard, takeCard } from './targets.js';
 import { demo, demoOf, tip } from './demos.js';
-import { hasTutorial, loadTutorials, openTutorial } from './tutorial.js';
+import { hasTutorial, loadTutorials, openTutorial, tutorialOf } from './tutorial.js';
 import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowNames, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, mostOf, freshCard, cardByName, cardChoices, namesFor } from './boss.js';
 
 let app, selected = null, chosen = null, search = '', group = 'trigger';
@@ -39,7 +39,7 @@ const stillThere = list => { let hit = false; const look = l => { if (l === list
 
 // A small tree to look at, for the guide
 export function showTree(scripts) {
-  return el('div.example', {}, el('div', { inert: true }, scripts.map(s => el('div.script', { dataset: { trigger: s.trigger } }, el(`div.hat${s.trigger === 'always' ? '.always' : ''}`, {}, icon(TRIGGER_ICONS[s.trigger]), el('span', {}, s.trigger === 'always' ? 'Always on' : TRIGGERS[s.trigger])), drawList(s.blocks, '')))));
+  return el('div.example', {}, el('div', { inert: true }, scripts.map(s => el('div.script', { dataset: { trigger: s.trigger } }, el(`div.hat${s.trigger === 'always' ? '.always' : ''}`, {}, icon(TRIGGER_ICONS[s.trigger]), el('span', {}, s.trigger === 'always' ? 'Always on' : s.trigger === 'chain' ? s.name : TRIGGERS[s.trigger])), drawList(s.blocks, '')))));
 }
 
 // ---------- Tutorials ----------
@@ -51,24 +51,28 @@ function tutorialButton(card, title) {
   return hasTutorial(card) && el('button.tutorial', { type: 'button', onclick: () => openTutorial(card, title, {
     draw: boss => during(boss, () => showTree(boss.scripts)),
     setting: (boss, b, s) => during(boss, () => aboutCards(b, s)),
-    add: addExample,
+    adder: example => (canAdd(example) ? () => addExample(example) : null),
   }) }, icon('spell-book'), 'Tutorial');
 }
+// Some cards only work once, so they can't come with an example when the boss already has them
+const canAdd = example => { let can = true; eachBlock(example, b => { if (used(partById(b.part))) can = false; }); return can; };
 function addExample(example) {
   const all = [...example.scripts].sort((a, b) => (b.trigger === 'always') - (a.trigger === 'always')), names = new Map(), { boss } = app, made = []; // the cards that others are about come first
   const look = (b, run) => { run(b); lists(b).flat().forEach(x => look(x, run)); };
-  if (all.some(s => s.blocks.some(hasSingle))) { toast('The boss already has a card of this example that only works once.'); return; }
   app.change(() => {
     for (const s of all) for (const b of s.blocks) {
       const old = new Map();
       look(b, x => { old.set(x, x.name); if (names.has(x.values?.ability)) x.values.ability = names.get(x.values.ability); });
       freshCard(boss, b);
       look(b, x => names.set(old.get(x), x.name));
+      if (s.trigger === 'chain') continue;
       let to = boss.scripts.find(x => x.trigger === s.trigger);
       if (!to) boss.scripts.splice(boss.scripts.findLastIndex(x => !['always', 'chain'].includes(x.trigger)) + 1, 0, to = { id: newId(), trigger: s.trigger, blocks: [] });
       to.blocks.push(b);
       made.push(b);
     }
+    const chains = all.filter(s => s.trigger === 'chain'), at = boss.scripts.findIndex(x => x.trigger === 'always');
+    boss.scripts.splice(at < 0 ? boss.scripts.length : at, 0, ...chains);
   });
   select(made[0].id);
   drawBlocks();
@@ -600,7 +604,7 @@ function drawInspector(force = false) {
   fill(box, el('h2', { title: part ? `${b.name}, ${part.plugin}` : b.name ?? '' }, icon(b.on != null ? TRIGGER_ICONS[b.on] : part?.icon ?? (b.sound ? 'sounds' : b.run ? 'chain' : 'other')), nameOf(b)),
     el('button.x', { title: 'Close', onclick: () => { selected = null; drawBlocks(); } }, '×'),
     demoBox(b),
-    tutorialButton(demoOf(b), nameOf(b)),
+    tutorialButton(tutorialOf(b), nameOf(b)),
     el('div.acts', {}, act('Move up', swap(-1), !n, 'arrow-up'), act('Move down', swap(1), n === list.length - 1, 'plain-arrow'),
       act('Duplicate', () => { const c = freshCard(app.boss, copy(b)); list.splice(n + 1, 0, c); selected = c.id; }, hasSingle(b), 'files'), el('button.main', { onclick: () => askRemove(b.id) }, icon('trash-can'), 'Delete')),
     el('div.warnings', { dataset: { of: b.id } }, warningsOf(b.id)),

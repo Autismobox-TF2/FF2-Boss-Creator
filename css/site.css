@@ -427,7 +427,8 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
 #first-keys { margin: 0; }
 
 /* How to use a card */
-#inspector .tutorial { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+#inspector .tutorial { background: var(--orange); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+#inspector .tutorial:hover:not(:disabled) { background: var(--peach); }
 dialog.tutorial h2 { display: flex; align-items: center; gap: 10px; padding-right: 30px; }
 dialog.tutorial > .x { position: absolute; top: 12px; right: 10px; }
 .tutorial .example { margin-top: 14px; padding: 18px; background: var(--tan); }
