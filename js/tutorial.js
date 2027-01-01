@@ -105,8 +105,8 @@ export function checkTutorial(t) {
   return boss;
 }
 
-// draw(boss) makes the tree, setting(boss, block, s) gives a setting the choices it has on that boss, and adder(boss) gives what puts the cards on the
-// boss, if they can go there.
+// draw(boss) makes the tree, setting(boss, block, s) gives a setting the choices it has on that boss, and adder(boss) gives the button that puts the
+// cards on the boss: its text and what it does, or the cards that the boss can't have more of.
 export function openTutorial(t, title, { draw, setting, adder }) {
   const boss = exampleBoss(t), tree = draw(boss), d = $('dialog'), add = adder(boss);
   // The card for the target has the name that it has in the example, such as "The Spy"
@@ -121,7 +121,8 @@ export function openTutorial(t, title, { draw, setting, adder }) {
   d.classList.add('wide', 'tutorial');
   d.addEventListener('close', () => d.classList.remove('wide', 'tutorial'), { once: true });
   fill(d, el('button.x', { title: 'Close', onclick: () => d.close() }, '×'), el('h2', {}, icon('spell-book'), title), el('p', {}, words(t.result)), tree, el('ol', {}, steps),
-    el('div.two', {}, el('button', { onclick: () => d.close() }, 'Close'), add && el('button.main', { onclick: () => { d.close(); add(boss); } }, 'Add this example to my boss')));
+    el('div.two', {}, el('button', { onclick: () => d.close() }, 'Close'), add.run && el('button.main', { onclick: () => { d.close(); add.run(); } }, add.text)),
+    add.full && el('p.hint', {}, `This example can't go on the boss, because it can't have more of "${add.full.join('" and "')}"`));
   d.showModal();
   // A wide example gets smaller, as long as it can be read. After that it scrolls
   const inner = tree.firstChild, room = tree.clientWidth - 36, wide = inner.scrollWidth;

@@ -19,6 +19,15 @@ A config can leave a setting out. The card then has to show what FF2 does, which
 
 `tools/atomic.json` lists the settings that only tune. A setting that is in neither list fails the check, so every new one gets looked at. When an ability always does two things and has no setting to turn one off, change the ability in the engine.
 
+## Description
+
+Every card has one: cards of abilities, each card of an ability that is split, cards with other values, targets, rules and add-ons. It is the text in the pop-up, under the name. *
+
+- It says what happens in the game, or what the title leaves out, such as who it works on, how it ends or what the card needs. A description that only repeats the title fails the check.
+- One or two short sentences, in the words that players use, and without names from the config.
+- A new card shows the text of the engine until it has one in `popup` of `data/block-looks.json`. When that text only repeats the title, or is about all cards of a split ability, write one there. Presets have theirs in `presets`, rules in `rules` and add-ons in `addons`.
+- A card also needs a tutorial, see `docs/tutorials.md`. *
+
 ## Settings
 
 - The settings that decide what the card does are on it, the most important one first. Fine-tuning, looks, text positions and rare cases go under "more settings". List the first ones in `main` of `data/block-looks.json`. *

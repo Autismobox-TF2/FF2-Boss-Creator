@@ -131,7 +131,7 @@
     },
     "rage_totem": {
       "result": "A Dispenser where the boss looks marks enemies near it for death, until they destroy it.",
-      "example": {"0": [["rage_totem", {"enemies": "30", "duration": "20.0", "health": "450"}]]},
+      "example": {"0": [["rage_totem", {"enemies": "30 ; 0.6", "allies": null, "duration": "20.0", "health": "450"}]]},
       "steps": [
         {"card": "rage_totem", "target": "look", "text": "Drop a card on it for where it stands."},
         {"card": "rage_totem", "target": "enemies", "settings": ["health"], "text": "Drop {enemies} or {allies} on it for who gets the conditions. Click that card to pick them."},
@@ -440,7 +440,7 @@
       ]
     },
     "rage_sentry_buster": {
-      "result": "The boss taunts like a Sentry Buster and explodes, but survives it.",
+      "result": "The boss taunts like a Sentry Buster and explodes. That hurts everyone close, and the boss dies too.",
       "example": {"0": [["rage_sentry_buster", {"magnitude": "500", "radius": "300"}]]},
       "steps": [
         {"card": "rage_sentry_buster", "settings": ["magnitude", "radius"], "text": "Set the damage and how far the explosion reaches."}

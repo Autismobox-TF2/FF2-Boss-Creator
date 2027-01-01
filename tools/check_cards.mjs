@@ -24,6 +24,20 @@ for (const p of cards) {
     console.log(`${p.short}\n  ${p.title}\n  ${p.popup}\n  ${[...top.map(line), ...(extra.length ? ['--- more settings'] : []), ...extra.map(line)].join('\n  ')}\n`);
   }
 }
+// Every card has a description of its own in its pop-up, which says more than its title. See "Description" in docs/cards.md
+const SMALL = new Set('a an the of to in on and or for with by from is are be can that this it its their them they while when boss enemy player everyone'.split(' '));
+const words = t => (t.toLowerCase().replace(/['’]s\b|\{[^}]*\}/g, '').match(/\p{L}+/gu) ?? []).filter(w => !SMALL.has(w)).map(w => w.replace(/(ing|es|s|ed|e)$/, '')).filter(w => !SMALL.has(w));
+const describe = (card, titles, text, where = '"popup"') => {
+  const known = new Set(titles.flatMap(words)), add = `Add one for "${card}" to ${where} of data/block-looks.json`;
+  if (!text?.trim()) wrong.push(`${card} (${titles[0]}): has no description. ${add}`);
+  else if (words(text).every(w => known.has(w))) wrong.push(`${card} (${titles[0]}): its description "${text}" only repeats the title. Say what happens in the game. ${add}`);
+};
+for (const p of cards) {
+  const card = p.preset ? p.name : `${p.name}${p.value ? `:${p.value}` : ''}`;
+  describe(p.preset ? `${p.name}:${p.short}` : card, [p.short, p.title], p.popup, p.preset ? `"presets"` : '"popup"');
+  if (p.value && !looks.popup[card] && !looks.about_card[card]) wrong.push(`${card} (${p.short}): has the description of "${p.name}", which is about all of its cards. Add one for "${card}" to "popup" of data/block-looks.json`);
+}
+for (const t of Object.values(parts.targets)) describe(t.category === 'aim' ? `target:${t.name}` : t.name, [t.title], t.popup, { aim: '"popup"', addon: '"addons"', mana: '"rules"' }[t.category]);
 // A card does one thing, see "One thing" in docs/cards.md. tools/atomic.json has every setting that only says how much, how long, how far or what
 // kind. Any other setting is a second effect or a condition, so it has to be an add-on. A new setting is in neither, and has to be looked at
 const atomic = JSON.parse(readFileSync(new URL('tools/atomic.json', root), 'utf8')), TWO = / and | or |, /;

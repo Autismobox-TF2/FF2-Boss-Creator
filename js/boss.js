@@ -209,10 +209,12 @@ export function readConfig(text, file = '') {
 
   // A slot used from one place goes inside that block. A slot used from more places becomes a chain with a name
   const scriptOf = new Map();
+  // writeConfig puts the names of chains in comments
+  const names = new Map([...(text.split('// Ability slots made by the boss creator')[1]?.matchAll(/^\s*\/\/ (\d+): (.+?)\s*$/gm) ?? [])].map(m => [m[1], m[2]]));
   const keep = slot => pinAll || pinned.has(slot);
   const script = (slot, trigger) => {
     const s = { id: newId(), trigger, blocks: [] };
-    if (trigger === 'chain') s.name = `Chain ${slot}`;
+    if (trigger === 'chain') s.name = names.get(slot) ?? `Chain ${slot}`;
     if (trigger === 'chain' && keep(slot)) s.slot = +slot;
     scriptOf.set(slot, s);
     boss.scripts.push(s);
@@ -859,6 +861,13 @@ export function check(boss, files, known = () => false, counts = new Map()) {
   }
   if (lost.length) warn(`${lost.length === 1 ? 'One card affects' : `${lost.length} cards affect`} a target, but no target has been chosen.`, 'abilities', { blocks: lost }, pickTarget(boss, lost));
   if (nobody.length) warn(`${nobody.length === 1 ? 'One card has' : `${nobody.length} cards have`} no target, so nothing happens. Put a target card in it.`, 'abilities', { blocks: nobody }, () => giveTargets(boss, nobody));
+  // FF2 doesn't start this for the last life
+  const perLife = boss.scripts.find(s => s.trigger === '-1' && s.blocks.length);
+  if (perLife && !(parseFloat(p.lives) > 1)) {
+    let more = false;
+    eachBlock(boss, b => { if (partById(b.part)?.name === 'rage_lives') more = true; });
+    if (!more) warn(`The boss has one life, so "${TRIGGERS['-1']}" never starts. Give the boss more lives in the Boss screen.`, 'abilities', { script: '-1' });
+  }
   const buttons = buttonCards(boss).map(b => b.id);
   if (buttons.length > MOST_BUTTONS) bad(`${buttons.length} cards start with a button. Only ${MOST_BUTTONS} work.`, 'abilities', { blocks: buttons });
   if (late.length) warn('"Wait" does not work after the boss dies.', 'abilities', { blocks: late });

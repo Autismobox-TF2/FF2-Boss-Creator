@@ -1,0 +1,6 @@
+- Every card has a description in its pop-up
+- Tutorial: the button also works for cards that a boss can have only once, and then replaces yours with the example
+- Fixed: the example with names for triggers couldn't be added
+- Fixed: names of triggers were lost after opening an exported boss
+- A warning when something starts at a lost life, but the boss has only one
+- Fixed: examples and texts that didn't do in the game what they said
