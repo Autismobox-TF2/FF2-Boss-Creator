@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 2221cc2b6e58925449e8fea1cefc016286713e3b. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 6238b1eab0baca5e70db80d064e851b5cde38d7c. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
@@ -38,6 +38,11 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - New cards to save a place, select the next one, stop the debris, spit out swallowed enemies, return players to their team, and for when the boss looks at an enemy
 - A Tutorial button on cards shows how to set them up, with an example to add to your boss
 - Distances and radiuses show their range in a picture next to the setting, while you type or hold the mouse over it
+- Every boss can have all sounds and music: before and after the round, a lost round, the first kill, a destroyed building and more
+- Sounds have a volume slider, pause and stop, and they stop when you go to another tab
+- Music fills in its own length, and can have a title and artist that players see
+- Every card that plays a sound lets you choose it, such as "Play a sound from a player", Super Jump and footsteps
+- Fixed: music, "Loses a life" and the sounds of some cards never played in the game. Open your boss and export it again to fix it
 
 ## Version 1.2026.12.29
 
