@@ -489,7 +489,7 @@
       "example": {"0": [["rage_cough", {"target": null, "enemies": null, "boss": "true"}]]},
       "steps": [
         {"card": "rage_cough", "target": "boss", "text": "Drop a target card on it for who coughs. They infect the other team."},
-        {"card": "rage_cough", "settings": ["damage", "interval"], "text": "Each cough also hurts the one who coughs, with a random amount between the two numbers."},
+        {"card": "rage_cough", "settings": ["damage", "interval"], "text": "Each cough of an infected enemy hurts them, with a random amount between the two numbers. The boss isn't hurt by their own coughs."},
         {"card": "rage_cough", "settings": ["radius", "infected coughs"], "text": "Enemies this close start coughing too, this many times."}
       ]
     },
