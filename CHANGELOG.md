@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to d9603a934c77a568312c5a3225bdb2d614b66804. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 353603e90c3cd2cf8fbaa8c731d7e420ed31eba5. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
@@ -32,6 +32,10 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - Fixed: the warning of "Add uses to a button" went away when another button had uses on
 - Weapons, projectiles and weapon slots are picked from a list, instead of typing item numbers and class names
 - Settings with a lowest and a highest value have a box for each
+- Every card does one thing. What else an ability can do is an add-on, a small card that you put in it, such as "Knockback", "Costs rage" or "Only on the ground"
+- New cards start without add-ons. Bosses that you open show theirs by themselves and work the same
+- "Shoot faster" and "Reload faster" are two cards, and so are "For the nearest enemy" and "For a random enemy"
+- New cards to save a place, select the next one, stop the debris, spit out swallowed enemies, return players to their team, and for when the boss looks at an enemy
 
 ## Version 1.2026.12.29
 
