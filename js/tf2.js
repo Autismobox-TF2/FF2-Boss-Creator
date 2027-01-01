@@ -1,4 +1,4 @@
-// TF2's own animations, models and sounds, from the folder tf2/, and the four default bosses, from the folder ff2ot/.
+// TF2's own animations, models and sounds, from the folder tf2/, and the default bosses, from the folder ff2ot/.
 // A file is only fetched when the boss uses it. Without those folders, everything here says there is nothing, and the rest
 // of the site works as usual.
 
@@ -35,7 +35,8 @@ export async function allMoves(includes) {
   everyMove ??= get('animations.json').then(r => r.json()).catch(() => { everyMove = undefined; return {}; });
   return (await everyMove)[cls] ?? [];
 }
-// The default bosses: { name, model, pack, whole }. whole has their files as FF2OT ships them, [path, size]
+// The default bosses: { name, model, pack, whole }. whole has their files as FF2OT ships them, [path, size, of]. A file for something
+// else than the model of the boss has in "of" what the config calls that
 export const defaultBosses = () => rewrite.bosses;
 // Those files are large, so only the download of a boss loads them
 const whole = new Map();
@@ -98,6 +99,10 @@ export function packsOf(path) {
 let weapons;
 // [{ index, name, class, slot, model, kind }]. The kind says which animations go with it. It can differ per class
 export const loadWeapons = () => (weapons ??= !index ? Promise.resolve([]) : get('weapons.json').then(r => r.json()).then(l => l.map(([index, name, cls, slot, model, kind]) => ({ index, name, class: cls, slot, model, kind })), () => { weapons = undefined; return []; }));
+
+let lists;
+// Particle effects, models and attributes to choose from: { particles: { group: [[name, title]] }, models, attributes: [[number, text, format, value]] }
+export const loadLists = () => (lists ??= !index ? Promise.resolve({ particles: {}, models: {}, attributes: [] }) : get('lists.json').then(r => r.json()).catch(() => { lists = undefined; return { particles: {}, models: {}, attributes: [] }; }));
 
 let firstPerson;
 // How weapons look in first person, from tf2/first-person.json

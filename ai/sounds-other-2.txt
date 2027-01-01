@@ -1,255 +1,232 @@
-# Sounds of TF2, everything else, part 2 of 5
+# Sounds of TF2, everything else, part 2 of 13
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
-ambient_mp3/lair/cap_1_tone_metal_movement1 to 7.mp3
-ambient_mp3/lair/cap_3_rolling_thunder1 to 3.mp3
-ambient_mp3/lair/cap_3_tone_birds1a.mp3
-ambient_mp3/lair/cap_3_tone_birds1b.mp3
-ambient_mp3/lair/cap_3_tone_metal_movement1 to 6.mp3
-ambient_mp3/lair/cap_3_vista_thunder1 to 3.mp3
-ambient_mp3/lair/crocs_growl1 to 5.mp3
-ambient_mp3/lair/crocs_hiss1 to 4.mp3
-ambient_mp3/lair/jungle_underground_steam.mp3
-ambient_mp3/lair/jungle_underground_steam2.mp3
-ambient_mp3/lair/macaw1 to 8.mp3
-ambient_mp3/lair/rolling_thunder1 to 4.mp3
-ambient_mp3/lightsoff.mp3
-ambient_mp3/lightson.mp3
-ambient_mp3/medieval_doorclose.mp3
-ambient_mp3/medieval_dooropen.mp3
-ambient_mp3/medieval_dooropenlower.mp3
-ambient_mp3/medieval_dooropenraise.mp3
-ambient_mp3/medieval_falcon.mp3
-ambient_mp3/medieval_thunder2 to 4.mp3
-ambient_mp3/metrotrain_passby_01 to 02.mp3
-ambient_mp3/mvm_warehouse/car_horn_01 to 05.mp3
-ambient_mp3/mvm_warehouse/car_passby_01 to 07.mp3
-ambient_mp3/mvm_warehouse/metrotrain_passby_01 to 02.mp3
-ambient_mp3/mvm_warehouse/seagull_01 to 03.mp3
-ambient_mp3/mvm_warehouse/ship_horn_01 to 02.mp3
-ambient_mp3/mvm_warehouse/train_01 to 03.mp3
-ambient_mp3/owl1 to 4.mp3
-ambient_mp3/rottenburg/barrier_smash.mp3
-ambient_mp3/rottenburg/dove_01 to 05.mp3
-ambient_mp3/rottenburg/portcullis_down.mp3
-ambient_mp3/rottenburg/portcullis_slam.mp3
-ambient_mp3/rottenburg/portcullis_up.mp3
-ambient_mp3/rottenburg/rottenburg_belltower.mp3
-ambient_mp3/rottenburg/smallbird_01 to 07.mp3
-ambient_mp3/rottenburg/tunneldoor_closed_loud.mp3
-ambient_mp3/rottenburg/tunneldoor_closed_quiet.mp3
-ambient_mp3/rottenburg/tunneldoor_open.mp3
-ambient_mp3/rottenburg/tunneldoor_open_complete.mp3
-ambient_mp3/sawblade_impact1 to 2.mp3
-ambient_mp3/shredder_death_robo01 to 03.mp3
-ambient_mp3/shutter4 to 6.mp3
-ambient_mp3/siren.mp3
-ambient_mp3/slow_train.mp3
-ambient_mp3/slow_train_lead_in.mp3
-ambient_mp3/spacebase/spacebase_bang_01 to 04.mp3
-ambient_mp3/spacebase/spacebase_rumble_01 to 09.mp3
-ambient_mp3/thunder2 to 4.mp3
-ambient_mp3/walkway_move.mp3
-ambient_mp3/warbler.mp3
-ambient_mp3/water/water_splash1 to 3.mp3
-ambient_mp3/wind_gust1 to 2.mp3
-ambient_mp3/wolf01 to 03.mp3
-coach/coach_attack_here.wav
-coach/coach_defend_here.wav
-coach/coach_go_here.wav
-coach/coach_look_here.wav
-coach/coach_student_died.wav
-doors/door_metal_rusty_move1.wav
-doors/generic_door_close.wav
-doors/generic_door_open.wav
-items/bomb_warning.wav
-items/cart_explode.wav
-items/cart_explode_falling.wav
-items/cart_explode_trigger.wav
-items/cart_rolling.wav
-items/cart_rolling_back_grind1 to 4.wav
-items/cart_rolling_start.wav
-items/cart_rolling_stop.wav
-items/cart_warning.wav
-items/cart_warning_single.wav
-items/football_manager/vuvezela_01 to 17.wav
-items/gift_drop.wav
-items/gift_pickup.wav
-items/gunpickup2.wav
-items/halloween/banshee01 to 03.wav
-items/halloween/cat01 to 03.wav
-items/halloween/crazy01 to 03.wav
-items/halloween/gremlin01 to 03.wav
-items/halloween/spooky01 to 03.wav
-items/halloween/stabby.wav
-items/halloween/werewolf01 to 03.wav
-items/halloween/witch01 to 03.wav
-items/japan_fundraiser/tf_zen_bell_01 to 05.wav
-items/japan_fundraiser/tf_zen_prayer_bowl_01 to 03.wav
-items/japan_fundraiser/tf_zen_tingsha_01 to 06.wav
-items/para_close.wav
-items/para_open.wav
-items/pegleg_01 to 02.wav
-items/powerup_pickup_agility.wav
-items/powerup_pickup_base.wav
-items/powerup_pickup_crits.wav
-items/powerup_pickup_haste.wav
-items/powerup_pickup_king.wav
-items/powerup_pickup_knockout.wav
-items/powerup_pickup_knockout_melee_hit.wav
-items/powerup_pickup_plague.wav
-items/powerup_pickup_plague_infected.wav
-items/powerup_pickup_plague_infected_loop.wav
-items/powerup_pickup_precision.wav
-items/powerup_pickup_reduced_damage.wav
-items/powerup_pickup_reflect.wav
-items/powerup_pickup_reflect_reflect_damage.wav
-items/powerup_pickup_regeneration.wav
-items/powerup_pickup_resistance.wav
-items/powerup_pickup_strength.wav
-items/powerup_pickup_supernova.wav
-items/powerup_pickup_supernova_activate.wav
-items/powerup_pickup_team_revenge.wav
-items/powerup_pickup_uber.wav
-items/powerup_pickup_vampire.wav
-items/pumpkin_drop.wav
-items/pumpkin_explode1 to 3.wav
-items/pumpkin_pickup.wav
-items/pyro_guitar_solo_no_verb.wav
-items/pyro_music_tube.wav
-items/regenerate.wav
-items/samurai/tf_conch.wav
-items/samurai/tf_samurai_noisemaker_seta_01 to 03.wav
-items/samurai/tf_samurai_noisemaker_setb_01 to 03.wav
-items/scout_boombox_02 to 05.wav
-items/spawn_item.wav
-items/summer/summer_fireworks1 to 4.wav
-items/taunts/badpipes/badpipes1 to 5.mp3
-items/taunts/borrowed_bones/borrowed_bones_end.wav
-items/taunts/borrowed_bones/borrowed_bones_mid.wav
-items/taunts/borrowed_bones/borrowed_bones_start.wav
-items/taunts/killer_solo/killer_solo_01 to 05.mp3
-items/taunts/scout_boston_breakdance/scout_boston_breakdance_02 to 05.mp3
-items/taunts/spy_travel_agent/spy.travel_agent_helicopter_loop.wav
-items/taunts/tex_support/keyboard1_clicks.wav
-items/taunts/tex_support/keyboard2_clicks.wav
-items/taunts/tex_support/keyboard3_clicks.wav
-items/taunts/tex_support/keyboard4_clicks.wav
-items/taunts/tex_support/keyboard5_clicks.wav
-items/taunts/tex_support/keyboard6_clicks.wav
-items/taunts/tex_support/keyboard7_clicks_enter.wav
-items/taunts/tex_support/keyboard_fast1_1second.wav
-items/taunts/tex_support/keyboard_fast2_1second.wav
-items/taunts/tex_support/keyboard_fast3_1second.wav
-items/tf_music_upgrade_machine.wav
-misc/achievement_earned.wav
-misc/banana_slip.wav
-misc/blank.wav
-misc/bonzo_vomit01 to 02.wav
-misc/boring_applause_1.wav
-misc/clap_single_1 to 2.wav
-misc/cp_harbor_blue_whistle.wav
-misc/cp_harbor_red_whistle.wav
-misc/doomsday_cap_close_end.wav
-misc/doomsday_cap_close_quick.wav
-misc/doomsday_cap_close_start.wav
-misc/doomsday_cap_down.wav
-misc/doomsday_cap_open.wav
-misc/doomsday_cap_open_end.wav
-misc/doomsday_cap_open_start.wav
-misc/doomsday_cap_spin_end.wav
-misc/doomsday_cap_spin_loop.wav
-misc/doomsday_cap_spin_start.wav
-misc/doomsday_lift_loop.wav
-misc/doomsday_lift_start.wav
-misc/doomsday_lift_stop.wav
-misc/doomsday_lift_warning.wav
-misc/doomsday_missile_explosion.wav
-misc/doomsday_missile_launch.wav
-misc/doomsday_pickup.wav
-misc/doomsday_radiation.wav
-misc/doomsday_warhead.wav
-misc/flame_engulf.wav
-misc/freeze_cam.wav
-misc/freeze_cam_snapshot.wav
-misc/grenade_jump_fall_01.wav
-misc/grenade_jump_lp_01.wav
-misc/halloween/clock_tick.wav
-misc/halloween/duck_pickup_neg_01.wav
-misc/halloween/duck_pickup_pos_01.wav
-misc/halloween/gotohell.wav
-misc/halloween/hwn_bomb_attach.wav
-misc/halloween/hwn_bomb_flash.wav
-misc/halloween/hwn_bomb_fuse.wav
-misc/halloween/hwn_dance_howl.wav
-misc/halloween/hwn_dance_loop.wav
-misc/halloween/hwn_plumes_capture.wav
-misc/halloween/hwn_plumes_short.wav
-misc/halloween/hwn_wheel_of_fate.wav
-misc/halloween/merasmus_appear.wav
-misc/halloween/merasmus_death.wav
-misc/halloween/merasmus_disappear.wav
-misc/halloween/merasmus_float.wav
-misc/halloween/merasmus_hiding_explode.wav
-misc/halloween/merasmus_spell.wav
-misc/halloween/merasmus_stun.wav
-misc/halloween/skeleton_break.wav
-misc/halloween/skeletons/skelly_giant_01 to 03.wav
-misc/halloween/skeletons/skelly_medium_01 to 07.wav
-misc/halloween/skeletons/skelly_small_01 to 22.wav
-misc/halloween/spell_athletic.wav
-misc/halloween/spell_bat_cast.wav
-misc/halloween/spell_bat_impact.wav
-misc/halloween/spell_blast_jump.wav
-misc/halloween/spell_fireball_cast.wav
-misc/halloween/spell_fireball_impact.wav
-misc/halloween/spell_lightning_ball_cast.wav
-misc/halloween/spell_lightning_ball_impact.wav
-misc/halloween/spell_meteor_cast.wav
-misc/halloween/spell_meteor_impact.wav
-misc/halloween/spell_mirv_cast.wav
-misc/halloween/spell_mirv_explode_primary.wav
-misc/halloween/spell_mirv_explode_secondary.wav
-misc/halloween/spell_overheal.wav
-misc/halloween/spell_pickup.wav
-misc/halloween/spell_pickup_rare.wav
-misc/halloween/spell_skeleton_horde_cast.wav
-misc/halloween/spell_skeleton_horde_rise.wav
-misc/halloween/spell_spawn_boss.wav
-misc/halloween/spell_spawn_boss_disappear.wav
-misc/halloween/spell_stealth.wav
-misc/halloween/spell_teleport.wav
-misc/halloween/spelltick_01 to 02.wav
-misc/halloween/spelltick_set.wav
-misc/halloween/strongman_bell_01.wav
-misc/halloween/strongman_fast_impact_01.wav
-misc/halloween/strongman_fast_swing_01.wav
-misc/halloween/strongman_fast_whoosh_01.wav
-misc/halloween_eyeball/book_exit.wav
-misc/halloween_eyeball/book_spawn.wav
-misc/halloween_eyeball/vortex_eyeball_died.wav
-misc/halloween_eyeball/vortex_eyeball_moved.wav
-misc/happy_birthday.wav
-misc/happy_birthday_tf_01 to 29.wav
-misc/high_five.wav
-misc/hologram_malfunction.wav
-misc/hologram_move.wav
-misc/hologram_start.wav
-misc/hologram_stop.wav
-misc/hud_warning.wav
-misc/jingle_bells/jingle_bells_nm_01 to 05.wav
-misc/killstreak.wav
-misc/ks_tier_01.wav
-misc/ks_tier_01_death.wav
-misc/ks_tier_01_kill.wav
-misc/ks_tier_02.wav
-misc/ks_tier_02_kill_01 to 02.wav
-misc/ks_tier_03.wav
-misc/ks_tier_03_death.wav
-misc/ks_tier_03_kill_01.wav
-misc/ks_tier_04.wav
-misc/ks_tier_04_death.wav
-misc/ks_tier_04_kill_01.wav
-misc/null.wav
-misc/octosteps/octosteps_01 to 06.wav
+ambient/levels/canals/windchime4 to 5.wav
+ambient/levels/canals/windchine1.wav
+ambient/levels/canals/windmill_wind_loop1.wav
+ambient/levels/citadel/citadel_ambient_scream_loop1.wav
+ambient/levels/citadel/citadel_ambient_voices1.wav
+ambient/levels/citadel/citadel_drone_loop1 to 6.wav
+ambient/levels/citadel/citadel_flyer1.wav
+ambient/levels/citadel/citadel_hit1_adpcm.wav
+ambient/levels/citadel/citadel_hub_ambience1.mp3
+ambient/levels/citadel/drone1lp.wav
+ambient/levels/citadel/extract_loop1.wav
+ambient/levels/citadel/field_loop1 to 3.wav
+ambient/levels/citadel/many_pods_loop1_adpcm.wav
+ambient/levels/citadel/pod_close1.wav
+ambient/levels/citadel/pod_open1.wav
+ambient/levels/citadel/portal_beam_loop1.wav
+ambient/levels/citadel/portal_beam_shoot1 to 6.wav
+ambient/levels/citadel/portal_open1_adpcm.wav
+ambient/levels/citadel/strange_talk1.wav
+ambient/levels/citadel/strange_talk10 to 11.wav
+ambient/levels/citadel/strange_talk3 to 9.wav
+ambient/levels/citadel/teleport_windup_loop1.wav
+ambient/levels/citadel/weapon_disintegrate1 to 4.wav
+ambient/levels/citadel/weaponstrip1_adpcm.wav
+ambient/levels/citadel/zapper_ambient_loop1.wav
+ambient/levels/citadel/zapper_loop1 to 2.wav
+ambient/levels/citadel/zapper_warmup1.wav
+ambient/levels/citadel/zapper_warmup4.wav
+ambient/levels/coast/antlion_hill_ambient1 to 2.wav
+ambient/levels/coast/antlion_hill_ambient4.wav
+ambient/levels/coast/coastbird1 to 7.wav
+ambient/levels/coast/seagulls_ambient1 to 5.wav
+ambient/levels/labs/coinslot1.wav
+ambient/levels/labs/electric_explosion1 to 5.wav
+ambient/levels/labs/equipment_beep_loop1.wav
+ambient/levels/labs/equipment_printer_loop1.wav
+ambient/levels/labs/machine_moving_loop3 to 4.wav
+ambient/levels/labs/machine_ring_resonance_loop1.wav
+ambient/levels/labs/machine_stop1.wav
+ambient/levels/labs/teleport_active_loop1.wav
+ambient/levels/labs/teleport_alarm_loop1.wav
+ambient/levels/labs/teleport_malfunctioning.wav
+ambient/levels/labs/teleport_mechanism_windup1 to 5.wav
+ambient/levels/labs/teleport_postblast_thunder1.wav
+ambient/levels/labs/teleport_postblast_winddown1.wav
+ambient/levels/labs/teleport_preblast_suckin1.wav
+ambient/levels/labs/teleport_rings_loop2.wav
+ambient/levels/labs/teleport_weird_voices1 to 2.wav
+ambient/levels/labs/teleport_winddown1.wav
+ambient/levels/prison/inside_battle1 to 9.wav
+ambient/levels/prison/inside_battle_antlion1 to 8.wav
+ambient/levels/prison/inside_battle_soldier1 to 3.wav
+ambient/levels/prison/inside_battle_zombie1 to 3.wav
+ambient/levels/prison/radio_random1.wav
+ambient/levels/prison/radio_random10 to 15.wav
+ambient/levels/prison/radio_random2 to 9.wav
+ambient/levels/streetwar/apc_distant1 to 3.wav
+ambient/levels/streetwar/building_rubble1 to 5.wav
+ambient/levels/streetwar/city_battle1.wav
+ambient/levels/streetwar/city_battle10 to 19.wav
+ambient/levels/streetwar/city_battle2 to 9.wav
+ambient/levels/streetwar/city_chant1.wav
+ambient/levels/streetwar/city_riot1 to 2.wav
+ambient/levels/streetwar/city_scream3.wav
+ambient/levels/streetwar/gunship_distant1 to 2.wav
+ambient/levels/streetwar/heli_distant1.wav
+ambient/levels/streetwar/marching_distant1 to 2.wav
+ambient/levels/streetwar/strider_distant1 to 3.wav
+ambient/levels/streetwar/strider_distant_walk1.wav
+ambient/lighthum.wav
+ambient/lightsoff.wav
+ambient/lightson.wav
+ambient/lightwindcreaks.wav
+ambient/machine_hum.wav
+ambient/machine_hum2.wav
+ambient/machines/aircraft_distant_flyby1.wav
+ambient/machines/aircraft_distant_flyby3.wav
+ambient/machines/catapult_throw.wav
+ambient/machines/city_ventpump_loop1.wav
+ambient/machines/combine_shield_loop3.wav
+ambient/machines/combine_shield_touch_loop1.wav
+ambient/machines/combine_terminal_idle1 to 4.wav
+ambient/machines/combine_terminal_loop1.wav
+ambient/machines/courtyard_mach_loop.wav
+ambient/machines/diesel_engine_idle1.wav
+ambient/machines/electric_machine.wav
+ambient/machines/engine1.wav
+ambient/machines/engine4.wav
+ambient/machines/floodgate_move_short1.wav
+ambient/machines/floodgate_stop1.wav
+ambient/machines/heli_pass1 to 2.wav
+ambient/machines/heli_pass_distant1.wav
+ambient/machines/heli_pass_quick1 to 2.wav
+ambient/machines/keyboard1_clicks.wav
+ambient/machines/keyboard2_clicks.wav
+ambient/machines/keyboard3_clicks.wav
+ambient/machines/keyboard4_clicks.wav
+ambient/machines/keyboard5_clicks.wav
+ambient/machines/keyboard6_clicks.wav
+ambient/machines/keyboard7_clicks_enter.wav
+ambient/machines/keyboard_fast1_1second.wav
+ambient/machines/keyboard_fast2_1second.wav
+ambient/machines/keyboard_fast3_1second.wav
+ambient/machines/keyboard_slow_1second.wav
+ambient/machines/lab_loop1.wav
+ambient/machines/laundry_machine1_amb.wav
+ambient/machines/machine1_hit1 to 2.wav
+ambient/machines/machine3.wav
+ambient/machines/machine6.wav
+ambient/machines/machine_whine1.wav
+ambient/machines/razor_train_wheels_loop1 to 2.wav
+ambient/machines/slicer1 to 4.wav
+ambient/machines/spin_loop.wav
+ambient/machines/spindown.wav
+ambient/machines/spinup.wav
+ambient/machines/sputter1.wav
+ambient/machines/station_train_squeel.wav
+ambient/machines/teleport1.wav
+ambient/machines/teleport3 to 4.wav
+ambient/machines/thumper_amb.wav
+ambient/machines/thumper_dust.wav
+ambient/machines/thumper_hit.wav
+ambient/machines/thumper_shutdown1.wav
+ambient/machines/thumper_startup1.wav
+ambient/machines/thumper_top.wav
+ambient/machines/train_freight_loop1 to 3.wav
+ambient/machines/train_idle.wav
+ambient/machines/train_rumble.wav
+ambient/machines/train_wheels_loop1.wav
+ambient/machines/train_wheels_overhead_loop1.wav
+ambient/machines/transformer_loop.wav
+ambient/machines/truck_pass_distant1 to 3.wav
+ambient/machines/truck_pass_overhead1.wav
+ambient/machines/usetoilet_flush1.wav
+ambient/machines/wall_ambient1.wav
+ambient/machines/wall_ambient_loop1.wav
+ambient/machines/wall_crash1.wav
+ambient/machines/wall_loop1.wav
+ambient/machines/wall_move1 to 5.wav
+ambient/materials/bump1.wav
+ambient/materials/cartrap_explode_impact1 to 2.wav
+ambient/materials/cartrap_rope1 to 3.wav
+ambient/materials/clang1.wav
+ambient/materials/creak5.wav
+ambient/materials/creaking.wav
+ambient/materials/cupdrop.wav
+ambient/materials/dinnerplates1 to 5.wav
+ambient/materials/door_hit1.wav
+ambient/materials/flush1 to 2.wav
+ambient/materials/footsteps_glass1 to 2.wav
+ambient/materials/footsteps_stairs1 to 2.wav
+ambient/materials/footsteps_wood1 to 2.wav
+ambient/materials/icegrind1.wav
+ambient/materials/metal4 to 5.wav
+ambient/materials/metal9.wav
+ambient/materials/metal_big_impact_scrape1.wav
+ambient/materials/metal_groan.wav
+ambient/materials/metal_rattle.wav
+ambient/materials/metal_rattle1 to 4.wav
+ambient/materials/metal_stress1 to 5.wav
+ambient/materials/platedrop1 to 3.wav
+ambient/materials/rock1 to 5.wav
+ambient/materials/roust_crash1 to 2.wav
+ambient/materials/rustypipes1 to 3.wav
+ambient/materials/shipgroan1 to 4.wav
+ambient/materials/shuffle1.wav
+ambient/materials/shutter6 to 8.wav
+ambient/materials/smallwire_pluck3.wav
+ambient/materials/squeeker2.wav
+ambient/materials/squeekyfloor1 to 2.wav
+ambient/materials/vent_scurry_medium.wav
+ambient/materials/wood_creak1 to 6.wav
+ambient/medieval_brazier.wav
+ambient/medieval_doorclose.wav
+ambient/medieval_dooropen.wav
+ambient/medieval_dooropenlower.wav
+ambient/medieval_dooropenraise.wav
+ambient/medieval_falcon.wav
+ambient/medieval_flag.wav
+ambient/medieval_inside.wav
+ambient/medieval_outside.wav
+ambient/medieval_thunder2 to 4.wav
+ambient/metrotrain_passby_01 to 02.wav
+ambient/mvm_warehouse/car_horn_01 to 05.wav
+ambient/mvm_warehouse/car_passby_01 to 07.wav
+ambient/mvm_warehouse/metrotrain_passby_01 to 02.wav
+ambient/mvm_warehouse/seagull_01 to 03.wav
+ambient/mvm_warehouse/ship_horn_01 to 02.wav
+ambient/mvm_warehouse/train_01 to 03.wav
+ambient/mvm_warehouse/warehouse_city.wav
+ambient/mvm_warehouse/warehouse_harbor.wav
+ambient/mvm_warehouse/warehouse_indoors.wav
+ambient/mvm_warehouse/warehouse_outdoors.wav
+ambient/nucleus_electricity.wav
+ambient/outdoors.wav
+ambient/outdoors_quiet_birds.wav
+ambient/outdoors_well.wav
+ambient/owl1 to 4.wav
+ambient/pondlife.wav
+ambient/pondwater.wav
+ambient/printer.wav
+ambient/railroad_bells.wav
+ambient/rain.wav
+ambient/rottenburg/barrier_smash.wav
+ambient/rottenburg/dove_01 to 05.wav
+ambient/rottenburg/portcullis_down.wav
+ambient/rottenburg/portcullis_slam.wav
+ambient/rottenburg/portcullis_up.wav
+ambient/rottenburg/rottenburg_alcove.wav
+ambient/rottenburg/rottenburg_belltower.wav
+ambient/rottenburg/rottenburg_clearing.wav
+ambient/rottenburg/rottenburg_moat.wav
+ambient/rottenburg/rottenburg_town.wav
+ambient/rottenburg/smallbird_01 to 07.wav
+ambient/rottenburg/tunneldoor_closed_loud.wav
+ambient/rottenburg/tunneldoor_closed_quiet.wav
+ambient/rottenburg/tunneldoor_open.wav
+ambient/rottenburg/tunneldoor_open_complete.wav
+ambient/sawblade.wav
+ambient/sawblade_impact1 to 2.wav
+ambient/shredder_death_robo01 to 03.wav
+ambient/shutter4 to 6.wav
+ambient/siren.wav
+ambient/slow_train.wav
+ambient/slow_train_lead_in.wav
+ambient/slow_train_loop.wav
+ambient/slow_train_loop_stereo.wav
+ambient/spacebase/spacebase_bang_01 to 04.wav

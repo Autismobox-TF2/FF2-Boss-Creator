@@ -1,0 +1,231 @@
+# Sounds of TF2, everything else, part 10 of 13
+
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
+
+passtime/horn_big.wav
+passtime/pass_to_me.wav
+passtime/projectile_swoosh1 to 6.wav
+passtime/scroll_close.wav
+passtime/scroll_open.wav
+passtime/target_lock.wav
+passtime/tv1 to 3.wav
+passtime/whistle.wav
+physics/body/body_medium_break2 to 4.wav
+physics/body/body_medium_impact_hard1 to 6.wav
+physics/body/body_medium_impact_soft1 to 7.wav
+physics/body/body_medium_scrape_rough_loop1.wav
+physics/body/body_medium_scrape_smooth_loop1.wav
+physics/cardboard/cardboard_box_break1 to 3.wav
+physics/cardboard/cardboard_box_impact_bullet1 to 5.wav
+physics/cardboard/cardboard_box_impact_hard1 to 7.wav
+physics/cardboard/cardboard_box_impact_soft1 to 7.wav
+physics/cardboard/cardboard_box_scrape_rough_loop1.wav
+physics/cardboard/cardboard_box_scrape_smooth_loop1.wav
+physics/cardboard/cardboard_cup_impact_hard1 to 3.wav
+physics/concrete/boulder_impact_hard1 to 4.wav
+physics/concrete/concrete_block_impact_hard1 to 3.wav
+physics/concrete/concrete_block_scrape_rough_loop1.wav
+physics/concrete/concrete_break2 to 3.wav
+physics/concrete/concrete_impact_bullet1 to 4.wav
+physics/concrete/concrete_impact_flare1 to 4.wav
+physics/concrete/concrete_impact_hard1 to 3.wav
+physics/concrete/concrete_impact_soft1 to 3.wav
+physics/concrete/concrete_scrape_smooth_loop1.wav
+physics/concrete/rock_impact_hard1 to 6.wav
+physics/concrete/rock_impact_soft1 to 3.wav
+physics/concrete/rock_scrape_rough_loop1.wav
+physics/flesh/flesh_bloody_break.wav
+physics/flesh/flesh_bloody_impact_hard1.wav
+physics/flesh/flesh_impact_bullet1 to 5.wav
+physics/flesh/flesh_impact_hard1 to 6.wav
+physics/flesh/flesh_scrape_rough_loop.wav
+physics/flesh/flesh_squishy_impact_hard1 to 4.wav
+physics/flesh/flesh_strider_impact_bullet1 to 3.wav
+physics/glass/glass_bottle_break1 to 2.wav
+physics/glass/glass_bottle_impact_hard1 to 3.wav
+physics/glass/glass_cup_break1 to 2.wav
+physics/glass/glass_impact_bullet1 to 4.wav
+physics/glass/glass_impact_hard1 to 3.wav
+physics/glass/glass_impact_soft1 to 3.wav
+physics/glass/glass_largesheet_break1 to 3.wav
+physics/glass/glass_pottery_break1 to 4.wav
+physics/glass/glass_sheet_break1 to 3.wav
+physics/glass/glass_sheet_impact_hard1 to 3.wav
+physics/glass/glass_sheet_impact_soft1 to 3.wav
+physics/glass/glass_sheet_step1 to 4.wav
+physics/metal/canister_scrape_rough_loop1.wav
+physics/metal/canister_scrape_smooth_loop1.wav
+physics/metal/metal_barrel_impact_hard1 to 3.wav
+physics/metal/metal_barrel_impact_hard5 to 7.wav
+physics/metal/metal_barrel_impact_soft1 to 4.wav
+physics/metal/metal_box_break1 to 2.wav
+physics/metal/metal_box_footstep1 to 4.wav
+physics/metal/metal_box_impact_bullet1 to 3.wav
+physics/metal/metal_box_impact_hard1 to 3.wav
+physics/metal/metal_box_impact_soft1 to 3.wav
+physics/metal/metal_box_scrape_rough_loop1 to 2.wav
+physics/metal/metal_box_scrape_smooth_loop1.wav
+physics/metal/metal_box_strain1 to 4.wav
+physics/metal/metal_canister_impact_hard1 to 3.wav
+physics/metal/metal_canister_impact_soft1 to 3.wav
+physics/metal/metal_chainlink_impact_hard1 to 3.wav
+physics/metal/metal_chainlink_impact_soft1 to 3.wav
+physics/metal/metal_chainlink_scrape_rough_loop1.wav
+physics/metal/metal_computer_impact_bullet1 to 3.wav
+physics/metal/metal_computer_impact_hard1 to 3.wav
+physics/metal/metal_computer_impact_soft1 to 3.wav
+physics/metal/metal_grate_impact_hard1 to 3.wav
+physics/metal/metal_grate_impact_soft1 to 3.wav
+physics/metal/metal_grenade_impact_hard1 to 3.wav
+physics/metal/metal_grenade_impact_soft1 to 3.wav
+physics/metal/metal_grenade_scrape_rough_loop1.wav
+physics/metal/metal_grenade_scrape_smooth_loop1.wav
+physics/metal/metal_large_debris1 to 2.wav
+physics/metal/metal_sheet_impact_bullet1 to 2.wav
+physics/metal/metal_sheet_impact_hard2.wav
+physics/metal/metal_sheet_impact_hard6 to 8.wav
+physics/metal/metal_sheet_impact_soft2.wav
+physics/metal/metal_solid_impact_bullet1 to 4.wav
+physics/metal/metal_solid_impact_hard1.wav
+physics/metal/metal_solid_impact_hard4 to 5.wav
+physics/metal/metal_solid_impact_soft1 to 3.wav
+physics/metal/metal_solid_strain1 to 5.wav
+physics/metal/paintcan_impact_hard1 to 3.wav
+physics/metal/paintcan_impact_soft1 to 3.wav
+physics/metal/sawblade_stick1 to 3.wav
+physics/metal/soda_can_impact_hard1 to 3.wav
+physics/metal/soda_can_impact_soft1 to 3.wav
+physics/metal/soda_can_scrape_rough_loop1.wav
+physics/metal/weapon_footstep1 to 2.wav
+physics/metal/weapon_impact_hard1 to 3.wav
+physics/metal/weapon_impact_soft1 to 3.wav
+physics/nearmiss/whoosh_huge1 to 2.wav
+physics/nearmiss/whoosh_large1.wav
+physics/nearmiss/whoosh_large4.wav
+physics/plaster/ceiling_tile_impact_bullet1 to 3.wav
+physics/plaster/ceiling_tile_impact_hard1 to 3.wav
+physics/plaster/ceiling_tile_impact_soft1 to 3.wav
+physics/plaster/ceiling_tile_scrape_smooth_loop1.wav
+physics/plaster/ceiling_tile_step1 to 4.wav
+physics/plaster/ceilingtile_break1 to 2.wav
+physics/plaster/drywall_footstep1 to 4.wav
+physics/plaster/drywall_impact_hard1 to 3.wav
+physics/plaster/drywall_impact_soft1 to 3.wav
+physics/plastic/plastic_barrel_break1 to 2.wav
+physics/plastic/plastic_barrel_impact_bullet1 to 3.wav
+physics/plastic/plastic_barrel_impact_hard1 to 4.wav
+physics/plastic/plastic_barrel_impact_soft1 to 6.wav
+physics/plastic/plastic_barrel_scrape_rough_loop1.wav
+physics/plastic/plastic_barrel_scrape_smooth_loop1.wav
+physics/plastic/plastic_box_break1 to 2.wav
+physics/plastic/plastic_box_impact_bullet1 to 5.wav
+physics/plastic/plastic_box_impact_hard1 to 4.wav
+physics/plastic/plastic_box_impact_soft1 to 4.wav
+physics/plastic/plastic_box_scrape_rough_loop1.wav
+physics/plastic/plastic_box_scrape_smooth_loop1 to 2.wav
+physics/rubber/rubber_tire_impact_bullet1 to 3.wav
+physics/rubber/rubber_tire_impact_hard1 to 3.wav
+physics/rubber/rubber_tire_impact_soft1 to 3.wav
+physics/surfaces/sand_impact_bullet1 to 4.wav
+physics/surfaces/tile_impact_bullet1 to 4.wav
+physics/surfaces/underwater_impact_bullet1 to 3.wav
+physics/wood/wood_box_break1 to 2.wav
+physics/wood/wood_box_footstep1 to 4.wav
+physics/wood/wood_box_impact_bullet1 to 4.wav
+physics/wood/wood_box_impact_hard1 to 6.wav
+physics/wood/wood_box_impact_soft1 to 3.wav
+physics/wood/wood_box_scrape_rough_loop1.wav
+physics/wood/wood_box_scrape_smooth_loop1.wav
+physics/wood/wood_crate_break1 to 5.wav
+physics/wood/wood_crate_impact_hard1 to 5.wav
+physics/wood/wood_crate_impact_soft1 to 3.wav
+physics/wood/wood_crate_scrape_rough_loop1.wav
+physics/wood/wood_furniture_break1 to 2.wav
+physics/wood/wood_furniture_impact_soft1 to 3.wav
+physics/wood/wood_panel_break1.wav
+physics/wood/wood_panel_impact_hard1.wav
+physics/wood/wood_plank_break1 to 4.wav
+physics/wood/wood_plank_impact_hard1 to 5.wav
+physics/wood/wood_plank_impact_soft1 to 3.wav
+physics/wood/wood_plank_scrape_rough_loop1.wav
+physics/wood/wood_plank_scrape_smooth_loop1.wav
+physics/wood/wood_solid_impact_bullet1 to 5.wav
+physics/wood/wood_solid_impact_hard1 to 3.wav
+physics/wood/wood_solid_impact_soft1 to 3.wav
+physics/wood/wood_solid_scrape_rough_loop1.wav
+physics/wood/wood_strain2 to 4.wav
+pl_hoodoo/alarm_clock_alarm_3.wav
+pl_hoodoo/alarm_clock_ticking_3.wav
+plats/bigstop1.wav
+plats/crane/vertical_start.wav
+plats/crane/vertical_stop.wav
+plats/elevator_large_start1.wav
+plats/elevator_large_stop1.wav
+plats/elevator_loop1.wav
+plats/elevator_move_loop1 to 2.wav
+plats/elevator_start1.wav
+plats/elevator_stop.wav
+plats/elevator_stop1 to 2.wav
+plats/elevbell1.wav
+plats/grandfather_clock_tick.wav
+plats/hall_elev_door.wav
+plats/hall_elev_move.wav
+plats/hall_elev_stop.wav
+plats/heavymove1.wav
+plats/platform_citadel_ring.wav
+plats/platstop1.wav
+plats/rackmove1.wav
+plats/rackstop1.wav
+plats/railstop1.wav
+plats/skylift_move.wav
+plats/skylift_stop.wav
+plats/squeekmove1.wav
+plats/squeekstop1.wav
+plats/talkmove2.wav
+plats/train_use1.wav
+plats/tram_hit1.wav
+plats/tram_hit4.wav
+plats/tram_motor.wav
+plats/tram_motor_start.wav
+plats/tram_move.wav
+plats/tram_squeak.wav
+plats/ttrain_brake1.wav
+player/breathe1.wav
+player/brutal_legend_taunt.wav
+player/crit_death1 to 5.wav
+player/crit_hit.wav
+player/crit_hit2 to 5.wav
+player/crit_hit_mini.wav
+player/crit_hit_mini2 to 5.wav
+player/crit_received1 to 3.wav
+player/cyoa_pda_beep2 to 8.wav
+player/cyoa_pda_clothes_rustle.wav
+player/cyoa_pda_clothes_rustle_light.wav
+player/cyoa_pda_clothes_rustle_long.wav
+player/cyoa_pda_draw.wav
+player/cyoa_pda_equipment.wav
+player/cyoa_pda_equipment_light.wav
+player/cyoa_pda_fly_swoosh.wav
+player/cyoa_pda_grab.wav
+player/cyoa_pda_holster.wav
+player/cyoa_pda_holster_light.wav
+player/cyoa_pda_shake.wav
+player/cyoa_pda_soldier_drop1 to 2.wav
+player/cyoa_pda_spin.wav
+player/cyoa_pda_swipe.wav
+player/cyoa_pda_unholster.wav
+player/death.wav
+player/dissolve.wav
+player/doubledonk.wav
+player/drown1 to 3.wav
+player/fall_damage_dealt.wav
+player/fall_damage_indicator.wav
+player/fire.wav
+player/flame_out.wav
+player/flow.wav
+player/footsteps/chainlink1 to 4.wav
+player/footsteps/cleats_conc_01 to 04.wav
+player/footsteps/cleats_dirt_01 to 04.wav
+player/footsteps/concrete1 to 4.wav
+player/footsteps/dirt1 to 4.wav
+player/footsteps/duct1 to 4.wav

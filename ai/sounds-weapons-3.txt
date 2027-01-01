@@ -2,6 +2,89 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+weapons/scatter_gun_double_shells_out.wav
+weapons/scatter_gun_double_shoot.wav
+weapons/scatter_gun_double_shoot_crit.wav
+weapons/scatter_gun_double_tube_close.wav
+weapons/scatter_gun_double_tube_open.wav
+weapons/scatter_gun_reload.wav
+weapons/scatter_gun_shoot.wav
+weapons/scatter_gun_shoot_crit.wav
+weapons/scatter_gun_worldreload.wav
+weapons/scout_dodge.wav
+weapons/sentry_damage1 to 4.wav
+weapons/sentry_empty.wav
+weapons/sentry_explode.wav
+weapons/sentry_finish.wav
+weapons/sentry_move_long1 to 2.wav
+weapons/sentry_move_medium1 to 3.wav
+weapons/sentry_move_short1 to 2.wav
+weapons/sentry_rocket.wav
+weapons/sentry_scan.wav
+weapons/sentry_scan2 to 3.wav
+weapons/sentry_shaft_laser_pass.wav
+weapons/sentry_shaft_shoot.wav
+weapons/sentry_shaft_shoot2 to 3.wav
+weapons/sentry_shoot.wav
+weapons/sentry_shoot2 to 3.wav
+weapons/sentry_shoot_mini.wav
+weapons/sentry_spot.wav
+weapons/sentry_spot_client.wav
+weapons/sentry_upgrading1 to 8.wav
+weapons/sentry_upgrading_steam1 to 5.wav
+weapons/sentry_wire_connect.wav
+weapons/shooting_star_shoot.wav
+weapons/shooting_star_shoot_charged.wav
+weapons/shooting_star_shoot_crit.wav
+weapons/short_stop_reload.wav
+weapons/short_stop_shoot.wav
+weapons/short_stop_shoot_crit.wav
+weapons/shotgun/shotgun_cock.wav
+weapons/shotgun/shotgun_dbl_fire.wav
+weapons/shotgun/shotgun_dbl_fire7.wav
+weapons/shotgun/shotgun_empty.wav
+weapons/shotgun/shotgun_fire6 to 7.wav
+weapons/shotgun/shotgun_reload1 to 3.wav
+weapons/shotgun_cock_back.wav
+weapons/shotgun_cock_forward.wav
+weapons/shotgun_empty.wav
+weapons/shotgun_reload.wav
+weapons/shotgun_shoot.wav
+weapons/shotgun_shoot_crit.wav
+weapons/shotgun_worldreload.wav
+weapons/shovel_swing.wav
+weapons/shovel_swing_crit.wav
+weapons/slam/mine_mode.wav
+weapons/slam/throw.wav
+weapons/slap_draw.wav
+weapons/slap_hit1 to 4.wav
+weapons/slap_hit_world1 to 2.wav
+weapons/slap_swing.wav
+weapons/slap_swing_crit.wav
+weapons/smg1/npc_smg1_fire1.wav
+weapons/smg1/smg1_fire1.wav
+weapons/smg1/smg1_fireburst1.wav
+weapons/smg1/smg1_reload.wav
+weapons/smg1/switch_burst.wav
+weapons/smg1/switch_single.wav
+weapons/smg_clip_in.wav
+weapons/smg_clip_out.wav
+weapons/smg_shoot.wav
+weapons/smg_shoot_crit.wav
+weapons/smg_worldreload.wav
+weapons/sniper/sniper_zoomin.wav
+weapons/sniper/sniper_zoomout.wav
+weapons/sniper_bazaarbargain_shoot.wav
+weapons/sniper_bazaarbargain_shoot_crit.wav
+weapons/sniper_bolt_back.wav
+weapons/sniper_bolt_forward.wav
+weapons/sniper_railgun_bolt_back.wav
+weapons/sniper_railgun_bolt_forward.wav
+weapons/sniper_railgun_charged_shot_01 to 02.wav
+weapons/sniper_railgun_charged_shot_crit_01 to 02.wav
+weapons/sniper_railgun_dry_fire.wav
+weapons/sniper_railgun_no_fire.wav
+weapons/sniper_railgun_single_01 to 02.wav
 weapons/sniper_railgun_single_crit.wav
 weapons/sniper_railgun_single_crit_02.wav
 weapons/sniper_railgun_world_reload.wav
@@ -26,6 +109,12 @@ weapons/stickybomblauncher_det.wav
 weapons/stickybomblauncher_shoot.wav
 weapons/stickybomblauncher_shoot_crit.wav
 weapons/stickybomblauncher_worldreload.wav
+weapons/stinger_fire1.wav
+weapons/stunstick/alyx_stunner1 to 2.wav
+weapons/stunstick/spark1 to 3.wav
+weapons/stunstick/stunstick_fleshhit1 to 2.wav
+weapons/stunstick/stunstick_impact1 to 2.wav
+weapons/stunstick/stunstick_swing1 to 2.wav
 weapons/syringegun_reload_air1 to 2.wav
 weapons/syringegun_reload_glass2.wav
 weapons/syringegun_shoot.wav
@@ -56,7 +145,9 @@ weapons/tomislav_shoot.wav
 weapons/tomislav_shoot_crit.wav
 weapons/tomislav_wind_down.wav
 weapons/tomislav_wind_up.wav
+weapons/tripwire/ropeshoot.wav
 weapons/ubersaw_hit1 to 4.wav
+weapons/underwater_explode3 to 4.wav
 weapons/upgrade_explosive_headshot.wav
 weapons/vaccinator_charge_tier_01 to 04.wav
 weapons/vaccinator_heal.wav

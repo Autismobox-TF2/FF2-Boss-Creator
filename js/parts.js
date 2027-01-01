@@ -3,8 +3,8 @@
 
 import { iconOf } from './dom.js';
 import { fetchFile } from './get.js';
-import { prepareSetting, setConditions, shortTitle } from './settings.js';
-import { isOneEnemy, placesOf, rulesOf } from './targets.js';
+import { group, prepareSetting, setConditions, shortTitle, unused } from './settings.js';
+import { cardsIn, isOneEnemy, placesOf, rulesOf } from './targets.js';
 
 export const parts = { list: [], categories: {}, targets: {}, from: {} };
 let looks, details = {};
@@ -24,10 +24,12 @@ export function setParts(data, look, about = {}, conditions = {}, releases = {})
   looks = look;
   details = about.settings ?? {};
   setConditions(conditions);
+  // The choices of another setting, such as the projectiles
+  for (const all of Object.values(details)) for (const s of Object.values(all)) if (typeof s.o === 'string') { const [name, from] = s.o.split('/'); s.o = details[name][from].o; }
   parts.categories = { ...looks.categories, other: 'Other' };
   const cards = (list, category) => Object.entries(list).map(([name, [title, icon, about]]) => [name, { name, title, icon, about: about ?? '', popup: about || looks.popup?.[`target:${name}`], category }]);
   parts.from = looks.from ?? {};
-  parts.targets = Object.fromEntries([...cards(looks.targets, 'aim'), ...cards(looks.rules, 'mana')]);
+  parts.targets = Object.fromEntries([...cards(looks.targets, 'aim'), ...cards(looks.addons ?? {}, 'addon'), ...cards(looks.rules, 'mana')]);
   parts.list = [...data.parts, NOTHING].map(prepare);
   // Not the cards that nothing accepts in this version of the engine
   const known = new Set(parts.list.flatMap(p => [...p.places, ...(p.items?.places ?? [])].flatMap(x => x.names)));
@@ -64,6 +66,8 @@ function prepare(p) {
   part.hidden = part.twin || looks.retired.includes(p.name); // not in the list of cards
   part.short = looks.short[p.name] ?? shortTitle(title);
   part.sort = looks.sort?.[p.name];
+  part.moreSounds = looks.sounds?.[p.name]; // sections that the engine's list doesn't name
+  part.word = looks.rows?.[p.name]; // what an option is called
   // What a description calls "cooldown" is called what its own box says
   const named = (list, own) => name => { const s = list.find(x => x.name === name), other = looks.parts[name]; return s ? `"${prepareSetting(s, own?.[name], () => undefined).label}"` : other && `"${looks.short[name] ?? shortTitle(other[1])}"`; };
   const all = (list, own) => list.map(s => prepareSetting(s, own?.[s.name], named(list, own)));
@@ -85,23 +89,52 @@ function prepare(p) {
   }
   // A trigger can go inside another one, unless it needs the whole round or has a row of slots
   part.nests = p.kind === 'passive' && category === 'when' && !looks.alone.includes(p.name) && !part.items && links.every(l => ['range', 'one'].includes(l.type));
-  part.places = placesOf(part.settings, looks.places[p.name]);
+  const spots = { ...looks.places[p.name], addons: looks.extras?.[p.name], filled: looks.filled?.[p.name], texts: looks.texts?.[p.name] };
+  part.places = placesOf(part.settings, spots);
+  part.main = looks.main?.[p.name];
   // One ability can be several cards. "is" has the settings that make it that card, with ! for any other value
   const split = looks.variants[p.name];
+  // What makes one of these cards isn't an add-on of it
+  const makes = new Set(Object.values(split ?? {}).flatMap(v => Object.keys(v.is))), rest = spots.addons && Object.fromEntries(Object.entries(spots.addons).filter(([, [k]]) => !makes.has(k)));
   if (split) part.variants = Object.entries(split).map(([value, { title: t, icon: sign, hide = [], is, start = {} }]) => {
     const settings = part.settings.map(s => ({ ...s, start: start[s.name] ?? (is[s.name]?.[0] === '!' ? undefined : is[s.name]) ?? s.start, hidden: s.hidden || hide.includes(s.name) || (s.name in is && is[s.name][0] !== '!') }));
-    return { ...part, about: about[`${p.name}:${value}`] ?? part.about, popup: looks.popup?.[`${p.name}:${value}`] ?? (about[`${p.name}:${value}`] || part.popup), title: t, short: looks.short[`${p.name}:${value}`] ?? shortTitle(t), icon: sign, value, is, settings, unlinked: links.filter(l => hide.includes(l.low)).map(l => l.key), places: placesOf(settings, looks.places[p.name]) };
+    return { ...part, main: looks.main?.[`${p.name}:${value}`] ?? part.main, about: about[`${p.name}:${value}`] ?? part.about, popup: looks.popup?.[`${p.name}:${value}`] ?? (about[`${p.name}:${value}`] || part.popup), title: t, short: looks.short[`${p.name}:${value}`] ?? shortTitle(t), icon: sign, value, is, settings, unlinked: links.filter(l => hide.includes(l.low)).map(l => l.key), places: placesOf(settings, { ...spots, addons: rest }) };
   });
+  // The same ability with other values to start with. With "is", a block with those values has that name too
+  const presets = looks.presets?.[p.name] ?? [];
+  part.presets = presets.map(({ title: t, short, icon: sign, start = {}, is, popup, category: c = category, hide = [], split: only }) => {
+    const settings = part.settings.map(s => ({ ...s, start: start[s.name] ?? s.start, hidden: s.hidden || hide.includes(s.name) || (only && s.name in is) }));
+    return { ...part, title: t, short: short ?? shortTitle(t), icon: sign ?? part.icon, popup, about: popup, category: c, is, preset: true, settings, main: only ? undefined : part.main, places: placesOf(settings, spots) };
+  });
+  // The first card has no box for what makes the other ones
+  const apart = new Set(presets.filter(x => x.split).flatMap(x => Object.keys(x.is)));
+  if (apart.size) { part.settings = part.settings.map(s => (apart.has(s.name) ? { ...s, hidden: true } : s)); part.places = placesOf(part.settings, spots); }
   return part;
+}
+
+// The settings of a card that have a box: not its connections, its target cards, and what does nothing with these values
+export function shownSettings(part, values, hidden = new Set()) {
+  const skip = new Set([...linked(part.links), part.items?.key, ...part.places.flatMap(p => p.owns), ...hidden]), targets = part.places.flatMap(p => cardsIn(p, values));
+  return group(part.settings.filter(s => !skip.has(s.name) && !s.hidden && !unused(s, values, targets)));
+}
+// The settings that are on the card, and the ones that are folded in below it. "main" in block-looks.json has the first ones, in
+// their order. Without it, only a short list fits, and nothing is folded in
+export const MOST_SHOWN = 7;
+export function splitSettings(part, all) {
+  const first = part?.main ?? [], of = s => { const n = first.indexOf(s.name); return n < 0 ? first.length : n; };
+  const top = all.filter(s => first.includes(s.name) || part?.title.includes(`{${s.name}}`)).sort((a, b) => of(a) - of(b)), rest = all.filter(s => !top.includes(s));
+  const room = part?.main ? 0 : rest.length > MOST_SHOWN ? Math.max(0, 5 - top.length) : rest.length, extra = rest.slice(room);
+  return extra.length < 2 ? [[...top, ...rest], []] : [[...top, ...rest.slice(0, room)], extra];
 }
 
 // The card of a block. A boss can use an ability in a way that none of its cards do. Then the block has all settings of the ability
 const number = v => (/^-?\d*\.?\d+$/.test(v) ? String(+v) : v);
 export function partOf(b) {
   const part = partById(b.part);
-  const usual = name => { const s = part.settings.find(x => x.name === name); return s?.start ?? s?.example ?? ''; };
-  const has = (name, want) => { const now = number(b.values?.[name] ?? usual(name)); return want[0] === '!' ? now !== want.slice(1) : now === want; };
-  return part?.variants?.find(v => Object.entries(v.is).every(([name, want]) => has(name, want))) ?? part;
+  const usual = name => { const s = part.settings.find(x => x.name === name); return s?.unset ?? s?.start ?? s?.example ?? ''; };
+  const has = (name, want) => { const now = number(b.values?.[name] ?? usual(name)); return want[0] === '!' ? now !== want.slice(1) : want === '<0' ? +now < 0 : now === want; };
+  const fits = v => v.is && Object.entries(v.is).every(([name, want]) => has(name, want));
+  return part?.variants?.find(fits) ?? part?.presets?.find(fits) ?? part;
 }
 
 export const mouthLabel = (part, key) => looks.mouths[`${part.name}:${key}`] ?? looks.mouths[key] ?? (key.replace(/_/g, ' ').trim() || 'then');

@@ -1,0 +1,241 @@
+# Sounds of TF2, everything else, part 6 of 13
+
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
+
+npc/combine_soldier/vo/grid.wav
+npc/combine_soldier/vo/gridsundown46.wav
+npc/combine_soldier/vo/hammer.wav
+npc/combine_soldier/vo/hardenthatposition.wav
+npc/combine_soldier/vo/hasnegativemovement.wav
+npc/combine_soldier/vo/heavyresistance.wav
+npc/combine_soldier/vo/helix.wav
+npc/combine_soldier/vo/hunter.wav
+npc/combine_soldier/vo/hurricane.wav
+npc/combine_soldier/vo/ice.wav
+npc/combine_soldier/vo/inbound.wav
+npc/combine_soldier/vo/infected.wav
+npc/combine_soldier/vo/ion.wav
+npc/combine_soldier/vo/isatcode.wav
+npc/combine_soldier/vo/isfieldpromoted.wav
+npc/combine_soldier/vo/isfinalteamunitbackup.wav
+npc/combine_soldier/vo/isholdingatcode.wav
+npc/combine_soldier/vo/jet.wav
+npc/combine_soldier/vo/judge.wav
+npc/combine_soldier/vo/kilo.wav
+npc/combine_soldier/vo/leader.wav
+npc/combine_soldier/vo/lostcontact.wav
+npc/combine_soldier/vo/mace.wav
+npc/combine_soldier/vo/meters.wav
+npc/combine_soldier/vo/motioncheckallradials.wav
+npc/combine_soldier/vo/movein.wav
+npc/combine_soldier/vo/necrotics.wav
+npc/combine_soldier/vo/necroticsinbound.wav
+npc/combine_soldier/vo/niner.wav
+npc/combine_soldier/vo/nineteen.wav
+npc/combine_soldier/vo/ninety.wav
+npc/combine_soldier/vo/nomad.wav
+npc/combine_soldier/vo/nova.wav
+npc/combine_soldier/vo/noviscon.wav
+npc/combine_soldier/vo/off1 to 3.wav
+npc/combine_soldier/vo/on1 to 2.wav
+npc/combine_soldier/vo/one.wav
+npc/combine_soldier/vo/onecontained.wav
+npc/combine_soldier/vo/onedown.wav
+npc/combine_soldier/vo/onedutyvacated.wav
+npc/combine_soldier/vo/onehundred.wav
+npc/combine_soldier/vo/outbreak.wav
+npc/combine_soldier/vo/outbreakstatusiscode.wav
+npc/combine_soldier/vo/overwatch.wav
+npc/combine_soldier/vo/overwatchconfirmhvtcontained.wav
+npc/combine_soldier/vo/overwatchreportspossiblehostiles.wav
+npc/combine_soldier/vo/overwatchrequestreinforcement.wav
+npc/combine_soldier/vo/overwatchrequestreserveactivation.wav
+npc/combine_soldier/vo/overwatchrequestskyshield.wav
+npc/combine_soldier/vo/overwatchrequestwinder.wav
+npc/combine_soldier/vo/overwatchsectoroverrun.wav
+npc/combine_soldier/vo/overwatchtarget1sterilized.wav
+npc/combine_soldier/vo/overwatchtargetcontained.wav
+npc/combine_soldier/vo/overwatchteamisdown.wav
+npc/combine_soldier/vo/ovewatchorders3ccstimboost.wav
+npc/combine_soldier/vo/payback.wav
+npc/combine_soldier/vo/phantom.wav
+npc/combine_soldier/vo/prepforcontact.wav
+npc/combine_soldier/vo/priority1objective.wav
+npc/combine_soldier/vo/prioritytwoescapee.wav
+npc/combine_soldier/vo/prison_soldier_activatecentral.wav
+npc/combine_soldier/vo/prison_soldier_boomersinbound.wav
+npc/combine_soldier/vo/prison_soldier_bunker1 to 3.wav
+npc/combine_soldier/vo/prison_soldier_containd8.wav
+npc/combine_soldier/vo/prison_soldier_fallback_b4.wav
+npc/combine_soldier/vo/prison_soldier_freeman_antlions.wav
+npc/combine_soldier/vo/prison_soldier_fullbioticoverrun.wav
+npc/combine_soldier/vo/prison_soldier_leader9dead.wav
+npc/combine_soldier/vo/prison_soldier_negativecontainment.wav
+npc/combine_soldier/vo/prison_soldier_prosecuted7.wav
+npc/combine_soldier/vo/prison_soldier_sundown3dead.wav
+npc/combine_soldier/vo/prison_soldier_tohighpoints.wav
+npc/combine_soldier/vo/prison_soldier_visceratorsa5.wav
+npc/combine_soldier/vo/prosecuting.wav
+npc/combine_soldier/vo/quicksand.wav
+npc/combine_soldier/vo/range.wav
+npc/combine_soldier/vo/ranger.wav
+npc/combine_soldier/vo/razor.wav
+npc/combine_soldier/vo/readycharges.wav
+npc/combine_soldier/vo/readyextractors.wav
+npc/combine_soldier/vo/readyweapons.wav
+npc/combine_soldier/vo/readyweaponshostilesinbound.wav
+npc/combine_soldier/vo/reaper.wav
+npc/combine_soldier/vo/reportallpositionsclear.wav
+npc/combine_soldier/vo/reportallradialsfree.wav
+npc/combine_soldier/vo/reportingclear.wav
+npc/combine_soldier/vo/requestmedical.wav
+npc/combine_soldier/vo/requeststimdose.wav
+npc/combine_soldier/vo/ripcord.wav
+npc/combine_soldier/vo/ripcordripcord.wav
+npc/combine_soldier/vo/savage.wav
+npc/combine_soldier/vo/scar.wav
+npc/combine_soldier/vo/sectionlockupdash4.wav
+npc/combine_soldier/vo/sector.wav
+npc/combine_soldier/vo/sectorisnotsecure.wav
+npc/combine_soldier/vo/sectorissecurenovison.wav
+npc/combine_soldier/vo/secure.wav
+npc/combine_soldier/vo/seven.wav
+npc/combine_soldier/vo/seventeen.wav
+npc/combine_soldier/vo/seventy.wav
+npc/combine_soldier/vo/shadow.wav
+npc/combine_soldier/vo/sharpzone.wav
+npc/combine_soldier/vo/sightlineisclear.wav
+npc/combine_soldier/vo/six.wav
+npc/combine_soldier/vo/sixteen.wav
+npc/combine_soldier/vo/sixty.wav
+npc/combine_soldier/vo/skyshieldreportslostcontact.wav
+npc/combine_soldier/vo/slam.wav
+npc/combine_soldier/vo/slash.wav
+npc/combine_soldier/vo/spear.wav
+npc/combine_soldier/vo/stab.wav
+npc/combine_soldier/vo/stabilizationteamhassector.wav
+npc/combine_soldier/vo/stabilizationteamholding.wav
+npc/combine_soldier/vo/standingby].wav
+npc/combine_soldier/vo/star.wav
+npc/combine_soldier/vo/stayalert.wav
+npc/combine_soldier/vo/stayalertreportsightlines.wav
+npc/combine_soldier/vo/stinger.wav
+npc/combine_soldier/vo/storm.wav
+npc/combine_soldier/vo/striker.wav
+npc/combine_soldier/vo/sundown.wav
+npc/combine_soldier/vo/suppressing.wav
+npc/combine_soldier/vo/swarmoutbreakinsector.wav
+npc/combine_soldier/vo/sweeper.wav
+npc/combine_soldier/vo/sweepingin.wav
+npc/combine_soldier/vo/swift.wav
+npc/combine_soldier/vo/sword.wav
+npc/combine_soldier/vo/target.wav
+npc/combine_soldier/vo/targetblackout.wav
+npc/combine_soldier/vo/targetcompromisedmovein.wav
+npc/combine_soldier/vo/targetcontactat.wav
+npc/combine_soldier/vo/targetineffective.wav
+npc/combine_soldier/vo/targetisat.wav
+npc/combine_soldier/vo/targetmyradial.wav
+npc/combine_soldier/vo/targetone.wav
+npc/combine_soldier/vo/teamdeployedandscanning.wav
+npc/combine_soldier/vo/ten.wav
+npc/combine_soldier/vo/thatsitwrapitup.wav
+npc/combine_soldier/vo/thirteen.wav
+npc/combine_soldier/vo/thirty.wav
+npc/combine_soldier/vo/three.wav
+npc/combine_soldier/vo/threehundred.wav
+npc/combine_soldier/vo/tracker.wav
+npc/combine_soldier/vo/twelve.wav
+npc/combine_soldier/vo/twenty.wav
+npc/combine_soldier/vo/two.wav
+npc/combine_soldier/vo/twohundred.wav
+npc/combine_soldier/vo/uniform.wav
+npc/combine_soldier/vo/unitisclosing.wav
+npc/combine_soldier/vo/unitisinbound.wav
+npc/combine_soldier/vo/unitismovingin.wav
+npc/combine_soldier/vo/vamp.wav
+npc/combine_soldier/vo/viscon.wav
+npc/combine_soldier/vo/visualonexogens.wav
+npc/combine_soldier/vo/weaponsoffsafeprepforcontact.wav
+npc/combine_soldier/vo/weareinaninfestationzone.wav
+npc/combine_soldier/vo/wehavefreeparasites.wav
+npc/combine_soldier/vo/wehavenontaggedviromes.wav
+npc/combine_soldier/vo/winder.wav
+npc/combine_soldier/vo/zero.wav
+npc/crow/alert1 to 3.wav
+npc/crow/crow2 to 3.wav
+npc/crow/die1 to 2.wav
+npc/crow/flap2.wav
+npc/crow/hop1 to 2.wav
+npc/crow/idle1 to 4.wav
+npc/crow/pain1 to 2.wav
+npc/dog/car_impact1 to 2.wav
+npc/dog/dog_alarmed1.wav
+npc/dog/dog_alarmed3.wav
+npc/dog/dog_angry1 to 3.wav
+npc/dog/dog_combatmode_loop1.wav
+npc/dog/dog_destroy_door1.wav
+npc/dog/dog_disappointed.wav
+npc/dog/dog_drop_gate1.wav
+npc/dog/dog_footstep1 to 4.wav
+npc/dog/dog_footstep_run1 to 8.wav
+npc/dog/dog_growl2 to 3.wav
+npc/dog/dog_idle1 to 5.wav
+npc/dog/dog_idlemode_loop1.wav
+npc/dog/dog_laugh1.wav
+npc/dog/dog_on_dropship.wav
+npc/dog/dog_playfull1.wav
+npc/dog/dog_playfull3 to 5.wav
+npc/dog/dog_pneumatic1 to 2.wav
+npc/dog/dog_rollover_servos1.wav
+npc/dog/dog_scared1.wav
+npc/dog/dog_servo1.wav
+npc/dog/dog_servo10.wav
+npc/dog/dog_servo12.wav
+npc/dog/dog_servo2 to 3.wav
+npc/dog/dog_servo5 to 8.wav
+npc/dog/dog_straining1 to 3.wav
+npc/env_headcrabcanister/explosion.wav
+npc/env_headcrabcanister/hiss.wav
+npc/env_headcrabcanister/incoming.wav
+npc/env_headcrabcanister/launch.wav
+npc/fast_zombie/breathe_loop1.wav
+npc/fast_zombie/claw_miss1 to 2.wav
+npc/fast_zombie/claw_strike1 to 3.wav
+npc/fast_zombie/foot1 to 4.wav
+npc/fast_zombie/fz_alert_close1.wav
+npc/fast_zombie/fz_alert_far1.wav
+npc/fast_zombie/fz_frenzy1.wav
+npc/fast_zombie/fz_scream1.wav
+npc/fast_zombie/gurgle_loop1.wav
+npc/fast_zombie/idle1 to 3.wav
+npc/fast_zombie/leap1.wav
+npc/fast_zombie/wake1.wav
+npc/footsteps/hardboot_generic1 to 6.wav
+npc/footsteps/hardboot_generic8.wav
+npc/footsteps/softshoe_generic6.wav
+npc/headcrab/alert1.wav
+npc/headcrab/attack1 to 3.wav
+npc/headcrab/die1 to 2.wav
+npc/headcrab/headbite.wav
+npc/headcrab/headcrab_burning_loop2.wav
+npc/headcrab/idle1 to 3.wav
+npc/headcrab/pain1 to 3.wav
+npc/headcrab_fast/alert1.wav
+npc/headcrab_fast/attack1 to 3.wav
+npc/headcrab_fast/die1 to 2.wav
+npc/headcrab_fast/headbite.wav
+npc/headcrab_fast/idle1 to 3.wav
+npc/headcrab_fast/pain1 to 3.wav
+npc/headcrab_poison/ph_hiss1.wav
+npc/headcrab_poison/ph_idle1 to 3.wav
+npc/headcrab_poison/ph_jump1 to 3.wav
+npc/headcrab_poison/ph_pain1 to 3.wav
+npc/headcrab_poison/ph_poisonbite1 to 3.wav
+npc/headcrab_poison/ph_rattle1 to 3.wav
+npc/headcrab_poison/ph_scream1 to 3.wav
+npc/headcrab_poison/ph_step1 to 4.wav
+npc/headcrab_poison/ph_talk1 to 3.wav
+npc/headcrab_poison/ph_wallhit1 to 2.wav
+npc/headcrab_poison/ph_wallpain1 to 3.wav
+npc/headcrab_poison/ph_warning1 to 3.wav

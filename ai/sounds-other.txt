@@ -1,9 +1,73 @@
-# Sounds of TF2, everything else, part 1 of 5
+# Sounds of TF2, everything else, part 1 of 13
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+ambience/mechwhine.wav
+ambience/wind1.wav
+ambient/_period.wav
+ambient/alarms/alarm1.wav
+ambient/alarms/alarm_citizen_loop1.wav
+ambient/alarms/apc_alarm_loop1.wav
+ambient/alarms/apc_alarm_pass1.wav
+ambient/alarms/citadel_alert_loop2.wav
+ambient/alarms/city_firebell_loop1.wav
+ambient/alarms/city_siren_loop2.wav
+ambient/alarms/combine_bank_alarm_loop1.wav
+ambient/alarms/combine_bank_alarm_loop4.wav
 ambient/alarms/doomsday_lift_alarm.wav
+ambient/alarms/klaxon1.wav
+ambient/alarms/manhack_alert_pass1.wav
+ambient/alarms/razortrain_horn1.wav
+ambient/alarms/scanner_alert_pass1.wav
+ambient/alarms/siren.wav
+ambient/alarms/train_crossing_bell_loop1.wav
+ambient/alarms/train_horn2.wav
+ambient/alarms/train_horn_distant1.wav
+ambient/alarms/warningbell1.wav
 ambient/arrowlight.wav
+ambient/atmosphere/ambience5 to 6.wav
+ambient/atmosphere/ambience_base.wav
+ambient/atmosphere/captain_room.wav
+ambient/atmosphere/cargo_hold1 to 2.wav
+ambient/atmosphere/cave_hit1 to 6.wav
+ambient/atmosphere/cave_outdoor1.wav
+ambient/atmosphere/city_beacon_loop1.wav
+ambient/atmosphere/city_rumble_loop1.wav
+ambient/atmosphere/city_skybeam1.wav
+ambient/atmosphere/city_skypass1.wav
+ambient/atmosphere/city_tone.wav
+ambient/atmosphere/city_truckpass1.wav
+ambient/atmosphere/corridor.wav
+ambient/atmosphere/corridor2.wav
+ambient/atmosphere/drone1lp.wav
+ambient/atmosphere/drone2lp.wav
+ambient/atmosphere/drone4lp.wav
+ambient/atmosphere/elev_shaft1.wav
+ambient/atmosphere/engine_room.wav
+ambient/atmosphere/hole_amb3.wav
+ambient/atmosphere/hole_hit1 to 5.wav
+ambient/atmosphere/indoor1 to 2.wav
+ambient/atmosphere/laundry_amb.wav
+ambient/atmosphere/metallic1 to 2.wav
+ambient/atmosphere/noise2.wav
+ambient/atmosphere/outdoor2.wav
+ambient/atmosphere/pipe1.wav
+ambient/atmosphere/plaza_amb.wav
+ambient/atmosphere/quiet_cellblock_amb.wav
+ambient/atmosphere/sewer_air1.wav
+ambient/atmosphere/station_ambience_loop2.wav
+ambient/atmosphere/station_ambience_loop4.wav
+ambient/atmosphere/station_ambience_stereo_loop1.wav
+ambient/atmosphere/terrain_rumble1.wav
+ambient/atmosphere/thunder1 to 4.wav
+ambient/atmosphere/tone_alley.wav
+ambient/atmosphere/tone_quiet.wav
+ambient/atmosphere/town_ambience.wav
+ambient/atmosphere/trainstation_ambient_loop1.wav
+ambient/atmosphere/tunnel1.wav
+ambient/atmosphere/undercity_loop1.wav
+ambient/atmosphere/underground.wav
+ambient/atmosphere/underground_hall_loop1.wav
 ambient/bird1 to 3.wav
 ambient/boiler_01 to 02.wav
 ambient/bumper_car_boo1 to 3.wav
@@ -40,6 +104,20 @@ ambient/cp_harbor/machinery_outdoors_1shot_03.wav
 ambient/cp_harbor/outdoor_lp_01 to 04.wav
 ambient/cp_harbor/train_1shot_01 to 05.wav
 ambient/creak01 to 03.wav
+ambient/creatures/flies1 to 5.wav
+ambient/creatures/leech_bites_loop1.wav
+ambient/creatures/leech_water_churn_loop2.wav
+ambient/creatures/pigeon_idle1 to 4.wav
+ambient/creatures/rats1 to 4.wav
+ambient/creatures/seagull_idle1 to 3.wav
+ambient/creatures/seagull_pain1 to 3.wav
+ambient/creatures/teddy.wav
+ambient/creatures/town_child_scream1.wav
+ambient/creatures/town_moan1.wav
+ambient/creatures/town_muffled_cry1.wav
+ambient/creatures/town_scared_breathing1 to 2.wav
+ambient/creatures/town_scared_sob1 to 2.wav
+ambient/creatures/town_zombie_call1.wav
 ambient/crow1 to 4.wav
 ambient/desert_indoors.wav
 ambient/desert_life.wav
@@ -49,13 +127,35 @@ ambient/desert_wind_high.wav
 ambient/desert_wind_low.wav
 ambient/dog1 to 6.wav
 ambient/drips1 to 3.wav
+ambient/energy/electric_loop.wav
+ambient/energy/force_field_loop1.wav
+ambient/energy/spark1 to 6.wav
+ambient/energy/weld1 to 2.wav
+ambient/energy/whiteflash.wav
+ambient/energy/zap1 to 3.wav
+ambient/energy/zap5 to 9.wav
 ambient/engine_idle.wav
+ambient/explosions/battle_loop1 to 2.wav
+ambient/explosions/citadel_end_explosion1 to 2.wav
+ambient/explosions/exp1 to 4.wav
+ambient/explosions/explode_1 to 9.wav
 ambient/factory_outdoor.wav
+ambient/fire/fire_big_loop1.wav
+ambient/fire/fire_med_loop1.wav
+ambient/fire/fire_small1.wav
+ambient/fire/fire_small_loop1 to 2.wav
+ambient/fire/firebig.wav
+ambient/fire/gascan_ignite1.wav
+ambient/fire/ignite.wav
+ambient/fire/mtov_flame2.wav
 ambient/fireball.wav
 ambient/forest_bird1 to 9.wav
 ambient/forest_cliff.wav
 ambient/forest_high_wind.wav
 ambient/forest_life.wav
+ambient/gas/cannister_loop.wav
+ambient/gas/steam2.wav
+ambient/gas/steam_loop1.wav
 ambient/generator.wav
 ambient/grinder/grinderbot_01 to 03.wav
 ambient/grinder/grinderhuman_01 to 02.wav
@@ -134,128 +234,21 @@ ambient/lair/spawn_broken_window_wind.wav
 ambient/lair/spawn_tone1 to 2.wav
 ambient/lair/wind_elevated_area.wav
 ambient/lair/yeti_statue_growl1 to 6.wav
-ambient/lighthum.wav
-ambient/lightsoff.wav
-ambient/lightson.wav
-ambient/lightwindcreaks.wav
-ambient/machine_hum.wav
-ambient/machine_hum2.wav
-ambient/medieval_brazier.wav
-ambient/medieval_doorclose.wav
-ambient/medieval_dooropen.wav
-ambient/medieval_dooropenlower.wav
-ambient/medieval_dooropenraise.wav
-ambient/medieval_falcon.wav
-ambient/medieval_flag.wav
-ambient/medieval_inside.wav
-ambient/medieval_outside.wav
-ambient/medieval_thunder2 to 4.wav
-ambient/metrotrain_passby_01 to 02.wav
-ambient/mvm_warehouse/car_horn_01 to 05.wav
-ambient/mvm_warehouse/car_passby_01 to 07.wav
-ambient/mvm_warehouse/metrotrain_passby_01 to 02.wav
-ambient/mvm_warehouse/seagull_01 to 03.wav
-ambient/mvm_warehouse/ship_horn_01 to 02.wav
-ambient/mvm_warehouse/train_01 to 03.wav
-ambient/mvm_warehouse/warehouse_city.wav
-ambient/mvm_warehouse/warehouse_harbor.wav
-ambient/mvm_warehouse/warehouse_indoors.wav
-ambient/mvm_warehouse/warehouse_outdoors.wav
-ambient/nucleus_electricity.wav
-ambient/outdoors.wav
-ambient/outdoors_quiet_birds.wav
-ambient/outdoors_well.wav
-ambient/owl1 to 4.wav
-ambient/pondlife.wav
-ambient/pondwater.wav
-ambient/printer.wav
-ambient/railroad_bells.wav
-ambient/rain.wav
-ambient/rottenburg/barrier_smash.wav
-ambient/rottenburg/dove_01 to 05.wav
-ambient/rottenburg/portcullis_down.wav
-ambient/rottenburg/portcullis_slam.wav
-ambient/rottenburg/portcullis_up.wav
-ambient/rottenburg/rottenburg_alcove.wav
-ambient/rottenburg/rottenburg_belltower.wav
-ambient/rottenburg/rottenburg_clearing.wav
-ambient/rottenburg/rottenburg_moat.wav
-ambient/rottenburg/rottenburg_town.wav
-ambient/rottenburg/smallbird_01 to 07.wav
-ambient/rottenburg/tunneldoor_closed_loud.wav
-ambient/rottenburg/tunneldoor_closed_quiet.wav
-ambient/rottenburg/tunneldoor_open.wav
-ambient/rottenburg/tunneldoor_open_complete.wav
-ambient/sawblade.wav
-ambient/sawblade_impact1 to 2.wav
-ambient/shredder_death_robo01 to 03.wav
-ambient/shutter4 to 6.wav
-ambient/siren.wav
-ambient/slow_train.wav
-ambient/slow_train_lead_in.wav
-ambient/slow_train_loop.wav
-ambient/slow_train_loop_stereo.wav
-ambient/spacebase/spacebase_bang_01 to 04.wav
-ambient/spacebase/spacebase_drill.wav
-ambient/spacebase/spacebase_indoors.wav
-ambient/spacebase/spacebase_outdoors.wav
-ambient/spacebase/spacebase_rumble_01 to 09.wav
-ambient/steam_drum.wav
-ambient/thunder2 to 4.wav
-ambient/train.wav
-ambient/train_engine_idle.wav
-ambient/turbine1 to 6.wav
-ambient/underground.wav
-ambient/volcano_rumble.wav
-ambient/walkway_move.wav
-ambient/warbler.wav
-ambient/water/water_splash1 to 3.wav
-ambient/waterfall.wav
-ambient/waterfallinside.wav
-ambient/waterfalloutside.wav
-ambient/wind_gust1 to 2.wav
-ambient/windwinter.wav
-ambient/windwinterinside.wav
-ambient/wolf01 to 03.wav
-ambient_mp3/alarms/doomsday_lift_alarm.mp3
-ambient_mp3/arrowlight.mp3
-ambient_mp3/bird1 to 3.mp3
-ambient_mp3/bumper_car_boo1 to 3.mp3
-ambient_mp3/bumper_car_cheer1 to 3.mp3
-ambient_mp3/bumper_car_floor_break.mp3
-ambient_mp3/bumper_car_floor_break_reverse.mp3
-ambient_mp3/bumper_car_quack1.mp3
-ambient_mp3/bumper_car_quack11.mp3
-ambient_mp3/bumper_car_quack2 to 5.mp3
-ambient_mp3/bumper_car_quack9.mp3
-ambient_mp3/cow1 to 3.mp3
-ambient_mp3/cp_harbor/car_1shot_01 to 06.mp3
-ambient_mp3/cp_harbor/furnace_1_shot_01 to 05.mp3
-ambient_mp3/cp_harbor/machinery_outdoors_1shot_03.mp3
-ambient_mp3/cp_harbor/train_1shot_01 to 05.mp3
-ambient_mp3/creak01 to 03.mp3
-ambient_mp3/crow1 to 4.mp3
-ambient_mp3/dog1 to 6.mp3
-ambient_mp3/forest_bird1 to 9.mp3
-ambient_mp3/grinder/grinderbot_01 to 03.mp3
-ambient_mp3/grinder/grinderhuman_01 to 02.mp3
-ambient_mp3/hallow01 to 08.mp3
-ambient_mp3/halloween/female_scream_01 to 10.mp3
-ambient_mp3/halloween/male_scream_03 to 23.mp3
-ambient_mp3/halloween/mysterious_perc_01 to 16.mp3
-ambient_mp3/halloween/thunder_01 to 10.mp3
-ambient_mp3/halloween/windgust_01 to 12.mp3
-ambient_mp3/hawk.mp3
-ambient_mp3/hell/hell_rumbles_01 to 07.mp3
-ambient_mp3/lair/animal_call_bird1.mp3
-ambient_mp3/lair/animal_call_bird10.mp3
-ambient_mp3/lair/animal_call_bird13 to 14.mp3
-ambient_mp3/lair/animal_call_bird2 to 9.mp3
-ambient_mp3/lair/animal_call_bird_loon1 to 4.mp3
-ambient_mp3/lair/animal_call_bird_weird1 to 6.mp3
-ambient_mp3/lair/animal_call_frog1 to 6.mp3
-ambient_mp3/lair/animal_call_hunter.mp3
-ambient_mp3/lair/animal_call_unknown_howl1 to 2.mp3
-ambient_mp3/lair/animal_call_unknown_howl6.mp3
-ambient_mp3/lair/animal_call_woodpecker1 to 4.mp3
-ambient_mp3/lair/animal_call_yeti1 to 7.mp3
+ambient/levels/canals/critter1 to 8.wav
+ambient/levels/canals/dam_water_loop2.wav
+ambient/levels/canals/drip1 to 4.wav
+ambient/levels/canals/generator_ambience_loop1.wav
+ambient/levels/canals/headcrab_canister_ambient1 to 6.wav
+ambient/levels/canals/headcrab_canister_open1.wav
+ambient/levels/canals/manhack_machine_loop1.wav
+ambient/levels/canals/shore1 to 4.wav
+ambient/levels/canals/swamp_bird1 to 6.wav
+ambient/levels/canals/swamp_frogs_loop2.wav
+ambient/levels/canals/swamp_stereo_frogs_loop1.wav
+ambient/levels/canals/toxic_slime_gurgle2 to 8.wav
+ambient/levels/canals/toxic_slime_loop1.wav
+ambient/levels/canals/toxic_slime_sizzle1 to 4.wav
+ambient/levels/canals/tunnel_wind_loop1.wav
+ambient/levels/canals/water_rivulet_loop2.wav
+ambient/levels/canals/waterleak_loop1.wav
+ambient/levels/canals/windchime2.wav

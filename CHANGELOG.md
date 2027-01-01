@@ -2,12 +2,57 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 26b0322bfc2ceae7a8415dfca76af1c812a4423e. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 1e4e7b0c95c90897f5e436d9209fca594662c35c. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
 - Turn off that the boss gains rage from taking damage, under "Health and rage"
 - Fixed: the eagle of the Freedom Staff, and parts of six festive and other weapons, had no texture
+- Hands that a boss brings along show in first person, also when only its plugin uses them, with their own animations
+- Fixed: opening a large zip could stop halfway in Chrome
+- Particle effects, models, weapons and attributes are lists of what TF2 has. You can search in them, or type your own
+- The card for "the player from the trigger" says who that is, such as "The hit player" when a rocket hits someone
+- "Give players attributes" says what each attribute does, shows an example with two, and its link to the TF2 Wiki works again
+- "Give players a weapon" shows which weapon it gives. The weapon class and item number are below it, for weapons that aren't in the list
+- New cards: Super Jump right away, Push players away, Pick one at random, Shoot and reload faster, and Airblast faster
+- The results of "Roll dice" and "Do what the boss chose" each have their own box for a name
+- "Go through a list in order" is now called "One step of a list each time", because every use does the next step
+- "Change rage" is now called "Add or take rage"
+- Cards with a duration of 0 seconds say how long that lasts, such as "until the round ends"
+- Older bosses with a random choice open with the choices apart. They all happened at once before
+- "Pick one at random" warns when it picks more than it has choices, because that breaks the ability in the game
+- The settings that matter most are on each card, and only the finer ones are under "more settings"
+- Cards with a cooldown say so, instead of "every 10 seconds"
+- Buttons show which key they are, such as "Reload (R)"
+- "Make players jump nonstop" no longer starts with a sound
+- Fixed: a sound or effect that was cleared came back in the game
+- "Solve" next to a warning adds the card that is missing, or puts a card where it works
+- "Add uses to a button" has a list of the boss's buttons, and "Change a setting of another ability" a list of its cards and their settings
+- Warns about a button that never works because nothing gives it uses, and about more than 4 buttons
+- Fixed: the warning of "Add uses to a button" went away when another button had uses on
+- Weapons, projectiles and weapon slots are picked from a list, instead of typing item numbers and class names
+- Settings with a lowest and a highest value have a box for each
+- Every card does one thing. What else an ability can do is an add-on, a small card that you put in it, such as "Knockback", "Costs rage" or "Only on the ground"
+- New cards start without add-ons. Bosses that you open show theirs by themselves and work the same
+- "Shoot faster" and "Reload faster" are two cards, and so are "For the nearest enemy" and "For a random enemy"
+- New cards to save a place, select the next one, stop the debris, spit out swallowed enemies, return players to their team, and for when the boss looks at an enemy
+- A Tutorial button on cards shows how to set them up, with an example to add to your boss
+- Distances and radiuses show their range in a picture next to the setting, while you type or hold the mouse over it
+- Every boss can have all sounds and music: before and after the round, a lost round, the first kill, a destroyed building and more
+- Sounds have a volume slider, pause and stop, and they stop when you go to another tab
+- Music fills in its own length, and can have a title and artist that players see
+- Every card that plays a sound lets you choose it, such as "Play a sound from a player", Super Jump and footsteps
+- Fixed: music, "Loses a life" and the sounds of some cards never played in the game. Open your boss and export it again to fix it
+- All sounds of TF2 play in much better quality, and about 2,800 that were missing are there, such as `buttons/blip1.wav`
+- Bosses made for older versions of Freak Fortress 2 open here too, and are converted to Overtime
+- A download with more than one boss asks which one to open
+- Easter Bunny, Seeman, Seeldier, Demopan and Ninja Spy under New
+- Set the damage of weapons under Movement and damage, or for each weapon
+- Fixed: the first weapon of a new boss did 9.61 times the damage instead of 3.1
+- Warnings about files stay on the Files page until you close them
+- The steps for installing a boss are open by default, with the full path of the config file
+- Fixed: Random critical hits was shown as off for bosses that have them
+- A warning for bosses with a companion, because both have to be on the server
 
 ## Version 1.2026.12.29
 
