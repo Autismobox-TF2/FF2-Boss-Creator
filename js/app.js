@@ -426,7 +426,11 @@ async function hear(path) {
 const secondsOf = path => lengthOf(path, hear).then(t => t && String(Math.ceil(t * 10) / 10));
 // Puts the length of the song back after someone changed it. path() is the song at that moment
 function lengthReset(path, put) {
-  const button = el('button', { type: 'button', title: 'Back to the length of the song', dataset: { length: '' }, onclick: () => secondsOf(path()).then(t => (t ? put(t) : toast('The length of this song can\'t be read here.'))) }, 'Reset');
+  const button = el('button', { type: 'button', title: 'Back to the length of the song', dataset: { length: '' }, onclick: () => {
+    const song = path();
+    // Another song can be chosen while this one loads
+    secondsOf(song).then(t => { if (path() !== song) return; if (t) put(t); else toast('The length of this song can\'t be read here.'); });
+  } }, 'Reset');
   button.ready = () => { button.disabled = !canPlay(path()); };
   button.ready();
   return button;
