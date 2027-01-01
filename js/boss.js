@@ -18,7 +18,7 @@ import { OLD, findPart, partById, partOf, parts, linksOf, linked } from './parts
 import { ALWAYS, shownValue, titleBits } from './settings.js';
 import { evaluate } from './formula.js';
 import { usualAmmo } from './ammo.js';
-import { apply, cardsIn, putCard, takeCard } from './targets.js';
+import { apply, cardsIn, onlyAddons, putCard, takeCard } from './targets.js';
 
 export const TRIGGERS = {
   '0': 'When the boss uses their rage',
@@ -70,6 +70,8 @@ export function newBlock(part) {
     const v = s.start ?? s.example;
     if (v != null && (v !== '' || s.clear)) b.values[s.name] = String(v);
   }
+  // A new card does one thing. What else it can do are cards of their own
+  for (const p of part.places) if (p.kind === 'addons') apply(b.values, onlyAddons(p, p.filled));
   addLinks(b, part);
   if (part.items) b.items = [newItem(part, 0)];
   return b;
@@ -712,7 +714,7 @@ const NEEDS = {
   },
   rage_button_uses: (v, boss, b) => {
     const button = cardByName(boss, v.ability);
-    if (button && partById(button.part).name === 'special_button') return !isOn(button.values.limited) && { text: `adds uses to ${buttonName(button)}, but that button also works without them. Turn on "${labelOf(button, 'limited')}" on its card`, blocks: [button.id, b.id] };
+    if (button && partById(button.part).name === 'special_button') return !isOn(button.values.limited) && { text: `adds uses to ${buttonName(button)}, but that button also works without them. Put "${parts.targets['limited uses'].title}" in its card`, blocks: [button.id, b.id] };
     const name = v.ability || 'special_button_uses', can = /^special_button/i.test(name) && !button && buttonCards(boss).length < MOST_BUTTONS;
     return { text: 'has no button to add uses to', solve: can && (() => { v.ability = name; return addTo(boss, 'always', 'special_button', { limited: 'true', cost: '0.0', cooldown: '1.0', button: freeKey(boss) }, name); }) };
   },
@@ -811,6 +813,8 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     const part = partOf(b);
     if (needsTarget(b) && !hasTarget(boss, b)) lost.push(b.id);
     if (part?.places.some(p => p.kind !== 'where' && !p.none && !cardsIn(p, b.values).length)) nobody.push(b.id);
+    // These do nothing by themselves
+    if (part?.places.some(p => p.filled && !cardsIn(p, b.values).length) && part.name !== 'rage_mark' && !b.values.model) warn(`"${title(part)}" does nothing yet. Put an add-on in it.`, 'abilities', here);
     const need = part && NEEDS[part.name]?.(b.values, boss, b);
     if (need) warn(`"${title(part)}" ${need.text ?? need}.`, 'abilities', need.blocks ? { blocks: need.blocks } : here, need.solve);
     if (!part) {

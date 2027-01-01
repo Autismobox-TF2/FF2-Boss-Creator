@@ -38,6 +38,9 @@ input[type=range] { accent-color: var(--orange); flex: 1; margin: 0; }
 .error { color: var(--dark-red); font-weight: 700; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .row > input { flex: 1; width: auto !important; }
+.span { flex-wrap: nowrap; }
+.span input { min-width: 0; width: 100% !important; }
+.span > .unit { flex: 1; min-width: 0; }
 .marked { outline: 4px solid var(--orange) !important; outline-offset: 2px; }
 
 /* A switch, for things that are on or off */
@@ -139,7 +142,7 @@ dl div { display: flex; justify-content: space-between; }
 dd { margin: 0; font-weight: 700; }
 
 /* Abilities. Every kind has its color and its icon */
-.trigger, .hat { --c: var(--orange); --on: var(--ink); } .when { --c: #cf6a32; --on: #fff; } .aim { --c: var(--red); --on: #fff; } .flow { --c: #7a5c00; --on: #fff; } .mana { --c: #5b3f91; --on: #fff; }
+.trigger, .hat { --c: var(--orange); --on: var(--ink); } .when { --c: #cf6a32; --on: #fff; } .aim { --c: var(--red); --on: #fff; } .flow { --c: #7a5c00; --on: #fff; } .mana { --c: #5b3f91; --on: #fff; } .addon { --c: #3d6b2f; --on: #fff; }
 .damage { --c: var(--dark-red); --on: #fff; } .control { --c: #8650ac; --on: #fff; } .status { --c: #4d7455; --on: #fff; } .weapons { --c: var(--rust); --on: #fff; }
 .move { --c: #476291; --on: #fff; } .looks { --c: #3f6f72; --on: #fff; } .sounds { --c: var(--blu); --on: #fff; } .minions { --c: var(--umber); --on: #fff; }
 .buildings { --c: var(--dark-blu); --on: #fff; } .revive { --c: #9b4a6c; --on: #fff; } .other, .always { --c: var(--grey); --on: #fff; } .chain { --c: var(--brown); --on: #fff; }
@@ -439,6 +442,9 @@ dialog.tutorial { width: min(960px, calc(100vw - 32px)); }
 .tutorial li > div { flex: 1; }
 .number { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--orange); color: var(--ink); line-height: 1; }
 .example .numbers { position: absolute; top: -14px; right: -12px; z-index: 3; display: flex; gap: 3px; }
+/* A small card has its text right below its top edge */
+.example .target .numbers { top: -20px; }
+.example .target:has(.numbers) { margin-top: 12px; }
 .example .number { box-shadow: 0 1px 4px #0006; }
 .example .target { position: relative; }
 .shown { margin-top: 10px; padding: 12px; background: var(--tan); border-radius: var(--r); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; align-items: start; }

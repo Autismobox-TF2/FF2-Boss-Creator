@@ -5,17 +5,33 @@ import { cardName, demoOf } from './demos.js';
 import { emptyBoss, eachBlock, newBlock, newId, newItem, targetName } from './boss.js';
 import { parts, partOf } from './parts.js';
 import { group, settingRow } from './settings.js';
-import { cardsIn } from './targets.js';
+import { apply, cardsIn, putCard, settingsIn } from './targets.js';
 
 let tutorials = {};
 export const loadTutorials = () => fetchFile('data/tutorials.json').then(r => r.json()).then(t => { tutorials = t.cards; }).catch(() => { /* the cards work without them */ });
-export const hasTutorial = card => card in tutorials;
-// Cards that share their animation with another card still have a tutorial of their own
-export const tutorialOf = b => { const part = partOf(b), own = part && cardName(part); return hasTutorial(own) ? own : demoOf(b); };
-
 const TRIGGER = /^trigger:/, CHAIN = /^chain:/;
+// A card that is another card with other values has its title behind the name of the ability, such as "rage_place:Save a place"
+export const nameOf = part => (part.preset ? `${part.name}:${part.short}` : cardName(part));
+// Cards that share their animation with another card still have a tutorial of their own
+export const tutorialOf = b => { const part = partOf(b), own = part && nameOf(part); return own in tutorials ? own : demoOf(b); };
+const extras = part => part?.places.find(p => p.kind === 'addons');
+// The tutorial of an add-on is that of its card, with the add-on in it
+export function addonTutorial(addon, host, all = tutorials) {
+  const part = partOfCard(host), place = extras(part), t = all[host];
+  if (!t || !place?.names.includes(addon)) return null;
+  const names = settingsIn(place, addon).filter(k => part.settings.some(s => s.name === k && !s.hidden)), boxes = names.filter(k => part.settings.find(s => s.name === k).type !== 'boolean');
+  return { result: `${parts.targets[addon].about}.`, example: t.example, addon: [host, addon], steps: [
+    { card: host, target: addon, text: `Drop {${addon}} on {${host}}.` },
+    ...(boxes.length ? [{ card: host, settings: names, text: 'Click it to change what it does.' }] : []),
+  ] };
+}
+// The tutorial of a card. b is the block that an add-on is on
+export function tutorialFor(card, b) {
+  return tutorials[card] ?? (b && card.startsWith('target:') ? addonTutorial(card.slice(7), tutorialOf(b)) : null);
+}
+
 // The part of a card, such as "rage_trap:throw" for the one that throws
-const partOfCard = card => parts.list.flatMap(p => [p, ...(p.variants ?? [])]).find(p => cardName(p) === card && !p.twin);
+const partOfCard = card => parts.list.flatMap(p => [p, ...(p.variants ?? []), ...(p.presets ?? [])]).find(p => nameOf(p) === card && !p.twin);
 
 // A card in an example: [card, values, { connection: [cards] }]. Without values it is a new card as it comes out of the list.
 // A connection with options has a list of cards for each of them, and "spells" has [values, { connection: [cards] }] for each spell.
@@ -36,7 +52,7 @@ function makeCard([card, values = {}, mouths = {}], chains) {
   return b;
 }
 // The example as a boss: { trigger: [cards] }. "chain:Name" is a chain
-export function exampleBoss({ example }) {
+export function exampleBoss({ example, addon }) {
   const boss = emptyBoss(), chains = new Map(Object.keys(example).filter(k => CHAIN.test(k)).map(k => [k.replace(CHAIN, ''), newId()])), kept = new Set();
   for (const [trigger, list] of Object.entries(example)) {
     const blocks = list.map(c => makeCard(c, chains)), name = CHAIN.test(trigger) && trigger.replace(CHAIN, '');
@@ -46,17 +62,25 @@ export function exampleBoss({ example }) {
     kept.add(script);
   }
   boss.scripts = boss.scripts.filter(s => kept.has(s));
+  if (addon) { const b = findCard(boss, addon[0]), place = extras(partOf(b)); if (!cardsIn(place, b.values).includes(addon[1])) apply(b.values, putCard(place, b.values, addon[1])); }
   return boss;
 }
 
-// What a step is about: { block, target } or { trigger }, and the settings to show
-function aboutStep(boss, { card, target }) {
-  if (TRIGGER.test(card)) return { trigger: card.replace(TRIGGER, '') };
+function findCard(boss, card) {
   let block = null;
-  eachBlock(boss, b => { const p = partOf(b); if (!block && (card === 'sound' ? b.sound : card === 'chain' ? b.run : p && (cardName(p) === card || p.name === card))) block = b; });
+  eachBlock(boss, b => { const p = partOf(b); if (!block && (card === 'sound' ? b.sound : card === 'chain' ? b.run : p && (nameOf(p) === card || p.name === card))) block = b; });
   if (!block) throw new Error(`The example has no "${card}"`);
-  const has = (part, values) => part?.places.some(p => cardsIn(p, values).includes(target));
-  if (target && !has(partOf(block), block.values) && !block.items?.some(i => has(partOf(block).items, i.values))) throw new Error(`"${card}" has no target "${target}" in the example`);
+  return block;
+}
+// What a step is about: { block, target } or { trigger }. Settings of an add-on are about that add-on
+function aboutStep(boss, { card, target, settings = [], spell }) {
+  if (TRIGGER.test(card)) return { trigger: card.replace(TRIGGER, '') };
+  const block = findCard(boss, card), part = partOf(block), has = (part, values) => part?.places.some(p => cardsIn(p, values).includes(target)), place = spell == null && extras(part);
+  if (target && !has(part, block.values) && !block.items?.some(i => has(part.items, i.values))) throw new Error(`"${card}" has no target "${target}" in the example`);
+  if (!target && place && settings.some(k => place.owns.includes(k))) {
+    target = cardsIn(place, block.values).find(n => settings.every(k => settingsIn(place, n).includes(k)));
+    if (!target) throw new Error(`"${card}" shows ${settings.map(k => `"${k}"`).join(', ')} in one step, but the example has no add-on with exactly those`);
+  }
   return { block, target };
 }
 // "{rage_freeze}" is the name of that card, and "{rage_freeze/duration}" of its setting, so that a text always has the names of now
@@ -83,8 +107,8 @@ export function checkTutorial(t) {
 
 // draw(boss) makes the tree, setting(boss, block, s) gives a setting the choices it has on that boss, and adder(boss) gives what puts the cards on the
 // boss, if they can go there.
-export function openTutorial(card, title, { draw, setting, adder }) {
-  const t = tutorials[card], boss = exampleBoss(t), tree = draw(boss), d = $('dialog'), add = adder(boss);
+export function openTutorial(t, title, { draw, setting, adder }) {
+  const boss = exampleBoss(t), tree = draw(boss), d = $('dialog'), add = adder(boss);
   // The card for the target has the name that it has in the example, such as "The Spy"
   const words = (text, target) => readText(target ? text.split('{target}').join(`\u0000`) : text).flatMap(x => (x.name ? el('b', {}, x.name) : x.split('\u0000').flatMap((t, n) => (n ? [el('b', {}, target), t] : t))));
   const steps = t.steps.map((s, n) => {

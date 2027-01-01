@@ -2,9 +2,24 @@
 
 Someone who never opened a config has to understand every card. Go through these points for a new card, and for a card that changes. `node tools/check_cards.mjs` looks at the points with a *, on every pull request too. With `--list` it prints every card with its settings in order, to read them like a visitor does.
 
+## One thing
+
+A card does exactly one thing. The check refuses a card that doesn't. *
+
+- **One job.** A card says when (a trigger), who (a target), only if (a condition) or what (an effect). Never two of these.
+- **One effect.** It changes one thing about the game. If someone could want one half without the other, it is two cards.
+- **No hidden extras.** Nothing happens that the name doesn't say. A target card that finds nobody gives nobody. What happens then is up to the cards behind "found nobody".
+- **Settings only tune it.** How much, how long, how far or what kind. A setting never adds a second effect.
+
+How a card's own thing looks, such as the model or the trail of its rocket, is part of that thing. So is the text that says if a button is ready.
+
+When an ability does more, that is an **add-on**: a small card that goes into the card of the ability, next to its targets. Add-ons are in `extras` and `addons` of `data/block-looks.json`, and a new card starts without them. They are another look at the same settings, so a config that is opened shows them by itself and stays the same.
+
+`tools/atomic.json` lists the settings that only tune. A setting that is in neither list fails the check, so every new one gets looked at. When an ability always does two things and has no setting to turn one off, change the ability in the engine.
+
 ## Settings
 
-- The settings that decide what the card does are on it, the most important one first. A setting that changes how the card is used is one of those, such as "Only works a number of times" of a button. Fine-tuning, looks, text positions and rare cases go under "more settings". List the first ones in `main` of `data/block-looks.json`. *
+- The settings that decide what the card does are on it, the most important one first. Fine-tuning, looks, text positions and rare cases go under "more settings". List the first ones in `main` of `data/block-looks.json`. *
 - Settings that belong together, such as one for each class, all stay on the card.
 - No names from the config and no numbers that someone has to look up. Give a list to pick from.
 - A setting that only does something together with another one says so, or only shows then.

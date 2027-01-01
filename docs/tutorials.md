@@ -1,6 +1,8 @@
 # Tutorials of cards
 
-The Tutorial button of a card opens a small example that works, and how to make it in two to four steps. Every card has one. They are in `data/tutorials.json`, by the name of the card: the ability, such as `rage_freeze`, with `:` and its value for an ability that is split into several cards, `target:enemies`, `trigger:0`, `sound` or `chain`.
+The Tutorial button of a card opens a small example that works, and how to make it in two to four steps. Every card has one. They are in `data/tutorials.json`, by the name of the card: the ability, such as `rage_freeze`, with `:` and its value for an ability that is split into several cards, `target:enemies`, `trigger:0`, `sound` or `chain`. A card that only fills in other values (`presets` in `data/block-looks.json`) has its title behind the `:`, such as `rage_place:Save a place`.
+
+An add-on needs none. The site shows the example of the card that it is on, with the add-on in it. Write one as `target:limited uses` when the add-on does nothing without another card.
 
 - `result`: what the example does, in one or two sentences.
 - `example`: the cards under each trigger, as `[card, { setting: value }, { connection: [cards] }]`. Triggers have their slot or `always` as name. Settings that are left out are those of a new card, and `null` removes one. The first connection is `""`. One with options, such as the results of dice, has a list of cards for each option. `"spells"` has `[settings, connections]` for each spell. `["sound", path]` plays a sound, and `["chain", name]` runs the cards under the trigger `chain:name`.
@@ -10,6 +12,7 @@ Write the name of a card as `{rage_freeze}` and of a setting as `{rage_freeze/du
 
 - Show one use that someone would really put on a boss, as small as possible. Visitors can add it to their boss with one click, so it has to work without changes.
 - Show only what the card itself does. Another card is there only when the example doesn't work without it.
+- A step that shows a setting of an add-on needs the add-on in the example. Show one add-on per step. Its number goes on the add-on.
 - Say what the card needs besides itself: another card, a target or a setting that has to be on.
 - Say what something is in TF2 when the name alone doesn't, such as a key.
 - Don't go through every setting. Their own texts do that.
