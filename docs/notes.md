@@ -19,7 +19,7 @@ What earlier changes taught us. `AGENTS.md` says where things are. Read the part
 - `"show" "false"` hides a weapon only for others. The boss still sees it.
 - A custom `worldmodel` doesn't show in first person.
 - `catch_replace` needs a part of the name of the voice line as its value, such as `_pains`. Empty, it never plays. `catch_phrase` replaces every other line. `sound_block_vo` mutes only the normal lines of the class.
-- `knockback` 0 also blocks knockback from the boss's own weapons, 1 allows it without damage and 2 with damage.
+- `knockback` 0 blocks the damage and the knockback from the boss's own weapons. 1 is meant to allow only the knockback and 2 the damage too, but the engine's code treats 1 and 2 the same. This was read in the code, not tested.
 - Bosses are on BLU by default, so start with blue sleeves and textures.
 
 ## Models, sounds and first person
