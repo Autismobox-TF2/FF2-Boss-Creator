@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 147b33af0a4d35ef43493f59ca85bfadaac7c00e. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to d9603a934c77a568312c5a3225bdb2d614b66804. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
@@ -30,6 +30,8 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - "Add uses to a button" has a list of the boss's buttons, and "Change a setting of another ability" a list of its cards and their settings
 - Warns about a button that never works because nothing gives it uses, and about more than 4 buttons
 - Fixed: the warning of "Add uses to a button" went away when another button had uses on
+- Weapons, projectiles and weapon slots are picked from a list, instead of typing item numbers and class names
+- Settings with a lowest and a highest value have a box for each
 
 ## Version 1.2026.12.29
 
