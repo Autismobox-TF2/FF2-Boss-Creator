@@ -90,7 +90,7 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - clip "": Weapon clip (Can be a formula). Empty means: A full one
 - ammo "12": Weapon ammo (Can be a formula). Empty means: Keeps the ammo they had
 - show "true": If others can see the weapon. Always visible in first person
-- worldmodel "": Weapon model. Empty means: The normal model. A path that ends in .mdl
+- worldmodel "": Weapon model. Empty means: The weapon's own model. A path that ends in .mdl
 - alpha "255": Weapon alpha
 - red "255": Weapon color
 - green "255": Weapon green

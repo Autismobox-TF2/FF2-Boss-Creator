@@ -18,6 +18,7 @@
 | `js/mdl.js`, `js/vtf.js`, `js/materials.js`, `js/viewer.js` | Read and show TF2 models and textures |
 | `js/convert/` | Turns models from other programs into models of TF2: `read.js` opens them, `fit.js` gives them the skeleton of a class, `write.js` makes the files and `dialog.js` is the window. `sound.js` turns sounds into ones that TF2 plays |
 | `js/settings.js` | How each setting of an ability looks |
+| `js/lists.js` | The boxes to search in a long list of TF2, such as particle effects and attributes. The lists are in `tf2/lists.json`, made by `tools/pack_lists.py` |
 | `js/firstperson.js` | The first-person view: which animation plays when, the hands and the weapon. It follows Valve's code, so check that before you change something |
 | `js/stage.js` | The piece of koth_badlands behind the model |
 | `js/anim.js` | Reads and plays the animations inside a model |
@@ -38,6 +39,8 @@
 | `icons.svg` | All icons |
 
 A new ability shows up once `data/parts.json` has it. Add a line to `data/block-looks.json` to give it a name and an icon, and make its animation, see `demos/README.md`. The pop-up of a card shows its description under the name. When that doesn't say enough, put a text in `popup`. A card does one thing: an ability that does more gets several cards under `variants`. Who it hits and where are target cards. The site finds the shared settings of the engine for those, and `places` is for abilities with settings of their own. `rules` are the cards for when a spell can be used. `sounds` names sections for the sounds of an ability that the engine's list leaves out. A setting called `sound` gets a box with Play and a list of TF2's sounds by itself; one with another name needs `"y": "sound"` in `data/setting-looks.json`. The animation can be added here before the ability is in the engine.
+
+When the engine reads a setting by position, such as the third effect for the third mark or the section "3" for the third result, an empty place has to stay empty, and removing one has to move the rest along. Give such a setting `each` in `data/setting-looks.json`. Also look up what the engine does with a number that is too high: if that breaks something, add a warning to `NEEDS` in `js/boss.js`.
 
 Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. The four bosses in `ff2ot/` are the only models made by others here, see `ff2ot/README.md`. Do not add more of those.
 
