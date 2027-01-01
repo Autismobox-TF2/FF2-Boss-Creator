@@ -166,7 +166,7 @@ export function titleBits(part, values, cards = false, target = '') {
   });
 }
 // The title without the values in it: "Freeze {who} for {duration} seconds" is "Freeze players"
-export const shortTitle = title => title.replace('{who}', 'players').replace(/[,:]? ?(for|every|up to|after|to|within|with|by|of|under)? (exactly )?\{[^}]+\}( seconds| units away| units| lives| health| damage|%| times)?/g, '').replace(/\s+/g, ' ').replace(/[,: ]+$/, '').trim() || title.replace(/[{}]/g, '');
+export const shortTitle = title => title.replace(', {cooldown} second cooldown', '').replace('{who}', 'players').replace(/[,:]? ?(for|every|up to|after|to|within|with|by|of|under)? (exactly )?\{[^}]+\}( seconds| units away| units| lives| health| damage|%| times)?/g, '').replace(/\s+/g, ' ').replace(/[,: ]+$/, '').trim() || title.replace(/[{}]/g, '');
 
 function conditionPicker(value, put, empty) {
   const known = Object.entries(conditions);
