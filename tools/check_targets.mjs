@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { readConfig, writeConfig } from '../js/boss.js';
 import { changed, partSettings, pickOnMap } from '../js/chooser.js';
 import { parts, setParts } from '../js/parts.js';
-import { accepts, apply, cardsIn, changePart, dropPart, isAimed, listOf, nameOfPart, partsIn, putPart, say } from '../js/targets.js';
+import { accepts, apply, cardsIn, changePart, coveredBy, dropPart, isAimed, listOf, nameOfPart, partsIn, putPart, say } from '../js/targets.js';
 import { parseKV } from '../js/keyvalues.js';
 
 const json = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
@@ -41,6 +41,17 @@ for (const [p, place] of abilities) {
       if (sorted(cardsIn(place, back)) !== sorted(set)) wrong.push(`${p.name}: ${set} became ${cardsIn(place, back)} after adding and removing "${t.title}"`);
     }
   }
+}
+
+// ---------- Targets that add nobody ----------
+
+const near = { who: 'enemies', around: 'look', distance: '400' };
+for (const [all, covers] of [[{}, true], [{ around: 'look' }, true], [{ around: 'aimed enemy' }, false], [{ around: 'aimed enemy', 'around distance': '900' }, false], [{ around: 'target' }, false]]) {
+  const [p, place] = abilities.find(x => x[0].name === 'rage_freeze'), part = { who: 'enemies', ...all }, values = {};
+  for (const x of [part, near]) apply(values, putPart(place, values, '', x, true).edits);
+  tried++;
+  if (!!coveredBy(place, values) !== covers) wrong.push(`${p.name}: "${say(part)}" ${covers ? 'has' : "doesn't always have"} everyone, but the warning is ${covers ? 'missing' : 'there'}`);
+  if (!covers && say(part) === say({ who: 'enemies' })) wrong.push(`"${say(part)}" doesn't say that it needs somebody: ${JSON.stringify(part)}`);
 }
 
 // ---------- The section ----------

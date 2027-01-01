@@ -302,11 +302,13 @@ export function faultOf(place, part) {
   if (part.distance && num(part['min distance']) > num(part.distance)) return 'has a target with a min distance above the max distance, so it finds nobody';
   return '';
 }
+// If the spot is always there. A player can be missing, such as the one under the crosshair
+const fixed = part => ['', 'boss', 'look'].includes(part.around?.toLowerCase() ?? '');
 // A card for everyone, and one that picks some of the same players: the second adds nobody. Returns the names of both
 export function coveredBy(place, values) {
   const all = partsIn(place, values).map(p => ({ ...p, who: wordsOf(p.part.who ?? 'enemies') })), amounts = place.kind === 'amount';
   if (place.single || (amounts && !hasSection(place, values))) return null;
-  const everyone = part => ['distance', 'min distance', 'height', 'angle', 'width', 'count', 'skip'].every(k => !num(part[k])) && !isOn(part.visible);
+  const everyone = part => fixed(part) && ['distance', 'min distance', 'height', 'angle', 'width', 'count', 'skip'].every(k => !num(part[k])) && !isOn(part.visible);
   for (const [n, a] of all.entries()) {
     const less = everyone(a.part) && all.find((b, i) => b !== a && (!amounts || i > n) && b.who.every(w => a.who.includes(w) && !PLACES.includes(w)));
     if (less) return { all: a.name, less: less.name };
@@ -334,13 +336,15 @@ export function say(part, { single = false, target = '' } = {}) {
   if (who.join() === 'random spot') return `${num(part.count) > 1 ? `${plain(part.count)} random spots` : 'A random spot'}${part.distance ? ` within ${far} units of` : ' at'} ${at}${reach}`;
   // What is in front of the boss says so once
   const ahead = around === 'boss' && !moves.length && far && !least && on('angle') !== on('width');
+  // Nobody is chosen when the spot is somebody who isn't there, so the text says it also without a distance
+  const depends = !fixed(part) && !(who.join() === 'target' && around === 'target');
   const limits = [
-    ahead ? (on('angle') ? ` up to ${far} units in front of the boss` : ` in a line of ${far} units in front of the boss`) : least && far ? ` between ${least} and ${far} units from ${at}` : far ? ` within ${far} units of ${at}` : least ? ` at least ${least} units from ${at}` : '', reach,
+    ahead ? (on('angle') ? ` up to ${far} units in front of the boss` : ` in a line of ${far} units in front of the boss`) : least && far ? ` between ${least} and ${far} units from ${at}` : far ? ` within ${far} units of ${at}` : least ? ` at least ${least} units from ${at}` : depends ? ` around ${at}${reach ? '' : ', at any distance'}` : '', reach,
     !ahead && on('angle') ? ', in front of the boss' : '', !ahead && on('width') ? ', in a line in front of the boss' : '', on('height') ? `, at most ${plain(part.height)} units higher or lower` : '', isOn(part.visible) ? ', in view of the boss' : '', on('skip') ? `, after skipping ${plain(part.skip)}` : '',
   ];
   if (isAimed(part)) return `${up(SPOTS['aimed enemy'])}${part['around distance'] ? `, within ${plain(part['around distance'])} units` : ''}${limits.slice(2).join('')}`;
   const alone = who.length === 1 && { boss: 'the boss', target: trigger }[who[0]];
-  if (alone) return up(alone) + (part.distance || least ? `, if${limits[0]}` : '') + limits.slice(2).join('');
+  if (alone) return up(alone) + (limits[0] ? `, if${limits[0]}` : '') + limits.slice(2).join('');
   const nouns = who.map(w => (w === 'target' ? trigger : NOUNS[w]?.[one ? 0 : 1] ?? w)), group = list(nouns, one ? 'or' : 'and');
   let text = `all ${group}`;
   if (one || some) {
