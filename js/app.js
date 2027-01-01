@@ -19,7 +19,7 @@ import { writeZip } from './zip.js';
 
 const KEY = 'ff2-boss-creator', GUIDED = 'ff2-boss-creator-guide', SEEN = 'ff2-boss-creator-notes', QUIET = 'ff2-boss-creator-quiet';
 const SITE = 'https://bosscreator.autismobox.com/';
-const app = { boss: null, change, undo: () => step(undo, redo), soundInput, soundAdder, soundLine, confirm, reveal, solver, checks, eventName, files: () => [...files.keys()] };
+const app = { boss: null, change, undo: () => step(undo, redo), soundInput, lengthReset, soundAdder, soundLine, confirm, reveal, solver, checks, eventName, files: () => [...files.keys()] };
 let opened = []; // what is wrong with the text of the config that was just opened, until the first change
 let undo = [], redo = [], lastKey = null, viewer, tab = 'boss';
 
@@ -423,12 +423,20 @@ async function hear(path) {
   const data = findFile(soundFile(path)) ?? await hearSound(path), is = text => [...text].every((c, n) => data[n] === c.charCodeAt(0));
   return { data, type: is('RIFF') ? 'audio/wav' : is('\x1a\x45\xdf\xa3') ? 'audio/webm' : 'audio/mpeg' };
 }
+const secondsOf = path => lengthOf(path, hear).then(t => t && String(Math.ceil(t * 10) / 10));
+// Puts the length of the song back after someone changed it. path() is the song at that moment
+function lengthReset(path, put) {
+  const button = el('button', { type: 'button', title: 'Back to the length of the song', dataset: { length: '' }, onclick: () => secondsOf(path()).then(t => (t ? put(t) : toast('The length of this song can\'t be read here.'))) }, 'Reset');
+  button.ready = () => { button.disabled = !canPlay(path()); };
+  button.ready();
+  return button;
+}
 // The box for a sound. put gets the path at every letter, and chosen(path) once there is a whole one
 // chosen gets the path of a sound that can play here, and a function that finds out how many seconds it lasts
 function soundInput(value, put, chosen = () => {}, blank = 'folder/sound.mp3') {
   const list = el('datalist', { id: `sounds-${Math.random().toString(36).slice(2)}` }, [...files.keys()].filter(f => f.startsWith('sound/')).map(f => el('option', { value: f.slice(6) })));
   const typed = () => input.value.trim().replace(/^sound\//, ''); // as it goes in the config
-  const ready = () => { play.disabled = !canPlay(typed()); }, pick = path => chosen(path, () => lengthOf(path, hear).then(t => t && String(Math.ceil(t * 10) / 10)));
+  const ready = () => { play.disabled = !canPlay(typed()); document.querySelectorAll('[data-length]').forEach(b => b.ready()); }, pick = path => chosen(path, () => secondsOf(path));
   const input = el('input', { value: value ?? '', ariaLabel: 'Sound file', placeholder: blank, spellcheck: false, oninput: () => { put(typed()); ready(); }, onchange: () => { if (canPlay(typed())) pick(typed()); } });
   input.setAttribute('list', list.id);
   const play = playButton(typed, hear);
@@ -440,12 +448,12 @@ function soundInput(value, put, chosen = () => {}, blank = 'folder/sound.mp3') {
 // One sound of the boss with everything that belongs to it: when it plays, or the length and name of music. again() draws the sounds anew
 function soundLine(s, again) {
   const at = () => `sound${app.boss.sounds.indexOf(s)}/${s.event}`, kind = VALUES[momentOf(s.event)], value = valueOf(s), music = isMusic(s.event);
-  const time = (path, seconds) => music && seconds().then(t => { if (t && s.path === path) { change(() => setMusic(s, 'time', t)); again(); } });
+  const setTime = t => { change(() => setMusic(s, 'time', t)); again(); }, time = (path, seconds) => music && seconds().then(t => { if (t && s.path === path) setTime(t); });
   return el('div.line', { dataset: { sound: s.path } }, momentOf(s.event) === 'voice' && lineSelect(s, again),
     soundInput(s.path, v => change(() => { s.path = v; }, at()), time),
     kind && el('label.note', {}, kind.label, el('select', { onchange: e => { change(() => setValue(s, e.target.value)); again(); } },
       !kind.options.some(o => o[0] === value) && el('option', { value, selected: true }, value || 'Choose'), kind.options.map(([v, text]) => el('option', { value: v, selected: v === value }, text)))),
-    music && el('div.music', {}, Object.entries(MUSIC).map(([k, text]) => el('label.note', {}, text, el('input', { value: musicValue(s, k), inputMode: k === 'time' ? 'decimal' : 'text', placeholder: k === 'time' ? 'Plays once' : '', oninput: e => change(() => setMusic(s, k, e.target.value), `${at()}/${k}`) })))));
+    music && el('div.music', {}, Object.entries(MUSIC).map(([k, text]) => el('label.note', {}, text, el('input', { value: musicValue(s, k), inputMode: k === 'time' ? 'decimal' : 'text', placeholder: k === 'time' ? 'Plays once' : '', oninput: e => change(() => setMusic(s, k, e.target.value), `${at()}/${k}`) }), k === 'time' && lengthReset(() => s.path, setTime)))));
 }
 
 // Two ways to add a sound: with an empty box to fill in, or from the list of TF2. put gets the path

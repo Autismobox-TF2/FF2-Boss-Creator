@@ -523,7 +523,7 @@ const row = (values, s, key, part) => {
     app.change(() => { for (const [k, v] of Object.entries(edits)) if (v == null) delete values[k]; else values[k] = v; }, merge && `${key}/${merge}`);
     drawCanvas();
     if (again) drawInspector(true);
-  }, app.files(), app.soundInput);
+  }, app.files(), app.soundInput, app.lengthReset);
   return part ? rangeTip(node, () => rangeOf(part, values, s), app.bossModel) : node;
 };
 
