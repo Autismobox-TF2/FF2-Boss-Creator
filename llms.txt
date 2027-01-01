@@ -113,6 +113,7 @@ What this boss does: the rage (slot 0) looks for the enemy under the crosshair. 
 - model: path of a .mdl file, such as "models/player/heavy.mdl". Empty is the normal model of the class. Don't make up a path
 - health_formula: n is the number of enemies. + - * / ^ and brackets work
 - ragedamage: damage the boss has to take for a full rage meter. Can be a formula
+- ragefromdamage: 0 means no rage from taking damage, so only abilities fill the meter, such as special_rage_gain. Leave it out for the usual way
 - maxspeed: a Scout has 400, a Heavy 230. 340 is usual
 - lives: leave it out for 1 life
 - sound_block_vo: 1 mutes the normal voice lines of the class

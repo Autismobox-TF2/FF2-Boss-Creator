@@ -1,5 +1,0 @@
-- Every boss can have all sounds and music: before and after the round, a lost round, the first kill, a destroyed building and more
-- Sounds have a volume slider, pause and stop, and they stop when you go to another tab
-- Music fills in its own length, and can have a title and artist that players see
-- Every card that plays a sound lets you choose it, such as "Play a sound from a player", Super Jump and footsteps
-- Fixed: music, "Loses a life" and the sounds of some cards never played in the game. Open your boss and export it again to fix it

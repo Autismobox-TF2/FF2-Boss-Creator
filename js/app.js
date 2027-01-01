@@ -124,7 +124,7 @@ function drawForm() {
   };
   const extraKeys = Object.keys(p).filter(k => /^(name|description)_/.test(k) && k !== 'description_en');
 
-  const now = bossClass();
+  const now = bossClass(), rages = truthy(p.ragefromdamage || '1');
   fill($('form'),
     part('Boss',
       el('label', {}, 'Name', el('input', { id: 'f-name', className: 'big', placeholder: 'Name your boss', value: p.name ?? '', spellcheck: false, oninput: e => {
@@ -137,7 +137,8 @@ function drawForm() {
       extraKeys.map(k => text(k, `${capital(k.split('_')[0])} (${k.replace(/^[a-z]+_/, '')})`))),
     part('Health and rage',
       formula('health_formula', 'Health', '(((760.8 + n) * (n - 1)) ^ 1.0341) + 2046', 'hp', 750),
-      formula('ragedamage', 'Damage for a full rage meter', '1900', 'damage', 100),
+      flip('f-ragefromdamage', 'Gain rage from taking damage', rages, v => { put('ragefromdamage', v ? '' : '0'); drawForm(); $('f-ragefromdamage').focus(); }, 'Off means only abilities fill the rage meter, such as "Regenerate rage"'),
+      rages && formula('ragedamage', 'Damage for a full rage meter', '1900', 'damage', 100),
       el('div.pair', {}, text('lives', 'Lives', { placeholder: '1', inputMode: 'numeric' }), text('ragemax', 'Highest rage', { placeholder: '100%', inputMode: 'numeric' }))),
     part('Movement and damage',
       el('div.pair', {}, text('maxspeed', 'Speed', { placeholder: '340', inputMode: 'numeric', title: 'A Scout has 400, a Heavy 230' }),

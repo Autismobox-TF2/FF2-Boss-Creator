@@ -1,2 +1,0 @@
-- Weapons, projectiles and weapon slots are picked from a list, instead of typing item numbers and class names
-- Settings with a lowest and a highest value have a box for each
