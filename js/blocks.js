@@ -635,7 +635,7 @@ function drawChooser(box, b, place) {
       if (input) { input.focus(); input.setSelectionRange(at, at); }
     } else box.querySelector('h2 > span').textContent = targetTitle(b, place, card.name);
   };
-  if (shownPicture.key !== key || !box.contains(shownPicture.picture.node)) shownPicture = { key, picture: targetPicture(part, { single: place.single, trigger, model: app.bossModel, instead: now => demo(parts.targets[picked?.name] ? `target:${picked.name}` : tutorialOfPart(now)) }) };
+  if (shownPicture.key !== key || !box.contains(shownPicture.picture.node)) shownPicture = { key, picture: targetPicture(part, { single: place.single, trigger, model: app.bossModel, instead: now => (parts.targets[picked?.name] ? `target:${picked.name}` : tutorialOfPart(now)) }) };
   const { picture } = shownPicture, [main, more] = partSettings(place, part, { name: partOf(b).name, trigger, amount: amountOf(b, place, part) });
   picture.show(part);
   const now = () => partIn(place, values, card.name) ?? part, draw = s => { const node = partRow(now, s, change, app.files()); node.dataset.box = s.name; return rangeTip(node, () => rangeOfPart(now(), s), app.bossModel); };

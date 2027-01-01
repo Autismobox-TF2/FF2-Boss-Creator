@@ -1,4 +1,5 @@
 // The settings of a target card: who, around which spot, in what area, how many and in what order. js/targets.js says how they are kept.
+import { demo } from './demos.js';
 import { el, fill } from './dom.js';
 import { settingRow } from './settings.js';
 import { isAimed, num, say, wordsOf } from './targets.js';
@@ -127,13 +128,14 @@ export function pickOnMap(part, look, roll, single = false) {
 let look = { x: 340, y: -150 }; // where the boss looks. It stays there for the next card
 let view; // one picture for all cards, so that it only loads once
 // The picture of a card. show(part) draws it again, and people can drag the spot where the boss looks. model() is the model of the boss,
-// and instead(part) what is there when the browser can't show 3D
-export function targetPicture(first, { single = false, trigger = '', model = () => '', instead = () => null } = {}) {
+// and instead(part) the card whose clip is there when the browser can't show 3D
+export function targetPicture(first, { single = false, trigger = '', model = () => '', instead = () => '' } = {}) {
   const node = el('div.demo.target-view', { role: 'img' }, el('p', {}, 'Map loading...'));
-  let part = first, rolls = new Map(), made = null;
+  let part = first, rolls = new Map(), made = null, clip = null, timer;
   const roll = k => { if (!rolls.has(k)) rolls.set(k, Math.random()); return rolls.get(k); };
   function draw() {
     node.ariaLabel = say(part, { single, target: trigger });
+    if (clip != null && clip !== instead(part)) { clip = instead(part); fill(node, demo(clip)); }
     if (!made) return;
     const found = pickOnMap(part, look, roll, single), whole = ['aimed', 'boss', 'target', 'spot'].includes(whoIn(part)), most = part.distance ? num(part.distance) : Infinity;
     if (!node.contains(made.canvas)) fill(node, made.canvas);
@@ -143,7 +145,8 @@ export function targetPicture(first, { single = false, trigger = '', model = () 
   const start = async () => {
     view ??= import('./targetview.js').then(m => m.createTargetView()).catch(e => { console.warn(e); view = undefined; return null; });
     made = await view;
-    if (made) draw(); else { node.classList.remove('target-view'); node.replaceWith(instead(part) ?? node); }
+    if (!made) { clearInterval(timer); node.className = clip = ''; }
+    draw();
   };
   if (hasTf2()) start(); else node.hidden = true;
   node.addEventListener('pointerdown', e => {
@@ -157,7 +160,7 @@ export function targetPicture(first, { single = false, trigger = '', model = () 
   });
   // What is at random is someone else each time
   let seen = false;
-  const timer = setInterval(() => { if (!node.isConnected) { if (seen) clearInterval(timer); return; } seen = true; if (/random/.test(`${part.who} ${part.around} ${part.order}`) && !matchMedia('(prefers-reduced-motion: reduce)').matches) { rolls = new Map(); draw(); } }, 1500);
+  timer = setInterval(() => { if (!node.isConnected) { if (seen) clearInterval(timer); return; } seen = true; if (/random/.test(`${part.who} ${part.around} ${part.order}`) && !matchMedia('(prefers-reduced-motion: reduce)').matches) { rolls = new Map(); draw(); } }, 1500);
   draw();
   return { node, show(now) { part = now; draw(); } };
 }
