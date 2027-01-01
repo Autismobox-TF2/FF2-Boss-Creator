@@ -550,6 +550,7 @@ function aboutCards(b, s) {
   if (s.name === 'ability') return { ...s, type: 'choice', blank: 'Choose a card', options: [...(to ? [] : [{ value: b.values.ability ?? '', text: b.values.ability ? `${findPart(b.values.ability)?.short ?? b.values.ability}, not on this boss` : 'Choose a card' }]), ...list(cardChoices(boss))],
     also: v => { const card = cardByName(boss, v), first = card && settingsOfCard(card).find(x => !sum || ['number', 'formula'].includes(x.type)); return first ? { setting: first.name, ...(!sum && { value: nowOf(card, first) }) } : {}; } };
   if (s.name === 'setting' && settings.length) { const now = b.values.setting, known = settings.some(x => x.name === now); return { ...s, type: 'choice', options: [...(known || !now ? [] : [{ value: now, text: of(now)?.label ?? now }]), ...settings.map(x => ({ value: x.name, text: x.label }))], also: v => (sum ? {} : { value: nowOf(to, of(v)) }) }; }
+  if (s.name === 'value' && sum) s = { ...s, type: 'number', label: b.values.change === 'add' ? 'How much to add' : 'Multiply by' };
   const kind = s.name === 'value' && of(b.values.setting);
   return kind && kind.type !== 'section' ? { ...kind, name: 'value', label: s.label, ...(b.values.change === 'multiply' && { unit: '', hint: '' }), clear: false, top: false, also: undefined } : s;
 }
