@@ -16,7 +16,7 @@ There are three kinds:
 - **Who is who:** Saxton Hale is always the boss and stands on the left. Players are RED, and the boss's teammates and minions are BLU. Use different classes.
 - **Camera:** it stands still, to the right of the boss. Seen from the boss it is 165 forward, 560 to the side and 125 up, with an fov of 38. For things that are wide it is further away, and for jumps also higher.
 - **Moves:** only what the card is about. The boss doesn't crouch to charge a Super Jump, for example.
-- **Length:** 3 to 6 seconds. Show the cause, then what it leads to.
+- **Length:** 3 to 6 seconds. Show the cause, then what it leads to. A moving icon, such as `sound.webm`, can be shorter, because it only repeats.
 - **Never in view:** names of players, the chat, the console and menus of plugins that have nothing to do with the card.
 
 ## Adding one

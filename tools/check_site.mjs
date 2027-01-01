@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const playwright = createRequire(import.meta.url)('playwright');
 const HERE = fileURLToPath(new URL('../', import.meta.url));
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.webm': 'video/webm', '.jpg': 'image/jpeg' };
 const value = name => { const n = process.argv.indexOf(name); return n < 0 ? null : process.argv[n + 1]; };
 const before = value('--before') && resolve(value('--before')), browsers = value('--browser')?.split(',') ?? ['chromium', 'firefox'];
 const problems = [];
@@ -90,8 +90,12 @@ async function use(page) {
   }
   // The pop-up of a card has a clip
   await page.click('[data-tab="abilities"]');
-  const card = page.locator('[draggable="true"]:visible').first();
-  if (await card.count()) { await card.hover(); await page.waitForTimeout(1500); }
+  const find = page.locator('#find');
+  await find.fill('super jump');
+  const card = page.locator('#palette .piece:visible').first();
+  await card.hover({ timeout: 10000 });
+  await page.waitForFunction(() => document.querySelector('#tip video')?.currentTime > 0, null, { timeout: 10000 }).catch(() => { throw new Error('The pop-up of a card plays no clip'); });
+  await find.fill('');
   // The picture of a range. Without 3D, it never comes
   for (const block of await page.locator('#canvas .block .head').all()) {
     await block.click();
