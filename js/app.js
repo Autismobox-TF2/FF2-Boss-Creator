@@ -860,7 +860,7 @@ function aboutSite() {
     el('p', {}, 'Everything stays on your device. Nothing is ever uploaded to a server.'),
     el('p', {}, 'The abilities come from ', link('https://github.com/Autismobox-TF2/Freak-Fortress-2-Overtime', 'Freak Fortress 2: Overtime'), ', which is based on ', link('https://github.com/Batfoxkid/Freak-Fortress-2-Rewrite', 'Freak Fortress 2 Rewrite'), ' by Batfoxkid and others.'),
     section('AI Disclaimer',
-      ['The code for this website is checked by humans, and generated with AI.', el('br'), 'Placeholder animations are created by AI. The goal is to replace them with human made ones.']),
+      'The code for this website is checked by humans, and generated with AI.'),
     section('Issues',
       ['Got an issue or suggestion? ', link(`${repo}/issues`, 'Create an issue'), '.']),
     section('License',

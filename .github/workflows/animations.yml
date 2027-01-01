@@ -1,4 +1,4 @@
-name: Animations
+name: Clips
 
 on:
   pull_request:
@@ -28,10 +28,10 @@ jobs:
         if: github.event_name == 'pull_request'
         run: node tools/check_tutorials.mjs
 
-      - name: Check Animations of Cards
+      - name: Check Clips of Cards
         if: github.event_name == 'pull_request'
-        run: node tools/check_demos.mjs --base HEAD^1
+        run: node tools/check_demos.mjs
 
-      - name: Check Animations of the Engine's Newest Abilities
+      - name: Check Clips of the Engine's Newest Abilities
         if: github.event_name != 'pull_request'
         run: node tools/check_demos.mjs --live

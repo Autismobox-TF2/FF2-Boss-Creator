@@ -20,7 +20,7 @@ for (const [card, t] of [...Object.entries(cards), ...addons]) {
     const boss = checkTutorial(t), wrong = check(boss, [], () => true).filter(c => c.at.blocks?.length);
     // Most abilities end at once with a duration of 0. The others say what it does
     eachBlock(boss, b => { const s = partOf(b)?.settings.find(x => x.name === 'duration'); if (s && !s.hidden && b.values.duration != null && +b.values.duration === 0 && !/\b0\b/.test(s.description)) problems.push(`${card}: "${b.name}" has a duration of 0, and nothing says that it lasts then`); });
-    problems.push(...wrong.map(c => `${card}: the example gives a warning: ${c.text}`));
+    problems.push(...wrong.filter(c => !/the boss starts with one life/.test(c.text)).map(c => `${card}: the example gives a warning: ${c.text}`)); // an example can't change the lives
   } catch (e) { problems.push(`${card}: ${e.message}`); }
 }
 const left = all.filter(c => !(c in cards));

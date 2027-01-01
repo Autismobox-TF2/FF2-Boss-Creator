@@ -48,7 +48,7 @@ export function showTree(scripts) {
 
 // Cards look up other cards on the boss, such as the button that gets uses. Here they find those of the example
 function during(boss, run) { const own = app.boss; app.boss = boss; try { return run(); } finally { app.boss = own; } }
-// The button below the animation. Opens a small example of the card, which can go on the boss
+// The button below the clip. Opens a small example of the card, which can go on the boss
 function tutorialButton(card, title, b) {
   const t = tutorialFor(card, b);
   return t && el('button.tutorial', { type: 'button', onclick: () => openTutorial(t, title, {
@@ -569,7 +569,7 @@ function cardSounds(b, part) {
       app.soundAdder(path => { app.change(() => { const s = newSound(event, path); if (slot !== false) { s.note = slot; b.values.slot ??= slot; } list().push(s); }); again(); }));
   });
 }
-// The animation of the selected block. It is kept while its settings change, so that it doesn't start over
+// The clip of the selected block. It is kept while its settings change, so that it doesn't start over
 let shownDemo = {};
 function demoBox(b) {
   const card = demoOf(b);

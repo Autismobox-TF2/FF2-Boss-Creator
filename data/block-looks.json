@@ -671,7 +671,7 @@
     "rage_music": "Another song takes the place of the one that plays now",
     "rage_gravity": "Less of it makes players jump higher and fall slower, more of it does the opposite",
     "rage_trap:place": "It hurts enemies who touch it, such as a saw blade on the ground or a wall",
-    "rage_trap:throw": "It hurts enemies who touch it, also while it flies. A saw blade sticks where it lands",
+    "rage_trap:throw": "It hurts enemies it hits while it moves. Once it lies still, it does nothing",
     "special_wall_jump:wall": "Jump against a wall to jump off it",
     "rage_damage": "Takes health from everyone in range at once, without a hit of the boss",
     "rage_sentry_buster": "The boss taunts first, and then hurts everyone nearby. The boss always dies from it too",

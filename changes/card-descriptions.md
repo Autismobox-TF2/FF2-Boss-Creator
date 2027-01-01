@@ -4,4 +4,4 @@
 - Fixed: names of triggers were lost after opening an exported boss
 - A warning when something starts at a lost life, but the boss has only one
 - Fixed: examples and texts that didn't do in the game what they said
-- A warning for "Give lives" on a boss with one life, where it does nothing
+- A warning for "Give the boss extra lives" on a boss with one life, where it does nothing

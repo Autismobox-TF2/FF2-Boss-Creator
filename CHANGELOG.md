@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 1e4e7b0c95c90897f5e436d9209fca594662c35c. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 948f62dcb5ca3bea1ce448f6f3af8af657ca6ea1. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
@@ -53,6 +53,8 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - The steps for installing a boss are open by default, with the full path of the config file
 - Fixed: Random critical hits was shown as off for bosses that have them
 - A warning for bosses with a companion, because both have to be on the server
+- Every card shows a clip from the game instead of a drawn animation
+- Fixed: the sounds of the default bosses had no length in the player
 
 ## Version 1.2026.12.29
 

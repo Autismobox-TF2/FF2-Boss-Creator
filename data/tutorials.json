@@ -297,12 +297,12 @@
       ]
     },
     "rage_trap:throw": {
-      "result": "The boss presses a key to throw a saw blade. It sticks where it lands.",
-      "example": {"always": [["special_button", {"button": "25", "cooldown": "8.0", "cost": "0.0", "text": "Throw saw blade"}, {"": [["rage_trap:throw", {"duration": "15.0", "damage": "100.0"}]]}]]},
+      "result": "The boss presses a key to throw a saw blade. It hurts enemies it hits while it moves.",
+      "example": {"always": [["special_button", {"button": "25", "cooldown": "8.0", "cost": "0.0", "text": "Throw saw blade"}, {"": [["rage_trap:throw", {"duration": "15.0", "delay": "0.0", "damage": "200.0"}]]}]]},
       "steps": [
         {"card": "special_button", "settings": ["button", "cooldown"], "text": "Put it behind a button or under the rage."},
-        {"card": "rage_trap:throw", "settings": ["throw", "minimum speed"], "text": "It also hurts while it flies, as long as it is fast enough."},
-        {"card": "rage_trap:throw", "settings": ["duration", "damage"], "text": "Set how long it stays and how much it hurts."}
+        {"card": "rage_trap:throw", "settings": ["throw", "minimum speed"], "text": "It hurts less when it is slower, and not at all once it lies still."},
+        {"card": "rage_trap:throw", "settings": ["duration", "delay", "damage"], "text": "The blade only starts to hurt after the delay, so keep that short. Set how long it stays and how much it hurts."}
       ]
     },
     "special_drain_beam": {
@@ -1682,7 +1682,7 @@
       ]
     },
     "special_razorback_shield": {
-      "result": "A Razorback takes the first 1500 damage for the boss.",
+      "result": "The boss carries a Razorback. While they hold it, it takes the damage for them, up to 1500.",
       "example": {"always": [["special_razorback_shield", {"durability": "1500"}]]},
       "steps": [
         {"card": "special_razorback_shield", "settings": ["durability"], "text": "The Razorback breaks after this much damage."},
@@ -2063,7 +2063,7 @@
       ]
     },
     "rage_target_class": {
-      "result": "Hitting a Medic takes 50 health more than hitting others.",
+      "result": "Hitting a Medic hurts more than hitting others.",
       "example": {"always": [["special_hit", {}, {"": [["rage_target_class", {}, {"medic": [["rage_damage", {"enemies": null, "target": "50.0"}]]}]]}]]},
       "steps": [
         {"card": "rage_target_class", "text": "It looks at the class of the player from the trigger, so put it in a card such as {special_hit}."},

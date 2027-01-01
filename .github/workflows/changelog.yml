@@ -23,15 +23,43 @@ jobs:
       - name: Check for a Line in the Changelog
         run: node tools/changelog.mjs --check HEAD^1
 
+  # GitHub Pages refuses links to other files, and sites over 1 GB
+  pack:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install Checkout
+        uses: actions/checkout@v4
+
+      - name: Check That the Site Can Be Published
+        run: |
+          links=$(find . -name .git -prune -o -type l -print)
+          if [ -n "$links" ]; then
+            echo "::error::GitHub Pages can't publish links to other files:" $links
+            exit 1
+          fi
+          size=$(tar --exclude=.git --exclude=.github --exclude='.[^/]*' -cf - . | wc -c)
+          echo "The site is $((size / 1000000)) MB. GitHub Pages allows 1000 MB"
+          if [ "$size" -gt 1000000000 ]; then
+            echo "::error::The site is $((size / 1000000)) MB. GitHub Pages allows 1000 MB"
+            exit 1
+          fi
+
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pages: write
-    # Two updates right after each other wait for each other
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # Updates right after each other wait for each other, and none is cancelled
     concurrency:
       group: changelog
+      queue: max
     env:
       GH_TOKEN: ${{ github.token }}
 
@@ -65,9 +93,16 @@ jobs:
             sleep 5
           done
 
-      # GitHub doesn't publish what a workflow pushes, unless asked
+      # After the changelog, so that an update is published once. This needs "GitHub Actions" as the source
+      # under Settings > Pages. With a branch as the source, GitHub also publishes every push by itself
+      - name: Pack the Site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
       - name: Publish the Site
-        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        id: deployment
+        uses: actions/deploy-pages@v5
 
       # Looks at the last few versions, so that a release that failed is made or updated the next time.
       # The first version is older than this workflow, and its release was made by hand
