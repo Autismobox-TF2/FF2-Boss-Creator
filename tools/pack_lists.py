@@ -52,9 +52,11 @@ EXTRA = [(256, '+%s1% faster airblast', '-%', '0.5'), (443, '+%s1% greater jump 
 WRONG = {132, 136, 141, 142, 144, 145, 147, 148, 152, 188, 219, 227, 261, 262, 271, 296, 322, 391, 401, 407, 420, 422, 433, 444, 445, 453, 534, 661, 693, 694, 695, 696, 701, 702, 703, 705, 807, 811, 2053, *range(2069, 2080)}
 # A new attribute starts with the value that most of TF2's own weapons have, so it does what its text says. No weapon has these, or
 # only with a value that does nothing
-START = {14: '0', 28: '0', 813: '0', 268: '0.5', 536: '1.5', 98: '-10', 110: '10', 111: '-10', 113: '10', 129: '-2', 140: '25', 157: '1', 159: '1', 182: '2', 190: '3', 191: '-2', 232: '5', 243: '-10', 244: '10', 253: '0.5',
-         314: '2', 351: '1', 355: '5', 366: '2', 399: '25', 427: '3', 440: '2', 490: '3', 517: '25', 613: '5', 669: '5', 774: '-0.5', 1003: '3',
+START = {14: '0', 28: '0', 813: '0', 536: '1.5', 98: '-10', 110: '10', 111: '-10', 113: '10', 129: '-2', 140: '25', 157: '1', 159: '1', 182: '2', 190: '3', 191: '-2', 232: '5', 243: '-10', 244: '10', 253: '0.5',
+         314: '2', 351: '1', 366: '2', 399: '25', 427: '3', 440: '2', 490: '3', 517: '25', 613: '5', 669: '5', 774: '-0.5', 1003: '3',
          **dict.fromkeys((63, 82, 96, 170, 173, 177, 234, 516, 525, 852), '1.5'), **dict.fromkeys((50, 91, 118, 171, 174, 313, 643, 2043), '0.5')}
+# Attributes that are only a line of text in the game. Another attribute does the work
+TEXT_ONLY = re.compile(r'^desc_|display_only|_dummy$', re.I)
 NOTHING = re.compile(r'series|strange|unusual|paint|decal|halloween|gift|craft|trad|market|medal|tool|kit\b|killstreak|sheen|style|dedicat|taunt attack name|noise|voice|footprint|exorcism|tournament|quest|contract|loaner|expire|made by|imbued|spell', re.I)
 FORMATS = {'value_is_percentage': '%', 'value_is_inverted_percentage': '-%', 'value_is_additive_percentage': '+%', 'value_is_additive': '', 'value_is_or': ''}
 
@@ -89,7 +91,7 @@ def attributes(items, text):
     for number, body in re.findall(r'^\t\t"(\d+)"\s*\n\t\t\{(.*?)^\t\t\}', block, re.M | re.S):
         own = dict(re.findall(r'"(\w+)"\s+"([^"]*)"', body))
         says = text.get(own.get('description_string', '').lstrip('#').lower(), '').replace('\\n', '\n').replace('\n', ' ').strip()
-        if says and int(number) not in WRONG and own.get('description_format') in FORMATS and own.get('attribute_type') != 'string' and not NOTHING.search(says) and not NOTHING.search(own['name']):
+        if says and int(number) not in WRONG and not TEXT_ONLY.search(own.get('attribute_class', '')) and own.get('description_format') in FORMATS and own.get('attribute_type') != 'string' and not NOTHING.search(says) and not NOTHING.search(own['name']):
             form, good = FORMATS[own['description_format']], own.get('effect_type') != 'negative'
             usual = {'%': '1.5' if good else '0.5', '-%': '0.5' if good else '1.5', '+%': '0.5'}.get(form, '1')
             own_value = next((v for v, _ in weapons.get(own['name'], Counter()).most_common()), None)

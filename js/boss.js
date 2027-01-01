@@ -705,7 +705,7 @@ const NEEDS = {
   rage_quake_machine: v => !v.model && 'needs a model',
   rage_command: v => (v.command ? `runs "${v.command}" on your server. Only use this boss if you trust who made it` : 'needs a command'),
   rage_change_setting: (v, boss) => {
-    if (!v.ability) return 'needs the name of an ability';
+    if (!v.ability) return 'needs a card to change';
     if (cardByName(boss, v.ability)) return false;
     const part = findPart(v.ability), own = part?.kind === 'passive' && v.ability.toLowerCase().startsWith(part.name) && !/ /.test(v.ability);
     return { text: `changes "${own ? part.short : v.ability}", but the boss doesn't have that card`, solve: own && (() => addTo(boss, 'always', part.name, {}, v.ability)) };
@@ -724,6 +724,8 @@ const NEEDS = {
   },
   rage_power: (_v, boss) => needsCard(boss, ['special_power']),
   rage_action_sounds: (_v, boss) => needsCard(boss, ['special_action_sounds'], { start: 'false' }),
+  // FF2 reads past the end of its list then
+  rage_random_slot: (v, _boss, b) => { const most = b.rows?.['']?.length; return most && !isOn(v.repeat) && +v.count > 1 && +v.count > most && `picks ${v.count}, but has only ${most === 1 ? '1 choice' : `${most} choices`}. Add choices, or let it pick the same one twice`; },
 };
 // If a target has been picked by the time this block runs. When that can't be known, the answer is yes
 export function hasTarget(boss, block) {
