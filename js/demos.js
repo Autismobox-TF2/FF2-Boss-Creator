@@ -9,7 +9,7 @@ export const cardName = part => part.name + (part.value != null ? `:${part.value
 // An ability that is split into several cards can be on the board as a whole, such as one from a config. Then it shows the first card.
 // Old abilities without a card of their own show the one that took their place
 const INSTEAD = { rage_rockets: 'rage_projectiles:eyes', rage_meteors: 'rage_projectiles:sky', special_gravity: 'rage_gravity', special_scale: 'rage_scale', special_color: 'rage_color', rage_danmaku_teleport: 'rage_teleport_aim', rage_block_weapon: 'rage_disarm', rage_stun: 'rage_daze', rage_overlay: 'rage_picture:show', rage_cloneattack: 'rage_minions:dead', rage_new_weapon: 'rage_give_weapon', special_menu_manager: 'special_spell_menu', rage_random_slot: 'rage_dice', special_interval: 'special_timer' };
-export const partCard = part => (!part ? null : part.variants?.length ? cardName(part.variants[0]) : INSTEAD[part.name] ?? cardName(part));
+export const partCard = part => (!part || part.preset ? null : part.variants?.length ? cardName(part.variants[0]) : INSTEAD[part.name] ?? cardName(part));
 export const demoOf = b => (b.target ? `target:${b.target}` : b.on != null ? `trigger:${b.on}` : b.sound ? 'sound' : b.run ? 'chain' : partCard(partOf(b)));
 export const fileName = card => card.replace(/[: ]/g, '-');
 export const demoFile = card => `demos/cards/${fileName(card)}.js`;

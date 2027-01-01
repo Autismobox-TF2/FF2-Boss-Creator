@@ -1,0 +1,2465 @@
+{
+  "about": "What the Tutorial button of a card shows, see docs/tutorials.md.",
+  "cards": {
+    "rage_button_uses": {
+      "result": "Each kill lets the boss fire one beam with a key.",
+      "example": {"4": [["rage_button_uses", {"uses": "1", "ability": "special_button", "add": "true"}]], "always": [["special_button", {"button": "13", "limited": "true", "cooldown": "1.0", "text": "Eye beam"}, {"": [["rage_beam", {"duration": "3.0"}]]}]]},
+      "steps": [
+        {"card": "special_button", "settings": ["button"], "text": "Put {special_button} under Always on, and pick the key that the boss presses in TF2."},
+        {"card": "special_button", "target": "limited uses", "text": "Drop {limited uses} on it. Now the key only works when the boss has a use."},
+        {"card": "rage_button_uses", "settings": ["ability", "uses"], "text": "Put {rage_button_uses} where the boss earns a use, such as a kill. Pick the button of step 1."}
+      ]
+    },
+    "special_button": {
+      "result": "The boss presses a key to freeze every enemy within 400 units. After that they have to wait 10 seconds.",
+      "example": {"always": [["special_button", {"button": "25", "cooldown": "10.0", "text": "Freeze"}, {"": [["rage_freeze", {"duration": "4.0", "target": null, "enemies": "true", "distance": "400.0"}]]}]]},
+      "steps": [
+        {"card": "special_button", "settings": ["button"], "text": "Put {special_button} under Always on and pick a key. The boss presses this key in TF2."},
+        {"card": "special_button", "settings": ["cooldown", "text"], "text": "Set how often it works. The text shows on the boss's screen, and turns red while the key doesn't work."},
+        {"card": "rage_freeze", "text": "Put what the key does behind it. Any ability works."}
+      ]
+    },
+    "rage_freeze": {
+      "result": "The rage freezes every enemy within 600 units for 5 seconds.",
+      "example": {"0": [["rage_freeze", {"target": null, "enemies": "true", "distance": "600.0", "duration": "5.0"}]]},
+      "steps": [
+        {"card": "trigger:0", "text": "Put {rage_freeze} under the moment it should happen, such as the rage."},
+        {"card": "rage_freeze", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who gets frozen. Click {enemies} to set how far it reaches."},
+        {"card": "rage_freeze", "settings": ["duration"], "text": "Click the card itself for the duration and everything else."}
+      ]
+    },
+    "rage_target_aim": {
+      "result": "The rage freezes the enemy the boss aims at.",
+      "example": {"0": [["rage_target_aim", {"distance": "1000.0", "width": "40.0"}, {"": [["rage_freeze", {"duration": "5.0"}]]}]]},
+      "steps": [
+        {"card": "rage_target_aim", "settings": ["distance", "width"], "text": "Set how far the boss can aim, and how far next to the crosshair still counts."},
+        {"card": "rage_freeze", "target": "target", "text": "Put what happens to that enemy behind \"found someone\". Drop {target} on it."},
+        {"card": "rage_target_aim", "text": "Cards behind \"found nobody\" start when there is no enemy. It can stay empty."}
+      ]
+    },
+    "target:look": {
+      "result": "A beam from the sky hits the spot the boss looks at, and hurts everyone near it.",
+      "example": {"0": [["rage_strike", {"where": "look", "damage": "300.0", "radius": "300.0"}]]},
+      "steps": [
+        {"card": "rage_strike", "target": "look", "text": "Drop {look} on an ability that happens at a place. It hits the ground or wall behind the crosshair."},
+        {"card": "rage_strike", "settings": ["radius"], "text": "Click the ability to set how far around that spot it reaches."}
+      ]
+    },
+    "rage_haywire": {
+      "result": "Every Sentry gun within 1000 units spins around for 5 seconds and shoots rockets at anyone.",
+      "example": {"0": [["rage_haywire", {"duration": "5.0", "distance": "1000.0", "aim": "2"}]]},
+      "steps": [
+        {"card": "rage_haywire", "settings": ["distance"], "text": "Set how far from the boss a Sentry gun can be."},
+        {"card": "rage_haywire", "settings": ["aim"], "text": "Pick who the Sentry guns aim at. Without a choice they shoot in random directions."},
+        {"card": "rage_haywire", "settings": ["rocket damage", "rocket interval"], "text": "Set how strong and how fast the rockets are."}
+      ]
+    },
+    "rage_sentry:place": {
+      "result": "The rage places a level 2 Sentry gun where the boss looks. The boss can have two.",
+      "example": {"0": [["rage_sentry:place", {"level": "2", "where": "look", "max": "2"}]]},
+      "steps": [
+        {"card": "rage_sentry:place", "target": "look", "text": "Drop {look} on it to choose the spot. Without it, the Sentry gun stands in front of the boss."},
+        {"card": "rage_sentry:place", "settings": ["level", "max"], "text": "Set the level, and how many the boss can have at once. With more, the one furthest away moves."},
+        {"card": "rage_sentry:place", "settings": ["duration"], "text": "Give it a duration if it should break by itself."}
+      ]
+    },
+    "rage_sentry:throw": {
+      "result": "The boss presses a key to throw a Sentry gun. It gets built where it lands.",
+      "example": {"always": [["special_button", {"button": "25", "cooldown": "20.0", "cost": "0.0", "text": "Throw Sentry gun"}, {"": [["rage_sentry:throw", {"level": "1", "max": "2", "speed": "1000"}]]}]]},
+      "steps": [
+        {"card": "special_button", "settings": ["button", "cooldown"], "text": "Put it behind a button or under the rage."},
+        {"card": "rage_sentry:throw", "settings": ["speed"], "text": "A higher throw speed gets it further away."},
+        {"card": "rage_sentry:throw", "settings": ["level", "max"], "text": "Set the level, and how many the boss can have at once."}
+      ]
+    },
+    "rage_sentry_boost:ammo": {
+      "result": "Each kill fills up all of the boss's Sentry guns.",
+      "example": {"0": [["rage_sentry:place"]], "4": [["rage_sentry_boost:ammo"]]},
+      "steps": [
+        {"card": "rage_sentry:place", "text": "The boss needs Sentry guns first, such as with {rage_sentry:place}."},
+        {"card": "rage_sentry_boost:ammo", "text": "Put {rage_sentry_boost:ammo} where they should get ammo."}
+      ]
+    },
+    "rage_sentry_boost:level": {
+      "result": "The rage places a Sentry gun. Each kill upgrades all of them to level 3.",
+      "example": {"0": [["rage_sentry:place"]], "4": [["rage_sentry_boost:level", {"level": "3"}]]},
+      "steps": [
+        {"card": "rage_sentry:place", "text": "The boss needs Sentry guns first, such as with {rage_sentry:place}."},
+        {"card": "rage_sentry_boost:level", "settings": ["level"], "text": "Put {rage_sentry_boost:level} where they should get better, and pick the level."}
+      ]
+    },
+    "rage_sentry_remove": {
+      "result": "The rage places a Sentry gun. All of them break when the boss loses a life.",
+      "example": {"0": [["rage_sentry:place"]], "-1": [["rage_sentry_remove", {"break": "true"}]]},
+      "steps": [
+        {"card": "rage_sentry:place", "text": "This is for a boss that has Sentry guns of their own."},
+        {"card": "rage_sentry_remove", "settings": ["break"], "text": "Put {rage_sentry_remove} where they should go. With {rage_sentry_remove/break} on, they explode into parts. Otherwise they vanish."}
+      ]
+    },
+    "rage_sentry_level": {
+      "result": "The rage turns Sentry guns within 800 units into level 1.",
+      "example": {"0": [["rage_sentry_level", {"level": "1", "distance": "800.0"}]]},
+      "steps": [
+        {"card": "rage_sentry_level", "settings": ["level"], "text": "Pick the level they go down to. Lower ones stay as they are."},
+        {"card": "rage_sentry_level", "settings": ["distance"], "text": "Set how far it reaches. It works on the whole map if this is empty."}
+      ]
+    },
+    "rage_sentry_hijack": {
+      "result": "Sentry guns near the boss switch sides after 4 seconds, and shoot their own team for 15 seconds.",
+      "example": {"0": [["rage_sentry_hijack"]]},
+      "steps": [
+        {"card": "rage_sentry_hijack", "settings": ["distance"], "text": "Set how close to a Sentry gun the boss has to be."},
+        {"card": "rage_sentry_hijack", "settings": ["delay", "duration"], "text": "The delay warns the Engineer. After the duration, the Sentry guns are theirs again."}
+      ]
+    },
+    "rage_bad_dispensers": {
+      "result": "For 8 seconds, every Dispenser hurts the players who stand at it.",
+      "example": {"0": [["rage_bad_dispensers", {"damage": "4.0"}]]},
+      "steps": [
+        {"card": "rage_bad_dispensers", "settings": ["damage", "interval"], "text": "Set the damage of one hit and the time between hits. Two Dispensers hurt twice as much."},
+        {"card": "rage_bad_dispensers", "settings": ["duration"], "text": "After this they heal again."}
+      ]
+    },
+    "rage_dispenser": {
+      "result": "The rage places a level 3 Dispenser for the boss's team.",
+      "example": {"0": [["rage_dispenser", {"level": "3", "duration": "30.0", "max": "1"}]]},
+      "steps": [
+        {"card": "rage_dispenser", "settings": ["level"], "text": "Pick the level. A higher one heals faster."},
+        {"card": "rage_dispenser", "settings": ["duration", "max"], "text": "Limit how long it stands and how many there can be."},
+        {"card": "rage_dispenser", "text": "It only helps the boss's team, so it is mostly for a boss with minions."}
+      ]
+    },
+    "rage_totem": {
+      "result": "A Dispenser where the boss looks marks enemies near it for death, until they destroy it.",
+      "example": {"0": [["rage_totem", {"enemies": "30", "duration": "20.0", "health": "450"}]]},
+      "steps": [
+        {"card": "rage_totem", "target": "look", "text": "Drop a card on it for where it stands."},
+        {"card": "rage_totem", "target": "enemies", "settings": ["health"], "text": "Drop {enemies} or {allies} on it for who gets the conditions. Click that card to pick them."},
+        {"card": "rage_totem", "settings": ["health", "duration"], "text": "Set how much it can take, and when it goes away by itself."}
+      ]
+    },
+    "rage_stunsg:disable": {
+      "result": "The rage turns off all buildings within 800 units for 6 seconds.",
+      "example": {"0": [["rage_stunsg:disable", {"duration": "6.0", "distance": "800.0"}]]},
+      "steps": [
+        {"card": "rage_stunsg:disable", "settings": ["building"], "text": "Pick which buildings it works on."},
+        {"card": "rage_stunsg:disable", "settings": ["duration", "distance"], "text": "Set how long they are off and how far it reaches."},
+        {"card": "rage_stunsg:disable", "settings": ["add", "max"], "text": "Each extra building makes it last longer, up to the longest duration."}
+      ]
+    },
+    "rage_stunsg:damage": {
+      "result": "The rage takes half of the health of Sentry guns within 800 units.",
+      "example": {"0": [["rage_stunsg:damage", {"health": "0.5", "building": "1"}]]},
+      "steps": [
+        {"card": "rage_stunsg:damage", "settings": ["building"], "text": "Pick which buildings it works on."},
+        {"card": "rage_stunsg:damage", "settings": ["health"], "text": "0.5 leaves half of the health."},
+        {"card": "rage_stunsg:damage", "settings": ["distance"], "text": "Set how far it reaches."}
+      ]
+    },
+    "rage_stunsg:drain": {
+      "result": "Sentry guns within 800 units lose all rockets and half of their bullets.",
+      "example": {"0": [["rage_stunsg:drain", {"ammo": "0.5", "rocket": "0.0", "building": "1"}]]},
+      "steps": [
+        {"card": "rage_stunsg:drain", "settings": ["building"], "text": "Pick which buildings it works on."},
+        {"card": "rage_stunsg:drain", "settings": ["ammo", "rocket"], "text": "0.5 leaves half of it. 0 takes everything."}
+      ]
+    },
+    "rage_attack": {
+      "result": "For 8 seconds the boss keeps punching without holding the attack button.",
+      "example": {"0": [["rage_attack", {"duration": "8.0"}]]},
+      "steps": [
+        {"card": "rage_attack", "settings": ["duration"], "text": "Set how long the boss attacks by itself."},
+        {"card": "rage_attack", "settings": ["alternate"], "text": "This is for fists. Turn it off for a weapon that is held with both hands."}
+      ]
+    },
+    "rage_chain": {
+      "result": "Lightning hits the nearest enemy for 150 damage and jumps to others close to them.",
+      "example": {"0": [["rage_chain", {"damage": "150.0", "distance": "600.0", "players": "5"}]]},
+      "steps": [
+        {"card": "rage_chain", "target": "nearest enemy", "text": "The target card is who gets hit first. {target} works inside a card such as {special_hit}."},
+        {"card": "rage_chain", "settings": ["damage", "multiply"], "text": "Each jump does a part of the damage of the one before. 1.0 always does full damage."},
+        {"card": "rage_chain", "settings": ["distance", "players"], "text": "Set how far it jumps and how many enemies it can hit."}
+      ]
+    },
+    "rage_damage": {
+      "result": "The rage does 100 damage to every enemy within 500 units.",
+      "example": {"0": [["rage_damage", {"enemies": "100.0", "distance": "500.0"}]]},
+      "steps": [
+        {"card": "rage_damage", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who gets hurt. Click {enemies} to set the damage and how far it reaches."},
+        {"card": "trigger:0", "text": "It happens at once. Put it in {rage_repeat} to hurt players several times."}
+      ]
+    },
+    "rage_strike": {
+      "result": "A beam from the sky hits the spot the boss looks at after 3 seconds.",
+      "example": {"0": [["rage_strike", {"where": "look", "delay": "3.0", "damage": "500.0", "radius": "350.0"}]]},
+      "steps": [
+        {"card": "rage_strike", "target": "look", "text": "Drop a card on it for where it hits. {enemies} gives every enemy a beam of their own."},
+        {"card": "rage_strike", "settings": ["delay"], "text": "Players see the beam during the delay, so they can run."},
+        {"card": "rage_strike", "settings": ["damage", "radius", "falloff"], "text": "Set the damage in the middle and how far it reaches. Further out it does less."}
+      ]
+    },
+    "rage_hammer": {
+      "result": "A hammer falls on the enemy under the crosshair and crushes them.",
+      "example": {"0": [["rage_hammer", {"target": null, "enemies": null, "aimed enemy": "true", "damage": "500.0"}]]},
+      "steps": [
+        {"card": "rage_hammer", "target": "aimed enemy", "text": "Drop a target card on it for who it falls on."},
+        {"card": "rage_hammer", "settings": ["damage", "radius"], "text": "The radius is small, so mostly that player gets hit."}
+      ]
+    },
+    "rage_touch": {
+      "result": "For 8 seconds the boss kills everyone they walk into.",
+      "example": {"0": [["rage_touch", {"duration": "8.0", "damage": "500.0"}]]},
+      "steps": [
+        {"card": "rage_touch", "settings": ["duration", "damage"], "text": "Set how long it works and how much a touch hurts."},
+        {"card": "rage_touch", "settings": ["interval"], "text": "The same player can get hurt again after this time."}
+      ]
+    },
+    "rage_bombs": {
+      "result": "For 8 seconds the boss throws bombs in all directions.",
+      "example": {"0": [["rage_bombs"]]},
+      "steps": [
+        {"card": "rage_bombs", "settings": ["duration", "interval"], "text": "Set how long it lasts and the time between throws."},
+        {"card": "rage_bombs", "settings": ["minimum", "maximum"], "text": "Each throw has a random amount of bombs between these two."},
+        {"card": "rage_bombs", "settings": ["damage", "speed"], "text": "A higher speed spreads them further."}
+      ]
+    },
+    "rage_projectiles:eyes": {
+      "result": "The boss shoots 5 rockets, one after another, at where they look.",
+      "example": {"0": [["rage_projectiles:eyes", {"count": "5", "interval": "0.2", "damage": "60.0"}]]},
+      "steps": [
+        {"card": "rage_projectiles:eyes", "settings": ["classname"], "text": "Pick what gets shot."},
+        {"card": "rage_projectiles:eyes", "settings": ["count", "interval"], "text": "Without time between shots, all of them fly at once. Give them some spread then."},
+        {"card": "rage_projectiles:eyes", "settings": ["damage", "speed"], "text": "Set the damage of each one and how fast it flies."}
+      ]
+    },
+    "rage_projectiles:homing": {
+      "result": "The boss shoots 3 rockets that follow enemies.",
+      "example": {"0": [["rage_projectiles:homing", {"count": "3", "interval": "0.3", "homing": "150", "speed": "700.0"}]]},
+      "steps": [
+        {"card": "rage_projectiles:homing", "settings": ["homing"], "text": "A higher turn speed makes them harder to dodge."},
+        {"card": "rage_projectiles:homing", "settings": ["speed"], "text": "Slow rockets turn in a tighter circle."},
+        {"card": "rage_projectiles:homing", "settings": ["count", "interval"], "text": "Set how many there are and the time between them."}
+      ]
+    },
+    "rage_projectiles:sky": {
+      "result": "30 rockets fall down around the spot the boss looks at.",
+      "example": {"0": [["rage_projectiles:sky", {"where": "look", "count": "30", "interval": "0.1", "radius": "450.0"}]]},
+      "steps": [
+        {"card": "rage_projectiles:sky", "target": "look", "text": "Drop a card on it for where they fall."},
+        {"card": "rage_projectiles:sky", "settings": ["radius", "height"], "text": "Set how wide the area is and how high they start."},
+        {"card": "rage_projectiles:sky", "settings": ["count", "interval"], "text": "The amount times the time between them is how long it lasts."}
+      ]
+    },
+    "rage_projectiles:ground": {
+      "result": "Rockets shoot up out of the ground around the boss for 2 seconds.",
+      "example": {"0": [["rage_projectiles:ground", {"where": "boss", "count": "20", "interval": "0.1", "radius": "350.0"}]]},
+      "steps": [
+        {"card": "rage_projectiles:ground", "target": "boss", "text": "Drop a card on it for where they come up."},
+        {"card": "rage_projectiles:ground", "settings": ["radius"], "text": "Set how wide the area is."},
+        {"card": "rage_projectiles:ground", "settings": ["count", "interval"], "text": "The amount times the time between them is how long it lasts."}
+      ]
+    },
+    "special_projectile_blast": {
+      "result": "Baseballs explode when they get close to an enemy.",
+      "example": {"always": [["special_projectile_blast"]]},
+      "steps": [
+        {"card": "special_projectile_blast", "settings": ["projectile"], "text": "Fill in what the boss shoots. tf_projectile_stun_ball is the ball of the Sandman."},
+        {"card": "trigger:always", "text": "The boss needs a weapon that shoots it. Add that in the Boss screen."},
+        {"card": "special_projectile_blast", "settings": ["damage", "radius"], "text": "Set the damage and size of the explosion."}
+      ]
+    },
+    "special_black_hole": {
+      "result": "Each rocket of the boss leaves a black hole for 4 seconds.",
+      "example": {"always": [["special_black_hole"]]},
+      "steps": [
+        {"card": "special_black_hole", "settings": ["classname"], "text": "Fill in which projectile leaves one. The boss needs a weapon or ability that shoots it."},
+        {"card": "special_black_hole", "settings": ["radius", "force"], "text": "Set how far it pulls and how hard."},
+        {"card": "special_black_hole", "settings": ["limit"], "text": "At this number, a new rocket leaves no hole until an old one is gone."}
+      ]
+    },
+    "rage_beam": {
+      "result": "The boss charges for 1 second, then shoots a beam for 4 seconds that follows the crosshair.",
+      "example": {"0": [["rage_beam", {"delay": "1.0", "duration": "4.0", "damage": "15.0"}]]},
+      "steps": [
+        {"card": "rage_beam", "settings": ["delay", "duration"], "text": "The delay gives players time to hide."},
+        {"card": "rage_beam", "settings": ["damage", "interval"], "text": "This is the damage of one hit, ten times per second here."},
+        {"card": "rage_beam", "settings": ["turn"], "text": "With this off, the beam stays where the boss aimed first."}
+      ]
+    },
+    "rage_trap:place": {
+      "result": "The rage puts a saw blade where the boss looks.",
+      "example": {"0": [["rage_trap:place", {"where": "look", "duration": "20.0", "damage": "100.0"}]]},
+      "steps": [
+        {"card": "rage_trap:place", "target": "look", "text": "Drop a card on it for where it goes. It sticks to the ground or the wall."},
+        {"card": "rage_trap:place", "settings": ["delay", "duration"], "text": "It is harmless during the delay. After the duration it goes away."},
+        {"card": "rage_trap:place", "settings": ["health"], "text": "With health, players can break it."}
+      ]
+    },
+    "rage_trap:throw": {
+      "result": "The boss presses a key to throw a saw blade. It sticks where it lands.",
+      "example": {"always": [["special_button", {"button": "25", "cooldown": "8.0", "cost": "0.0", "text": "Throw saw blade"}, {"": [["rage_trap:throw", {"duration": "15.0", "damage": "100.0"}]]}]]},
+      "steps": [
+        {"card": "special_button", "settings": ["button", "cooldown"], "text": "Put it behind a button or under the rage."},
+        {"card": "rage_trap:throw", "settings": ["throw", "minimum speed"], "text": "It also hurts while it flies, as long as it is fast enough."},
+        {"card": "rage_trap:throw", "settings": ["duration", "damage"], "text": "Set how long it stays and how much it hurts."}
+      ]
+    },
+    "special_drain_beam": {
+      "result": "Holding attack with a Medi Gun hurts the enemy in front of the boss.",
+      "example": {"always": [["special_drain_beam", {"damage": "8.0"}]]},
+      "steps": [
+        {"card": "special_drain_beam", "settings": ["weapon"], "text": "The boss needs this weapon. Add a Medi Gun in the Boss screen."},
+        {"card": "special_drain_beam", "settings": ["damage", "interval"], "text": "Set the damage of each hit and the time between hits."},
+        {"card": "special_drain_beam", "settings": ["width"], "text": "A bigger distance from the crosshair makes aiming easier."}
+      ]
+    },
+    "rage_rocket_ring": {
+      "result": "20 rockets spin around the boss and fly out faster and faster.",
+      "example": {"0": [["rage_rocket_ring", {"count": "20", "spin": "70.0", "damage": "80.0"}]]},
+      "steps": [
+        {"card": "rage_rocket_ring", "settings": ["count", "damage"], "text": "More rockets leave smaller gaps to dodge through."},
+        {"card": "rage_rocket_ring", "settings": ["spin"], "text": "A higher number turns the ring faster."},
+        {"card": "rage_rocket_ring", "settings": ["speed", "end speed"], "text": "A slow start gives players time to see it."}
+      ]
+    },
+    "special_rockets": {
+      "result": "The boss's rockets follow enemies.",
+      "example": {"always": [["special_rockets", {"turn": "90"}]]},
+      "steps": [
+        {"card": "special_rockets", "text": "The boss needs a rocket launcher. Add it in the Boss screen."},
+        {"card": "special_rockets", "target": "homing", "text": "The add-on is what changes about the rockets. Drop another one on it for extra rockets or explosions."},
+        {"card": "special_rockets", "settings": ["turn", "aim angle"], "text": "Click the add-on to set it up. A higher turn speed follows better."}
+      ]
+    },
+    "rage_parasite": {
+      "result": "A parasite jumps on an enemy near the boss and spreads to others who touch them.",
+      "example": {"0": [["rage_parasite", {"where": "boss", "damage": "5.0", "stay": "10.0"}]]},
+      "steps": [
+        {"card": "rage_parasite", "target": "boss", "text": "Drop a card on it for where it starts. Whoever comes close first gets it."},
+        {"card": "rage_parasite", "settings": ["jump", "immunity"], "text": "It jumps to the next enemy who touches them. Someone who had it is safe for a while."},
+        {"card": "rage_parasite", "settings": ["duration", "stay"], "text": "Set how long it exists in total, and how long it stays on one player."}
+      ]
+    },
+    "rage_quake_machine": {
+      "result": "A bomb next to the boss hurts enemies who are close for 10 seconds.",
+      "example": {"0": [["rage_quake_machine", {"model": "models/props_lakeside_event/bomb_temp.mdl", "where": "boss", "damage": "40.0"}]]},
+      "steps": [
+        {"card": "rage_quake_machine", "settings": ["model"], "text": "It needs a model, one of TF2 or one of your files."},
+        {"card": "rage_quake_machine", "settings": ["radius", "damage"], "text": "It hurts most next to the machine."},
+        {"card": "rage_quake_machine", "settings": ["height"], "text": "Players who are higher above the ground than this don't get hurt."}
+      ]
+    },
+    "rage_lightning_orb": {
+      "result": "A slow ball of lightning flies to where the boss looks and hurts everyone near it.",
+      "example": {"0": [["rage_lightning_orb", {"duration": "5.0", "speed": "300.0"}]]},
+      "steps": [
+        {"card": "rage_lightning_orb", "settings": ["speed"], "text": "With 0 it stays where it is."},
+        {"card": "rage_lightning_orb", "settings": ["duration"], "text": "Set how long it exists."},
+        {"card": "rage_lightning_orb", "settings": ["follow", "harmless"], "text": "{rage_lightning_orb/follow} keeps it around the boss as a shield of lightning."}
+      ]
+    },
+    "rage_light_cross": {
+      "result": "Beams of light go out from the boss in the shape of a cross for 3 seconds.",
+      "example": {"0": [["rage_light_cross"]]},
+      "steps": [
+        {"card": "rage_light_cross", "settings": ["side", "up"], "text": "Set how long the beams are. The ones to the side stop at walls."},
+        {"card": "rage_light_cross", "settings": ["duration", "width"], "text": "Set how long it lasts and how wide the beams are."}
+      ]
+    },
+    "rage_debris": {
+      "result": "For 5 seconds the boss throws debris up, which hurts players where it lands.",
+      "example": {"0": [["rage_debris", {"duration": "5.0", "damage": "30.0"}]]},
+      "steps": [
+        {"card": "rage_debris", "settings": ["duration", "interval"], "text": "Set how long it lasts and the time between pieces."},
+        {"card": "rage_debris", "settings": ["damage", "reach"], "text": "Each piece hurts players this close to it."}
+      ]
+    },
+    "rage_blink_ball": {
+      "result": "The boss shoots a slow ball, and presses special attack to teleport to it.",
+      "example": {"0": [["rage_blink_ball", {"button": "25"}]]},
+      "steps": [
+        {"card": "trigger:0", "text": "The rage shoots the ball."},
+        {"card": "rage_blink_ball", "settings": ["button", "text"], "text": "Pick the key for the teleport and tell the boss about it."},
+        {"card": "rage_blink_ball", "settings": ["speed"], "text": "A slow ball gives more time to pick the right moment."}
+      ]
+    },
+    "rage_pierce": {
+      "result": "For 8 seconds, hits of the boss go through ÜberCharges.",
+      "example": {"0": [["rage_pierce", {"duration": "8.0"}]]},
+      "steps": [
+        {"card": "rage_pierce", "settings": ["duration"], "text": "Set how long it works."},
+        {"card": "rage_pierce", "settings": ["conditions"], "text": "Pick what a hit removes. All kinds of ÜberCharge are already in the list."}
+      ]
+    },
+    "special_damage_limit": {
+      "result": "A hit of the boss does 65 damage at most, and 195 with a crit.",
+      "example": {"always": [["special_damage_limit", {"damage": "65.0"}]]},
+      "steps": [
+        {"card": "special_damage_limit", "settings": ["damage"], "text": "Crits triple the damage after this limit."},
+        {"card": "special_damage_limit", "settings": ["classname"], "text": "Fill in a weapon class to limit only that weapon, such as tf_weapon_sword."}
+      ]
+    },
+    "rage_class_damage": {
+      "result": "After the rage, the boss does double damage to Heavies for 15 seconds.",
+      "example": {"0": [["rage_class_damage", {"duration": "15.0", "heavy": "2.0"}]]},
+      "steps": [
+        {"card": "rage_class_damage", "settings": ["heavy"], "text": "2.0 is twice the damage, and 0.5 is half. 1.0 changes nothing."},
+        {"card": "rage_class_damage", "settings": ["duration"], "text": "With 0 it stays until this card is used again."}
+      ]
+    },
+    "special_burning_damage": {
+      "result": "The rage ignites enemies, and the boss hits burning enemies 50% harder.",
+      "example": {"0": [["rage_condition:give", {"boss": null, "enemies": "22 ; 8.0"}]], "always": [["special_burning_damage", {"multiply": "1.5"}]]},
+      "steps": [
+        {"card": "special_burning_damage", "settings": ["multiply"], "text": "Put {special_burning_damage} under Always on and set how much more damage it does."},
+        {"card": "rage_condition:give", "text": "The boss needs a way to ignite players, such as the condition On fire."}
+      ]
+    },
+    "rage_spell": {
+      "result": "The boss casts a meteor shower.",
+      "example": {"0": [["rage_spell", {"spell": "meteor"}]]},
+      "steps": [
+        {"card": "rage_spell", "settings": ["spell"], "text": "Pick one of the spells of the Halloween maps."},
+        {"card": "rage_spell", "settings": ["speed"], "text": "The boss casts it where they look. The speed is for spells that fly."}
+      ]
+    },
+    "special_damage_multi:players": {
+      "result": "The boss does twice as much damage to players.",
+      "example": {"always": [["special_damage_multi:players", {"players": "2.0"}]]},
+      "steps": [
+        {"card": "special_damage_multi:players", "text": "Put it under Always on."},
+        {"card": "special_damage_multi:players", "settings": ["players"], "text": "2.0 is twice the damage, and 0.5 is half."}
+      ]
+    },
+    "special_damage_multi:buildings": {
+      "result": "The boss does three times as much damage to buildings.",
+      "example": {"always": [["special_damage_multi:buildings", {"buildings": "3.0"}]]},
+      "steps": [
+        {"card": "special_damage_multi:buildings", "text": "Put it under Always on."},
+        {"card": "special_damage_multi:buildings", "settings": ["buildings"], "text": "3.0 is three times the damage, and 0.5 is half."}
+      ]
+    },
+    "rage_sentry_buster": {
+      "result": "The boss taunts like a Sentry Buster and explodes, but survives it.",
+      "example": {"0": [["rage_sentry_buster", {"magnitude": "500", "radius": "300"}]]},
+      "steps": [
+        {"card": "rage_sentry_buster", "settings": ["magnitude", "radius"], "text": "Set the damage and how far the explosion reaches."}
+      ]
+    },
+    "rage_explosive_dance": {
+      "result": "The boss taunts while explosions go off around them.",
+      "example": {"0": [["rage_explosive_dance", {"count": "30", "magnitude": "60"}]]},
+      "steps": [
+        {"card": "rage_explosive_dance", "settings": ["taunt"], "text": "The boss stands still while taunting. Turn it off to walk during the explosions."},
+        {"card": "rage_explosive_dance", "settings": ["count", "delay"], "text": "Together these are how long it lasts."},
+        {"card": "rage_explosive_dance", "settings": ["distance", "magnitude"], "text": "Set how far around the boss they go off and how much they hurt."}
+      ]
+    },
+    "rage_toxic": {
+      "result": "The air around the boss is poison for 6 seconds.",
+      "example": {"0": [["rage_toxic", {"target": null, "enemies": null, "boss": "true", "duration": "6.0", "damage": "5.0"}]]},
+      "steps": [
+        {"card": "rage_toxic", "target": "boss", "text": "Drop a target card on it for who the cloud hangs around. It hurts the other team of that player, so on an enemy it hurts the boss."},
+        {"card": "rage_toxic", "settings": ["damage", "interval"], "text": "This is the damage of one hit, five times per second here."},
+        {"card": "rage_toxic", "settings": ["radius"], "text": "Enemies have to stay this far away."}
+      ]
+    },
+    "rage_mirror": {
+      "result": "For 10 seconds, enemies who hurt the boss get half of that damage too.",
+      "example": {"0": [["rage_mirror", {"target": null, "enemies": "true", "multiplier": "0.5"}]]},
+      "steps": [
+        {"card": "rage_mirror", "target": "enemies", "text": "Drop target cards on it for whose shots come back."},
+        {"card": "rage_mirror", "settings": ["multiplier"], "text": "1.0 gives them all of the damage they do."}
+      ]
+    },
+    "rage_heartbeat": {
+      "result": "All enemies lose health for 10 seconds. Attacking gives them a break of 3 seconds.",
+      "example": {"0": [["rage_heartbeat", {"target": null, "enemies": "true"}]]},
+      "steps": [
+        {"card": "rage_heartbeat", "target": "enemies", "text": "Drop target cards on it for who loses health."},
+        {"card": "rage_heartbeat", "settings": ["minimum", "maximum", "interval"], "text": "Each heartbeat takes a random amount between these two."},
+        {"card": "rage_heartbeat", "settings": ["pause"], "text": "Hurting someone stops it for this long."}
+      ]
+    },
+    "rage_cough": {
+      "result": "The boss coughs for 10 seconds, and infects enemies who are close.",
+      "example": {"0": [["rage_cough", {"target": null, "enemies": null, "boss": "true"}]]},
+      "steps": [
+        {"card": "rage_cough", "target": "boss", "text": "Drop a target card on it for who coughs. They infect the other team."},
+        {"card": "rage_cough", "settings": ["damage", "interval"], "text": "Each cough of an infected enemy hurts them, with a random amount between the two numbers. The boss isn't hurt by their own coughs."},
+        {"card": "rage_cough", "settings": ["radius", "infected coughs"], "text": "Enemies this close start coughing too, this many times."}
+      ]
+    },
+    "rage_smite": {
+      "result": "Lightning hits the enemy under the crosshair and takes 20% of their health.",
+      "example": {"0": [["rage_smite", {"target": null, "enemies": null, "aimed enemy": "true"}]]},
+      "steps": [
+        {"card": "rage_smite", "target": "aimed enemy", "text": "Drop target cards on it for who gets hit."},
+        {"card": "rage_smite", "settings": ["damage"], "text": "0.2 is 20% of their max health. It never kills."}
+      ]
+    },
+    "rage_tether_bomb": {
+      "result": "A random enemy gets tied to a bomb. Their team has 12 seconds to break it.",
+      "example": {"0": [["rage_tether_bomb", {"target": null, "enemies": null, "random enemy": "true", "duration": "12.0", "health": "600"}]]},
+      "steps": [
+        {"card": "rage_tether_bomb", "target": "random enemy", "text": "Drop target cards on it for who gets tied."},
+        {"card": "rage_tether_bomb", "settings": ["health"], "text": "Their teammates have to do this much damage to the bomb."},
+        {"card": "rage_tether_bomb", "settings": ["range", "pull"], "text": "Set how far they can walk away from it."}
+      ]
+    },
+    "rage_head_bomb": {
+      "result": "The head of the boss explodes after 5 seconds and hurts all enemies who are close.",
+      "example": {"0": [["rage_head_bomb", {"target": null, "enemies": null, "boss": "true", "duration": "5.0"}]]},
+      "steps": [
+        {"card": "rage_head_bomb", "target": "boss", "text": "Drop a target card on it for whose head it is. It hurts the other team of that player."},
+        {"card": "rage_head_bomb", "settings": ["damage", "radius"], "text": "Enemies can hide behind a wall."}
+      ]
+    },
+    "rage_firework": {
+      "result": "Each hit launches the enemy up, where they burst like a firework.",
+      "example": {"always": [["special_hit", {}, {"": [["rage_firework"]]}]]},
+      "steps": [
+        {"card": "rage_firework", "target": "target", "text": "The player on the target card flies. Here that is who the boss hit."},
+        {"card": "rage_firework", "settings": ["speed", "delay"], "text": "Set how fast they go up and when they burst."}
+      ]
+    },
+    "rage_ambush": {
+      "result": "A crocodile snaps at everyone close to the boss after a second.",
+      "example": {"0": [["rage_ambush", {"target": null, "enemies": null, "boss": "true"}]]},
+      "steps": [
+        {"card": "rage_ambush", "target": "boss", "text": "Drop a target card on it for where the crocodile comes up. It hurts the other team of that player."},
+        {"card": "rage_ambush", "settings": ["delay", "radius"], "text": "Enemies who are this close after the delay get hurt."},
+        {"card": "rage_ambush", "settings": ["damage"], "text": "Set how much it hurts them."}
+      ]
+    },
+    "rage_pumpkins": {
+      "result": "The boss puts 6 pumpkin bombs on the ground, which explode one after another.",
+      "example": {"0": [["rage_pumpkins", {"target": null, "enemies": null, "boss": "true", "count": "6"}]]},
+      "steps": [
+        {"card": "rage_pumpkins", "target": "boss", "text": "Drop a target card on it for who places them."},
+        {"card": "rage_pumpkins", "settings": ["count", "space"], "text": "They go in a row where the player looks."},
+        {"card": "rage_pumpkins", "settings": ["fuse", "damage"], "text": "Set when each one explodes and how much it hurts."}
+      ]
+    },
+    "rage_light_spear": {
+      "result": "The boss throws a spear of lightning that shocks an enemy.",
+      "example": {"0": [["rage_light_spear", {"target": null, "enemies": null, "boss": "true", "damage": "15.0"}]]},
+      "steps": [
+        {"card": "rage_light_spear", "target": "boss", "text": "Drop a target card on it for who throws it."},
+        {"card": "rage_light_spear", "settings": ["damage", "ticks"], "text": "The damage comes this many times."}
+      ]
+    },
+    "rage_star_orb": {
+      "result": "The boss sends out a slow orb that shoots stars at enemies.",
+      "example": {"0": [["rage_star_orb", {"target": null, "enemies": null, "boss": "true"}]]},
+      "steps": [
+        {"card": "rage_star_orb", "target": "boss", "text": "Drop a target card on it for who casts it."},
+        {"card": "rage_star_orb", "settings": ["lifetime", "interval"], "text": "The time it lives and the time between stars decide how many stars there are."},
+        {"card": "rage_star_orb", "settings": ["damage", "turn"], "text": "Set the damage of a star and how well it follows enemies."}
+      ]
+    },
+    "rage_danmaku_condition": {
+      "result": "The boss does 50% more damage for 15 seconds.",
+      "example": {"0": [["rage_danmaku_condition", {"damage": "1.5", "duration": "15.0"}]]},
+      "steps": [
+        {"card": "rage_danmaku_condition", "settings": ["damage"], "text": "2.0 is twice the damage."},
+        {"card": "rage_danmaku_condition", "settings": ["duration"], "text": "Set how long it lasts."}
+      ]
+    },
+    "special_projectile_effect": {
+      "result": "The boss's projectiles fly with flames around them.",
+      "example": {"always": [["special_projectile_effect"]]},
+      "steps": [
+        {"card": "special_projectile_effect", "settings": ["particle"], "text": "Pick an effect. It works on everything the boss shoots."},
+        {"card": "special_projectile_effect", "text": "The boss needs a weapon or an ability that shoots something."}
+      ]
+    },
+    "rage_prop": {
+      "result": "Every enemy within 500 units looks like a resupply locker for 5 seconds.",
+      "example": {"0": [["rage_prop", {"target": null, "enemies": "true", "distance": "500.0", "duration": "5.0", "hide": "true"}]]},
+      "steps": [
+        {"card": "rage_prop", "settings": ["model"], "text": "Pick a model, one of TF2 or one of your files."},
+        {"card": "rage_prop", "target": "hides players", "text": "Drop {hides players} on it, or the players can be seen in the prop."},
+        {"card": "rage_prop", "text": "They can still walk around. Put {rage_hold} next to it with the same duration to stop that."}
+      ]
+    },
+    "rage_tradespam": {
+      "result": "Pictures cover the screens of all enemies, faster and faster.",
+      "example": {"0": [["rage_tradespam"]]},
+      "steps": [
+        {"card": "rage_tradespam", "settings": ["path", "count"], "text": "The pictures are materials with the same name and a number, such as trade_1 and trade_2. Fill in the name without the number."},
+        {"card": "rage_tradespam", "text": "Add the files of your own pictures in the Files screen."},
+        {"card": "rage_tradespam", "settings": ["duration"], "text": "This is how long each picture stays."}
+      ]
+    },
+    "spawn_many_objects_on_death": {
+      "result": "The boss drops 8 pickups when they die.",
+      "example": {"always": [["spawn_many_objects_on_death", {"amount": "8"}]]},
+      "steps": [
+        {"card": "spawn_many_objects_on_death", "settings": ["model"], "text": "Pick how they look. Players can walk over them."},
+        {"card": "spawn_many_objects_on_death", "settings": ["amount"], "text": "Set how many there are."}
+      ]
+    },
+    "spawn_many_objects_on_kill": {
+      "result": "Every player the boss kills drops 3 pickups.",
+      "example": {"always": [["spawn_many_objects_on_kill", {"amount": "3"}]]},
+      "steps": [
+        {"card": "spawn_many_objects_on_kill", "settings": ["model"], "text": "Pick how they look. Players can walk over them."},
+        {"card": "spawn_many_objects_on_kill", "settings": ["amount"], "text": "Set how many there are for each kill. n is the number of players."}
+      ]
+    },
+    "special_dropprop": {
+      "result": "Killed players leave a model behind that stays for 60 seconds.",
+      "example": {"always": [["special_dropprop", {"model": "models/props_gameplay/resupply_locker.mdl", "duration": "60.0"}]]},
+      "steps": [
+        {"card": "special_dropprop", "settings": ["model"], "text": "Pick the model, one of TF2 or one of your files."},
+        {"card": "special_dropprop", "settings": ["duration"], "text": "They go away after this time."}
+      ]
+    },
+    "special_projectile_model": {
+      "result": "Everything the boss shoots looks like an eyeball.",
+      "example": {"always": [["special_projectile_model", {"all": [{"k": "model", "v": "models/props_halloween/eyeball_projectile.mdl"}]}]]},
+      "steps": [
+        {"card": "special_projectile_model", "settings": ["all"], "text": "Fill in a model for all projectiles, or only for one kind, such as grenades."},
+        {"card": "special_projectile_model", "text": "The boss needs a weapon or an ability that shoots something."}
+      ]
+    },
+    "special_noanims": {
+      "result": "The boss's model plays its own animations instead of those of the class.",
+      "example": {"always": [["special_noanims"]]},
+      "steps": [
+        {"card": "special_noanims", "text": "Only use this for a model that has no class animations, such as a prop or a monster. Pick the model in the Boss screen."},
+        {"card": "special_noanims", "settings": ["custom model rotates"], "text": "Turn this off if the model shouldn't turn with the boss."}
+      ]
+    },
+    "rage_model": {
+      "result": "The boss looks like the Horseless Headless Horsemann for 10 seconds.",
+      "example": {"0": [["rage_model", {"model": "models/bots/headless_hatman.mdl", "animations": "false", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_model", "settings": ["model"], "text": "Pick the model, one of TF2 or one of your files."},
+        {"card": "rage_model", "settings": ["animations"], "text": "Turn this on for a model that is made for the class, and off for one with animations of its own."},
+        {"card": "rage_model", "settings": ["duration"], "text": "After this, the boss gets their usual model back."}
+      ]
+    },
+    "rage_skin": {
+      "result": "The boss gets another skin when they lose a life.",
+      "example": {"-1": [["rage_skin", {"skin": "1"}]]},
+      "steps": [
+        {"card": "rage_skin", "settings": ["skin"], "text": "The first skin of a model is 0. The preview in the Boss screen shows the ones that yours has."},
+        {"card": "trigger:-1", "text": "Without a duration it stays, such as for a second phase."}
+      ]
+    },
+    "rage_outline": {
+      "result": "The boss sees every enemy through walls for 8 seconds.",
+      "example": {"0": [["rage_outline", {"duration": "8.0"}]]},
+      "steps": [
+        {"card": "rage_outline", "target": "enemies", "text": "Drop target cards on it for who gets an outline. Everyone in the game sees it."},
+        {"card": "rage_outline", "settings": ["duration"], "text": "Set how long it stays."}
+      ]
+    },
+    "rage_particle": {
+      "result": "Ghosts fly around the boss for 5 seconds.",
+      "example": {"0": [["rage_particle", {"duration": "5.0"}]]},
+      "steps": [
+        {"card": "rage_particle", "settings": ["particle"], "text": "Pick an effect."},
+        {"card": "rage_particle", "settings": ["height"], "text": "Set where it is. 40 is the middle of the body."},
+        {"card": "rage_particle", "target": "boss", "text": "Drop target cards on it for who gets it."}
+      ]
+    },
+    "rage_color": {
+      "result": "The boss turns see-through for 10 seconds.",
+      "example": {"0": [["rage_color", {"color": "255 ; 255 ; 255 ; 60", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_color", "settings": ["color"], "text": "The last number is how solid they are. 0 can't be seen at all, and 255 is normal."},
+        {"card": "rage_color", "target": "boss", "text": "Drop target cards on it for who changes color."}
+      ]
+    },
+    "rage_fog": {
+      "result": "Thick dark fog covers the map for 10 seconds, except for the boss.",
+      "example": {"0": [["rage_fog", {"boss": null, "enemies": "true", "color": "20 ; 20 ; 30", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_fog", "target": "enemies", "text": "Only players on a target card see the fog."},
+        {"card": "rage_fog", "settings": ["start", "end"], "text": "Closer numbers make it harder to see."},
+        {"card": "rage_fog", "settings": ["color"], "text": "Dark fog is scarier, and light fog is easier to see."}
+      ]
+    },
+    "rage_text": {
+      "result": "Everyone reads a text when the boss uses their rage.",
+      "example": {"0": [["rage_text", {"text": "There is no escape!", "boss": "true", "enemies": "true"}]]},
+      "steps": [
+        {"card": "rage_text", "settings": ["text", "type"], "text": "Fill in the text and where it shows."},
+        {"card": "rage_text", "target": "enemies", "text": "Only players on a target card see it."},
+        {"card": "rage_text", "settings": ["x", "y"], "text": "0 is the left or the top of the screen, 1 is the right or the bottom, and -1 is the middle."}
+      ]
+    },
+    "rage_countdown": {
+      "result": "Every enemy sees a countdown of 5 seconds.",
+      "example": {"0": [["rage_countdown", {"duration": "5.0"}]]},
+      "steps": [
+        {"card": "rage_countdown", "settings": ["duration"], "text": "Use the same duration as the card that the countdown is about, such as {rage_freeze}."},
+        {"card": "rage_countdown", "settings": ["text"], "text": "%d becomes the seconds that are left."},
+        {"card": "rage_countdown", "target": "enemies", "text": "Drop target cards on it for who sees it."}
+      ]
+    },
+    "rage_flash": {
+      "result": "A blue light flashes in front of every enemy for 5 seconds.",
+      "example": {"0": [["rage_flash"]]},
+      "steps": [
+        {"card": "rage_flash", "settings": ["sprite"], "text": "Fill in a sprite of TF2 or one of your files."},
+        {"card": "rage_flash", "settings": ["size", "brightness"], "text": "Bigger and brighter makes it harder to see."}
+      ]
+    },
+    "special_hud_text": {
+      "result": "The boss always sees how their special key works.",
+      "example": {"always": [["special_hud_text", {"text": "SPECIAL ATTACK: freeze everyone"}]]},
+      "steps": [
+        {"card": "special_hud_text", "settings": ["text"], "text": "Write what the boss should know."},
+        {"card": "special_hud_text", "settings": ["y"], "text": "Move it up or down, so that it doesn't cover the rage meter."},
+        {"card": "special_hud_text", "target": "boss", "text": "Only players on a target card see it."}
+      ]
+    },
+    "special_kill_icon": {
+      "result": "Kills of the boss show a saw in the kill feed.",
+      "example": {"always": [["special_kill_icon", {"icons": [{"k": "*", "v": "saw_kill"}]}]]},
+      "steps": [
+        {"card": "special_kill_icon", "settings": ["icons"], "text": "Pick a weapon and the icon that its kills get. * is for every weapon without an icon of its own."}
+      ]
+    },
+    "special_ragdoll": {
+      "result": "Players the boss kills turn into gold.",
+      "example": {"always": [["special_ragdoll", {"type": "gold"}]]},
+      "steps": [
+        {"card": "special_ragdoll", "settings": ["type"], "text": "Pick what happens to the bodies. It works on every kill of the boss."}
+      ]
+    },
+    "special_footsteps": {
+      "result": "The ground shakes when the boss walks.",
+      "example": {"always": [["special_footsteps", {"distance": "600.0", "strength": "15.0"}]]},
+      "steps": [
+        {"card": "special_footsteps", "settings": ["distance", "strength"], "text": "Set how far players feel it and how strong it is."},
+        {"card": "special_footsteps", "settings": ["level"], "text": "This is how far they hear the steps. Add your own sounds in the Sounds screen."}
+      ]
+    },
+    "rage_picture:show": {
+      "result": "A picture covers the screens of all enemies for 6 seconds.",
+      "example": {"0": [["rage_picture:show"]]},
+      "steps": [
+        {"card": "rage_picture:show", "settings": ["path"], "text": "Fill in a material without .vmt. Add the files of your own picture in the Files screen."},
+        {"card": "rage_picture:show", "target": "enemies", "text": "Drop target cards on it for who sees it."},
+        {"card": "rage_picture:show", "settings": ["duration"], "text": "Set how long they see it."}
+      ]
+    },
+    "rage_picture:killed": {
+      "result": "Players the boss kills see a picture.",
+      "example": {"4": [["rage_picture:killed", {"duration": "5.0"}]]},
+      "steps": [
+        {"card": "trigger:4", "text": "Put it under this trigger, so that it happens at a kill."},
+        {"card": "rage_picture:killed", "settings": ["path"], "text": "Fill in a material without .vmt. Add the files of your own picture in the Files screen."},
+        {"card": "rage_picture:killed", "settings": ["duration"], "text": "Set how long they see it."}
+      ]
+    },
+    "special_arms": {
+      "result": "The boss sees the arms of a Scout on their weapon.",
+      "example": {"always": [["special_arms"]]},
+      "steps": [
+        {"card": "special_arms", "settings": ["model"], "text": "Pick the arms. Your own need to be made for the class of the boss."},
+        {"card": "special_arms", "settings": ["classname"], "text": "Fill in a weapon class to only change that weapon."}
+      ]
+    },
+    "special_sentry": {
+      "result": "When the boss takes out the construction PDA, they throw a Sentry gun instead.",
+      "example": {"always": [["special_sentry", {}, {"build ": [["rage_sentry:throw", {"max": "2"}]]}]]},
+      "steps": [
+        {"card": "special_sentry", "text": "This is for an Engineer boss. Give them a construction PDA in the Boss screen."},
+        {"card": "rage_sentry:throw", "text": "Put what happens behind \"takes out the PDA\"."}
+      ]
+    },
+    "special_start": {
+      "result": "The boss is invulnerable for the first 5 seconds of the round.",
+      "example": {"always": [["special_start", {"delay": "0.0"}, {"": [["rage_uber", {"duration": "5.0"}]]}]]},
+      "steps": [
+        {"card": "special_start", "settings": ["delay"], "text": "Set how long after the start it happens."},
+        {"card": "rage_uber", "text": "Put what should happen behind it. Any ability works."}
+      ]
+    },
+    "special_hit": {
+      "result": "Hitting an enemy sets them on fire.",
+      "example": {"always": [["special_hit", {"cooldown": "0.0"}, {"": [["rage_condition:give", {"boss": null, "target": "22 ; 5.0"}]]}]]},
+      "steps": [
+        {"card": "rage_condition:give", "target": "target", "text": "Put what happens behind it. Drop {target} on it."},
+        {"card": "special_hit", "settings": ["cooldown"], "text": "Use this to make it happen less often."},
+        {"card": "special_hit", "text": "Add-ons choose which hits count, such as {only melee} or {only chance}."}
+      ]
+    },
+    "special_swing": {
+      "result": "Each swing of the melee weapon shoots a rocket, once per second at most.",
+      "example": {"always": [["special_swing", {"weapon slot": "2", "cooldown": "1.0"}, {"": [["rage_projectiles:eyes", {"count": "1"}]]}]]},
+      "steps": [
+        {"card": "special_swing", "settings": ["weapon slot"], "text": "Pick the weapon it is for. It works even if the attack misses."},
+        {"card": "special_swing", "settings": ["cooldown"], "text": "Attacks within this time do nothing extra."},
+        {"card": "rage_projectiles:eyes", "text": "Put what an attack does behind it."}
+      ]
+    },
+    "special_jar": {
+      "result": "A thrown jar stuns everyone it hits.",
+      "example": {"always": [["special_jar", {}, {"": [["rage_daze", {"target": "true", "enemies": null, "duration": "3.0"}]]}]]},
+      "steps": [
+        {"card": "special_jar", "text": "Give the boss a jar in the Boss screen, such as Jarate."},
+        {"card": "rage_daze", "target": "target", "text": "Put what happens to each enemy behind it, with {target}."},
+        {"card": "special_jar", "settings": ["radius", "usual"], "text": "Set how far it splashes, and if they also get the jar's usual effect."}
+      ]
+    },
+    "special_airblast": {
+      "result": "Airblasted enemies also freeze for 2 seconds.",
+      "example": {"always": [["special_airblast", {}, {"": [["rage_freeze", {"duration": "2.0"}]]}]]},
+      "steps": [
+        {"card": "special_airblast", "text": "Give the boss a flamethrower in the Boss screen."},
+        {"card": "rage_freeze", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
+      ]
+    },
+    "special_stabbed": {
+      "result": "A Spy who backstabs the boss gets launched into the air.",
+      "example": {"always": [["special_stabbed", {}, {"": [["rage_launch", {"boss": null, "target": "1000.0"}]]}]]},
+      "steps": [
+        {"card": "rage_launch", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
+      ]
+    },
+    "special_kill_streak": {
+      "result": "3 kills within 8 seconds make the boss fast.",
+      "example": {"always": [["special_kill_streak", {"kills": "3", "time": "8.0"}, {"": [["rage_speed", {"boss": "520.0", "duration": "8.0"}]]}]]},
+      "steps": [
+        {"card": "special_kill_streak", "settings": ["kills", "time"], "text": "Each kill has to come within this time after the one before."},
+        {"card": "rage_speed", "text": "Put the reward behind it."}
+      ]
+    },
+    "special_round_end": {
+      "result": "The boss taunts when they win.",
+      "example": {"always": [["special_round_end", {}, {"win_": [["rage_taunt", {"boss": "true", "enemies": null}]]}]]},
+      "steps": [
+        {"card": "rage_taunt", "text": "Put what happens after a win behind \"the boss wins\"."},
+        {"card": "special_round_end", "text": "What happens after a loss goes behind \"the boss loses\". That works even if the boss is dead."}
+      ]
+    },
+    "special_countdown": {
+      "result": "Everyone sees a clock of 3 minutes. The boss gets crits for 20 seconds when it runs out.",
+      "example": {"always": [["special_countdown", {"time": "180"}, {"": [["rage_condition:give", {"boss": "56 ; 20.0"}]]}]]},
+      "steps": [
+        {"card": "special_countdown", "settings": ["time", "text"], "text": "%s in the text becomes the time that is left."},
+        {"card": "rage_condition:give", "text": "Put what happens at the end behind it."},
+        {"card": "special_countdown", "text": "Drop {ends round} on it if the clock should decide who wins."}
+      ]
+    },
+    "special_players_left": {
+      "result": "The boss sees everyone through walls once 3 enemies are left.",
+      "example": {"always": [["special_players_left", {"players": "3"}, {"": [["rage_outline", {"duration": "30.0"}]]}]]},
+      "steps": [
+        {"card": "special_players_left", "settings": ["players"], "text": "It happens once, when this many enemies are left."},
+        {"card": "special_players_left", "settings": ["repeat"], "text": "Turn this on to do it again at each death after that."},
+        {"card": "rage_outline", "text": "Put what should happen behind it."}
+      ]
+    },
+    "special_land": {
+      "result": "Landing after a big jump throws nearby enemies up.",
+      "example": {"always": [["special_land", {"height": "300.0", "cooldown": "3.0"}, {"": [["rage_launch", {"boss": null, "enemies": "500.0", "distance": "400.0"}]]}]]},
+      "steps": [
+        {"card": "special_land", "settings": ["height"], "text": "Small drops don't count below this height."},
+        {"card": "rage_launch", "text": "Put what the landing does behind it."}
+      ]
+    },
+    "special_hazard": {
+      "result": "The boss goes back to their spawn when they fall in a pit.",
+      "example": {"always": [["special_hazard", {"damage": "50.0", "block": "true"}, {"": [["rage_place", {}]]}]]},
+      "steps": [
+        {"card": "special_hazard", "settings": ["damage"], "text": "Smaller damage of the map doesn't count."},
+        {"card": "special_hazard", "settings": ["block"], "text": "The add-on keeps the boss alive. Without it the pit still hurts them."},
+        {"card": "rage_place", "text": "Put what should happen behind it. {rage_place} goes to the spawn when no place was saved."}
+      ]
+    },
+    "special_sense:decloak": {
+      "result": "A Spy who decloaks near the boss shows up through walls.",
+      "example": {"always": [["special_sense:decloak", {"decloak": "800.0"}, {"": [["rage_outline", {"enemies": null, "boss": null, "target": "true", "duration": "5.0"}]]}]]},
+      "steps": [
+        {"card": "special_sense:decloak", "settings": ["decloak", "cooldown"], "text": "Set how close the Spy has to be. The same Spy counts again after the cooldown."},
+        {"card": "rage_outline", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
+      ]
+    },
+    "special_sense:sentry": {
+      "result": "The boss sees an Engineer who builds a Sentry gun nearby.",
+      "example": {"always": [["special_sense:sentry", {"sentry": "1000.0"}, {"": [["rage_outline", {"enemies": null, "boss": null, "target": "true", "duration": "5.0"}]]}]]},
+      "steps": [
+        {"card": "special_sense:sentry", "settings": ["sentry", "cooldown"], "text": "Set how close the Engineer has to be."},
+        {"card": "rage_outline", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
+      ]
+    },
+    "special_sense:uber": {
+      "result": "An enemy who uses an ÜberCharge near the boss gets pushed up.",
+      "example": {"always": [["special_sense:uber", {"uber": "600.0"}, {"": [["rage_launch", {"boss": null, "target": "800.0"}]]}]]},
+      "steps": [
+        {"card": "special_sense:uber", "settings": ["uber", "cooldown"], "text": "Set how close they have to be."},
+        {"card": "rage_launch", "target": "target", "text": "Put what happens behind it. Drop {target} on it. Choose something that works on invulnerable players."}
+      ]
+    },
+    "special_sense:banner": {
+      "result": "The boss gets a shield when a Soldier blows a banner nearby.",
+      "example": {"always": [["special_sense:banner", {"banner": "800.0"}, {"": [["rage_shield", {"boss": "true", "duration": "8.0", "damage": "0.5"}]]}]]},
+      "steps": [
+        {"card": "special_sense:banner", "settings": ["banner", "cooldown"], "text": "A Demoman who charges with a shield counts too."},
+        {"card": "rage_shield", "text": "Put what happens behind it. It can be for the boss, or for that enemy with {target}."}
+      ]
+    },
+    "special_sense:aim": {
+      "result": "A Sniper who aims at the boss gets a shaking screen.",
+      "example": {"always": [["special_sense:aim", {"aim": "3000.0", "cooldown": "15.0"}, {"": [["rage_shake", {"duration": "4.0"}]]}]]},
+      "steps": [
+        {"card": "special_sense:aim", "settings": ["aim", "cooldown"], "text": "Set how far away the Sniper can be."},
+        {"card": "rage_shake", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
+      ]
+    },
+    "rage_next_hit": {
+      "result": "After the rage, the next hit freezes that enemy.",
+      "example": {"0": [["rage_next_hit", {"hits": "1", "duration": "10.0"}, {"": [["rage_freeze", {"duration": "5.0"}]]}]]},
+      "steps": [
+        {"card": "trigger:0", "text": "Use this when only the hits after a rage or key should count. {special_hit} works all the time."},
+        {"card": "rage_next_hit", "settings": ["hits", "duration"], "text": "Set how many hits count, and how long the boss has for them."},
+        {"card": "rage_freeze", "target": "target", "text": "Put what the hit does behind it. Drop {target} on it."}
+      ]
+    },
+    "rage_next_voice": {
+      "result": "After the rage, calling for a Medic heals the boss once.",
+      "example": {"0": [["rage_next_voice", {"calls": "1", "duration": "20.0"}, {"": [["rage_heal", {"amount": "0.1"}]]}]]},
+      "steps": [
+        {"card": "rage_next_voice", "settings": ["calls", "duration"], "text": "Set how many voice commands count, and how long the boss has for them."},
+        {"card": "rage_heal", "text": "Put what a voice command does behind it."}
+      ]
+    },
+    "special_power": {
+      "result": "The boss gets faster when half of the enemies are dead, and faster again near the end.",
+      "example": {"always": [["special_power", {"levels": "0.0 ; 0.5 ; 1.0"}, {"": [[["rage_speed", {"boss": "340.0", "duration": "600.0"}]], [["rage_speed", {"boss": "400.0", "duration": "600.0"}]], [["rage_speed", {"boss": "460.0", "duration": "600.0"}]]]}]]},
+      "steps": [
+        {"card": "special_power", "settings": ["half", "full"], "text": "Power 0.5 comes when this part of the enemies is dead, and 1.0 at the second number."},
+        {"card": "special_power", "settings": ["levels"], "text": "Each number is a level. The cards of a level start when the power gets that high."},
+        {"card": "rage_speed", "text": "Put what each level does behind it. {rage_power} can use the power in the rage too."}
+      ]
+    },
+    "rage_gaze": {
+      "result": "For 15 seconds, enemies who look at the boss freeze.",
+      "example": {"0": [["rage_gaze", {"duration": "15.0", "cooldown": "6.0"}, {"": [["rage_freeze", {"duration": "3.0"}]]}]]},
+      "steps": [
+        {"card": "rage_gaze", "settings": ["angle"], "text": "A smaller angle means they have to look more straight at the boss."},
+        {"card": "rage_gaze", "settings": ["cooldown"], "text": "The same enemy is safe for this long after it."},
+        {"card": "rage_freeze", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
+      ]
+    },
+    "special_timer": {
+      "result": "Every 20 seconds a beam falls on a random enemy.",
+      "example": {"always": [["special_timer", {"interval": "20.0"}, {"": [["rage_strike", {"where": "random enemy", "delay": "2.0", "damage": "200.0", "radius": "200.0"}]]}]]},
+      "steps": [
+        {"card": "special_timer", "settings": ["interval", "max interval"], "text": "With a max time, each wait is a random time between the two."},
+        {"card": "rage_strike", "text": "Put what should happen behind it."}
+      ]
+    },
+    "special_water": {
+      "result": "The boss heals while they stand in water.",
+      "example": {"always": [["special_water", {"boss": "true", "interval": "1.0"}, {"": [["rage_heal", {"amount": "0.01"}]]}]]},
+      "steps": [
+        {"card": "special_water", "target": "boss", "text": "Drop target cards on it for who has to be in the water."},
+        {"card": "special_water", "settings": ["interval", "depth"], "text": "It happens again after this time, as long as they are deep enough."},
+        {"card": "rage_heal", "text": "Put what should happen behind it."}
+      ]
+    },
+    "rage_hold": {
+      "result": "Nobody within 600 units of the boss can move for 3 seconds.",
+      "example": {"0": [["rage_hold", {"target": null, "enemies": "true", "distance": "600.0", "duration": "3.0"}]]},
+      "steps": [
+        {"card": "rage_hold", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who gets held."},
+        {"card": "rage_hold", "settings": ["duration"], "text": "Set how long it lasts."},
+        {"card": "rage_hold", "settings": ["attack"], "text": "Turn this on if they should still be able to fight back."}
+      ]
+    },
+    "rage_slap": {
+      "result": "Everyone within 500 units flies in a random direction.",
+      "example": {"0": [["rage_slap", {"enemies": "true", "distance": "500.0"}]]},
+      "steps": [
+        {"card": "rage_slap", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who gets slapped, and click it for the distance."},
+        {"card": "trigger:0", "text": "Put it in {rage_repeat} to slap them several times."}
+      ]
+    },
+    "rage_dizzy": {
+      "result": "All enemies within 800 units have a swaying view for 8 seconds.",
+      "example": {"0": [["rage_dizzy", {"target": null, "enemies": "true", "distance": "800.0", "duration": "8.0"}]]},
+      "steps": [
+        {"card": "rage_dizzy", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who gets dizzy."},
+        {"card": "rage_dizzy", "settings": ["sway"], "text": "Set how much their view moves."},
+        {"card": "rage_dizzy", "settings": ["aim"], "text": "With this off they still shoot straight."}
+      ]
+    },
+    "rage_pull": {
+      "result": "The rage pulls all enemies within 1000 units to the boss.",
+      "example": {"0": [["rage_pull", {"target": null, "enemies": "true", "distance": "1000.0", "multiply": "1.5"}]]},
+      "steps": [
+        {"card": "rage_pull", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who gets pulled. {aimed enemy} pulls one player like a hook."},
+        {"card": "rage_pull", "settings": ["multiply", "upward"], "text": "Enemies further away go faster. They need some upward speed to get off the ground."}
+      ]
+    },
+    "rage_abduct": {
+      "result": "Beams around the boss lift enemies up.",
+      "example": {"0": [["rage_abduct", {"where": "boss", "count": "15", "distance": "600.0"}]]},
+      "steps": [
+        {"card": "rage_abduct", "target": "boss", "text": "Drop a card on it for the middle of the area."},
+        {"card": "rage_abduct", "settings": ["count", "distance"], "text": "More beams in a smaller area are harder to dodge."},
+        {"card": "rage_abduct", "settings": ["speed", "height"], "text": "Set how fast they go up and how high the beams are."}
+      ]
+    },
+    "rage_scramble": {
+      "result": "Half of what enemies press gets lost for 8 seconds.",
+      "example": {"0": [["rage_scramble", {"chance": "0.5", "duration": "8.0"}]]},
+      "steps": [
+        {"card": "rage_scramble", "settings": ["chance"], "text": "1.0 takes all control away, and 0.1 is hardly noticeable."},
+        {"card": "rage_scramble", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who it works on."}
+      ]
+    },
+    "rage_charm": {
+      "result": "All enemies within 800 units walk to the boss for 4 seconds.",
+      "example": {"0": [["rage_charm", {"duration": "4.0", "distance": "800.0"}]]},
+      "steps": [
+        {"card": "rage_charm", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who gets charmed."},
+        {"card": "rage_charm", "settings": ["walk", "free"], "text": "With {rage_charm/walk} off they only have to look at the boss."}
+      ]
+    },
+    "rage_grab": {
+      "result": "The rage lets the boss grab up to 4 players and hold them.",
+      "example": {"0": [["rage_grab", {"holds": "4"}]]},
+      "steps": [
+        {"card": "rage_grab", "settings": ["holds"], "text": "The rage gives this many grabs."},
+        {"card": "rage_grab", "settings": ["hold button"], "text": "The boss aims at a player and holds this key."},
+        {"card": "rage_grab", "settings": ["range", "width"], "text": "Set how far away a player can be, and how far next to the crosshair still counts."}
+      ]
+    },
+    "rage_taunt": {
+      "result": "Everyone within 800 units has to taunt.",
+      "example": {"0": [["rage_taunt", {"distance": "800.0"}]]},
+      "steps": [
+        {"card": "rage_taunt", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who has to taunt."},
+        {"card": "rage_taunt", "settings": ["through uber", "thriller"], "text": "Invulnerable players don't taunt unless you turn it on. The Thriller is the zombie dance of Halloween."}
+      ]
+    },
+    "rage_reverse": {
+      "result": "The movement keys of all enemies are reversed for 6 seconds.",
+      "example": {"0": [["rage_reverse", {"duration": "6.0"}]]},
+      "steps": [
+        {"card": "rage_reverse", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who it works on."},
+        {"card": "rage_reverse", "settings": ["duration"], "text": "Set how long it lasts."}
+      ]
+    },
+    "rage_swallow": {
+      "result": "The boss breathes in for 5 seconds and swallows everyone who gets too close.",
+      "example": {"0": [["rage_swallow", {"duration": "5.0", "radius": "800.0"}]]},
+      "steps": [
+        {"card": "rage_swallow", "settings": ["radius", "pull"], "text": "Set how far it pulls and how hard."},
+        {"card": "rage_swallow", "settings": ["duration", "throw"], "text": "At the end the boss spits everyone out at this speed."}
+      ]
+    },
+    "special_late_kill": {
+      "result": "Killed players stand still for 3 seconds before they fall apart.",
+      "example": {"always": [["special_late_kill", {"delay": "3.0", "gib": "true"}]]},
+      "steps": [
+        {"card": "special_late_kill", "settings": ["delay"], "text": "Set how long they stand still."},
+        {"card": "special_late_kill", "settings": ["gib"], "text": "With this off they fall down as usual."}
+      ]
+    },
+    "rage_bad_pickups": {
+      "result": "Random health packs turn black and hurt whoever takes them.",
+      "example": {"0": [["rage_bad_pickups", {"count": "8", "duration": "15.0"}]]},
+      "steps": [
+        {"card": "rage_bad_pickups", "settings": ["count", "duration"], "text": "This many packs on the map change for this long."},
+        {"card": "rage_bad_pickups", "settings": ["health"], "text": "The add-on says what bad packs do. 1.0 hurts as much as the pack would heal."},
+        {"card": "rage_bad_pickups", "settings": ["color"], "text": "Players can see it by the color. Use white to trick them."}
+      ]
+    },
+    "rage_time_stop": {
+      "result": "All enemies stand still for 4 seconds.",
+      "example": {"0": [["rage_time_stop", {"duration": "4.0"}]]},
+      "steps": [
+        {"card": "rage_time_stop", "settings": ["duration"], "text": "Set how long time stops."},
+        {"card": "rage_time_stop", "target": "enemies", "text": "Drop target cards on it for who gets stopped."},
+        {"card": "rage_time_stop", "text": "Add-ons stop projectiles and buildings too."}
+      ]
+    },
+    "rage_drown": {
+      "result": "All enemies within 800 units drown for 10 seconds.",
+      "example": {"0": [["rage_drown", {"duration": "10.0", "distance": "800.0"}]]},
+      "steps": [
+        {"card": "rage_drown", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who drowns."},
+        {"card": "rage_drown", "settings": ["duration"], "text": "They get hurt more and more, as if they are under water."}
+      ]
+    },
+    "rage_friendly_fire": {
+      "result": "Enemies can hurt each other for 10 seconds.",
+      "example": {"0": [["rage_friendly_fire", {"duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_friendly_fire", "settings": ["duration"], "text": "Set how long it lasts. It works for everyone."}
+      ]
+    },
+    "special_water_arena": {
+      "result": "The whole round is under water, and everyone swims.",
+      "example": {"always": [["special_water_arena"]]},
+      "steps": [
+        {"card": "special_water_arena", "text": "Put it under Always on. It starts with the round."}
+      ]
+    },
+    "rage_daze": {
+      "result": "Enemies within 600 units are stunned with stars for 4 seconds.",
+      "example": {"0": [["rage_daze", {"target": null, "enemies": "true", "distance": "600.0", "duration": "4.0"}]]},
+      "steps": [
+        {"card": "rage_daze", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who gets stunned."},
+        {"card": "rage_daze", "settings": ["duration"], "text": "Set how long it lasts."},
+        {"card": "rage_daze", "settings": ["flags", "slowdown"], "text": "Pick what the stun does. The slowdown only matters if they can still walk."}
+      ]
+    },
+    "rage_slow_time": {
+      "result": "The game runs at half speed for 3 seconds.",
+      "example": {"0": [["rage_slow_time", {"timescale": "0.5", "duration": "3.0"}]]},
+      "steps": [
+        {"card": "rage_slow_time", "settings": ["timescale"], "text": "0.5 is half the speed. It works on everyone, the boss too."},
+        {"card": "rage_slow_time", "settings": ["duration"], "text": "This is in real time, so the clock on the wall."}
+      ]
+    },
+    "rage_shuffle": {
+      "result": "All enemies trade places with each other.",
+      "example": {"0": [["rage_shuffle"]]},
+      "steps": [
+        {"card": "rage_shuffle", "target": "enemies", "text": "Drop target cards on it for who takes part. With {boss} the boss can end up somewhere else too."},
+        {"card": "rage_shuffle", "settings": ["keep speed"], "text": "With this on, someone who was falling makes the next one fall."}
+      ]
+    },
+    "rage_view_kick": {
+      "result": "For 10 seconds, the view of enemies jumps up when they shoot.",
+      "example": {"0": [["rage_view_kick", {"target": null, "enemies": "true", "duration": "10.0", "interval": "0.0"}]]},
+      "steps": [
+        {"card": "rage_view_kick", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who it works on."},
+        {"card": "rage_view_kick", "settings": ["interval"], "text": "With 0 it happens at each shot. Otherwise it happens by itself after this time."},
+        {"card": "rage_view_kick", "settings": ["up", "sideways"], "text": "Set how far the view jumps."}
+      ]
+    },
+    "rage_shake": {
+      "result": "The screens of enemies within 1000 units shake for 5 seconds.",
+      "example": {"0": [["rage_shake", {"target": null, "enemies": "true", "distance": "1000.0", "duration": "5.0"}]]},
+      "steps": [
+        {"card": "rage_shake", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who feels it."},
+        {"card": "rage_shake", "settings": ["amplitude", "frequency"], "text": "Set how hard and how fast it shakes."}
+      ]
+    },
+    "rage_blind": {
+      "result": "The screens of enemies within 600 units turn black for 5 seconds.",
+      "example": {"0": [["rage_blind", {"target": null, "enemies": "true", "distance": "600.0", "duration": "5.0"}]]},
+      "steps": [
+        {"card": "rage_blind", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who gets blind."},
+        {"card": "rage_blind", "settings": ["alpha"], "text": "255 is completely black. Use 200 to let them see a little."},
+        {"card": "rage_blind", "settings": ["clear"], "text": "Hitting an enemy lets them see for a moment."}
+      ]
+    },
+    "rage_beacon": {
+      "result": "Rings show everyone where a random enemy is for 15 seconds.",
+      "example": {"0": [["rage_beacon", {"target": null, "enemies": null, "random enemy": "true", "duration": "15.0"}]]},
+      "steps": [
+        {"card": "rage_beacon", "target": "random enemy", "text": "Drop target cards on it for who gets the beacon."},
+        {"card": "rage_beacon", "settings": ["interval", "radius"], "text": "Set how often there is a ring, and how big it gets."}
+      ]
+    },
+    "rage_lag": {
+      "result": "All enemies jump back to where they were, as if they lag.",
+      "example": {"0": [["rage_lag", {"target": null, "enemies": "true", "duration": "8.0"}]]},
+      "steps": [
+        {"card": "rage_lag", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who lags."},
+        {"card": "rage_lag", "settings": ["interval", "back"], "text": "They go back to where they were a moment ago, after a random time between the two numbers."}
+      ]
+    },
+    "rage_no_stairs": {
+      "result": "Enemies can't walk up stairs for 10 seconds. They can still jump.",
+      "example": {"0": [["rage_no_stairs", {"target": null, "enemies": "true", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_no_stairs", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who it works on."},
+        {"card": "rage_no_stairs", "settings": ["duration"], "text": "Set how long it lasts."}
+      ]
+    },
+    "rage_hop": {
+      "result": "Enemies within 800 units keep jumping for 6 seconds.",
+      "example": {"0": [["rage_hop", {"target": null, "enemies": "true", "distance": "800.0", "duration": "6.0"}]]},
+      "steps": [
+        {"card": "rage_hop", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who has to jump."},
+        {"card": "rage_hop", "settings": ["up", "forward"], "text": "Set how high they go, and how fast in the direction they walk."},
+        {"card": "rage_hop", "settings": ["interval"], "text": "They touch the ground this long between two jumps."}
+      ]
+    },
+    "rage_drunk_walk": {
+      "result": "Enemies within 800 units can't walk straight for 8 seconds.",
+      "example": {"0": [["rage_drunk_walk", {"target": null, "enemies": "true", "distance": "800.0", "duration": "8.0"}]]},
+      "steps": [
+        {"card": "rage_drunk_walk", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who gets drunk."},
+        {"card": "rage_drunk_walk", "settings": ["turn"], "text": "A bigger turn makes it harder to aim."},
+        {"card": "rage_drunk_walk", "settings": ["minimum", "maximum"], "text": "Each step has a random speed between the two."}
+      ]
+    },
+    "rage_slow_blast": {
+      "result": "Hitting an enemy makes them fast, then slower and slower until a blast hurts them. It starts over for 8 seconds.",
+      "example": {"always": [["special_hit", {}, {"": [["rage_slow_blast", {"duration": "8.0"}]]}]]},
+      "steps": [
+        {"card": "rage_slow_blast", "target": "target", "text": "It works on the player on the target card. Here that is who the boss hit."},
+        {"card": "rage_slow_blast", "settings": ["speed", "slowdown", "stop"], "text": "They start at the first number, 2.0 is twice their speed. The blast comes at the last one."},
+        {"card": "rage_slow_blast", "settings": ["damage"], "text": "The blast does a random amount of damage between the two numbers."}
+      ]
+    },
+    "rage_paranoia": {
+      "result": "Enemies see Spies who aren't there for 15 seconds.",
+      "example": {"0": [["rage_paranoia", {"target": null, "enemies": "true", "duration": "15.0"}]]},
+      "steps": [
+        {"card": "rage_paranoia", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who sees them."},
+        {"card": "rage_paranoia", "settings": ["interval"], "text": "There is a new one after a random time between the two numbers."}
+      ]
+    },
+    "rage_class": {
+      "result": "The rage turns the boss into a Scout for 10 seconds.",
+      "example": {"0": [["rage_class", {"class": "scout", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_class", "settings": ["class", "duration"], "text": "Pick the class. After the duration they change back."},
+        {"card": "rage_class", "target": "boss", "text": "Drop target cards on it for who changes."},
+        {"card": "rage_class", "text": "Bosses keep their weapons. Use {rage_give_weapon} for other ones."}
+      ]
+    },
+    "rage_sky_dive": {
+      "result": "The boss falls from the sky as a bomb, and lands with a hit of 300 damage.",
+      "example": {"0": [["rage_sky_dive", {}, {"": [["rage_damage", {"enemies": "300.0", "distance": "400.0"}]]}]]},
+      "steps": [
+        {"card": "rage_damage", "text": "The explosion does no damage by itself. Put what it does behind \"it hits\"."},
+        {"card": "rage_sky_dive", "settings": ["button", "height"], "text": "The boss looks around to steer, and can explode earlier with this key."},
+        {"card": "rage_sky_dive", "settings": ["speed", "end speed"], "text": "The boss falls faster and faster."}
+      ]
+    },
+    "special_anchor": {
+      "result": "Crouching makes the boss hard to push.",
+      "example": {"always": [["special_anchor"]]},
+      "steps": [
+        {"card": "special_anchor", "text": "Put it under Always on."},
+        {"card": "special_anchor", "settings": ["basic", "full"], "text": "After the first time, knockback gets weaker. After the second, airblasts and stuns do nothing."},
+        {"card": "special_anchor", "settings": ["speed"], "text": "The boss walks this fast while crouching."}
+      ]
+    },
+    "special_democharge": {
+      "result": "The boss presses reload to charge like a Demoknight, for rage.",
+      "example": {"always": [["special_democharge", {"button": "13"}]]},
+      "steps": [
+        {"card": "special_democharge", "text": "Give the boss a Demoman's shield in the Boss screen."},
+        {"card": "special_democharge", "settings": ["button"], "text": "Pick the key for the charge."},
+        {"card": "special_democharge", "settings": ["minimum", "rage"], "text": "The boss needs this much rage, and the charge uses some of it."}
+      ]
+    },
+    "special_mobility:1": {
+      "result": "The boss holds alt-fire, looks up and lets go to jump very high.",
+      "example": {"always": [["special_mobility:1", {"button": "11"}]]},
+      "steps": [
+        {"card": "special_mobility:1", "settings": ["button"], "text": "Pick the key. The boss holds it and lets go while looking up."},
+        {"card": "special_mobility:1", "settings": ["charge", "cooldown"], "text": "A longer hold jumps higher, up to this time. After that comes the cooldown."},
+        {"card": "special_mobility:1", "settings": ["upward", "forward"], "text": "Set how high and how far. n is the number of players."}
+      ]
+    },
+    "special_mobility:2": {
+      "result": "The boss holds alt-fire and lets go to teleport to an enemy.",
+      "example": {"always": [["special_mobility:2", {"button": "11"}]]},
+      "steps": [
+        {"card": "special_mobility:2", "target": "enemies", "text": "Drop {enemies} or {allies} on it for who the boss can teleport to. It picks the one closest to the crosshair."},
+        {"card": "special_mobility:2", "settings": ["button", "charge"], "text": "The boss holds this key until it is fully charged."},
+        {"card": "special_mobility:2", "settings": ["cooldown"], "text": "Set how long the boss has to wait after it."}
+      ]
+    },
+    "special_weighdown": {
+      "result": "The boss looks down and crouches in midair to fall fast.",
+      "example": {"always": [["special_weighdown"]]},
+      "steps": [
+        {"card": "special_weighdown", "text": "Put it under Always on, such as next to a {special_mobility:1}."},
+        {"card": "special_weighdown", "settings": ["delay"], "text": "The boss has to be in the air this long first."},
+        {"card": "special_weighdown", "settings": ["gravity", "velocity"], "text": "Set how fast the boss falls."}
+      ]
+    },
+    "special_rolling": {
+      "result": "The boss keeps rolling forward.",
+      "example": {"always": [["special_rolling"]]},
+      "steps": [
+        {"card": "special_rolling", "text": "This is for a boss or minion that is a boulder. Pick the model in the Boss screen."},
+        {"card": "special_rolling", "settings": ["minimum speed", "maximum speed"], "text": "The speed is a random number between the two."},
+        {"card": "special_rolling", "settings": ["turn"], "text": "Set how well they can steer."}
+      ]
+    },
+    "rage_lunge": {
+      "result": "The boss dashes to where they look.",
+      "example": {"0": [["rage_lunge", {"where": "look", "speed": "1100.0", "duration": "0.8"}]]},
+      "steps": [
+        {"card": "rage_lunge", "target": "look", "text": "Drop a card on it for where the boss goes. {nearest enemy} goes straight to a player."},
+        {"card": "rage_lunge", "settings": ["speed", "duration"], "text": "Together these are how far the boss gets."},
+        {"card": "rage_lunge", "text": "A dash doesn't hurt by itself. Put {rage_touch} next to it for that."}
+      ]
+    },
+    "rage_launch": {
+      "result": "Everyone within 500 units flies into the air.",
+      "example": {"0": [["rage_launch", {"boss": null, "enemies": "800.0", "distance": "500.0"}]]},
+      "steps": [
+        {"card": "rage_launch", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who gets launched. Click a card to set how fast they go up."},
+        {"card": "rage_launch", "text": "A full {special_mobility:1} is about 800."}
+      ]
+    },
+    "rage_drop": {
+      "result": "The boss drops to the ground and hurts everyone close to where they land.",
+      "example": {"0": [["rage_drop", {"boss": "true"}, {"": [["rage_damage", {"enemies": "100.0", "distance": "300.0"}]]}]]},
+      "steps": [
+        {"card": "rage_drop", "target": "boss", "text": "Drop target cards on it for who falls."},
+        {"card": "rage_drop", "settings": ["speed"], "text": "It does nothing to someone who stands on the ground."},
+        {"card": "rage_damage", "text": "Put what happens at the landing behind it."}
+      ]
+    },
+    "special_flap": {
+      "result": "Holding jump in midair makes the boss fly up like a bird, for rage.",
+      "example": {"always": [["special_flap"]]},
+      "steps": [
+        {"card": "special_flap", "text": "Put it under Always on. The boss jumps and keeps holding jump."},
+        {"card": "special_flap", "settings": ["upward", "interval"], "text": "Set how strong a flap is and the time between them."}
+      ]
+    },
+    "rage_speed": {
+      "result": "The boss runs much faster for 8 seconds.",
+      "example": {"0": [["rage_speed", {"boss": "520.0", "duration": "8.0"}]]},
+      "steps": [
+        {"card": "rage_speed", "target": "boss", "text": "Drop target cards on it for who it works on. Click a card to set the speed."},
+        {"card": "rage_speed", "text": "Scouts run at 400 and most classes at 300. \"* 0.5\" halves the speed they have."},
+        {"card": "rage_speed", "settings": ["duration"], "text": "Set how long it lasts."}
+      ]
+    },
+    "special_speed:health": {
+      "result": "The boss gets faster while losing health.",
+      "example": {"always": [["special_speed:health", {"full health": "320.0", "no health": "420.0"}]]},
+      "steps": [
+        {"card": "special_speed:health", "settings": ["full health", "no health"], "text": "The speed goes from the first number to the second. Use a lower second number for a boss who gets slower."},
+        {"card": "special_speed:health", "text": "Scouts run at 400 and most classes at 300."}
+      ]
+    },
+    "special_speed:watched": {
+      "result": "The boss is slow while someone looks, and fast when nobody does.",
+      "example": {"always": [["special_speed:watched", {"watched": "150", "watchers": "1", "full health": "420.0", "no health": "420.0"}]]},
+      "steps": [
+        {"card": "special_speed:watched", "settings": ["watched"], "text": "This is the speed while enemies look at the boss."},
+        {"card": "special_speed:watched", "settings": ["full health", "no health"], "text": "This is the speed while nobody looks."},
+        {"card": "special_speed:watched", "settings": ["watchers", "watch angle"], "text": "With more watchers needed, one player only slows the boss down a bit."}
+      ]
+    },
+    "rage_gravity": {
+      "result": "The boss jumps higher and falls slower for 10 seconds.",
+      "example": {"0": [["rage_gravity", {"boss": "0.5", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_gravity", "target": "boss", "text": "Drop target cards on it for who it works on. Click a card to set the gravity."},
+        {"card": "rage_gravity", "text": "1.0 is normal and 0.5 is half. 2.0 keeps players on the ground."},
+        {"card": "rage_gravity", "settings": ["duration"], "text": "Set how long it lasts."}
+      ]
+    },
+    "special_climb": {
+      "result": "The boss holds alt-fire at a wall to stick to it and climb up.",
+      "example": {"always": [["special_climb", {"button": "11"}]]},
+      "steps": [
+        {"card": "special_climb", "settings": ["button"], "text": "Pick the key. The boss jumps at a wall and holds it."},
+        {"card": "special_climb", "settings": ["speed", "look"], "text": "The boss looks up or down and walks to climb."},
+        {"card": "special_climb", "settings": ["jump"], "text": "Pressing jump leaps off the wall."}
+      ]
+    },
+    "special_glide": {
+      "result": "A jump in midair makes the boss fall slowly.",
+      "example": {"always": [["special_glide", {"speed": "50.0", "duration": "5.0"}]]},
+      "steps": [
+        {"card": "special_glide", "text": "Put it under Always on. The boss presses jump again in midair."},
+        {"card": "special_glide", "settings": ["speed", "duration"], "text": "Set how fast the boss falls and how long it lasts."},
+        {"card": "special_glide", "settings": ["rising"], "text": "Turn this on for a boss with a {special_mobility:1}."}
+      ]
+    },
+    "special_bhop": {
+      "result": "The boss holds jump to keep jumping without losing speed.",
+      "example": {"always": [["special_bhop", {"keep": "1.0", "add": "20.0", "maximum": "600.0"}]]},
+      "steps": [
+        {"card": "special_bhop", "settings": ["keep"], "text": "1.0 keeps all speed at a landing."},
+        {"card": "special_bhop", "settings": ["add", "maximum"], "text": "Each jump can make the boss faster, up to a max speed."}
+      ]
+    },
+    "rage_noclip": {
+      "result": "The boss flies through walls for 5 seconds.",
+      "example": {"0": [["rage_noclip", {"duration": "5.0"}]]},
+      "steps": [
+        {"card": "rage_noclip", "settings": ["duration"], "text": "A boss who is inside a wall at the end goes back to the last free spot."},
+        {"card": "rage_noclip", "settings": ["speed"], "text": "Set how fast the boss flies. They go where they look."}
+      ]
+    },
+    "special_wall_hit": {
+      "result": "Hitting a wall pushes the boss up.",
+      "example": {"always": [["special_wall_hit"]]},
+      "steps": [
+        {"card": "special_wall_hit", "text": "The boss needs a melee weapon."},
+        {"card": "special_wall_hit", "settings": ["upward"], "text": "Set how high one hit goes."},
+        {"card": "special_wall_hit", "settings": ["limit", "cooldown"], "text": "Use these if the boss shouldn't get up everywhere."}
+      ]
+    },
+    "special_steady": {
+      "result": "Sentry guns don't push the boss back.",
+      "example": {"always": [["special_steady", {"sentries": "true"}]]},
+      "steps": [
+        {"card": "special_steady", "settings": ["sentries", "players"], "text": "Choose if it works against Sentry guns, players or both."}
+      ]
+    },
+    "special_rope": {
+      "result": "The boss throws a rope at a wall or ceiling and swings on it.",
+      "example": {"always": [["special_rope", {"button": "11"}]]},
+      "steps": [
+        {"card": "special_rope", "settings": ["button"], "text": "Pick the key. It only works in midair, and the boss has to look up."},
+        {"card": "special_rope", "settings": ["duration", "cooldown"], "text": "Set how long a rope holds, and the time before the next one."},
+        {"card": "special_rope", "settings": ["up", "down"], "text": "Holding the key climbs, crouch goes down and jump lets go."}
+      ]
+    },
+    "special_flight": {
+      "result": "The boss holds jump to fly for 3 seconds, and then has to wait for fuel.",
+      "example": {"always": [["special_flight", {"button": "1", "duration": "3.0"}]]},
+      "steps": [
+        {"card": "special_flight", "settings": ["button", "lift"], "text": "Pick the key, and how fast it goes up."},
+        {"card": "special_flight", "settings": ["duration", "refill"], "text": "Set how long a full tank lasts and how long it takes to fill."},
+        {"card": "special_flight", "settings": ["text"], "text": "The boss sees this text. %d%% becomes the fuel that is left."}
+      ]
+    },
+    "rage_place": {
+      "result": "The boss saves a place with reload, and the rage teleports them back.",
+      "example": {"0": [["rage_place", {}]], "always": [["special_button", {"button": "13", "cooldown": "5.0", "text": "Save this place"}, {"": [["rage_place:Save a place"]]}]]},
+      "steps": [
+        {"card": "rage_place", "text": "Put {rage_place} where the boss should go back. Without a saved place, that is the spawn."},
+        {"card": "rage_place:Save a place", "text": "Use {rage_place:Save a place} to save where the boss stands."}
+      ]
+    },
+    "rage_target_swap": {
+      "result": "The boss trades places with the enemy under the crosshair.",
+      "example": {"0": [["rage_target_swap", {"target": null, "enemies": null, "aimed enemy": "true"}]]},
+      "steps": [
+        {"card": "rage_target_swap", "target": "aimed enemy", "text": "Drop a target card on it for who the boss trades places with."},
+        {"card": "rage_target_swap", "target": "aimed enemy", "settings": ["distance"], "text": "Click it to set how far away they can be."}
+      ]
+    },
+    "rage_teleport_aim": {
+      "result": "The boss teleports to the spot they look at.",
+      "example": {"0": [["rage_teleport_aim", {"where": "look", "distance": "2000.0"}]]},
+      "steps": [
+        {"card": "rage_teleport_aim", "target": "look", "text": "Drop a card on it for where the boss goes. {random enemy} teleports to a player."},
+        {"card": "rage_teleport_aim", "settings": ["distance"], "text": "Set how far the boss can go."}
+      ]
+    },
+    "special_wall_jump:wall": {
+      "result": "The boss jumps off walls.",
+      "example": {"always": [["special_wall_jump:wall"]]},
+      "steps": [
+        {"card": "special_wall_jump:wall", "text": "Put it under Always on. The boss jumps against a wall and presses jump again."},
+        {"card": "special_wall_jump:wall", "settings": ["wall_jump", "wall_speed"], "text": "1.0 is a normal jump, and 2.0 is twice as high."},
+        {"card": "special_wall_jump:wall", "settings": ["stale"], "text": "Turn this on to stop the boss from going up between two walls forever."}
+      ]
+    },
+    "rage_fly": {
+      "result": "The boss flies for 8 seconds, but not through walls.",
+      "example": {"0": [["rage_fly", {"target": null, "enemies": null, "boss": "true", "duration": "8.0"}]]},
+      "steps": [
+        {"card": "rage_fly", "target": "boss", "text": "Drop target cards on it for who flies."},
+        {"card": "rage_fly", "settings": ["duration"], "text": "They go where they look. They fall down when it ends."}
+      ]
+    },
+    "rage_uber": {
+      "result": "The boss can't get hurt for 5 seconds.",
+      "example": {"0": [["rage_uber", {"duration": "5.0"}]]},
+      "steps": [
+        {"card": "rage_uber", "settings": ["duration"], "text": "Set how long it lasts."}
+      ]
+    },
+    "rage_scale": {
+      "result": "The boss is twice as big for 10 seconds.",
+      "example": {"0": [["rage_scale", {"boss": "2.0", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_scale", "target": "boss", "text": "Drop target cards on it for who changes size. Click a card to set the size."},
+        {"card": "rage_scale", "text": "1.0 is normal and 0.5 is half. Small players fit through small openings."},
+        {"card": "rage_scale", "settings": ["duration"], "text": "Set how long it lasts."}
+      ]
+    },
+    "rage_disguise": {
+      "result": "The boss looks like one of the enemies for 10 seconds.",
+      "example": {"0": [["rage_disguise", {"boss": "true", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_disguise", "target": "boss", "text": "Drop target cards on it for who gets a disguise."},
+        {"card": "rage_disguise", "settings": ["duration", "class"], "text": "Pick a class, or a random one."}
+      ]
+    },
+    "rage_dodge_hitscan:dodge": {
+      "result": "Bullets miss the boss for 7 seconds.",
+      "example": {"0": [["rage_dodge_hitscan:dodge", {"duration": "7.0"}]]},
+      "steps": [
+        {"card": "rage_dodge_hitscan:dodge", "settings": ["duration"], "text": "Set how long it works. Rockets and grenades still hit."},
+        {"card": "rage_dodge_hitscan:dodge", "settings": ["speed"], "text": "The boss runs this fast during it."}
+      ]
+    },
+    "rage_aura_conditions": {
+      "result": "The boss and teammates who are close get crits for 10 seconds.",
+      "example": {"0": [["rage_aura_conditions", {"target": null, "enemies": null, "boss": "true", "conditions": "11", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_aura_conditions", "target": "boss", "text": "Drop a target card on it for who the effect comes from."},
+        {"card": "rage_aura_conditions", "settings": ["conditions"], "text": "Pick what they get. The boss gets it too, also without teammates."},
+        {"card": "rage_aura_conditions", "settings": ["radius"], "text": "Teammates have to stay this close."}
+      ]
+    },
+    "rage_aura_heal": {
+      "result": "The boss heals themselves and teammates who are close for 10 seconds.",
+      "example": {"0": [["rage_aura_heal", {"target": null, "enemies": null, "boss": "true", "amount": "5", "interval": "0.5"}]]},
+      "steps": [
+        {"card": "rage_aura_heal", "target": "boss", "text": "Drop a target card on it for who the healing comes from."},
+        {"card": "rage_aura_heal", "settings": ["amount", "interval"], "text": "Each time they get this much health. Here that is 10 per second."},
+        {"card": "rage_aura_heal", "settings": ["radius"], "text": "Teammates have to stay this close."}
+      ]
+    },
+    "rage_set_health": {
+      "result": "The enemy under the crosshair has 1 health left.",
+      "example": {"0": [["rage_set_health", {"target": null, "enemies": null, "aimed enemy": "true", "health": "1"}]]},
+      "steps": [
+        {"card": "rage_set_health", "target": "aimed enemy", "text": "Drop target cards on it for whose health it sets."},
+        {"card": "rage_set_health", "settings": ["health"], "text": "They get exactly this health, also when they had less."}
+      ]
+    },
+    "rage_invisible": {
+      "result": "The boss is invisible for 8 seconds.",
+      "example": {"0": [["rage_invisible", {"target": null, "enemies": null, "boss": "true", "duration": "8.0"}]]},
+      "steps": [
+        {"card": "rage_invisible", "target": "boss", "text": "Drop target cards on it for who gets invisible."},
+        {"card": "rage_invisible", "settings": ["duration", "blink"], "text": "They show for a moment when they attack or get hurt."}
+      ]
+    },
+    "rage_next_crit": {
+      "result": "The next attack of the boss is a crit.",
+      "example": {"0": [["rage_next_crit", {"target": null, "enemies": null, "boss": "true"}]]},
+      "steps": [
+        {"card": "rage_next_crit", "target": "boss", "text": "Drop target cards on it for whose attack it is."},
+        {"card": "rage_next_crit", "settings": ["duration"], "text": "With 0 it waits until they attack. Otherwise they have this long."}
+      ]
+    },
+    "rage_full_meters": {
+      "result": "Minions keep a full ÜberCharge and cloak for 10 seconds.",
+      "example": {"0": [["rage_full_meters", {"target": null, "enemies": null, "boss": null, "allies": "true", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_full_meters", "target": "allies", "text": "Drop target cards on it for whose meters stay full."},
+        {"card": "rage_full_meters", "settings": ["uber", "cloak", "charge"], "text": "Choose which meters it works on."}
+      ]
+    },
+    "rage_bat_swarm": {
+      "result": "The boss can turn into bats with a voice command for 15 seconds.",
+      "example": {"0": [["rage_bat_swarm", {"target": null, "enemies": null, "boss": "true", "duration": "15.0"}]]},
+      "steps": [
+        {"card": "rage_bat_swarm", "target": "boss", "text": "Drop target cards on it for who can do it."},
+        {"card": "rage_bat_swarm", "settings": ["duration", "windup"], "text": "The change takes a random time between the two numbers."},
+        {"card": "rage_bat_swarm", "settings": ["interval", "count"], "text": "Bats can't get hurt, and hurt enemies they touch."}
+      ]
+    },
+    "rage_condition:give": {
+      "result": "The boss gets crits for 8 seconds.",
+      "example": {"0": [["rage_condition:give", {"boss": "56 ; 8.0"}]]},
+      "steps": [
+        {"card": "rage_condition:give", "target": "boss", "text": "Drop target cards on it for who gets the effect."},
+        {"card": "rage_condition:give", "target": "boss", "text": "Click the target card to pick the effects, and how long each one lasts."}
+      ]
+    },
+    "rage_condition:remove": {
+      "result": "ÜberCharges of all enemies within 800 units stop at once.",
+      "example": {"0": [["rage_condition:remove", {"boss": null, "enemies": "5 ; 0.0", "distance": "800.0"}]]},
+      "steps": [
+        {"card": "rage_condition:remove", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who loses the effect."},
+        {"card": "rage_condition:remove", "target": "enemies", "text": "Click the target card to pick which effects go away."}
+      ]
+    },
+    "special_condition:always": {
+      "result": "The boss has crits for the whole round.",
+      "example": {"always": [["special_condition:always", {"always": "56"}]]},
+      "steps": [
+        {"card": "special_condition:always", "settings": ["always"], "text": "Pick one or more effects."},
+        {"card": "special_condition:always", "text": "Use {rage_condition:give} for an effect that stops after a while."}
+      ]
+    },
+    "special_condition:button": {
+      "result": "The boss holds alt-fire to get crits.",
+      "example": {"always": [["special_condition:button", {"always": "56", "button": "11", "hold": "true"}]]},
+      "steps": [
+        {"card": "special_condition:button", "settings": ["always"], "text": "Pick what the button turns on."},
+        {"card": "special_condition:button", "settings": ["button", "hold"], "text": "The boss holds this key, or presses it once to turn it on and again to turn it off."},
+        {"card": "special_condition:button", "text": "Without an add-on such as {drains rage} the boss can use it all the time."}
+      ]
+    },
+    "special_immune": {
+      "result": "The boss can't burn or bleed.",
+      "example": {"always": [["special_immune", {"conditions": "22 ; 25"}]]},
+      "steps": [
+        {"card": "special_immune", "settings": ["conditions"], "text": "Pick the effects that don't work on the boss."}
+      ]
+    },
+    "rage_heal": {
+      "result": "The boss gets 10% of their health back.",
+      "example": {"0": [["rage_heal", {"amount": "0.1", "boss": "true"}]]},
+      "steps": [
+        {"card": "rage_heal", "settings": ["amount"], "text": "A number below 1 is a part of the max health. A higher one is health points."},
+        {"card": "rage_heal", "target": "boss", "text": "Drop target cards on it for who gets healed."}
+      ]
+    },
+    "rage_shield": {
+      "result": "The boss takes half damage for 10 seconds.",
+      "example": {"0": [["rage_shield", {"boss": "true", "damage": "0.5", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_shield", "settings": ["damage"], "text": "0.5 is half damage, and 0 blocks everything."},
+        {"card": "rage_shield", "settings": ["types", "angle"], "text": "Choose what it blocks. With an angle of 60 it only works from the front."},
+        {"card": "rage_shield", "settings": ["health"], "text": "With health, the shield breaks after that much damage."}
+      ]
+    },
+    "rage_attributes": {
+      "result": "The boss does 50% more damage and runs faster for 10 seconds.",
+      "example": {"0": [["rage_attributes", {"attributes": "2 ; 1.5 ; 107 ; 1.3", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_attributes", "settings": ["attributes"], "text": "Attributes are what makes TF2's weapons different, such as more damage. Search for one and set its value."},
+        {"card": "rage_attributes", "target": "boss", "text": "Drop target cards on it for who gets them."},
+        {"card": "rage_attributes", "settings": ["duration"], "text": "Set how long it lasts."}
+      ]
+    },
+    "rage_charge": {
+      "result": "Each kill gives 10% rage.",
+      "example": {"4": [["rage_charge", {"amount": "10.0"}]]},
+      "steps": [
+        {"card": "trigger:4", "text": "Put it where the boss should get rage."},
+        {"card": "rage_charge", "settings": ["amount"], "text": "A negative number takes rage away."}
+      ]
+    },
+    "special_rage_regen": {
+      "result": "The boss gets 2% rage per second when they haven't used any for 5 seconds.",
+      "example": {"always": [["special_rage_regen", {"delay": "5.0", "amount": "2.0"}]]},
+      "steps": [
+        {"card": "special_rage_regen", "settings": ["delay", "amount"], "text": "Set how long the boss has to wait, and how fast it goes."}
+      ]
+    },
+    "special_rage_gain": {
+      "result": "Once 5 enemies are left, the boss slowly gets rage.",
+      "example": {"always": [["special_rage_gain", {"amount": "2.0", "players": "5"}]]},
+      "steps": [
+        {"card": "special_rage_gain", "settings": ["players"], "text": "It starts when this many enemies are left."},
+        {"card": "special_rage_gain", "settings": ["amount"], "text": "This is the speed with one enemy left. With more enemies it is slower."}
+      ]
+    },
+    "special_class_damage": {
+      "result": "Heavies do 20% less damage to the boss.",
+      "example": {"always": [["special_class_damage", {"heavy": "0.8", "engineer": null}]]},
+      "steps": [
+        {"card": "special_class_damage", "settings": ["heavy"], "text": "Fill in a number for the classes that should change. 0.8 is 20% less, and 1.5 is 50% more."},
+        {"card": "special_class_damage", "text": "Four numbers with ; between them are for the primary, secondary, melee and Sentry gun."}
+      ]
+    },
+    "rage_feign": {
+      "result": "The next hit looks like it kills the boss, who turns invisible for 6 seconds.",
+      "example": {"0": [["rage_feign", {"duration": "6.0"}]]},
+      "steps": [
+        {"card": "trigger:0", "text": "The rage gets it ready, like a Dead Ringer. The next hit starts it."},
+        {"card": "rage_feign", "settings": ["duration", "delay"], "text": "Set how long the boss is invisible, and how long they can't attack after it."}
+      ]
+    },
+    "rage_meters": {
+      "result": "Medics lose their ÜberCharge, and other meters get a random value.",
+      "example": {"0": [["rage_meters", {"enemies": "true", "uber": "0.0 ; 0.0"}]]},
+      "steps": [
+        {"card": "rage_meters", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for whose meters change."},
+        {"card": "rage_meters", "settings": ["uber", "cloak"], "text": "They get a random value between the two numbers. Use the same number twice to always get that one."}
+      ]
+    },
+    "rage_steal_conditions": {
+      "result": "The boss takes the Mannpower powerup of the enemy under the crosshair.",
+      "example": {"0": [["rage_steal_conditions", {"target": null, "enemies": null, "aimed enemy": "true"}]]},
+      "steps": [
+        {"card": "rage_steal_conditions", "target": "aimed enemy", "text": "Drop a target card on it for who loses it."},
+        {"card": "rage_steal_conditions", "settings": ["conditions"], "text": "Pick what the boss can steal. It only does something when that player has one."},
+        {"card": "rage_steal_conditions", "settings": ["duration"], "text": "The boss keeps it this long."}
+      ]
+    },
+    "special_razorback_shield": {
+      "result": "A Razorback takes the first 1500 damage for the boss.",
+      "example": {"always": [["special_razorback_shield", {"durability": "1500"}]]},
+      "steps": [
+        {"card": "special_razorback_shield", "settings": ["durability"], "text": "The Razorback breaks after this much damage."},
+        {"card": "special_razorback_shield", "settings": ["secondary"], "text": "With this on, the boss can't have a secondary weapon."}
+      ]
+    },
+    "special_cbs_multimelee": {
+      "result": "The boss gets another melee weapon after each kill.",
+      "example": {"always": [["special_cbs_multimelee"]]},
+      "steps": [
+        {"card": "special_cbs_multimelee", "settings": ["1", "2", "3", "4"], "text": "Pick four weapons. Every kill gives one of them at random."},
+        {"card": "special_cbs_multimelee", "text": "The boss needs a melee weapon to start with. Add it in the Boss screen."}
+      ]
+    },
+    "rage_weapon_mixup": {
+      "result": "Enemies get another weapon in their hands after each shot for 10 seconds.",
+      "example": {"0": [["rage_weapon_mixup", {"target": null, "enemies": "true"}]]},
+      "steps": [
+        {"card": "rage_weapon_mixup", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who it works on."},
+        {"card": "rage_weapon_mixup", "settings": ["interval"], "text": "The weapon also switches by itself after this time."}
+      ]
+    },
+    "rage_weapon_cases": {
+      "result": "The weapons of the enemy under the crosshair fly away in cases.",
+      "example": {"0": [["rage_weapon_cases", {"target": null, "enemies": null, "aimed enemy": "true"}]]},
+      "steps": [
+        {"card": "rage_weapon_cases", "target": "aimed enemy", "text": "Drop target cards on it for who loses their weapons."},
+        {"card": "rage_weapon_cases", "settings": ["health", "speed"], "text": "They or a teammate have to break a case to get the weapon back."},
+        {"card": "rage_weapon_cases", "settings": ["duration"], "text": "Set how long it lasts."}
+      ]
+    },
+    "rage_endless_ammo": {
+      "result": "The boss can keep shooting for 10 seconds.",
+      "example": {"0": [["rage_endless_ammo", {"target": null, "enemies": null, "boss": "true", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_endless_ammo", "target": "boss", "text": "Drop target cards on it for who gets it. The boss needs a weapon that shoots."},
+        {"card": "rage_endless_ammo", "settings": ["reload"], "text": "Turn this on if they still have to reload."}
+      ]
+    },
+    "rage_multiply_ammo": {
+      "result": "The boss has five times as many bullets in the clip, one time.",
+      "example": {"0": [["rage_multiply_ammo", {"target": null, "enemies": null, "boss": "true", "clip": "5.0", "reserve": "1.0"}]]},
+      "steps": [
+        {"card": "rage_multiply_ammo", "target": "boss", "text": "Drop target cards on it for who gets it. The boss needs a weapon that shoots."},
+        {"card": "rage_multiply_ammo", "settings": ["clip", "reserve"], "text": "1.0 changes nothing. After a reload the clip is normal again."}
+      ]
+    },
+    "rage_throwables": {
+      "result": "The boss gets 20 baseballs, or what else they can throw.",
+      "example": {"0": [["rage_throwables", {"target": null, "enemies": null, "boss": "true", "amount": "20"}]]},
+      "steps": [
+        {"card": "rage_throwables", "target": "boss", "text": "Drop target cards on it for who gets them."},
+        {"card": "rage_throwables", "text": "They need the weapon, such as a Sandman or Jarate."},
+        {"card": "rage_throwables", "settings": ["amount"], "text": "Set how many they have after this."}
+      ]
+    },
+    "rage_homing_shots": {
+      "result": "Rockets and arrows of the boss follow enemies for 10 seconds.",
+      "example": {"0": [["rage_homing_shots", {"target": null, "enemies": null, "boss": "true", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_homing_shots", "target": "boss", "text": "Drop target cards on it for whose shots follow enemies."},
+        {"card": "rage_homing_shots", "text": "It works on what they shoot with their own weapons."},
+        {"card": "rage_homing_shots", "settings": ["turn", "speed"], "text": "They turn better with a higher number, and fly slower while they follow."}
+      ]
+    },
+    "rage_traitor_shots": {
+      "result": "Rockets of enemies that miss come back to them for 10 seconds.",
+      "example": {"0": [["rage_traitor_shots", {"target": null, "enemies": "true", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_traitor_shots", "target": "enemies", "text": "Drop target cards on it for whose shots turn around."},
+        {"card": "rage_traitor_shots", "settings": ["delay", "speed"], "text": "After this time in the air, a shot becomes a fireball that chases them."}
+      ]
+    },
+    "rage_heavy_shots": {
+      "result": "Rockets of enemies fall down for 10 seconds, so they can't aim straight.",
+      "example": {"0": [["rage_heavy_shots", {"target": null, "enemies": "true", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_heavy_shots", "target": "enemies", "text": "Drop target cards on it for whose rockets fall."},
+        {"card": "rage_heavy_shots", "settings": ["gravity"], "text": "A higher number makes them fall sooner."}
+      ]
+    },
+    "rage_explosive_shots": {
+      "result": "Arrows of the boss explode for 10 seconds.",
+      "example": {"0": [["rage_explosive_shots", {"target": null, "enemies": null, "boss": "true", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_explosive_shots", "target": "boss", "text": "Drop target cards on it for whose arrows explode."},
+        {"card": "rage_explosive_shots", "text": "The boss needs a Huntsman or a Crusader's Crossbow. Add it in the Boss screen."},
+        {"card": "rage_explosive_shots", "settings": ["damage", "radius"], "text": "Set the damage and size of the explosion."}
+      ]
+    },
+    "rage_target_copy_weapons": {
+      "result": "The boss gets the weapons of the enemy under the crosshair.",
+      "example": {"0": [["rage_target_copy_weapons", {"target": null, "enemies": null, "aimed enemy": "true"}]]},
+      "steps": [
+        {"card": "rage_target_copy_weapons", "target": "aimed enemy", "text": "Drop a target card on it for whose weapons it copies."},
+        {"card": "rage_target_copy_weapons", "settings": ["melee"], "text": "Turn this on if the boss also gets their melee weapon."},
+        {"card": "rage_target_copy_weapons", "text": "The boss keeps them. {rage_restore_loadout} gives the boss their own things back."}
+      ]
+    },
+    "rage_disarm": {
+      "result": "Enemies within 500 units only have their melee weapon for 8 seconds.",
+      "example": {"0": [["rage_disarm", {"slots": "0 ; 1", "duration": "8.0"}]]},
+      "steps": [
+        {"card": "rage_disarm", "settings": ["slots"], "text": "Pick which weapons they lose."},
+        {"card": "rage_disarm", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who loses them."},
+        {"card": "rage_disarm", "settings": ["duration"], "text": "With 0 the weapons are gone for good."}
+      ]
+    },
+    "rage_ammo": {
+      "result": "The boss gets 200 metal.",
+      "example": {"0": [["rage_ammo", {"boss": "true", "metal": "200", "add": "true"}]]},
+      "steps": [
+        {"card": "rage_ammo", "settings": ["metal", "primary", "secondary"], "text": "Fill in what should change. Empty ones stay as they are."},
+        {"card": "rage_ammo", "settings": ["add"], "text": "With this off, they have exactly this amount after it."},
+        {"card": "rage_ammo", "target": "boss", "text": "Drop target cards on it for who gets it."}
+      ]
+    },
+    "rage_restore_loadout": {
+      "result": "The boss copies weapons with the rage, and gets their own back at a kill.",
+      "example": {"0": [["rage_target_copy_weapons", {"target": null, "enemies": null, "aimed enemy": "true"}]], "4": [["rage_restore_loadout"]]},
+      "steps": [
+        {"card": "rage_target_copy_weapons", "text": "This is for a boss with a card that changes their weapons, class or model."},
+        {"card": "rage_restore_loadout", "target": "reset weapons", "text": "Put {rage_restore_loadout} where the boss should be normal again. The add-ons say what comes back."}
+      ]
+    },
+    "rage_give_weapon": {
+      "result": "The boss gets a Huntsman with 12 arrows.",
+      "example": {"0": [["rage_give_weapon", {"classname": "tf_weapon_compound_bow", "index": "1005", "ammo": "12", "boss": "true"}]]},
+      "steps": [
+        {"card": "rage_give_weapon", "settings": ["index"], "text": "Pick a weapon. The boss gets it as an extra weapon, or in place of the one in the same slot."},
+        {"card": "rage_give_weapon", "settings": ["attributes", "ammo"], "text": "Make it stronger with attributes, and set how much it can shoot."},
+        {"card": "rage_give_weapon", "settings": ["force switch"], "text": "With this on, they hold it right away."}
+      ]
+    },
+    "rage_weapon_steal": {
+      "result": "After the rage, the boss can pick up weapons of dead players.",
+      "example": {"0": [["rage_weapon_steal"]]},
+      "steps": [
+        {"card": "rage_weapon_steal", "settings": ["pickups"], "text": "The boss walks over a weapon to get it."}
+      ]
+    },
+    "special_danmaku_soul": {
+      "result": "The boss is a Soldier with a rocket launcher or a shotgun, at random.",
+      "example": {"always": [["special_danmaku_soul", {"classes": [{"k": "soldier", "v": ""}], "weapons": [{"k": "0", "c": [{"k": "1", "c": [{"k": "name", "v": "tf_weapon_rocketlauncher"}, {"k": "index", "v": "205"}]}, {"k": "2", "c": [{"k": "name", "v": "tf_weapon_shotgun_soldier"}, {"k": "index", "v": "199"}]}]}]}]]},
+      "steps": [
+        {"card": "special_danmaku_soul", "settings": ["classes"], "text": "Write the classes that the boss can be. With more than one, it is random. Each one can have a model."},
+        {"card": "special_danmaku_soul", "settings": ["weapons"], "text": "Each weapon slot has a list, and the boss gets one weapon from it. 0 is the primary slot."},
+        {"card": "special_danmaku_soul", "text": "{rage_danmaku_resupply} picks new weapons during the round."}
+      ]
+    },
+    "rage_danmaku_resupply": {
+      "result": "The rage gives the boss other random weapons from the list.",
+      "example": {"0": [["rage_danmaku_resupply"]], "always": [["special_danmaku_soul", {"weapons": [{"k": "0", "c": [{"k": "1", "c": [{"k": "name", "v": "tf_weapon_rocketlauncher"}, {"k": "index", "v": "205"}]}, {"k": "2", "c": [{"k": "name", "v": "tf_weapon_shotgun_soldier"}, {"k": "index", "v": "199"}]}]}]}]]},
+      "steps": [
+        {"card": "special_danmaku_soul", "text": "The boss needs {special_danmaku_soul} first. That card has the weapons."},
+        {"card": "rage_danmaku_resupply", "settings": ["section"], "text": "Put {rage_danmaku_resupply} where new weapons should come. This is the name of the list."},
+        {"card": "rage_danmaku_resupply", "settings": ["reequip"], "text": "The boss can't get new ones again within this time."}
+      ]
+    },
+    "special_danmaku_changes": {
+      "result": "Shotguns of players do half damage.",
+      "example": {"always": [["special_danmaku_changes", {"Indexes": [{"k": "199", "v": "2 ; 0.5"}]}]]},
+      "steps": [
+        {"card": "special_danmaku_changes", "settings": ["Indexes"], "text": "Fill in the number of a weapon and the attributes it gets. 2 is the damage, so \"2 ; 0.5\" is half damage."},
+        {"card": "special_danmaku_changes", "settings": ["Classnames"], "text": "Use the weapon class instead to change all weapons of one kind."}
+      ]
+    },
+    "special_danmaku_killtrack": {
+      "result": "The game remembers how many players this boss killed in all rounds.",
+      "example": {"always": [["special_danmaku_killtrack"]]},
+      "steps": [
+        {"card": "special_danmaku_killtrack", "text": "Put it under Always on. There is nothing to set."}
+      ]
+    },
+    "rage_music": {
+      "result": "The music changes when the boss loses a life.",
+      "example": {"-1": [["rage_music", {"path": "ui/gamestartup2.mp3", "time": "70.0"}]]},
+      "steps": [
+        {"card": "rage_music", "settings": ["path"], "text": "Pick a song of TF2, or add your own in the Files screen."},
+        {"card": "rage_music", "settings": ["time"], "text": "Fill in how long the song is, so that it starts again at the right moment."},
+        {"card": "rage_music", "settings": ["duration"], "text": "With 0 it stays for the rest of the round."}
+      ]
+    },
+    "special_action_sounds": {
+      "result": "The boss makes a sound at each jump, attack and kill.",
+      "example": {"always": [["special_action_sounds"]]},
+      "steps": [
+        {"card": "special_action_sounds", "text": "Put it under Always on, and add the sounds on this card or in the Sounds screen."},
+        {"card": "special_action_sounds", "settings": ["start"], "text": "Turn this off if they should only work after {rage_action_sounds}."}
+      ]
+    },
+    "rage_action_sounds": {
+      "result": "For 8 seconds after the rage, the boss makes sounds at each jump, attack and kill.",
+      "example": {"0": [["rage_action_sounds", {"duration": "8.0"}]], "always": [["special_action_sounds", {"start": "false"}]]},
+      "steps": [
+        {"card": "special_action_sounds", "settings": ["start"], "text": "Put {special_action_sounds} under Always on, and turn off {special_action_sounds/start}. That card has the sounds."},
+        {"card": "rage_action_sounds", "settings": ["duration"], "text": "Put {rage_action_sounds} where they should start."}
+      ]
+    },
+    "rage_target_sound": {
+      "result": "A sound plays from the player the boss hit.",
+      "example": {"always": [["special_hit", {}, {"": [["rage_target_sound"]]}]]},
+      "steps": [
+        {"card": "rage_target_sound", "target": "target", "text": "The sound comes from the player on the target card."},
+        {"card": "rage_target_sound", "text": "Pick the sound below the settings of the card."},
+        {"card": "rage_target_sound", "settings": ["count"], "text": "Play it more times at once to make it louder."}
+      ]
+    },
+    "special_robot": {
+      "result": "The boss has the steps and voice of a giant robot.",
+      "example": {"always": [["special_robot", {"giant": "1"}]]},
+      "steps": [
+        {"card": "special_robot", "settings": ["giant"], "text": "Pick which robot the boss sounds like."}
+      ]
+    },
+    "special_announcer": {
+      "result": "The announcer of Mann vs. Machine talks about the round.",
+      "example": {"always": [["special_announcer"]]},
+      "steps": [
+        {"card": "special_announcer", "text": "Put it under Always on. It is meant for a boss with robot minions. There is nothing to set."}
+      ]
+    },
+    "rage_target_boss": {
+      "result": "A random enemy becomes a Heavy boss with 1000 health, on the boss's team.",
+      "example": {"0": [["rage_target_boss", {"target": null, "enemies": null, "random enemy": "true", "character": [{"k": "name", "v": "Heavy"}, {"k": "class", "v": "heavy"}, {"k": "health_formula", "v": "1000"}, {"k": "tf_weapon_fists", "c": [{"k": "index", "v": "5"}]}]}]]},
+      "steps": [
+        {"card": "rage_target_boss", "target": "random enemy", "text": "Drop a target card on it for who becomes a boss."},
+        {"card": "rage_target_boss", "settings": ["character"], "text": "This is a small boss config of its own, with a class, health and weapons."},
+        {"card": "rage_target_boss", "settings": ["minion"], "text": "With this on, the round can end while the new boss is alive."}
+      ]
+    },
+    "rage_switch_team": {
+      "result": "Enemies within 500 units fight for the boss for 8 seconds.",
+      "example": {"0": [["rage_switch_team", {"duration": "8.0", "distance": "500.0"}]]},
+      "steps": [
+        {"card": "rage_switch_team", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who switches."},
+        {"card": "rage_switch_team", "settings": ["duration"], "text": "After this they go back to their own team."}
+      ]
+    },
+    "rage_minions:dead": {
+      "result": "Three dead players come back to fight for the boss.",
+      "example": {"0": [["rage_minions:dead", {"amount": "3"}]]},
+      "steps": [
+        {"card": "rage_minions:dead", "target": "dead players", "text": "{dead players} takes random dead players. Under a kill, {target} brings back the one who just died."},
+        {"card": "rage_minions:dead", "settings": ["amount", "limit"], "text": "Set how many come back. The limit stops the boss from getting too many."},
+        {"card": "rage_minions:dead", "settings": ["die on boss death"], "text": "With this on, the round ends when the boss dies."}
+      ]
+    },
+    "rage_minions:sentry": {
+      "result": "A dead player takes the place of each upgraded Sentry gun of the boss.",
+      "example": {"0": [["rage_minions:sentry"]], "always": [["special_button", {"button": "25", "cost": "0.0", "cooldown": "20.0", "text": "Sentry gun"}, {"": [["rage_sentry:place", {"level": "2", "max": "3"}]]}]]},
+      "steps": [
+        {"card": "rage_sentry:place", "settings": ["level"], "text": "The boss needs Sentry guns of level 2 or 3 first."},
+        {"card": "rage_minions:sentry", "settings": ["amount"], "text": "{rage_minions:sentry} works the whole round, under any trigger. It uses up the Sentry gun."}
+      ]
+    },
+    "special_bomb_point": {
+      "result": "Minions can carry a bomb to the control point.",
+      "example": {"0": [["rage_minions:dead"]], "always": [["special_bomb_point", {"minions": "true"}]]},
+      "steps": [
+        {"card": "special_bomb_point", "settings": ["minions"], "text": "Put it under Always on. Choose if only minions can take the bomb, or the boss too."},
+        {"card": "rage_minions:dead", "text": "The boss needs minions to carry it."}
+      ]
+    },
+    "special_minion_master": {
+      "result": "Minions are stunned for 20 seconds when the boss dies.",
+      "example": {"0": [["rage_minions:dead", {"die on boss death": "false"}]], "always": [["special_minion_master", {"stun on death": "20.0"}]]},
+      "steps": [
+        {"card": "rage_minions:dead", "settings": ["die on boss death"], "text": "Turn this off on the card for the minions, so that they stay alive."},
+        {"card": "special_minion_master", "settings": ["stun on death"], "text": "Put {special_minion_master} under Always on and set how long they are stunned."}
+      ]
+    },
+    "special_mvm_teleporter": {
+      "result": "Minions come in at a teleporter that an Engineer minion built.",
+      "example": {"0": [["rage_minions:dead"]], "always": [["special_mvm_teleporter"]]},
+      "steps": [
+        {"card": "special_mvm_teleporter", "text": "Put it under Always on. There is nothing to set."},
+        {"card": "rage_minions:dead", "text": "One of the minions has to be an Engineer who builds a teleporter."}
+      ]
+    },
+    "special_respawn": {
+      "result": "Each enemy can come back twice, 10 seconds after they die.",
+      "example": {"always": [["special_respawn", {"lives": "2", "delay": "10.0", "place": "2"}]]},
+      "steps": [
+        {"card": "special_respawn", "settings": ["lives", "delay"], "text": "Set how often they can come back and how long it takes."},
+        {"card": "special_respawn", "settings": ["place"], "text": "Choose where they come back."}
+      ]
+    },
+    "special_revive_markers": {
+      "result": "Medics can heal a marker of dead teammates to bring them back.",
+      "example": {"always": [["special_revive_markers", {"duration": "30.0"}]]},
+      "steps": [
+        {"card": "special_revive_markers", "target": "enemies", "text": "Choose which team leaves markers."},
+        {"card": "special_revive_markers", "settings": ["duration", "limit"], "text": "Set how long a marker stays, and how often one player can come back."}
+      ]
+    },
+    "rage_revive_boss": {
+      "result": "A dead boss of the same team comes back with half health.",
+      "example": {"0": [["rage_revive_boss", {"amount": "1", "health": "0.5"}]]},
+      "steps": [
+        {"card": "rage_revive_boss", "text": "This only does something in a round with more than one boss."},
+        {"card": "rage_revive_boss", "settings": ["amount", "health"], "text": "Set how many come back. 0.5 is half of their max health."}
+      ]
+    },
+    "special_danmaku_waves": {
+      "result": "Players win when they survive 5 waves.",
+      "example": {"always": [["special_danmaku_waves", {"maxwaves": "5", "time": "(15*w)+60"}]]},
+      "steps": [
+        {"card": "special_danmaku_waves", "settings": ["time", "maxwaves"], "text": "Set how many waves there are and how long one takes. w is the number of the wave."}
+      ]
+    },
+    "rage_second_life": {
+      "result": "Minions can come back from death with a voice command for 20 seconds.",
+      "example": {"0": [["rage_second_life", {"target": null, "enemies": null, "boss": null, "allies": "true", "duration": "20.0"}]]},
+      "steps": [
+        {"card": "rage_second_life", "target": "allies", "text": "Drop target cards on it for who can do it."},
+        {"card": "rage_second_life", "settings": ["delay", "health"], "text": "They have to wait this long. 0.8 is 80% of their max health."}
+      ]
+    },
+    "rage_lives": {
+      "result": "The boss gets a life back when 3 players die shortly after each other.",
+      "example": {"always": [["special_kill_streak", {"kills": "3", "time": "10.0"}, {"": [["rage_lives", {"amount": "1", "limit": "true"}]]}]]},
+      "steps": [
+        {"card": "rage_lives", "settings": ["amount", "limit"], "text": "Set how many lives the boss gets. They can't have more than at the start while the limit is on."},
+        {"card": "rage_lives", "text": "Give the boss more than one life in the Boss screen."}
+      ]
+    },
+    "rage_hits": {
+      "result": "For 10 seconds, every hit of the boss sets that enemy on fire.",
+      "example": {"0": [["rage_hits", {"target": null, "enemies": null, "boss": "true", "duration": "10.0"}, {"": [["rage_condition:give", {"boss": null, "target": "22 ; 5.0"}]]}]]},
+      "steps": [
+        {"card": "rage_hits", "target": "boss", "text": "Drop target cards on it for whose hits count."},
+        {"card": "rage_hits", "settings": ["duration", "minimum"], "text": "Small hits below this damage don't count."},
+        {"card": "rage_condition:give", "target": "target", "text": "Put what a hit does behind it. Drop {target} on it."}
+      ]
+    },
+    "rage_voice": {
+      "result": "For 15 seconds, enemies who call for a Medic get hurt.",
+      "example": {"0": [["rage_voice", {"target": null, "enemies": "true", "duration": "15.0"}, {"": [["rage_damage", {"enemies": null, "target": "50.0"}]]}]]},
+      "steps": [
+        {"card": "rage_voice", "target": "enemies", "text": "Drop target cards on it for whose voice commands count."},
+        {"card": "rage_voice", "settings": ["cooldown", "uses"], "text": "Set how often one player can start it."},
+        {"card": "rage_damage", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
+      ]
+    },
+    "special_spell_menu": {
+      "result": "The boss picks a spell from a menu. Spells cost mana, which fills up by itself.",
+      "example": {"always": [["special_spell_menu", {"manas": [{"k": "4", "c": [{"k": "name", "v": "Mana"}, {"k": "start", "v": "50.0"}, {"k": "maximum", "v": "100.0"}, {"k": "ontick", "v": "0.5"}]}]}, {"spells": [[{"name": "Freeze", "delay": "0.0", "cooldown": "10.0", "global cooldown": "1.0", "cost": [{"k": "4", "v": "40.0"}]}, {"": [["rage_freeze", {"duration": "3.0", "target": null, "enemies": "true"}]]}], [{"name": "Shield", "delay": "0.0", "cooldown": "20.0", "global cooldown": "1.0", "cost": [{"k": "4", "v": "60.0"}]}, {"": [["rage_uber", {"duration": "3.0"}]]}]]}]]},
+      "steps": [
+        {"card": "special_spell_menu", "settings": ["manas"], "text": "Add a type of mana. Set how much the boss starts with and how they get more."},
+        {"card": "special_spell_menu", "spell": 0, "settings": ["name", "cooldown", "cost"], "text": "Add spells. The cost of a spell is the number of its mana and how much it takes, such as \"4\" \"40.0\"."},
+        {"card": "rage_freeze", "text": "Put what a spell does behind its name."}
+      ]
+    },
+    "rage_mana": {
+      "result": "Each kill gives 25 mana.",
+      "example": {"4": [["rage_mana", {"mana": "4", "add": "25.0"}]], "always": [["special_spell_menu", {"manas": [{"k": "4", "c": [{"k": "name", "v": "Mana"}, {"k": "start", "v": "50.0"}, {"k": "maximum", "v": "100.0"}, {"k": "ontick", "v": "0.5"}]}]}, {"spells": [[{"name": "Freeze", "delay": "0.0", "cooldown": "10.0", "global cooldown": "1.0", "cost": [{"k": "4", "v": "40.0"}]}, {"": [["rage_freeze", {"duration": "3.0", "target": null, "enemies": "true"}]]}]]}]]},
+      "steps": [
+        {"card": "special_spell_menu", "settings": ["manas"], "text": "The boss needs {special_spell_menu}. Look up the number of the mana there."},
+        {"card": "rage_mana", "settings": ["mana", "add"], "text": "Use that number, and set how much the boss gets. A negative number takes mana away."}
+      ]
+    },
+    "rage_menu_mode": {
+      "result": "The rage switches between a list of attacks and a list of healing spells.",
+      "example": {"0": [["rage_menu_mode", {"mode": "-1", "modes": "2"}]], "always": [["special_spell_menu", {"manas": [{"k": "4", "c": [{"k": "name", "v": "Mana"}, {"k": "start", "v": "50.0"}, {"k": "maximum", "v": "100.0"}, {"k": "ontick", "v": "0.5"}]}]}, {"spells": [[{"name": "Freeze", "delay": "0.0", "cooldown": "10.0", "global cooldown": "1.0", "cost": [{"k": "4", "v": "40.0"}], "mode": "0"}, {"": [["rage_freeze", {"duration": "3.0", "target": null, "enemies": "true"}]]}], [{"name": "Heal", "delay": "0.0", "cooldown": "10.0", "global cooldown": "1.0", "cost": [{"k": "4", "v": "40.0"}], "mode": "1"}, {"": [["rage_heal", {"amount": "0.05"}]]}]]}]]},
+      "steps": [
+        {"card": "special_spell_menu", "spell": 1, "settings": ["mode"], "text": "Give each spell in {special_spell_menu} the number of the list it is in. The first list is 0."},
+        {"card": "rage_menu_mode", "settings": ["mode", "modes"], "text": "-1 goes to the next list each time. Another number goes straight to that list."}
+      ]
+    },
+    "rage_ability_management": {
+      "result": "The boss chooses between two spells for their rage, a cheap one and a strong one.",
+      "example": {"always": [["rage_ability_management", {}, {"spells": [[{"name": "Rockets", "desc": "", "delay": "0.0", "cooldown": "5.0", "cost": "40.0"}, {"cast_": [["rage_projectiles:eyes", {"count": "3", "interval": "0.2"}]]}], [{"name": "Freeze", "desc": "", "delay": "0.0", "cooldown": "5.0", "cost": "100.0"}, {"cast_": [["rage_freeze", {"duration": "5.0", "target": null, "enemies": "true"}]]}]]}]]},
+      "steps": [
+        {"card": "rage_ability_management", "spell": 0, "settings": ["name", "cost", "cooldown"], "text": "Add spells. Each one has a name, a rage cost and a cooldown."},
+        {"card": "rage_projectiles:eyes", "text": "Put what a spell does behind its name."},
+        {"card": "rage_ability_management", "settings": ["reload", "special", "altfire"], "text": "Choose the keys that start a spell."}
+      ]
+    },
+    "rage_target_class": {
+      "result": "Hitting a Medic takes 50 health more than hitting others.",
+      "example": {"always": [["special_hit", {}, {"": [["rage_target_class", {}, {"medic": [["rage_damage", {"enemies": null, "target": "50.0"}]]}]]}]]},
+      "steps": [
+        {"card": "rage_target_class", "text": "It looks at the class of the player from the trigger, so put it in a card such as {special_hit}."},
+        {"card": "rage_damage", "target": "target", "text": "Put cards behind the classes that something should happen for. The others can stay empty."}
+      ]
+    },
+    "rage_check": {
+      "result": "The rage only freezes enemies while the boss stands on the ground.",
+      "example": {"0": [["rage_check", {"ground": "true"}, {"": [["rage_freeze", {"duration": "4.0", "target": null, "enemies": "true"}]]}]]},
+      "steps": [
+        {"card": "rage_check", "target": "only ground", "text": "Drop an add-on on it for what has to be true. With more than one, all of them have to be."},
+        {"card": "rage_freeze", "text": "Put what happens then behind it."},
+        {"card": "rage_check", "text": "Cards behind the other connection start when it isn't true. It can stay empty."}
+      ]
+    },
+    "rage_sequence": {
+      "result": "The first rage freezes everyone, the second shoots rockets, and then it starts over.",
+      "example": {"0": [["rage_sequence", {"repeat": "true"}, {"slots": [[["rage_freeze", {"duration": "4.0", "target": null, "enemies": "true"}]], [["rage_projectiles:eyes", {"count": "3", "interval": "0.2"}]]]}]]},
+      "steps": [
+        {"card": "rage_freeze", "text": "Put what the first rage does behind step 1."},
+        {"card": "rage_projectiles:eyes", "text": "Put the next one behind step 2, and so on."},
+        {"card": "rage_sequence", "settings": ["repeat"], "text": "With this off, every rage after the last step does the last step again."}
+      ]
+    },
+    "rage_delay": {
+      "result": "The boss shoots rockets 2 seconds after the rage.",
+      "example": {"0": [["rage_delay", {"delay": "2.0"}, {"": [["rage_projectiles:eyes", {"count": "3", "interval": "0.2"}]]}]]},
+      "steps": [
+        {"card": "rage_delay", "settings": ["delay"], "text": "Set how long it waits."},
+        {"card": "rage_projectiles:eyes", "text": "Put what has to wait behind it. Cards next to it start right away."},
+        {"card": "rage_delay", "settings": ["restart"], "text": "This is for when it starts again during the wait."}
+      ]
+    },
+    "rage_repeat": {
+      "result": "The boss shoots a rocket every half second, 6 times.",
+      "example": {"0": [["rage_repeat", {"count": "6", "interval": "0.5"}, {"": [["rage_projectiles:eyes", {"count": "1"}]]}]]},
+      "steps": [
+        {"card": "rage_repeat", "settings": ["count", "interval"], "text": "Set how many times it happens and the time between them. The first time is right away."},
+        {"card": "rage_projectiles:eyes", "text": "Put what has to repeat behind it."}
+      ]
+    },
+    "rage_choice": {
+      "result": "The boss presses reload to choose between freezing and rockets, and the rage does that.",
+      "example": {"0": [["rage_choice", {"button": "13", "names": "Freeze ; Rockets"}, {"": [[["rage_freeze", {"duration": "4.0", "target": null, "enemies": "true"}]], [["rage_projectiles:eyes", {"count": "3", "interval": "0.2"}]]]}]]},
+      "steps": [
+        {"card": "rage_choice", "settings": ["names"], "text": "Write the choices. Each one gets a place for cards."},
+        {"card": "rage_freeze", "text": "Put what each choice does behind its name."},
+        {"card": "rage_choice", "settings": ["button", "text"], "text": "The boss sees what is chosen now, and goes to the next one with this key."}
+      ]
+    },
+    "rage_hold_button": {
+      "result": "A short press shoots one rocket. Holding the key for 2 seconds shoots five.",
+      "example": {"always": [["special_button", {"button": "25", "cost": "0.0", "cooldown": "3.0", "text": "Rockets"}, {"": [["rage_hold_button", {"button": "25", "half": "1.0", "full": "2.0"}, {"": [["rage_projectiles:eyes", {"count": "1"}]], "full ": [["rage_projectiles:eyes", {"count": "5", "interval": "0.1"}]]}]]}]]},
+      "steps": [
+        {"card": "special_button", "settings": ["button"], "text": "Start with {special_button} and pick a key."},
+        {"card": "rage_hold_button", "settings": ["button"], "text": "Put {rage_hold_button} behind it, with the same key."},
+        {"card": "rage_hold_button", "settings": ["half", "full"], "text": "Put cards behind each length. An empty one does the same as a shorter hold."}
+      ]
+    },
+    "rage_power": {
+      "result": "The rage shoots one rocket at the start, and five when most enemies are dead.",
+      "example": {"0": [["rage_power", {"levels": "0.0 ; 0.5"}, {"": [[["rage_projectiles:eyes", {"count": "1"}]], [["rage_projectiles:eyes", {"count": "5", "interval": "0.1"}]]]}]], "always": [["special_power", {"levels": "0.0"}, {"": [[]]}]]},
+      "steps": [
+        {"card": "special_power", "text": "The boss needs {special_power} under Always on. It raises the power from 0.0 to 1.0."},
+        {"card": "rage_power", "settings": ["levels"], "text": "Each number is a level. The highest one that the boss has the power for starts."},
+        {"card": "rage_projectiles:eyes", "text": "Put what each level does behind it."}
+      ]
+    },
+    "rage_dice": {
+      "result": "The rage freezes everyone, shoots rockets or heals the boss. The boss sees which one.",
+      "example": {"0": [["rage_dice", {"names": "Freeze ; Rockets ; Heal"}, {"": [[["rage_freeze", {"duration": "4.0", "target": null, "enemies": "true"}]], [["rage_projectiles:eyes", {"count": "3", "interval": "0.2"}]], [["rage_heal", {"amount": "0.1"}]]]}]]},
+      "steps": [
+        {"card": "rage_freeze", "text": "Put what each result does behind it. All of them have the same chance."},
+        {"card": "rage_dice", "settings": ["names"], "text": "Write the names that the boss sees."},
+        {"card": "rage_dice", "text": "With a target card on it, those players each get a roll of their own."}
+      ]
+    },
+    "special_rerolls": {
+      "result": "The boss sees what the dice do, and can press reload to roll again.",
+      "example": {"0": [["rage_dice", {"names": "Freeze ; Rockets"}, {"": [[["rage_freeze", {"duration": "4.0", "target": null, "enemies": "true"}]], [["rage_projectiles:eyes", {"count": "3", "interval": "0.2"}]]]}]], "always": [["special_rerolls", {"start": "2", "button": "13"}]]},
+      "steps": [
+        {"card": "rage_dice", "text": "The boss needs a card with {rage_dice} first."},
+        {"card": "special_rerolls", "settings": ["start", "maximum", "damage"], "text": "Put {special_rerolls} under Always on. The boss earns rerolls by doing damage."},
+        {"card": "special_rerolls", "settings": ["button", "time"], "text": "The result counts if the boss doesn't press the key in time."}
+      ]
+    },
+    "rage_mark": {
+      "result": "Every enemy gets one of two marks. Players with the second one take double damage from the boss.",
+      "example": {"0": [["rage_mark", {"duration": "20.0", "marks": "2"}]]},
+      "steps": [
+        {"card": "rage_mark", "settings": ["marks"], "text": "Set how many kinds of marks there are."},
+        {"card": "rage_mark", "settings": ["damage"], "text": "The add-on says what the marks do. This has a number for each kind, with ; between them."},
+        {"card": "rage_mark", "text": "Cards behind a mark start when a player with that mark dies."}
+      ]
+    },
+    "rage_change_setting": {
+      "result": "When the boss loses a life, their Super Jump goes twice as high.",
+      "example": {"-1": [["rage_change_setting", {"ability": "special_mobility", "setting": "upward", "value": "1500"}]], "always": [["special_mobility:1", {"upward": "750"}]]},
+      "steps": [
+        {"card": "special_mobility:1", "text": "The boss needs the card that changes."},
+        {"card": "rage_change_setting", "settings": ["ability", "setting"], "text": "Pick that card and one of its settings."},
+        {"card": "rage_change_setting", "settings": ["value"], "text": "Fill in the new value. It stays for the rest of the round."}
+      ]
+    },
+    "rage_target_near": {
+      "result": "The rage freezes the nearest enemy.",
+      "example": {"0": [["rage_target_near", {"distance": "800.0"}, {"": [["rage_freeze", {"duration": "4.0"}]]}]]},
+      "steps": [
+        {"card": "rage_target_near", "settings": ["distance", "count"], "text": "Set how far it looks and how many enemies it takes."},
+        {"card": "rage_freeze", "target": "target", "text": "Put what happens to them behind \"found someone\". Drop {target} on it."},
+        {"card": "rage_target_near", "text": "Use this when several cards have to work on the same enemy. For one card, {nearest enemy} is enough."}
+      ]
+    },
+    "rage_random_slot": {
+      "result": "The rage freezes everyone or shoots rockets, at random.",
+      "example": {"0": [["rage_random_slot", {"count": "1"}, {"": [[["rage_freeze", {"duration": "4.0", "target": null, "enemies": "true"}]], [["rage_projectiles:eyes", {"count": "3", "interval": "0.2"}]]]}]]},
+      "steps": [
+        {"card": "rage_freeze", "text": "Put what can happen behind each option. All of them have the same chance."},
+        {"card": "rage_random_slot", "settings": ["count"], "text": "Set how many of them happen each time."},
+        {"card": "rage_random_slot", "text": "{rage_dice} does the same and tells the boss what it was."}
+      ]
+    },
+    "rage_nothing": {
+      "result": "The rage freezes everyone, or nothing happens.",
+      "example": {"0": [["rage_random_slot", {"count": "1"}, {"": [[["rage_freeze", {"duration": "4.0", "target": null, "enemies": "true"}]], [["rage_nothing"]]]}]]},
+      "steps": [
+        {"card": "rage_nothing", "text": "Put it in an option that should do nothing. Empty options give a warning, and this one doesn't."}
+      ]
+    },
+    "target:boss": {
+      "result": "The boss gets 10% of their health back.",
+      "example": {"0": [["rage_heal", {"amount": "0.1", "boss": "true"}]]},
+      "steps": [
+        {"card": "rage_heal", "target": "boss", "text": "Drop {boss} on an ability to let it work on the boss."},
+        {"card": "rage_heal", "target": "boss", "text": "It can be next to other target cards. Then it works on all of them."}
+      ]
+    },
+    "target:target": {
+      "result": "The boss freezes the enemy they hit.",
+      "example": {"always": [["special_hit", {}, {"": [["rage_freeze", {"duration": "3.0"}]]}]]},
+      "steps": [
+        {"card": "special_hit", "text": "Start with a card or trigger about a player, such as {special_hit} or a kill."},
+        {"card": "rage_freeze", "target": "target", "text": "Drop {target} on a card inside it. It works on that same player."},
+        {"card": "rage_freeze", "text": "Under the rage there is no such player. Use {aimed enemy} or {nearest enemy} there."}
+      ]
+    },
+    "target:dead players": {
+      "result": "Three dead players come back as minions.",
+      "example": {"0": [["rage_minions:dead", {"amount": "3"}]]},
+      "steps": [
+        {"card": "rage_minions:dead", "target": "dead players", "text": "Drop {dead players} on a card that brings people back. It picks them at random."},
+        {"card": "rage_minions:dead", "settings": ["amount"], "text": "Click the card to set how many."}
+      ]
+    },
+    "target:enemies": {
+      "result": "The rage freezes every enemy within 500 units.",
+      "example": {"0": [["rage_freeze", {"duration": "4.0", "target": null, "enemies": "true", "distance": "500.0"}]]},
+      "steps": [
+        {"card": "rage_freeze", "target": "enemies", "text": "Drop {enemies} on an ability to let it work on the whole other team."},
+        {"card": "rage_freeze", "target": "enemies", "settings": ["distance"], "text": "Click it to set how far from the boss it reaches. Without a distance it works on the whole map."}
+      ]
+    },
+    "target:allies": {
+      "result": "The rage heals all minions.",
+      "example": {"0": [["rage_heal", {"boss": null, "allies": "true", "amount": "0.5"}]]},
+      "steps": [
+        {"card": "rage_heal", "target": "allies", "text": "Drop {allies} on an ability to let it work on minions and other bosses."},
+        {"card": "rage_heal", "text": "The boss isn't one of them. Add {boss} too if it should work on both."}
+      ]
+    },
+    "target:aimed enemy": {
+      "result": "The rage freezes the enemy the boss aims at.",
+      "example": {"0": [["rage_freeze", {"duration": "4.0", "target": null, "enemies": null, "aimed enemy": "true", "distance": "1500.0"}]]},
+      "steps": [
+        {"card": "rage_freeze", "target": "aimed enemy", "text": "Drop {aimed enemy} on an ability. The boss has to aim at someone, or nothing happens."},
+        {"card": "rage_freeze", "target": "aimed enemy", "settings": ["distance"], "text": "Click it to set how far away they can be."},
+        {"card": "rage_freeze", "text": "For several cards on the same enemy, use the card {rage_target_aim} instead."}
+      ]
+    },
+    "target:nearest enemy": {
+      "result": "The rage freezes the enemy closest to the boss.",
+      "example": {"0": [["rage_freeze", {"duration": "4.0", "target": null, "enemies": null, "nearest enemy": "true", "distance": "800.0"}]]},
+      "steps": [
+        {"card": "rage_freeze", "target": "nearest enemy", "text": "Drop {nearest enemy} on an ability. The boss doesn't have to aim."},
+        {"card": "rage_freeze", "target": "nearest enemy", "settings": ["distance"], "text": "Click it to set how close they have to be."},
+        {"card": "rage_freeze", "text": "For several cards on the same enemy, use the card {rage_target_near} instead."}
+      ]
+    },
+    "target:random enemy": {
+      "result": "The rage freezes one enemy at random.",
+      "example": {"0": [["rage_freeze", {"duration": "4.0", "target": null, "enemies": null, "random enemy": "true"}]]},
+      "steps": [
+        {"card": "rage_freeze", "target": "random enemy", "text": "Drop {random enemy} on an ability. It can be someone else each time."},
+        {"card": "rage_freeze", "target": "random enemy", "settings": ["distance"], "text": "Click it to only pick from enemies who are close."}
+      ]
+    },
+    "target:not sapped": {
+      "result": "The boss can't freeze anyone while a Spy has a sapper on them.",
+      "example": {"always": [["rage_ability_management", {}, {"spells": [[{"name": "Freeze", "desc": "", "delay": "0.0", "cooldown": "5.0", "cost": "50.0", "flags": "3"}, {"cast_": [["rage_freeze", {"duration": "4.0", "target": null, "enemies": "true"}]]}]]}]]},
+      "steps": [
+        {"card": "rage_ability_management", "target": "not sapped", "text": "Drop {not sapped} on a spell. It works in {rage_ability_management} and {special_spell_menu}."},
+        {"card": "rage_ability_management", "text": "This is for a robot boss that can get sapped."}
+      ]
+    },
+    "target:not stunned": {
+      "result": "The boss can't freeze anyone while they are stunned.",
+      "example": {"always": [["rage_ability_management", {}, {"spells": [[{"name": "Freeze", "desc": "", "delay": "0.0", "cooldown": "5.0", "cost": "50.0", "flags": "0"}, {"cast_": [["rage_freeze", {"duration": "4.0", "target": null, "enemies": "true"}]]}]]}]]},
+      "steps": [
+        {"card": "rage_ability_management", "target": "not stunned", "text": "Drop {not stunned} on a spell. Without it, the boss can use the spell to get out of a stun."}
+      ]
+    },
+    "target:dead player": {
+      "result": "The boss can only bring back minions when someone is dead.",
+      "example": {"always": [["rage_ability_management", {}, {"spells": [[{"name": "Minions", "desc": "", "delay": "0.0", "cooldown": "5.0", "cost": "50.0", "flags": "6"}, {"cast_": [["rage_minions:dead"]]}]]}]]},
+      "steps": [
+        {"card": "rage_ability_management", "target": "dead player", "text": "Drop {dead player} on a spell that brings players back, so that the boss doesn't waste rage."}
+      ]
+    },
+    "target:other boss": {
+      "result": "The boss can only heal others while another boss is alive.",
+      "example": {"always": [["rage_ability_management", {}, {"spells": [[{"name": "Heal", "desc": "", "delay": "0.0", "cooldown": "5.0", "cost": "50.0", "flags": "10"}, {"cast_": [["rage_heal", {"boss": null, "allies": "true"}]]}]]}]]},
+      "steps": [
+        {"card": "rage_ability_management", "target": "other boss", "text": "Drop {other boss} on a spell that helps the other bosses of the team."},
+        {"card": "rage_ability_management", "text": "It only matters in rounds with more than one boss."}
+      ]
+    },
+    "target:last life": {
+      "result": "The boss can only freeze everyone on their last life.",
+      "example": {"always": [["rage_ability_management", {}, {"spells": [[{"name": "Freeze", "desc": "", "delay": "0.0", "cooldown": "5.0", "cost": "50.0", "flags": "18"}, {"cast_": [["rage_freeze", {"duration": "4.0", "target": null, "enemies": "true"}]]}]]}]]},
+      "steps": [
+        {"card": "rage_ability_management", "target": "last life", "text": "Drop {last life} on a spell that is for the end of the fight."},
+        {"card": "rage_ability_management", "text": "Give the boss more lives in the Boss screen. With one life it always works."}
+      ]
+    },
+    "target:on ground": {
+      "result": "The boss can't freeze anyone while they are in the air.",
+      "example": {"always": [["rage_ability_management", {}, {"spells": [[{"name": "Freeze", "desc": "", "delay": "0.0", "cooldown": "5.0", "cost": "50.0", "flags": "34"}, {"cast_": [["rage_freeze", {"duration": "4.0", "target": null, "enemies": "true"}]]}]]}]]},
+      "steps": [
+        {"card": "rage_ability_management", "target": "on ground", "text": "Drop {on ground} on a spell that the boss shouldn't use during a jump."}
+      ]
+    },
+    "target:always listed": {
+      "result": "The menu shows two spells at a time, and Freeze is always one of them.",
+      "example": {"always": [["special_spell_menu", {"manas": [{"k": "4", "c": [{"k": "name", "v": "Mana"}, {"k": "start", "v": "50.0"}, {"k": "maximum", "v": "100.0"}, {"k": "ontick", "v": "0.5"}]}], "limit": "2"}, {"spells": [[{"name": "Freeze", "delay": "0.0", "cooldown": "10.0", "global cooldown": "1.0", "cost": [{"k": "4", "v": "40.0"}], "flags": "66"}, {"": [["rage_freeze", {"duration": "3.0", "target": null, "enemies": "true"}]]}], [{"name": "Shield", "delay": "0.0", "cooldown": "20.0", "global cooldown": "1.0", "cost": [{"k": "4", "v": "60.0"}]}, {"": [["rage_uber", {"duration": "3.0"}]]}], [{"name": "Heal", "delay": "0.0", "cooldown": "10.0", "global cooldown": "1.0", "cost": [{"k": "4", "v": "40.0"}]}, {"": [["rage_heal", {"amount": "0.05"}]]}]]}]]},
+      "steps": [
+        {"card": "special_spell_menu", "settings": ["limit"], "text": "Set how many spells the menu shows. The others are picked at random."},
+        {"card": "special_spell_menu", "target": "always listed", "text": "Drop {always listed} on a spell that has to be there every time."}
+      ]
+    },
+    "trigger:0": {
+      "result": "The boss uses their rage to freeze everyone near them.",
+      "example": {"0": [["rage_freeze", {"duration": "4.0", "target": null, "enemies": "true", "distance": "600.0"}]]},
+      "steps": [
+        {"card": "trigger:0", "text": "The boss calls for a Medic in TF2 when the rage meter is full."},
+        {"card": "rage_freeze", "text": "Put one or more cards under it. They all start at the same time."},
+        {"card": "trigger:0", "text": "The Boss screen has the damage that fills the meter."}
+      ]
+    },
+    "trigger:-1": {
+      "result": "The boss can't get hurt for 4 seconds after they lose a life.",
+      "example": {"-1": [["rage_uber", {"duration": "4.0"}]]},
+      "steps": [
+        {"card": "trigger:-1", "text": "Give the boss more than one life in the Boss screen. This starts each time one is lost, except for the last."},
+        {"card": "rage_uber", "text": "Put what should happen under it."}
+      ]
+    },
+    "trigger:4": {
+      "result": "Each kill heals the boss.",
+      "example": {"4": [["rage_heal", {"amount": "0.05"}]]},
+      "steps": [
+        {"card": "trigger:4", "text": "This starts at every kill of the boss."},
+        {"card": "rage_heal", "text": "Put what should happen under it."},
+        {"card": "trigger:4", "text": "{target} on a card here is the killed player."}
+      ]
+    },
+    "trigger:5": {
+      "result": "The boss explodes when they die.",
+      "example": {"5": [["rage_sentry_buster"]]},
+      "steps": [
+        {"card": "trigger:5", "text": "This starts when the boss loses their last life."},
+        {"card": "rage_sentry_buster", "text": "Put what should happen under it. {rage_delay} doesn't work here."}
+      ]
+    },
+    "trigger:6": {
+      "result": "A Spy who backstabs the boss gets launched into the air.",
+      "example": {"6": [["rage_launch", {"boss": null, "target": "1000.0"}]]},
+      "steps": [
+        {"card": "trigger:6", "text": "This starts at every backstab on the boss."},
+        {"card": "rage_launch", "target": "target", "text": "Put what should happen under it. Drop {target} on it."}
+      ]
+    },
+    "trigger:7": {
+      "result": "A Soldier who market gardens the boss gets launched into the air.",
+      "example": {"7": [["rage_launch", {"boss": null, "target": "1000.0"}]]},
+      "steps": [
+        {"card": "trigger:7", "text": "This starts when someone hits the boss with a Market Gardener while rocket jumping."},
+        {"card": "rage_launch", "target": "target", "text": "Put what should happen under it. Drop {target} on it."}
+      ]
+    },
+    "sound": {
+      "result": "The boss says something when they use their rage.",
+      "example": {"0": [["sound", "vo/heavy_battlecry03.mp3"]]},
+      "steps": [
+        {"card": "sound", "text": "Put {sound} where it should play. Pick a sound of TF2, or add your own in the Files screen."},
+        {"card": "sound", "text": "With more sounds on one card, it plays one of them at random."}
+      ]
+    },
+    "chain": {
+      "result": "A kill and the rage both start the same cards.",
+      "example": {"0": [["chain", "Battle cry"]], "4": [["chain", "Battle cry"]], "chain:Battle cry": [["sound", "vo/heavy_battlecry03.mp3"], ["rage_speed", {"boss": "480.0", "duration": "5.0"}]]},
+      "steps": [
+        {"card": "trigger:chain", "text": "Make one with New chain, and put the cards in it that you want to use more than once."},
+        {"card": "chain", "text": "Put the card that runs it everywhere it should start. A change in the chain works in all those places."}
+      ]
+    },
+    "target:limited uses": {
+      "result": "The key only works after a kill, one time for each kill.",
+      "example": {"4": [["rage_button_uses", {"uses": "1", "ability": "special_button", "add": "true"}]], "always": [["special_button", {"button": "13", "limited": "true", "cooldown": "1.0", "text": "Eye beam"}, {"": [["rage_beam", {"duration": "3.0"}]]}]]},
+      "steps": [
+        {"card": "special_button", "target": "limited uses", "text": "Drop {limited uses} on {special_button}. From then on the key does nothing by itself."},
+        {"card": "rage_button_uses", "settings": ["ability", "uses"], "text": "Put {rage_button_uses} where the boss earns a use, and pick that button."}
+      ]
+    },
+    "rage_place:Save a place": {
+      "result": "The boss saves a place with reload, and the rage teleports them back.",
+      "example": {"0": [["rage_place", {}]], "always": [["special_button", {"button": "13", "cooldown": "5.0", "text": "Save this place"}, {"": [["rage_place:Save a place"]]}]]},
+      "steps": [
+        {"card": "rage_place:Save a place", "text": "Put it where the boss should choose a place, such as behind a button."},
+        {"card": "rage_place", "text": "{rage_place} teleports the boss to it."}
+      ]
+    },
+    "rage_place:Select the next saved place": {
+      "result": "The boss has three places. Reload saves one, special attack goes to the next one, and the rage teleports there.",
+      "example": {"0": [["rage_place", {"places": "3"}]], "always": [["special_button", {"button": "13", "cooldown": "1.0", "text": "Save this place"}, {"": [["rage_place:Save a place", {"places": "3"}]]}], ["special_button", {"button": "25", "cooldown": "1.0", "text": "Next place"}, {"": [["rage_place:Select the next saved place", {"places": "3"}]]}]]},
+      "steps": [
+        {"card": "rage_place:Select the next saved place", "settings": ["places"], "text": "This is for a boss with more than one place. Use the same amount on all of these cards."},
+        {"card": "rage_place:Save a place", "text": "{rage_place:Save a place} saves on the place that is selected."},
+        {"card": "rage_place", "text": "{rage_place} teleports to the place that is selected."}
+      ]
+    },
+    "rage_debris:Stop the debris": {
+      "result": "The rage starts a stream of debris, and losing a life stops it.",
+      "example": {"0": [["rage_debris", {"duration": "20.0"}]], "-1": [["rage_debris:Stop the debris"]]},
+      "steps": [
+        {"card": "rage_debris", "text": "The boss needs {rage_debris} first."},
+        {"card": "rage_debris:Stop the debris", "text": "Put {rage_debris:Stop the debris} where it should end. There is nothing to set."}
+      ]
+    },
+    "rage_swallow:Spit out swallowed enemies": {
+      "result": "The boss swallows enemies with the rage, and presses a key to spit them out early.",
+      "example": {"0": [["rage_swallow", {"duration": "15.0"}]], "always": [["special_button", {"button": "25", "cooldown": "1.0", "text": "Spit out"}, {"": [["rage_swallow:Spit out swallowed enemies"]]}]]},
+      "steps": [
+        {"card": "rage_swallow", "text": "The boss needs {rage_swallow} first."},
+        {"card": "rage_swallow:Spit out swallowed enemies", "text": "Put {rage_swallow:Spit out swallowed enemies} where it should end. There is nothing to set."}
+      ]
+    },
+    "rage_switch_team:Return players who fight for the boss": {
+      "result": "Enemies fight for the boss for 30 seconds, or until the boss loses a life.",
+      "example": {"0": [["rage_switch_team", {"duration": "30.0", "distance": "500.0"}]], "-1": [["rage_switch_team:Return players who fight for the boss"]]},
+      "steps": [
+        {"card": "rage_switch_team", "text": "The boss needs {rage_switch_team} first."},
+        {"card": "rage_switch_team:Return players who fight for the boss", "text": "Put this card where everyone should go back. There is nothing to set."}
+      ]
+    },
+    "rage_pull:Push players away": {
+      "result": "The rage throws every enemy within 500 units away from the boss.",
+      "example": {"0": [["rage_pull:Push players away", {"target": null, "enemies": "true", "distance": "500.0"}]]},
+      "steps": [
+        {"card": "rage_pull:Push players away", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who gets pushed."},
+        {"card": "rage_pull:Push players away", "settings": ["speed", "upward"], "text": "A speed below 0 goes away from the boss. Some upward speed gets players off the ground."}
+      ]
+    },
+    "rage_launch:Super Jump right away": {
+      "result": "The rage makes the boss jump high, without holding a button.",
+      "example": {"0": [["rage_launch:Super Jump right away"]]},
+      "steps": [
+        {"card": "rage_launch:Super Jump right away", "target": "boss", "text": "Click {boss} to set how high it goes. 1000 is higher than most Super Jumps."},
+        {"card": "rage_launch:Super Jump right away", "settings": ["push"], "text": "This is the speed in the direction the boss looks."}
+      ]
+    },
+    "rage_gaze:When the boss looks at an enemy": {
+      "result": "For 10 seconds, enemies the boss looks at freeze.",
+      "example": {"0": [["rage_gaze:When the boss looks at an enemy", {"duration": "10.0", "cooldown": "6.0"}, {"": [["rage_freeze", {"duration": "3.0"}]]}]]},
+      "steps": [
+        {"card": "rage_gaze:When the boss looks at an enemy", "settings": ["angle"], "text": "A smaller angle means the boss has to look more straight at them."},
+        {"card": "rage_gaze:When the boss looks at an enemy", "settings": ["cooldown"], "text": "The same enemy is safe for this long after it."},
+        {"card": "rage_freeze", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
+      ]
+    },
+    "rage_target_near:For a random enemy": {
+      "result": "The rage freezes a random enemy within 800 units.",
+      "example": {"0": [["rage_target_near:For a random enemy", {"distance": "800.0"}, {"": [["rage_freeze", {"duration": "4.0"}]]}]]},
+      "steps": [
+        {"card": "rage_target_near:For a random enemy", "settings": ["distance", "count"], "text": "Set how far it looks and how many enemies it takes."},
+        {"card": "rage_freeze", "target": "target", "text": "Put what happens to them behind \"found someone\". Drop {target} on it."},
+        {"card": "rage_target_near:For a random enemy", "text": "Use this when several cards have to work on the same enemy. For one card, {random enemy} is enough."}
+      ]
+    }
+  }
+}

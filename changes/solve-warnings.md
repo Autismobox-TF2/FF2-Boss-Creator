@@ -1,0 +1,4 @@
+- "Solve" next to a warning adds the card that is missing, or puts a card where it works
+- "Add uses to a button" has a list of the boss's buttons, and "Change a setting of another ability" a list of its cards and their settings
+- Warns about a button that never works because nothing gives it uses, and about more than 4 buttons
+- Fixed: the warning of "Add uses to a button" went away when another button had uses on

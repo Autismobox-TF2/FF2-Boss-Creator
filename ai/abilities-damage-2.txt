@@ -2,6 +2,27 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+## rage_debris
+The boss throws up a stream of debris that hurts players.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- end "false": If this only stops the current debris
+- duration "5.0": Duration. 0.0 lasts until "end" is used
+- interval "0.1": Time between throws
+- damage "40.0": Damage of each piece
+- reach "30.0": Hit radius
+- lifetime "3.5": Lifetime of each piece
+- minimum speed "400.0": Minimum speed
+- maximum speed "1500.0": Maximum speed
+- minimum pitch "-75.0": Highest angle in degrees. -90.0 is straight up
+- maximum pitch "-15.0": Lowest angle in degrees
+- spread "65.0": Horizontal spread in degrees. 180.0 is all around
+- height "30.0": Height above the boss's feet
+- hold "false": If the boss can't walk or jump during this
+- colors "false": If each piece has a random color
+- model "models/gibs/hgibs.mdl": Model. Needs physics. A path that ends in .mdl
+- Sound: a section "sound_debris" of the boss, like sound_begin. Optional
+
 ## rage_explosive_dance
 Explosions around the boss.
 plugin_name "ff2r_default_abilities". Happens when its slot is activated.
@@ -149,32 +170,3 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
-
-## rage_parasite
-A parasite that hurts enemies and spreads when they touch each other.
-plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- where "boss": Where it starts. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
-- where distance "": Max distance of the players from "where". No max range if left blank
-- delay "1.0": Delay before it can stick to someone
-- duration "60.0": Total duration
-- stay "10.0": Max time on one enemy
-- immunity "3.0": Time before it can stick to the same enemy again
-- jump "true": If it can spread to another enemy
-- reach "49.0": Distance to catch it
-- damage "10.0": Damage per hit
-- interval "0.5": Time between hits
-- radius "0.0": Radius around the carrier where enemies also get hurt
-- through uber "true": If it hurts invulnerable players
-- blast off "true": If self damage removes it, such as a rocket jump
-- model "": Model. Only shows the particle effect if left blank
-- particle "": Particle effect
-- height "70.0": Height above the carrier's feet
-- Sound: a section "sound_parasite" of the boss, like sound_begin. Optional
-
-## rage_pierce
-The boss's hits remove protective conditions, such as an ÜberCharge.
-plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- duration "8.0": Duration
-- conditions "5 ; 8 ; 14 ; 26 ; 42 ; 51 ; 52 ; 57 ; 58 ; 59 ; 60 ; 67 ; 68 ; 69 ; 70": Conditions to remove

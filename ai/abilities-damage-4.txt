@@ -2,6 +2,26 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+## rage_smite
+Lightning strikes players and keeps shocking them.
+plugin_name "ff2r_power_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "10.0": Duration. 0 lasts until the round ends
+- damage "0.2": Damage of the lightning, as a fraction of max health. Never kills
+- shock damage "0.04": Damage of each tick, as a fraction of max health
+- ticks "3": Damage ticks per shock
+- interval "2.3 ; 3.3": Minimum and maximum time between shocks. Taking damage makes it 1 second shorter
+- slowdown "0.2": Speed multiplier during a shock
+- crits "true": If they crit during a shock
+- boss "false": If the boss gets this
+- target "true": If the target gets this
+- enemies "false": If enemies get this
+- allies "false": If allies get this
+- aimed enemy "false": If the enemy under the crosshair gets this
+- nearest enemy "false": If the nearest enemy gets this
+- random enemy "false": If a random enemy gets this
+- distance "": Max distance of enemies and allies. Empty means: No max range
+
 ## rage_spell
 Casts a Halloween spell.
 plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
@@ -132,39 +152,10 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 ## special_black_hole
 The boss's rockets leave a black hole that pulls enemies in.
 plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
-- classname "tf_projectile_rocket": Projectile classname, such as "tf_projectile_pipe" for grenades
+- classname "tf_projectile_rocket": Projectile classname, such as "tf_projectile_pipe" for grenades. One of: tf_projectile_rocket Rocket, tf_projectile_sentryrocket Sentry rocket, tf_projectile_energy_ball Cow Mangler shot, tf_projectile_pipe Grenade, tf_projectile_pipe_remote Stickybomb, tf_projectile_arrow Arrow, tf_projectile_healing_bolt Crusader's Crossbow bolt, tf_projectile_flare Flare, tf_projectile_jar Jarate, tf_projectile_jar_milk Mad Milk, tf_projectile_cleaver Flying Guillotine, tf_projectile_stun_ball Sandman ball, tf_projectile_ball_ornament Wrap Assassin ornament, tf_projectile_energy_ring Righteous Bison shot, tf_projectile_spellfireball Fireball spell, tf_projectile_spellbats Bats spell, tf_projectile_lightningorb Ball of lightning spell, tf_projectile_spellmeteorshower Meteor shower spell, tf_projectile_spellmirv Pumpkin bombs spell
 - duration "4.0": Duration
 - radius "300.0": Pull radius
 - force "200.0": Pull strength. Below 0 pushes away
 - damage "5.0": Damage every 0.1 seconds
 - limit "5": Max black holes at a time
 - particle "": Particle effect
-
-## special_burning_damage
-The boss deals more damage to burning players.
-plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
-- multiply "1.5": Damage multiplier
-- melee "true": If only melee hits count
-
-## special_damage_limit
-Caps the boss's damage per hit before crits. Prevents a Half-Zatoichi from one-shotting another Half-Zatoichi.
-plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
-- damage "65.0": Max damage
-- classname "": Classname of the weapon. Affects all weapons if left blank
-
-## special_damage_multi
-Changes the damage the boss deals. Other names, such as "special_damage_multi_2", multiply on top of each other.
-plugin_name "ff2r_attack_abilities". Always on, no slot needed.
-- players "2.0": Damage against players
-- buildings "2.0": Damage against buildings
-
-## special_drain_beam
-Hold attack to damage the enemy in front of the boss with a beam. Meant for a Medi Gun.
-plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
-- weapon "tf_weapon_medigun": Classname of the weapon the boss has to hold
-- interval "0.15": Time between hits
-- damage "6.0": Damage per hit
-- heal "0.0": Health the boss gets per hit
-- distance "450.0": Max distance
-- width "40.0": Max distance from the crosshair
-- color "255 ; 60 ; 60 ; 255": Red ; Green ; Blue ; Alpha
