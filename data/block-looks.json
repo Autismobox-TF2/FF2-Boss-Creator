@@ -567,8 +567,8 @@
       {"title": "Set the rage to {amount}%", "short": "Set the rage", "icon": "enrage", "split": true, "start": {"set": "true", "amount": "50"}, "is": {"set": "true"}, "popup": "It doesn't matter how much rage the boss had. 0 empties the meter"}
     ],
     "rage_change_setting": [
-      {"title": "Add {value} to {setting} of {ability}", "short": "Add to a setting of another ability", "icon": "settings-knobs", "split": true, "start": {"change": "add", "value": "1"}, "is": {"change": "add"}, "own": ["minimum", "maximum"], "popup": "Each use adds to it again, such as a little more damage after every rage. Below 0 makes it less"},
-      {"title": "Multiply {setting} of {ability} by {value}", "short": "Multiply a setting of another ability", "icon": "settings-knobs", "split": true, "start": {"change": "multiply", "value": "2"}, "is": {"change": "multiply"}, "own": ["minimum", "maximum"], "popup": "Each use multiplies it again. 2 doubles it, and 0.5 makes it half"}
+      {"title": "Add {value} to {setting} of {ability}", "short": "Add to a setting of another ability", "icon": "settings-knobs", "split": true, "start": {"setting": "cooldown", "change": "add", "value": "-1"}, "is": {"change": "add"}, "own": ["minimum", "maximum"], "popup": "Each use adds to it again, such as a little more damage after every rage. Below 0 makes it less"},
+      {"title": "Multiply {setting} of {ability} by {value}", "short": "Multiply a setting of another ability", "icon": "settings-knobs", "split": true, "start": {"setting": "cooldown", "change": "multiply", "value": "0.5"}, "is": {"change": "multiply"}, "own": ["minimum", "maximum"], "popup": "Each use multiplies it again. 2 doubles it, and 0.5 makes it half"}
     ],
     "rage_launch": [
       {"title": "Super Jump right away", "icon": "jump-across", "start": {"boss": "1000", "push": "250"}, "is": {"boss": "!", "push": "!0", "target": "", "enemies": "", "allies": "", "aimed enemy": "", "nearest enemy": "", "random enemy": ""}, "popup": "Jumps without holding a button first, so it fits under a rage"}
@@ -912,6 +912,11 @@
   },
   "sounds": {"special_footsteps": ["sound_footstep"], "special_action_sounds": ["sound_action_jump", "sound_action_attack", "sound_action_kill"], "rage_choice": ["sound_choice_empty"], "special_spell_menu": ["sound_jarated"]},
   "about_card": {
+    "rage_target_each": "Drop \"The chosen player\" on the cards inside, so that each of them only works on that player",
+    "rage_immune": "Ends when they die. \"Immune to conditions\" is for a boss who always is",
+    "rage_target_player": "Players who aren't a boss stay as they are, and so does the last boss of a team",
+    "special_airblast_speed": "Each airblast makes it faster again, until the max speed",
+    "rage_smite": "",
     "rage_launch": "With the boss as the target and 1 for the speed they keep, this is a Super Jump",
     "special_announcer": "Speaks when robots arrive or die, about the bomb and Sentry Busters, and when the round ends. Use Play a sound for one line of your choice",
     "rage_mana": "For bosses with the card Spells that cost mana",

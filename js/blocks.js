@@ -1,6 +1,6 @@
 // The Abilities screen: the palette, the blocks and the settings of the selected block.
 import { $, el, fill, icon, draggable, scrollButton, scrollRow, toast } from './dom.js';
-import { parts, partById, partOf, mouthLabel, shownSettings, splitSettings } from './parts.js';
+import { findPart, parts, partById, partOf, mouthLabel, shownSettings, splitSettings } from './parts.js';
 import { OF_SLOT, newSound, valueOf } from './sounds.js';
 import { ALWAYS, group as grouped, settingRow, titleBits, shownValue } from './settings.js';
 import { loadNames } from './lists.js';
@@ -9,7 +9,7 @@ import { partRow, partSettings, targetMap } from './chooser.js';
 import { demo, demoOf, tip } from './demos.js';
 import { rangeOf, rangeOfPart, rangeTip } from './range.js';
 import { loadTutorials, openTutorial, tutorialFor, tutorialOf } from './tutorial.js';
-import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowNames, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, sharedWaits, mostOf, freshCard, cardByName, cardChoices, namesFor } from './boss.js';
+import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowNames, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, sharedWaits, mostOf, freshCard, cardByName, cardChoices, namesFor, SUMS } from './boss.js';
 
 let app, selected = null, chosen = null, search = '', group = 'trigger';
 // The selected target card: { place, name } of the selected block. spot is an empty place that the next clicked target card goes to: { id, key }
@@ -577,11 +577,12 @@ function aboutCards(b, s) {
     return { ...s, type: 'choice', options: [...(own || !now ? [] : [{ value: now, text: 'No button yet' }]), ...list(cardChoices(boss, 'special_button'))], blank: 'No button yet', also: () => ({}) };
   }
   // Only a number can get higher or lower, and it starts with how much instead of the value that is there
-  const sum = ['add', 'multiply'].includes(b.values.change), settings = to ? settingsOfCard(to).filter(x => !sum || ['number', 'formula'].includes(x.type)) : [], of = n => (to && partOf(to).settings.find(x => x.name === n));
+  const sum = SUMS.includes(b.values.change), settings = to ? settingsOfCard(to).filter(x => !sum || ['number', 'formula'].includes(x.type)) : [], of = n => (to && partOf(to).settings.find(x => x.name === n));
   const nowOf = (card, x) => String(card.values[x.name] ?? x.start ?? x.example ?? '');
-  if (s.name === 'ability') return { ...s, type: 'choice', blank: 'Choose a card', options: [...(to ? [] : [{ value: b.values.ability ?? '', text: b.values.ability ? `${b.values.ability}, not on this boss` : 'Choose a card' }]), ...list(cardChoices(boss))],
+  if (s.name === 'ability') return { ...s, type: 'choice', blank: 'Choose a card', options: [...(to ? [] : [{ value: b.values.ability ?? '', text: b.values.ability ? `${findPart(b.values.ability)?.short ?? b.values.ability}, not on this boss` : 'Choose a card' }]), ...list(cardChoices(boss))],
     also: v => { const card = cardByName(boss, v), first = card && settingsOfCard(card).find(x => !sum || ['number', 'formula'].includes(x.type)); return first ? { setting: first.name, ...(!sum && { value: nowOf(card, first) }) } : {}; } };
   if (s.name === 'setting' && settings.length) { const now = b.values.setting, known = settings.some(x => x.name === now); return { ...s, type: 'choice', options: [...(known || !now ? [] : [{ value: now, text: of(now)?.label ?? now }]), ...settings.map(x => ({ value: x.name, text: x.label }))], also: v => (sum ? {} : { value: nowOf(to, of(v)) }) }; }
+  if (s.name === 'value' && sum) s = { ...s, type: 'number', label: b.values.change === 'add' ? 'How much to add' : 'Multiply by' };
   const kind = s.name === 'value' && of(b.values.setting);
   return kind && kind.type !== 'section' ? { ...kind, name: 'value', label: s.label, ...(b.values.change === 'multiply' && { unit: '', hint: '' }), clear: false, top: false, also: undefined } : s;
 }

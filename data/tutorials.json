@@ -1480,7 +1480,7 @@
       "example": {"always": [["special_wall_jump:wall"]]},
       "steps": [
         {"card": "special_wall_jump:wall", "text": "Put it under Always on. The boss jumps against a wall and presses jump again."},
-        {"card": "special_wall_jump:wall", "settings": ["wall_jump", "wall_speed"], "text": "1.0 is a normal jump, and 2.0 is twice as high."},
+        {"card": "special_wall_jump:wall", "settings": ["wall_jump", "wall_speed"], "text": "1.0 is a normal jump, and 2.0 is twice as fast, so about four times as high."},
         {"card": "special_wall_jump:wall", "settings": ["stale"], "text": "Turn this on to stop the boss from going up between two walls forever."}
       ]
     },
@@ -2208,7 +2208,7 @@
       ]
     },
     "rage_change_setting": {
-      "result": "When the boss loses a life, their Super Jump goes twice as high.",
+      "result": "When the boss loses a life, their Super Jump gets twice as fast, so it goes four times as high.",
       "example": {"-1": [["rage_change_setting", {"ability": "special_mobility", "setting": "upward", "value": "1500"}]], "always": [["special_mobility:1", {"upward": "750"}]]},
       "steps": [
         {"card": "special_mobility:1", "text": "The boss needs the card that changes."},
@@ -2226,7 +2226,7 @@
       ]
     },
     "rage_change_setting:Multiply a setting of another ability": {
-      "result": "Every kill makes the Super Jump 20% higher, up to twice as high.",
+      "result": "Every kill makes the Super Jump 20% faster, up to twice as fast. That is about 44% higher, up to four times as high.",
       "example": {"4": [["rage_change_setting:Multiply a setting of another ability", {"ability": "special_mobility", "setting": "upward", "value": "1.2", "maximum": "1500"}]], "always": [["special_mobility:1", {"upward": "750"}]]},
       "steps": [
         {"card": "special_mobility:1", "text": "The boss needs the card that changes."},
