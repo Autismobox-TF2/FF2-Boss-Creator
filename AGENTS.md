@@ -31,12 +31,12 @@
 | `tools/pack_tf2.py`, `tools/pack_map.py`, `tools/pack_ff2r.py` | Make the files in `tf2/` and `ff2ot/` |
 | `tools/encode_sounds.py` | Makes the copies of TF2's sounds that `pack_tf2.py` puts in `tf2/sounds/`. All of them together are about 330 MB, and GitHub Pages allows 1 GB for the whole site, so don't raise the quality without looking at the size |
 | `js/keyvalues.js`, `js/zip.js`, `js/formula.js`, `js/files.js` | Config text, zip files, health formulas and dropped files |
-| `data/parts.json` | A copy of `docs/parts.json` of the newest engine release, so every boss works on servers with that release. Do not edit it here, but run `node tools/new_release.mjs VERSION PARTS.JSON` after a release |
+| `data/parts.json` | A copy of `docs/parts.json` of the newest engine release, so every boss works on servers with that release. Do not edit it here, but run `node tools/new_release.mjs VERSION PARTS.JSON` after a release. It prints the old settings whose description changed: look for new values there, and add those to `data/releases.json` by hand |
 | `data/releases.json` | Which abilities and settings came with which release, so the export can say which one a boss needs |
 | `data/block-looks.json` | The category, name and icon of each ability |
 | `data/setting-looks.json`, `data/conditions.json` | Names, units and choices of settings where the engine's list isn't clear enough, and TF2's conditions. `off` is for an old setting that is on when a config leaves it out: new bosses get that value |
 | `llms.txt`, `ai/` | How to write a boss, as plain text for AI assistants. `tools/make_ai_pages.mjs` makes them from `data/`, `tools/ai_guide.md` and `tools/ai_example.cfg`. Run it after changing any of those |
-| `docs/cards.md`, `tools/check_cards.mjs`, `tools/atomic.json` | What every card has to live up to, and the check for it. It fails for a card without a description, or with one that only repeats its title. Runs on every pull request |
+| `docs/cards.md`, `tools/check_cards.mjs`, `tools/atomic.json`, `tools/starts.json` | What every card has to live up to, and the check for it. It fails for a card without a description, or with one that only repeats its title, and for a new card that starts with values nobody looked at. Runs on every pull request |
 | `data/tutorials.json`, `js/tutorial.js` | The Tutorial button of a card: an example that works and how to make it, see `docs/tutorials.md`. `tools/check_tutorials.mjs` checks them on every pull request, and `tools/check_examples.mjs` adds every example to a boss in the browser |
 | `tools/check_demos.mjs` | Checks that every card has a clip or a picture, and that it was looked at after the ability changed. Runs on every pull request |
 | `tools/check_targets.mjs` | Puts random targets on every ability that has them, writes them and reads them back, and fails when something got lost. Runs on every pull request |
