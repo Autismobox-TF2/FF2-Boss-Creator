@@ -481,16 +481,6 @@ dialog.tutorial { width: min(960px, calc(100vw - 32px)); }
 .example .target { position: relative; }
 .shown { margin-top: 10px; padding: 12px; background: var(--tan); border-radius: var(--r); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; align-items: start; }
 
-/* The map of a target card */
-.demo.target-map { background: #ab8b6b; border-radius: var(--r); overflow: hidden; cursor: crosshair; touch-action: none; user-select: none; }
-.target-map svg { display: block; width: 100%; aspect-ratio: 41 / 30; }
-.target-map .area { fill: #ef984966; stroke: #fff; stroke-width: 6; stroke-dasharray: 22 14; }
-.target-map .wall { fill: var(--umber); }
-.target-map .aim { stroke: #fff; stroke-width: 5; stroke-dasharray: 5 14; }
-.target-map .player circle { fill: var(--blu); stroke: var(--ink); stroke-width: 5; }
-.target-map .player:is(.allies, .boss) circle { fill: var(--dark-red); }
-.target-map .player.hit circle { stroke: var(--orange); stroke-width: 20; paint-order: stroke; }
-.target-map text { font-size: 60px; font-weight: 700; text-anchor: middle; fill: #fff; stroke: #34302d; stroke-width: 11; paint-order: stroke; }
-.target-map .look path { fill: none; stroke: #fff; stroke-width: 9; }
-.target-map .look .grip { fill: transparent; }
-.target-map .place-mark { fill: none; stroke: var(--orange); stroke-width: 16; }
+/* The picture of a target card */
+.demo.target-view { aspect-ratio: 4 / 3; display: grid; place-items: center; background: var(--khaki); border-radius: var(--r); overflow: hidden; cursor: crosshair; touch-action: none; user-select: none; }
+.target-view canvas { display: block; width: 100%; height: 100%; }

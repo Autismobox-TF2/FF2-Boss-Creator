@@ -15,7 +15,8 @@
 | `js/ammo.js` | How much spare ammo each weapon has |
 | `js/parts.js` | Turns the engine's list of parts into blocks |
 | `js/targets.js` | The cards inside a block that say who it hits and where, and the add-ons. Who and where is a list of parts, as in the "targets" section of the engine (`docs/targets.md` there). The site writes the older settings whenever they can say the same, so older bosses stay as they were |
-| `js/chooser.js` | The settings of a target card, with the small map that shows who it picks |
+| `js/chooser.js` | The settings of a target card, and who it picks in its picture |
+| `js/targetview.js` | The picture of a target card: TF2's players on the ground of `js/range.js`, with the ones who are picked lit up. Without WebGL, the card shows its clip |
 | `js/mdl.js`, `js/vtf.js`, `js/materials.js`, `js/viewer.js` | Read and show TF2 models and textures |
 | `js/convert/` | Turns models from other programs into models of TF2: `read.js` opens them, `fit.js` gives them the skeleton of a class, `write.js` makes the files and `dialog.js` is the window. `sound.js` turns sounds into ones that TF2 plays. `old.js` turns configs for older versions of Freak Fortress 2 into ones for Overtime |
 | `js/settings.js` | How each setting of an ability looks |

@@ -2,6 +2,7 @@
 import { el, fill } from './dom.js';
 import { settingRow } from './settings.js';
 import { isAimed, num, say, wordsOf } from './targets.js';
+import { hasTf2 } from './tf2.js';
 
 // ---------- Settings ----------
 
@@ -88,27 +89,30 @@ export const shownPart = part => ({ ...part, who: whoIn(part), around: part.arou
 // and again draws the boxes anew
 export const partRow = (part, s, change, files = []) => settingRow(shownPart(part()), s, (edits, again, merge) => change(Object.entries(edits).reduce((p, [k, v]) => changed(p, k, v), part()), again || ['who', 'around', 'area', 'order'].includes(s.name), merge), files);
 
-// ---------- The map ----------
+// ---------- Who it picks ----------
 
-// A small map from above, which shows who a card picks. name, x, y, team, health, damage to the boss
-const PLAYERS = [
-  ['Scout', -330, -150, 'enemies', 125, 210], ['Soldier', 260, -330, 'enemies', 90, 640], ['Medic', 380, -90, 'enemies', 150, 30], ['Heavy', 590, -260, 'enemies', 300, 820], ['Sniper', 820, -520, 'enemies', 60, 950], ['Engineer', 760, 230, 'enemies', 125, 400],
-  ['Pyro', -620, 300, 'enemies', 175, 150], ['Demoman', 180, 330, 'enemies', 40, 720], ['Spy', -180, 420, 'enemies', 125, 500], ['Minion', -450, -420, 'allies', 100, 0, 'minions'], ['Minion', 330, 120, 'allies', 100, 0, 'minions'], ['Boss 2', -40, -560, 'allies', 900, 0, 'other bosses'],
+// The players of the picture that shows who a card picks. Seen from above: x is away from the camera, and y to the right.
+// class, x, y, team, health, damage to the boss
+export const PLAYERS = [
+  ['scout', -60, -250, 'enemies', 125, 210], ['soldier', 210, -260, 'enemies', 90, 640], ['pyro', 330, -60, 'enemies', 150, 30], ['heavy', 470, -190, 'enemies', 300, 820], ['scout', 590, -350, 'enemies', 60, 950], ['soldier', 600, 250, 'enemies', 125, 400],
+  ['pyro', -330, 130, 'enemies', 175, 150], ['soldier', 120, 250, 'enemies', 40, 720], ['scout', -250, -130, 'enemies', 125, 500], ['scout', -120, 330, 'allies', 100, 0, 'minions'], ['scout', 230, 90, 'allies', 100, 0, 'minions'], ['heavy', 60, -420, 'allies', 900, 0, 'other bosses'],
 ].map(([name, x, y, team, health, damage, kind]) => ({ name, x, y, team, health, damage, kind }));
-const BOSS = { name: 'Boss', x: -120, y: 0, team: 'boss', health: 4200, damage: 0 }, TARGET = PLAYERS[7], WALL = [560, 20, 900, 70], LEFT = -720, TOP = -660, WIDE = 1640, TALL = 1200;
+export const BOSS = { name: 'boss', x: -120, y: 0, team: 'boss', health: 4200, damage: 0 }, WALL = [440, 110, 480, 326];
+const TARGET = PLAYERS[7];
 const away = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// Everyone looks at the boss, who looks at the spot under the crosshair
+export const facing = p => Math.atan2(BOSS.y - p.y, BOSS.x - p.x);
 const hidden = p => Array.from({ length: 61 }, (_, i) => [BOSS.x + ((p.x - BOSS.x) * i) / 60, BOSS.y + ((p.y - BOSS.y) * i) / 60]).some(([x, y]) => x > WALL[0] && x < WALL[2] && y > WALL[1] && y < WALL[3]);
 
-// Who a part picks on the map, by the rules of docs/targets.md of the engine: { spots, hit, places }. roll gives a number from 0 to 1 for each name
+// Who a part picks in the picture, by the rules of docs/targets.md of the engine: { spots, hit, places }. roll gives a number from 0 to 1 for each name
 export function pickOnMap(part, look, roll, single = false) {
   const aim = Math.atan2(look.y - BOSS.y, look.x - BOSS.x), off = p => { const d = Math.atan2(p.y - BOSS.y, p.x - BOSS.x) - aim; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); }, beside = p => Math.sin(off(p)) * away(p, BOSS);
   const enemies = PLAYERS.filter(p => p.team === 'enemies'), allies = PLAYERS.filter(p => p.team === 'allies'), around = part.around?.toLowerCase() || 'boss', reach = part['around distance'] ? num(part['around distance']) : Infinity;
   const near = enemies.filter(p => away(p, BOSS) <= reach), close = [...near].sort((a, b) => away(a, BOSS) - away(b, BOSS));
   let spots = { boss: [BOSS], target: [TARGET].filter(p => away(p, BOSS) <= reach), enemies: near, allies: allies.filter(p => away(p, BOSS) <= reach), 'nearest enemy': close.slice(0, 1), 'random enemy': near.length ? [near[Math.floor(roll('around') * near.length)]] : [], 'aimed enemy': close.filter(p => off(p) < 1.5 && beside(p) < 50 && !hidden(p)).slice(0, 1) }[around] ?? [look];
   if (around === 'look' && away(look, BOSS) > reach) spots = [{ x: BOSS.x + Math.cos(aim) * reach, y: BOSS.y + Math.sin(aim) * reach }];
-  // Everyone on this map looks to the right, except for the boss
   const f = num(part.forward), r = num(part.right);
-  if (f || r) spots = spots.map(p => { const a = p === BOSS || around === 'look' ? aim : 0; return { x: p.x + Math.cos(a) * f - Math.sin(a) * r, y: p.y + Math.sin(a) * f + Math.cos(a) * r }; });
+  if (f || r) spots = spots.map(p => { const a = p === BOSS || around === 'look' ? aim : facing(p); return { x: p.x + Math.cos(a) * f - Math.sin(a) * r, y: p.y + Math.sin(a) * f + Math.cos(a) * r }; });
   const who = wordsOf(part.who ?? 'enemies'), least = num(part['min distance']), most = part.distance ? num(part.distance) : Infinity, count = num(part.count), places = [];
   if (who.includes('spot')) places.push(...spots);
   if (who.includes('random spot') && spots.length) for (let n = 0; n < Math.min(count || 1, 30); n++) { const p = spots[Math.floor(roll(`spot${n}`) * spots.length)], d = Number.isFinite(most) && most > least ? Math.sqrt(least ** 2 + roll(`far${n}`) * (most ** 2 - least ** 2)) : 0, a = roll(`turn${n}`) * 2 * Math.PI; places.push({ x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d }); }
@@ -120,44 +124,40 @@ export function pickOnMap(part, look, roll, single = false) {
   return { spots, places, hit: found.slice(Math.max(0, num(part.skip))).slice(0, limit), aim };
 }
 
-const svg = (tag, props = {}, ...children) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(props)) if (v != null && v !== false) e.setAttribute(k, v); e.append(...children.flat().filter(Boolean)); return e; };
-let look = { x: 440, y: -210 }; // where the boss looks. It stays there for the next card
-// show(part) draws it again. People can drag the crosshair
-export function targetMap(first, { single = false, trigger = '' } = {}) {
-  const root = svg('svg', { role: 'img', viewBox: `${LEFT} ${TOP} ${WIDE} ${TALL}` }), node = el('div.demo.target-map', {}, root), id = `area-${Math.random().toString(36).slice(2)}`;
-  let part = first, rolls = new Map(), timer;
+let look = { x: 340, y: -150 }; // where the boss looks. It stays there for the next card
+let view; // one picture for all cards, so that it only loads once
+// The picture of a card. show(part) draws it again, and people can drag the spot where the boss looks. model() is the model of the boss,
+// and instead(part) what is there when the browser can't show 3D
+export function targetPicture(first, { single = false, trigger = '', model = () => '', instead = () => null } = {}) {
+  const node = el('div.demo.target-view', { role: 'img' }, el('p', {}, 'Map loading...'));
+  let part = first, rolls = new Map(), made = null;
   const roll = k => { if (!rolls.has(k)) rolls.set(k, Math.random()); return rolls.get(k); };
   function draw() {
-    const { spots, places, hit, aim } = pickOnMap(part, look, roll, single), most = part.distance ? num(part.distance) : Infinity, least = num(part['min distance']), who = whoIn(part);
-    // A large distance needs a wider map
-    const k = Math.min(3, Math.max(1, Number.isFinite(most) ? most / 620 : 1)), w = WIDE * k, h = TALL * k;
-    root.setAttribute('viewBox', `${LEFT + WIDE / 2 - w / 2} ${TOP + TALL / 2 - h / 2} ${w} ${h}`);
-    root.setAttribute('aria-label', say(part, { single, target: trigger }));
-    const area = [], clip = [];
-    if (!['aimed', 'boss', 'target', 'spot'].includes(who)) {
-      const line = some(part, 'width'), cone = some(part, 'angle'), far = Number.isFinite(most) ? most : 9000;
-      if (cone) { const a = Math.min(179.9, num(part.angle)) * Math.PI / 180, R = 9000, at = t => `${BOSS.x + Math.cos(aim + t) * R} ${BOSS.y + Math.sin(aim + t) * R}`; clip.push(svg('path', { d: `M${BOSS.x} ${BOSS.y}L${at(-a)}A${R} ${R} 0 ${a > Math.PI / 2 ? 1 : 0} 1 ${at(a)}Z` })); }
-      if (line) { const t = num(part.width); clip.push(svg('rect', { x: BOSS.x, y: BOSS.y - t / 2, width: 9000, height: t, transform: `rotate(${(aim * 180) / Math.PI} ${BOSS.x} ${BOSS.y})` })); }
-      if (Number.isFinite(most) || cone || line || least) for (const s of spots) area.push(least > 0 ? svg('path', { 'fill-rule': 'evenodd', d: [far, least].map(r => `M${s.x - r} ${s.y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`).join('') }) : svg('circle', { cx: s.x, cy: s.y, r: far }));
-    }
-    // With both a cone and a line, the line is inside of the cone
-    const clips = clip.map((c, n) => svg('clipPath', { id: `${id}-${n}` }, c)), zone = clips.reduce((inner, _c, n) => svg('g', { 'clip-path': `url(#${id}-${n})` }, inner), svg('g', { class: 'area' }, area));
-    const dot = p => svg('g', { class: `player ${p.team}${hit.includes(p) ? ' hit' : ''}`, transform: `translate(${p.x} ${p.y}) scale(${k})` }, svg('circle', { r: p === BOSS ? 44 : 34 }), svg('text', { y: p === BOSS ? 98 : 88 }, p === TARGET && /target/.test(`${part.who} ${part.around}`) ? trigger || 'From the trigger' : p.name));
-    const cross = svg('g', { class: 'look', transform: `translate(${look.x} ${look.y}) scale(${k})` }, svg('circle', { r: 60, class: 'grip' }), svg('path', { d: 'M-46 0h26M20 0h26M0-46v26M0 20v26M-26 0a26 26 0 1 0 52 0a26 26 0 1 0-52 0' }));
-    fill(root, svg('defs', {}, clips), zone, svg('rect', { class: 'wall', x: WALL[0], y: WALL[1], width: WALL[2] - WALL[0], height: WALL[3] - WALL[1] }), svg('text', { x: (WALL[0] + WALL[2]) / 2, y: WALL[3] + 52 }, 'Wall'), svg('line', { class: 'aim', x1: BOSS.x, y1: BOSS.y, x2: look.x, y2: look.y }),
-      [...PLAYERS, BOSS].map(dot), places.map(p => svg('path', { class: 'place-mark', transform: `translate(${p.x} ${p.y}) scale(${k})`, d: 'M-24-24L24 24M24-24L-24 24' })), cross);
+    node.ariaLabel = say(part, { single, target: trigger });
+    if (!made) return;
+    const found = pickOnMap(part, look, roll, single), whole = ['aimed', 'boss', 'target', 'spot'].includes(whoIn(part)), most = part.distance ? num(part.distance) : Infinity;
+    if (!node.contains(made.canvas)) fill(node, made.canvas);
+    made.wear(model());
+    made.show({ ...found, look, most: whole ? Infinity : most, least: whole ? 0 : num(part['min distance']), angle: whole ? 0 : num(part.angle), width: whole ? 0 : num(part.width) });
   }
-  root.addEventListener('pointerdown', e => {
-    if (e.button) return;
+  const start = async () => {
+    view ??= import('./targetview.js').then(m => m.createTargetView()).catch(e => { console.warn(e); view = undefined; return null; });
+    made = await view;
+    if (made) draw(); else { node.classList.remove('target-view'); node.replaceWith(instead(part) ?? node); }
+  };
+  if (hasTf2()) start(); else node.hidden = true;
+  node.addEventListener('pointerdown', e => {
+    if (e.button || !made) return;
     e.preventDefault();
-    const move = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(root.getScreenCTM().inverse()); look = { x: Math.max(LEFT + 40, Math.min(LEFT + WIDE - 40, p.x)), y: Math.max(TOP + 40, Math.min(TOP + TALL - 40, p.y)) }; draw(); };
-    root.setPointerCapture(e.pointerId);
-    root.addEventListener('pointermove', move);
-    root.addEventListener('lostpointercapture', () => root.removeEventListener('pointermove', move), { once: true });
+    const move = e => { const p = made.spotAt(e.clientX, e.clientY); if (p) { look = { x: Math.max(-400, Math.min(900, p.x)), y: Math.max(-500, Math.min(500, p.y)) }; draw(); } };
+    node.setPointerCapture(e.pointerId);
+    node.addEventListener('pointermove', move);
+    node.addEventListener('lostpointercapture', () => node.removeEventListener('pointermove', move), { once: true });
     move(e);
   });
   // What is at random is someone else each time
-  timer = setInterval(() => { if (!node.isConnected) { if (timer && node.seen) clearInterval(timer); return; } node.seen = true; if (/random/.test(`${part.who} ${part.around} ${part.order}`) && !matchMedia('(prefers-reduced-motion: reduce)').matches) { rolls = new Map(); draw(); } }, 1500);
+  let seen = false;
+  const timer = setInterval(() => { if (!node.isConnected) { if (seen) clearInterval(timer); return; } seen = true; if (/random/.test(`${part.who} ${part.around} ${part.order}`) && !matchMedia('(prefers-reduced-motion: reduce)').matches) { rolls = new Map(); draw(); } }, 1500);
   draw();
   return { node, show(now) { part = now; draw(); } };
 }

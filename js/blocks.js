@@ -5,7 +5,7 @@ import { OF_SLOT, newSound, valueOf } from './sounds.js';
 import { ALWAYS, group as grouped, settingRow, titleBits, shownValue } from './settings.js';
 import { loadNames } from './lists.js';
 import { accepts, apply, cardsIn, changePart, dropPart, nameOfPart, offered, partIn, putCard, putPart, say, settingsIn, swapCard, swapPart, takeCard } from './targets.js';
-import { partRow, partSettings, targetMap } from './chooser.js';
+import { partRow, partSettings, targetPicture } from './chooser.js';
 import { demo, demoOf, tip } from './demos.js';
 import { rangeOf, rangeOfPart, rangeTip } from './range.js';
 import { loadTutorials, openTutorial, tutorialFor, tutorialOf } from './tutorial.js';
@@ -610,7 +610,7 @@ function demoBox(b) {
   if (shownDemo.id !== b.id || shownDemo.card !== card) shownDemo = { id: b.id, card, box: demo(card) };
   return shownDemo.box;
 }
-let shownMap = {}, chooserOpen = false;
+let shownPicture = {}, chooserOpen = false;
 // The tutorial of a card of the "targets" section is the one of the card in the list that is the most like it
 function tutorialOfPart(part) {
   // The ready-made card with the same settings, or else one that only differs in its distance or in who it is for
@@ -618,14 +618,14 @@ function tutorialOfPart(part) {
   const all = Object.values(parts.targets).filter(t => t.part && Object.keys(t.part).length), like = (...not) => all.find(t => looks(t.part, ...not) === looks(part, ...not) && looks(t.part, ...not) !== '[]')?.name;
   return `target:${like() ?? like('distance') ?? like('who') ?? 'own'}`;
 }
-// A target card of an ability that takes all of them: a map with who it picks, and boxes to change that
+// A target card of an ability that takes all of them: a picture with who it picks, and boxes to change that
 function drawChooser(box, b, place) {
   const values = valuesOf(b, place), card = picked, part = partIn(place, values, card.name), { icon: sign, popup } = cardOf(b, place, card.name), trigger = targetName(app.boss, b), key = `${b.id}/${place.key}`;
   const change = (now, again, merge) => {
     app.change(() => apply(values, changePart(place, values, card.name, now)), merge && `${key}/${merge}`);
     // A card that FF2 always could do has a name of its own
     card.name = nameOfPart(place, values, now) ?? card.name;
-    map.show(now);
+    picture.show(now);
     drawCanvas();
     // A box can need another one, such as who goes first when there is a number of players
     const typed = document.activeElement?.closest?.('[data-box]')?.dataset.box, at = document.activeElement?.selectionStart, boxes = list => list.map(s => s.name).join();
@@ -635,13 +635,13 @@ function drawChooser(box, b, place) {
       if (input) { input.focus(); input.setSelectionRange(at, at); }
     } else box.querySelector('h2 > span').textContent = targetTitle(b, place, card.name);
   };
-  if (shownMap.key !== key || !box.contains(shownMap.map.node)) shownMap = { key, map: targetMap(part, { single: place.single, trigger }) };
-  const { map } = shownMap, [main, more] = partSettings(place, part, { name: partOf(b).name, trigger, amount: amountOf(b, place, part) });
-  map.show(part);
+  if (shownPicture.key !== key || !box.contains(shownPicture.picture.node)) shownPicture = { key, picture: targetPicture(part, { single: place.single, trigger, model: app.bossModel, instead: now => demo(parts.targets[picked?.name] ? `target:${picked.name}` : tutorialOfPart(now)) }) };
+  const { picture } = shownPicture, [main, more] = partSettings(place, part, { name: partOf(b).name, trigger, amount: amountOf(b, place, part) });
+  picture.show(part);
   const now = () => partIn(place, values, card.name) ?? part, draw = s => { const node = partRow(now, s, change, app.files()); node.dataset.box = s.name; return rangeTip(node, () => rangeOfPart(now(), s), app.bossModel); };
   fill(box, el('h2', {}, icon(sign), el('span', {}, targetTitle(b, place, card.name))),
     el('button.x', { title: 'Close', onclick: () => { selected = picked = null; drawBlocks(); } }, '×'),
-    map.node,
+    picture.node,
     tutorialButton(parts.targets[card.name] ? `target:${card.name}` : tutorialOfPart(part), targetTitle(b, place, card.name), b),
     el('div.acts', {}, el('button', { onclick: () => select(b.id) }, icon('return-arrow'), nameOf(b)), takeTarget(place, values, card.name) && el('button.main', { onclick: () => removeTarget() }, icon('trash-can'), 'Delete')),
     popup && card.name === 'target' && el('p', {}, `${popup}.`),

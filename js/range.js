@@ -108,26 +108,32 @@ function makeGround() {
   return [layer('ground_06'), over];
 }
 
-// Everything is in the space of the game: the boss looks along X, and Z is up
-// Makes a picture of its own: put its canvas somewhere, wear() gives the boss a model and show() changes the range
-export async function createRangeView() {
-  await Promise.all([loadPack('map/badlands'), loadPack('eyes')]);
-  const classes = await Promise.all([...['soldier', 'scout', 'pyro'].map(c => loadFigure(classModel(c), 0))]);
+// The open ground with the sky and the sun, for a picture of its own. Everything in world is in the space of the game: X is where
+// the boss looks, and Z is up. more are other things that stand there. null when the browser can't show 3D
+export function makeField(more = [], shadows = 2048) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return null; }
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-  renderer.setSize(WIDE, TALL, false);
-  const sun = new THREE.DirectionalLight(0xffe2b8, 3), scene = new THREE.Scene(), world = new THREE.Group(), camera = new THREE.PerspectiveCamera(40, WIDE / TALL, 4, 16000);
-  scene.add(new THREE.HemisphereLight(0xfff3dd, 0x7a6250, 2.7), sun, world);
+  const sun = new THREE.DirectionalLight(0xffe2b8, 3), scene = new THREE.Scene(), world = new THREE.Group(), camera = new THREE.PerspectiveCamera(40, 1.6, 4, 16000);
+  scene.add(new THREE.HemisphereLight(0xfff3dd, 0x7a6250, 2.7), sun, sun.target, world);
   world.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
-  const seen = new Set(), ground = makeGround(), props = makeProps(PROPS);
+  const ground = makeGround(), props = makeProps([...PROPS, ...more]);
   world.add(...ground, ...props, makeSky());
-  for (const m of [...ground, ...props]) if (!seen.has(m.material)) { seen.add(m.material); lightUp(m.material); }
   for (const m of props) m.castShadow = m.receiveShadow = true;
   sun.castShadow = renderer.shadowMap.enabled = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(shadows, shadows);
   sun.shadow.normalBias = 2;
-  scene.add(sun.target);
+  return { renderer, scene, world, camera, sun, ground, props };
+}
+
+// Makes a picture of its own: put its canvas somewhere, wear() gives the boss a model and show() changes the range
+export async function createRangeView() {
+  await Promise.all([loadPack('map/badlands'), loadPack('eyes')]);
+  const classes = await Promise.all([...['soldier', 'scout', 'pyro'].map(c => loadFigure(classModel(c), 0))]), field = makeField();
+  if (!field) return null;
+  const { renderer, scene, world, camera, sun, ground, props } = field, seen = new Set();
+  renderer.setSize(WIDE, TALL, false);
+  for (const m of [...ground, ...props]) if (!seen.has(m.material)) { seen.add(m.material); lightUp(m.material); }
 
   const enemies = PLACES.map((_, n) => {
     const figure = classes[n % classes.length]?.copy();
