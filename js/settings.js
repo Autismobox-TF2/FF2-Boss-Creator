@@ -91,6 +91,7 @@ export function prepareSetting(s, own, titleOf) {
   if (over.top) out.top = true;
   if (over.d) out.unset = over.d; // what FF2 uses when a config leaves it out
   if (over.many) out.many = over.many;
+  if (over.each) out.each = over.each;
   if (over.usual) out.usual = over.usual;
   out.hidden = !!over.hide || s.type === 'slot';
   if (s.settings) out.settings = s.settings;
@@ -267,7 +268,7 @@ export function settingRow(values, s, change, files) {
   if (hasTf2()) {
     if (s.type === 'attributes') return set(attributeEditor(v, x => put(x, true)));
     const list = s.type === 'particle' ? particleGroups(s.kind) : s.type === 'model' ? modelGroups(s.kind, files, (s.options ?? []).map(o => [o.value, o.text])) : null;
-    if (list && s.many) return set(manyPicker(v, x => put(x, true), { groups: list, label: s.label }, s.many));
+    if (list && s.many) return set(manyPicker(v, x => put(x, true), { groups: list, label: s.label }, s.many, s.each && { word: s.each[1], amount: s.each[0], count: () => +values[s.each[0]] || 0 }));
     if (list) return set(picker({ value: v, groups: list, none: s.blank ?? 'None', label: s.label, put: x => put(x ?? '') }));
   }
   if (s.type === 'choice' || s.type === 'class') {
@@ -275,7 +276,7 @@ export function settingRow(values, s, change, files) {
     return box(el('select', { onchange: e => put(e.target.value) }, !found && el('option', { value: v ?? '' }, v ? v : s.blank ?? 'Not set'), options.map(o => el('option', { value: o.value, selected: same(String(o.value), v ?? '') }, optionText(o)))));
   }
   if (s.type === 'flags') { const on = +(v ?? 0); return set(s.options.map(o => el('label.switch', {}, el('input', { type: 'checkbox', checked: on & o.value, onchange: e => change({ [s.name]: String(e.target.checked ? on | o.value : on & ~o.value) }, true) }), el('span', {}, o.text)))); }
-  const input = el('input', { value: v ?? '', placeholder: s.blank ?? (s.example ? `Usually ${s.example}` : 'Not set'), spellcheck: false, inputMode: s.type === 'number' ? 'decimal' : 'text', oninput: e => put(e.target.value, true) });
+  const input = el('input', { value: v ?? '', placeholder: s.blank ?? (s.example ? `Usually ${s.example}` : 'Not set'), spellcheck: false, inputMode: s.type === 'number' ? 'decimal' : 'text', oninput: e => { put(e.target.value, true); document.querySelectorAll(`[data-amount="${s.name}"]`).forEach(x => x.again()); } });
   const options = s.type === 'suggest' ? s.options.map(o => [o.value, o.text]) : s.type === 'model' ? files.filter(f => /\.mdl$/i.test(f)).map(f => [f]) : [];
   if (!options.length) return box(unitBox(input, s.unit));
   const list = el('datalist', { id: `list-${Math.random().toString(36).slice(2)}` }, options.map(([value, text]) => el('option', { value }, text ?? '')));

@@ -546,6 +546,8 @@ function drawTargetInspector(box, b, place) {
     names.map(k => settingsOf(b, place).find(s => s.name === k)).filter(Boolean).map(s => row(values, s, `${b.id}/${card.name}`)),
     shared.length > 0 && names.length > 0 && el('p.hint', {}, `Also changes the distance of "${shared.join('" and "')}"`));
 }
+// "rolls" has a numbered section for each result, so the ones after a removed result move up
+const withoutRoll = (rolls, gone) => rolls.filter(r => +r.k !== gone).map(r => (+r.k > gone ? { ...r, k: String(r.k - 1) } : r));
 // The names of the results of a dice, or of what the boss chooses from: a box for each, next to its number on the canvas
 function resultNames(b, link, setting) {
   const word = partById(b.part).word ?? 'option', count = rowOf(b, link).length, names = rowNames(b, link, count);
@@ -554,7 +556,7 @@ function resultNames(b, link, setting) {
   const costs = () => (typeof b.values.costs === 'string' && b.values.costs.trim() ? b.values.costs.split(';').map(x => x.trim()) : null);
   return el('fieldset.rows', {}, el('legend', {}, setting?.label ?? 'Names'),
     names.map((n, i) => el('div.line', {}, el('input', { value: n, placeholder: `Name of ${word} ${i + 1}`, ariaLabel: `Name of ${word} ${i + 1}`, spellcheck: false, oninput: e => { names[i] = e.target.value.replace(/;/g, ''); app.change(() => save(names), `${b.id}/name${i}`); drawCanvas(); } }),
-      count > 1 && el('button.x', { type: 'button', title: `Remove ${word} ${i + 1}`, disabled: b.rows[link.key][i]?.length > 0, onclick: () => act(() => { b.rows[link.key].splice(i, 1); names.splice(i, 1); save(names); const c = costs(); if (c) { c.splice(i, 1); b.values.costs = c.join(' ; '); } }) }, '×'))),
+      count > 1 && el('button.x', { type: 'button', title: `Remove ${word} ${i + 1}`, disabled: b.rows[link.key][i]?.length > 0, onclick: () => act(() => { b.rows[link.key].splice(i, 1); names.splice(i, 1); save(names); const c = costs(); if (c) { c.splice(i, 1); b.values.costs = c.join(' ; '); } if (Array.isArray(b.values.rolls) && !(b.values.rolls = withoutRoll(b.values.rolls, i + 1)).length) delete b.values.rolls; }) }, '×'))),
     el('button', { type: 'button', disabled: count >= 24, onclick: () => act(() => { b.rows[link.key].splice(count, 0, []); names.push(''); save(names); }) }, `Add a ${word}`), setting?.hint && el('span.hint', {}, setting.hint));
 }
 function drawInspector(force = false) {
