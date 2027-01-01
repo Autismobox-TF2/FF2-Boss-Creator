@@ -139,8 +139,8 @@ export function createFirstPerson({ canvas, build, lights, onInfo, onTime }) {
     const missing = [], { item = {}, rules, skin } = setup;
     dress(hands, item.skin?.[skin] ?? (rules.teams ? skin : 0), missing);
     if (hands.data.mdl.skins.length <= (item.skin?.[skin] ?? 0)) dress(hands, 0, missing);
-    // A custom model has the color of the team, unless the weapon has a "skin"
-    if (weapon && setup.held) dress(weapon, setup.customSkin > 0 ? setup.customSkin : skin, missing);
+    // The skin of the normal item isn't for the custom model
+    if (weapon && setup.held) dress(weapon, setup.customSkin > 0 ? setup.customSkin : rules.teams ? skin : 0, missing);
     else if (weapon) dress(weapon, item.skin?.[skin] ?? (rules.teams ? skin : 0), missing);
   }
 

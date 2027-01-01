@@ -306,8 +306,9 @@ async function armFirst() {
   // Hands of another class bring their own moves
   if (!await fetchPacks([`hands/${cls}`, `hands/${arms}`, ...(speeds.gunslinger ? ['hands/engineer', 'hands/gunslinger'] : []), ...packsOf(own), ...borrowed(own), ...packsOf(normal), ...(custom && !findFile(custom) ? packsOf(custom) : [])])) { empty('The hands of TF2 did not load. Try again later.'); return; }
   if (turn !== arming || !viewer.first.on) return;
-  // Old first-person models have the hands and the weapon in one, so there FF2 leaves the normal weapon
-  const problem = !custom ? '' : !fileOf(custom) ? 'missing' : /\/v_/i.test(hands) ? 'hands' : inHands(custom) ? '' : 'bone', held = !!custom && !problem;
+  // Old first-person models have the hands and the weapon in one, so there FF2 leaves the normal weapon.
+  // Those of the boss count before their files are here
+  const problem = !custom ? '' : /\/v_/i.test(other || hands) ? 'hands' : !fileOf(custom) ? 'missing' : inHands(custom) ? '' : 'bone', held = !!custom && !problem;
   viewer.first.arm({
     hands, weapon: held ? custom : normal, held, customSkin: +get(w?.nodes ?? [], 'skin', '') || 0, cls, name, item: item || undefined, slot: x?.slot, speeds, skin: $('skin-box').hidden || +$('skin').value === 1 ? 1 : 0, crits: truthy(app.boss.props.crits ?? '1'),
     rules: rules.classes[name] ?? { role: 'melee' }, custom: problem, arms: !!other && !own, own: !!findFile(own), version,
