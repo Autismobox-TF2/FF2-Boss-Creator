@@ -15,7 +15,7 @@ import { classModel, hasTf2, inTf2, loadPack } from './tf2.js';
 const FROM = {
   'special_projectile_blast/distance': 'enemy', 'special_projectile_blast/radius': 'spot', 'special_black_hole/radius': 'spot', 'special_rockets/explosion radius': 'spot', 'special_rockets/explosion distance': null,
   'special_jar/radius': 'spot', 'rage_explosive_dance/radius': 'spot', 'rage_mark/blast radius': 'enemy', 'rage_tether_bomb/range': 'enemy', 'rage_hammer/push distance': 'enemy', 'rage_totem/enemy distance': 'place', 'rage_totem/ally distance': 'place',
-  'rage_projectiles/blast radius': 'spot', 'rage_trap/reach': 'spot', 'rage_lightning_orb/radius': 'spot', 'rage_parasite/reach': 'enemy', 'rage_parasite/radius': 'enemy',
+  'rage_projectiles/blast radius': 'spot', 'rage_explosive_shots/radius': 'spot', 'rage_pumpkins/radius': 'spot', 'rage_trap/reach': 'spot', 'rage_lightning_orb/radius': 'spot', 'rage_parasite/reach': 'enemy', 'rage_parasite/radius': 'enemy',
   'rage_sky_dive/decoy radius': 'boss', 'rage_swallow/radius': 'boss', 'rage_sentry_buster/radius': 'boss', 'special_rolling/reach': 'boss', 'rage_debris/reach': null, 'rage_touch/reach': null, 'rage_trap/height': null,
   'spawn_many_objects_on_death/distance': null, 'spawn_many_objects_on_kill/distance': null,
 };
