@@ -3,6 +3,8 @@ import { parts, loadParts } from './parts.js';
 import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, describe, emptySlots, slug, neededRelease, allSounds, soundFile } from './boss.js';
 import { SOURCES, PICTURES } from './convert/kinds.js';
 import { convertSounds } from './convert/sound.js';
+import { MOMENTS, MUSIC, VALUES, eventName, isMusic, momentOf, musicValue, newSound, setMusic, setValue, valueOf } from './sounds.js';
+import { keepBar, lengthOf, makeBar, playButton, stop as stopSound } from './player.js';
 import { fetchFile } from './get.js';
 import { files, unpack, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
@@ -16,7 +18,7 @@ import { writeZip } from './zip.js';
 
 const KEY = 'ff2-boss-creator', GUIDED = 'ff2-boss-creator-guide', SEEN = 'ff2-boss-creator-notes', QUIET = 'ff2-boss-creator-quiet';
 const SITE = 'https://bosscreator.autismobox.com/';
-const app = { boss: null, change, undo: () => step(undo, redo), soundInput, soundAdder, confirm, reveal, solver, checks, eventName: e => EVENTS[e] ?? capital(e.replace(/^sound_/, '').replace(/_/g, ' ')), files: () => [...files.keys()] };
+const app = { boss: null, change, undo: () => step(undo, redo), soundInput, soundAdder, soundLine, confirm, reveal, solver, checks, eventName, files: () => [...files.keys()] };
 let opened = []; // what is wrong with the text of the config that was just opened, until the first change
 let undo = [], redo = [], lastKey = null, viewer, tab = 'boss';
 
@@ -384,30 +386,33 @@ function drawInfo(i) {
 
 // ---------- Sounds screen ----------
 
-const EVENTS = {
-  rage: 'Uses their rage', sound_begin: 'Round starts', sound_bgm: 'Music during the round', sound_kill: 'Kills a player', sound_kspree: 'Killing spree', sound_hit: 'Hits a player',
-  sound_lastman: 'One enemy left', sound_lifeloss: 'Loses a life', sound_full_rage: 'Rage meter is full', sound_ability: 'Jumps, teleports or uses another charged ability',
-  sound_stabbed: 'Is backstabbed', sound_marketed: 'Is market gardened', sound_win: 'Wins', sound_death: 'Dies', voice: 'Instead of a voice line of the class',
-};
-const audio = new Audio();
-
-const canPlay = path => !!findFile(soundFile(path)) || knowsSound(path);
-async function playSound(path) {
-  try {
-    const own = findFile(soundFile(path)), data = own ?? await hearSound(path);
-    URL.revokeObjectURL(audio.src);
-    audio.src = URL.createObjectURL(new Blob([data], { type: own && /wav$/i.test(path) ? 'audio/wav' : 'audio/mpeg' }));
-    await audio.play();
-  } catch (e) { if (e.name !== 'AbortError') toast('This sound does not play here.'); }
+const canPlay = path => !!path && (!!findFile(soundFile(path)) || knowsSound(path));
+// What the player needs of a sound: one of the files of this boss, or a copy of one of TF2
+async function hear(path) {
+  const data = findFile(soundFile(path)) ?? await hearSound(path), is = text => [...text].every((c, n) => data[n] === c.charCodeAt(0));
+  return { data, type: is('RIFF') ? 'audio/wav' : is('\x1a\x45\xdf\xa3') ? 'audio/webm' : 'audio/mpeg' };
 }
-function soundInput(value, put) {
+// The box for a sound. put gets the path at every letter, and chosen(path) once there is a whole one
+function soundInput(value, put, chosen = () => {}, blank = 'folder/sound.mp3') {
   const list = el('datalist', { id: `sounds-${Math.random().toString(36).slice(2)}` }, [...files.keys()].filter(f => f.startsWith('sound/')).map(f => el('option', { value: f.slice(6) })));
-  const input = el('input', { value, ariaLabel: 'Sound file', placeholder: 'folder/sound.mp3', spellcheck: false, oninput: e => { put(e.target.value.trim().replace(/^sound\//, '')); play.disabled = !canPlay(e.target.value); } });
+  const ready = () => { play.disabled = !canPlay(input.value); };
+  const input = el('input', { value: value ?? '', ariaLabel: 'Sound file', placeholder: blank, spellcheck: false, oninput: e => { put(e.target.value.trim().replace(/^sound\//, '')); ready(); }, onchange: () => { if (canPlay(input.value)) chosen(input.value); } });
   input.setAttribute('list', list.id);
-  const play = el('button', { type: 'button', disabled: !canPlay(value), title: 'Play', onclick: () => playSound(input.value) }, 'Play');
-  if (hasTf2() && value && play.disabled) loadSounds().then(() => { play.disabled = !canPlay(input.value); });
-  const browse = hasTf2() && el('button', { type: 'button', title: 'Choose a sound from TF2', onclick: () => browseSounds(path => { input.value = path; put(path); play.disabled = false; status(); }) }, 'From TF2');
+  const play = playButton(() => input.value, hear);
+  ready();
+  if (hasTf2() && play.disabled) loadSounds().then(ready);
+  const browse = hasTf2() && el('button', { type: 'button', title: 'Choose a sound from TF2', onclick: () => browseSounds(path => { input.value = path; put(path); ready(); status(); chosen(path); }) }, 'From TF2');
   return el('span.sound', {}, input, play, browse, list);
+}
+// One sound of the boss with everything that belongs to it: when it plays, or the length and name of music. again() draws the sounds anew
+function soundLine(s, again) {
+  const at = () => `sound${app.boss.sounds.indexOf(s)}/${s.event}`, kind = VALUES[momentOf(s.event)], value = valueOf(s), music = isMusic(s.event);
+  const time = path => music && lengthOf(path, hear).then(t => { if (t && s.path === path) { change(() => setMusic(s, 'time', String(Math.ceil(t * 10) / 10))); again(); } });
+  return el('div.line', { dataset: { sound: s.path } }, momentOf(s.event) === 'voice' && lineSelect(s, again),
+    soundInput(s.path, v => change(() => { s.path = v; }, at()), time),
+    kind && el('label.note', {}, kind.label, el('select', { onchange: e => { change(() => setValue(s, e.target.value)); again(); } },
+      !kind.options.some(o => o[0] === value) && el('option', { value, selected: true }, value || 'Choose'), kind.options.map(([v, text]) => el('option', { value: v, selected: v === value }, text)))),
+    music && el('div.music', {}, Object.entries(MUSIC).map(([k, text]) => el('label.note', {}, text, el('input', { value: musicValue(s, k), inputMode: k === 'time' ? 'decimal' : 'text', placeholder: k === 'time' ? 'Plays once' : '', oninput: e => change(() => setMusic(s, k, e.target.value), `${at()}/${k}`) })))));
 }
 
 // Two ways to add a sound: with an empty box to fill in, or from the list of TF2. put gets the path
@@ -436,13 +441,14 @@ async function browseSounds(choose, kind = '', closed = () => {}) {
     if (voices.includes(group.value)) found.sort((a, b) => (a.split('/').length - b.split('/').length));
     count.textContent = `${found.length.toLocaleString('en')} ${found.length === 1 ? 'sound' : 'sounds'}`;
     more.hidden = found.length <= most;
-    fill(list, found.slice(0, most).map(p => el('li', {}, el('button', { type: 'button', ariaLabel: `Play ${p}`, onclick: () => playSound(p) }, 'Play'), el('span', {}, p), el('button', { type: 'button', ariaLabel: `Use ${p}`, onclick: () => { audio.pause(); d.close(); choose(p); } }, 'Use'))), el('li', {}, more));
+    fill(list, found.slice(0, most).map(p => el('li', {}, playButton(() => p, hear, { title: null }), el('span', {}, p), el('button', { type: 'button', ariaLabel: `Use ${p}`, onclick: () => { stopSound(); d.close(); choose(p); } }, 'Use'))), el('li', {}, more));
   };
   search.oninput = group.onchange = () => { most = 100; show(); list.scrollTop = 0; };
   show();
-  fill(d, el('h2', {}, 'Sounds from TF2'), el('div.pair', {}, search, group), count, list, el('button', { onclick: () => { audio.pause(); d.close(); closed(); } }, 'Close'));
+  fill(d, el('h2', {}, 'Sounds from TF2'), el('div.pair', {}, search, group), count, list, el('button', { onclick: () => { d.close(); closed(); } }, 'Close'));
   d.classList.add('wide');
-  d.addEventListener('close', () => d.classList.remove('wide'), { once: true });
+  keepBar(true, d);
+  d.addEventListener('close', () => { stopSound(); d.classList.remove('wide'); keepBar(tab === 'sounds'); }, { once: true });
   d.showModal();
 }
 
@@ -463,7 +469,6 @@ function lineSelect(s, again) {
     LINES.map(([v, text]) => el('option', { value: v, selected: !any && v === s.note }, text)), hasTf2() && el('option', { value: 'one' }, 'One line from the list...'));
 }
 
-const CARDS = ['sound_begin', 'sound_bgm', 'rage', ...Object.keys(EVENTS).filter(e => !['sound_begin', 'sound_bgm', 'rage'].includes(e))];
 // The sounds of the rage are "Play a sound" cards in Abilities, so the two show the same
 const rageBlocks = () => app.boss.scripts.filter(s => s.trigger === '0').flatMap(s => s.blocks.filter(b => b.sound));
 function addSound(event, path) {
@@ -473,29 +478,27 @@ function addSound(event, path) {
     let script = boss.scripts.find(s => s.trigger === '0');
     if (!script) boss.scripts.unshift(script = { id: newId(), trigger: '0', blocks: [] });
     if (mine) mine.sound.push(path); else script.blocks.push({ id: newId(), sound: [path] });
-  } else boss.sounds.push({ event: event === 'voice' ? 'catch_phrase' : event, path, note: event === 'sound_ability' ? '1' : '' });
+  } else boss.sounds.push(newSound(event === 'voice' ? 'catch_phrase' : event, path));
 }
 function removeRageSound(block, n) {
   block.sound.splice(n, 1);
   if (!block.sound.length) for (const s of app.boss.scripts) s.blocks = s.blocks.filter(b => b !== block);
 }
 function drawSounds() {
-  const { boss } = app, events = new Set([...CARDS, ...boss.sounds.map(s => s.event).filter(e => !REPLACED.includes(e))]);
-  const remove = run => el('button.x', { title: 'Remove', onclick: () => { audio.pause(); change(run); drawSounds(); } }, '×');
-  fill($('sounds'), el('div.events', {}, [...events].map(event => {
-    const mine = boss.sounds.filter(s => (event === 'voice' ? REPLACED.includes(s.event) : s.event === event)), index = s => boss.sounds.indexOf(s);
-    const note = (s, label, input) => el('label.note', {}, label, input);
-    const box = (s, key) => el('input', { value: s.note, inputMode: 'numeric', oninput: e => change(() => { s.note = e.target.value; }, `${key}${index(s)}`) });
+  const { boss } = app, known = new Set(Object.values(MOMENTS).flatMap(Object.keys)), others = [...new Set(boss.sounds.map(s => momentOf(s.event)).filter(e => !known.has(e)))];
+  const remove = run => el('button.x', { title: 'Remove', onclick: () => { stopSound(); change(run); drawSounds(); } }, '×');
+  const moment = event => {
     const rage = event === 'rage' ? rageBlocks().flatMap(b => b.sound.map((path, n) => el('div.line', { dataset: { sound: path } }, soundInput(path, v => change(() => { b.sound[n] = v; }, `${b.id}/${n}`)), remove(() => removeRageSound(b, n))))) : [];
-    return el('div.event', { dataset: { event } }, el('h3', {}, app.eventName(event)), el('div', {}, rage,
-      mine.map(s => el('div.line', { dataset: { sound: s.path } }, event === 'voice' && lineSelect(s, drawSounds), soundInput(s.path, v => change(() => { s.path = v; }, `sound${index(s)}`)),
-        s.nodes ? el('span.note', {}, [get(s.nodes, 'name'), get(s.nodes, 'artist'), get(s.nodes, 'time') && `${get(s.nodes, 'time')} seconds`].filter(Boolean).join(', '))
-          : event === 'sound_bgm' ? note(s, 'Seconds', box(s, 'time'))
-          : event === 'sound_kill' ? note(s, 'Only', el('select', { onchange: e => change(() => { s.note = e.target.value; }) }, ['', ...CLASSES, 'sentry'].map(c => el('option', { value: c, selected: c === s.note }, c ? capital(c) : 'Any class'))))
-          : event === 'sound_ability' ? note(s, 'Slot', box(s, 'slot')) : null,
-        remove(() => boss.sounds.splice(index(s), 1)))),
-      soundAdder(path => { change(() => addSound(event, path)); drawSounds(); if (!path) [...document.querySelectorAll(`[data-event="${event}"] .sound input`)].at(-1)?.focus(); }, 'Add')));
-  })));
+    return el('div.event', { dataset: { event } }, el('h3', {}, eventName(event)), el('div', {}, rage,
+      boss.sounds.filter(s => momentOf(s.event) === event).map(s => { const line = soundLine(s, drawSounds); line.append(remove(() => boss.sounds.splice(boss.sounds.indexOf(s), 1))); return line; }),
+      soundAdder(path => {
+        change(() => addSound(event, path));
+        drawSounds();
+        const input = [...document.querySelectorAll(`[data-event="${event}"] .sound input`)].at(-1);
+        if (path) input?.onchange(); else input?.focus();
+      }, 'Add')));
+  };
+  fill($('sounds'), el('div.events', {}, [...Object.entries(MOMENTS).map(([group, list]) => [group, Object.keys(list)]), ['Abilities', others]].filter(([, list]) => list.length).map(([group, list]) => [el('h2', {}, group), list.map(moment)])));
 }
 
 // ---------- Files screen ----------
@@ -767,12 +770,14 @@ function offerTools() {
 // ---------- Page ----------
 
 function go(name) {
+  if (name !== tab) stopSound();
   tab = name;
   if (name !== 'boss') { $('hello').hidden = true; try { localStorage.setItem(GUIDED, '1'); } catch { /* shown again next time */ } }
   for (const b of document.querySelectorAll('[data-tab]')) {
     b.setAttribute('aria-selected', b.dataset.tab === name);
     $(b.dataset.tab).hidden = b.dataset.tab !== name;
   }
+  keepBar(name === 'sounds');
   draw();
 }
 function draw() {
@@ -828,6 +833,7 @@ async function start() {
 
   await Promise.all(examples.map(x => example(x.file).then(text => { const boss = readConfig(text, x.file); originals.set(writeConfig(boss, []), text); defaultProps.push({ ...boss.props, file: boss.file }); }).catch(() => {})));
 
+  makeBar();
   initBlocks(app);
   initChangelog().catch(() => {}); // the site works without it
   // Drawing the slider again for every picture costs more than moving the boss

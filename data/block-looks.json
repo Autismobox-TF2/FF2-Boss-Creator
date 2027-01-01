@@ -828,6 +828,7 @@
     "rage_dodge_hitscan:dodge": "Bullets miss the boss for a while",
     "special_mobility:2": "To the player closest to the crosshair. Hold the button and let go"
   },
+  "sounds": {"special_footsteps": ["sound_footstep"], "special_action_sounds": ["sound_action_jump", "sound_action_attack", "sound_action_kill"], "rage_choice": ["sound_choice_empty"], "special_spell_menu": ["sound_jarated"]},
   "about_card": {
     "rage_launch": "With the boss as the target and 1 for the speed they keep, this is a Super Jump",
     "special_announcer": "Speaks when robots arrive or die, about the bomb and Sentry Busters, and when the round ends. Use Play a sound for one line of your choice",

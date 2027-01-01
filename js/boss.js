@@ -6,7 +6,7 @@
 //   sounds: [{ event, path, note?, nodes?, num?, key?, more? }], downloads: [nodes], extras: [nodes]
 // }
 // trigger is an ability slot number ("0" is the rage), "always" for parts that are always on, or "chain".
-// block = { id, part, name, values, mouths: { key: [blocks] }, rows: { key: [[blocks]] }, items: [{ values, mouths }] }
+// block = { id, part, name, values, mouths: { key: [blocks] }, rows: { key: [[blocks]] }, items: [{ values, mouths }], sounds? }
 // The keys come from the connections of the part, see linksOf in parts.js. A row has one list for each option.
 // A chain can have a slot of its own (slot), when something refers to it by number.
 // Three blocks are not abilities: { sound: [paths] }, { run: script id } and { on: trigger, lasts, mouths }.
@@ -18,6 +18,7 @@ import { OLD, findPart, partById, partOf, parts, linksOf, linked } from './parts
 import { ALWAYS, shownValue, titleBits } from './settings.js';
 import { evaluate } from './formula.js';
 import { usualAmmo } from './ammo.js';
+import { OF_SLOT, VALUES, mend, momentOf, valueOf } from './sounds.js';
 import { apply, cardsIn, onlyAddons, putCard, takeCard } from './targets.js';
 
 export const TRIGGERS = {
@@ -98,6 +99,19 @@ export const rowName = (b, link, n) => (typeof b.values[link.names] === 'string'
 // The name of an option as people type it, and all of them again with other names. Empty names at the end are left out
 export const rowNames = (b, link, count) => { const all = String(b.values[link.names] ?? '').split(';').map(x => x.trim()); return Array.from({ length: count }, (_, n) => all[n] ?? ''); };
 
+// Puts the sounds that an ability asks for by its slot in the block of that ability. slots has the slot of each block. A sound
+// without a slot that no block asks for is one that this site wrote wrong before, so the first block that can play it gets it
+function settleSounds(boss, slots = new Map()) {
+  if (!boss.sounds?.some(s => OF_SLOT.has(s.event))) return;
+  const blocks = [];
+  eachBlock(boss, b => partById(b.part)?.sounds?.forEach(x => OF_SLOT.has(x.name) && blocks.push([b, x.name])));
+  boss.sounds = boss.sounds.filter(s => {
+    if (!OF_SLOT.has(s.event)) return true;
+    const mine = blocks.filter(x => x[1] === s.event), slot = valueOf(s) || '0', here = mine.filter(([b]) => slots.get(b.id) === slot), to = here.length ? here : slot === '0' ? mine.slice(0, 1) : [];
+    for (const [b] of to) (b.sounds ??= []).push(structuredClone(s)); // abilities in one slot share their sounds
+    return !to.length;
+  });
+}
 // A boss that was saved with an earlier list of parts
 export function upgrade(boss) {
   if (boss.file === 'saxton-hale') boss.file = 'saxtonhale'; // his name in the engine
@@ -106,6 +120,8 @@ export function upgrade(boss) {
     const part = b.part && partById(b.part);
     if (part) { b.part = part.id; addLinks(b, part); }
   });
+  boss.sounds?.forEach(mend);
+  settleSounds(boss);
   const taken = new Set();
   eachBlock(boss, b => { if (b.part) b.name = freeName(b.name || partById(b.part).name, taken); });
   return boss;
@@ -141,13 +157,15 @@ function readSounds({ k: event, c }) {
       out.push({ event, path: r.v, note: key ? get(mine, key + r.k) : '', num: r.k, ...(key ? { key } : {}), ...(more.length ? { more } : {}) });
     } else if (!numbered.has(of(r))) out.push({ event, path: r.k, note: r.v });
   }
-  return out;
+  return out.map(mend);
 }
 // With a note that is longer than the file name, FF2R takes the note for the file. A number in front avoids that
 function writeSounds(event, list) {
   const taken = new Set(list.map(s => s.num).filter(Boolean)), used = new Set(), once = new Set(), key = NOTES[event]?.[0] ?? 'vo';
   return list.flatMap(s => {
-    if (s.nodes) return { k: s.path, c: s.nodes };
+    if (OF_SLOT.has(event) && s.nodes && once.has(s.path.toLowerCase())) s = { event, path: s.path, note: valueOf(s) }; // two sections can't have the same name
+    once.add(s.nodes ? s.path.toLowerCase() : '');
+    if (s.nodes?.length) return { k: s.path, c: s.nodes };
     const note = s.note ?? '', path = s.path.toLowerCase(), again = once.has(path);
     once.add(path);
     if (!s.num && !again && (note.length < path.length || !/\.(wav|mp3)$/.test(path)) && !(event === 'catch_replace' && note)) return { k: s.path, v: note };
@@ -169,7 +187,7 @@ export function readConfig(text, file = '') {
     throw new Error('This boss was made for an older Freak Fortress 2. It has to be ported to Overtime before it can be edited here');
 
   const boss = { file: file.replace(/^.*\//, '').replace(/(\.cfg)?(\.txt)?$/i, ''), props: {}, weapons: [], scripts: [], sounds: [], downloads: [], extras: [] };
-  const bySlot = new Map(), always = [], starts = [], slotSounds = new Map(), refs = new Map();
+  const slotOfBlock = new Map(), bySlot = new Map(), always = [], starts = [], slotSounds = new Map(), refs = new Map();
 
   const refer = (nodes, links) => links.forEach(l => slots(nodes, l).forEach(s => refs.set(s, (refs.get(s) ?? 0) + 1)));
   // Parts that are not in the list still have "low" and "high" most of the time
@@ -232,6 +250,7 @@ export function readConfig(text, file = '') {
   };
   const block = (n, part) => {
     const b = { id: newId(), part: part?.id ?? null, name: n.k, values: {}, mouths: {}, ...bareLinks(part, part?.links ?? [], n.c) };
+    slotOfBlock.set(b.id, get(n.c, 'slot') || '0');
     const hidden = new Set(['plugin_name']);
     if (part?.kind !== 'passive') hidden.add('slot');
     if (!part) b.plugin = get(n.c, 'plugin_name', '');
@@ -263,6 +282,7 @@ export function readConfig(text, file = '') {
   }
   for (const slot of bySlot.keys()) if (!scriptOf.has(slot)) script(slot, 'chain');
   for (const t of ['always', '0']) if (!boss.scripts.some(s => s.trigger === t)) boss.scripts.push({ id: newId(), trigger: t, blocks: [] });
+  settleSounds(boss, slotOfBlock);
   const rank = s => (s.trigger === '0' ? 0 : s.trigger === 'chain' ? 2 : s.trigger === 'always' ? 3 : 1);
   boss.scripts.sort((a, b) => rank(a) - rank(b));
   return boss;
@@ -547,7 +567,17 @@ export function writeConfig(boss, files = []) {
   }
 
   function emit(list, slot, always = false) {
+    const heard = new Map(); // the sounds of this slot that belong to its abilities, by section
     for (const b of joined(list)) {
+      const asks = partById(b.part)?.sounds?.find(x => OF_SLOT.has(x.name))?.name, mine = (b.sounds ?? []).filter(s => s.path), same = JSON.stringify(mine.map(s => [s.path, s.nodes?.filter(x => x.k !== 'key')]));
+      if (asks && heard.has(asks) && heard.get(asks) !== same) {
+        // Two of these in one slot would play each other's sounds, so this one gets a slot of its own
+        const own = free();
+        summary.push([own, describe(b, boss)]);
+        relay(slot, own);
+        emit([b], own);
+        continue;
+      }
       if (b.sound) { b.sound.filter(Boolean).forEach(path => sounds.push({ event: 'sound_ability', path, note: String(slot) })); continue; }
       if (b.run) { if (slotOf.has(b.run)) relay(slot, slotOf.get(b.run)); continue; }
       if (b.on != null) {
@@ -559,6 +589,8 @@ export function writeConfig(boss, files = []) {
       const title = describe(b, boss), inside = part?.kind === 'passive' && !always, id = inside && ++whiles, shut = [];
       const button = inside && part.name === 'special_button' && !isOn(b.values.limited);
       abilities.push({ slot: inside ? 0 : slot, node });
+      if (!heard.has(asks)) for (const s of mine) sounds.push(s.nodes ? { ...s, nodes: [{ k: 'key', v: String(slot) }, ...s.nodes.filter(x => x.k !== 'key')] } : { ...s, note: String(slot) });
+      if (asks) heard.set(asks, same);
       if (part?.kind !== 'passive') c.push({ k: 'slot', v: String(slot) });
       for (const [k, v] of Object.entries(b.values)) c.push(toNode(k, v));
       for (const l of linksOfBlock(b)) {
@@ -715,6 +747,7 @@ const NEEDS = {
   rage_mana: (v, boss) => needsMenu(v, boss) || (flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet'),
   rage_menu_mode: needsMenu,
   special_projectile_model: noList('a projectile'),
+  rage_target_sound: (_v, _boss, b) => !b.sounds?.some(s => s.path) && 'has no sound',
   special_condition: (v, boss, b) => !v.always && !v.start && !Object.values(b.mouths ?? {}).some(m => m.length) && 'needs a condition',
   special_kill_icon: noList('an icon', 'icons'),
   special_danmaku_changes: noList('a weapon'),
@@ -824,7 +857,7 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     const here = { blocks: [b.id] };
     if (b.run) run.add(b.run);
     if (b.sound && !b.sound.some(Boolean)) warn('A "Play a sound" block has no sound.', 'abilities', here);
-    for (const s of b.sound ?? []) if (s && gone(soundFile(s))) inBlocks.set(s, [...(inBlocks.get(s) ?? []), b.id]);
+    for (const s of [...b.sound ?? [], ...b.sounds?.map(x => x.path) ?? []]) if (s && gone(soundFile(s))) inBlocks.set(s, [...(inBlocks.get(s) ?? []), b.id]);
     if (b.part === undefined || b.sound || b.run) return;
     const part = partOf(b);
     if (needsTarget(b) && !hasTarget(boss, b)) lost.push(b.id);
@@ -866,6 +899,9 @@ export function check(boss, files, known = () => false, counts = new Map()) {
   const several = (list, tab, at) => list.length && warn(`${list.length === 1 ? 'One sound is' : `${list.length} sounds are`} not among your files.`, tab, at);
   const never = boss.sounds.filter(s => s.event === 'catch_replace' && !s.nodes && !s.num && !s.note).map(s => s.path);
   if (never.length) warn(`${never.length === 1 ? 'One sound replaces' : `${never.length} sounds replace`} a voice line, but no line is chosen. ${never.length === 1 ? 'It never plays.' : 'They never play.'}`, 'sounds', { sounds: never });
+  const unasked = boss.sounds.filter(s => s.path && !s.num && (OF_SLOT.has(s.event) || (VALUES[momentOf(s.event)] && valueOf(s) === '' && VALUES[momentOf(s.event)].options[0][0] !== ''))).map(s => s.path);
+  if (unasked.length) warn(`${unasked.length === 1 ? 'One sound never plays' : `${unasked.length} sounds never play`}, because nothing in the boss asks for ${unasked.length === 1 ? 'it' : 'them'}.`, 'sounds', { sounds: unasked });
+  if (boss.sounds.some(s => s.path && s.event.startsWith('sound_outtromusic')) && !boss.sounds.some(s => s.path && ['sound_bgm', 'sound_intromusic'].includes(s.event))) warn('Music after the round only plays when there was music during it.', 'sounds', { sounds: boss.sounds.filter(s => s.event.startsWith('sound_outtromusic')).map(s => s.path) });
   const missing = [...new Set(boss.sounds.map(s => s.path).filter(s => s && gone(soundFile(s))))];
   several(missing, 'sounds', { sounds: missing });
   several([...inBlocks.keys()], 'abilities', { blocks: [...inBlocks.values()].flat() });
@@ -889,6 +925,6 @@ export const title = part => part.short;
 export const soundFile = s => 'sound/' + s.replace(/^[#)*!@<>^~]+/, '');
 export function allSounds(boss) {
   const all = boss.sounds.map(s => s.path);
-  eachBlock(boss, b => b.sound && all.push(...b.sound));
+  eachBlock(boss, b => all.push(...b.sound ?? [], ...b.sounds?.map(s => s.path) ?? []));
   return [...new Set(all.filter(Boolean))];
 }
