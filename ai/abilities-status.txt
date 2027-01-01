@@ -1,4 +1,4 @@
-# Abilities: Conditions and health, part 1 of 2
+# Abilities: Conditions and health, part 1 of 3
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
@@ -16,6 +16,7 @@ plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to change the nearest enemy
 - random enemy "false": If to change a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_aura_conditions
 Players give conditions to themselves and their teammates nearby.
@@ -33,9 +34,10 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_aura_heal
-Players heal themselves and their teammates nearby.
+Players heal themselves and their teammates nearby, except cloaked and disguised Spies.
 plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - duration "10.0": Duration. 0 lasts until the round ends
@@ -43,6 +45,9 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - interval "0.1": Time between heals
 - radius "270.0": Radius. 0 only heals the player
 - overheal "1.0": Max health to heal up to, as a multiplier of max health
+- particle "": Particle effect on who is healed. {team} becomes "red" or "blue", the player's team
+- sound "": Sound from who is healed, until their health is full
+- full sound "": Sound from who gets to full health
 - boss "false": If the boss gets this
 - target "true": If the target gets this
 - enemies "false": If enemies get this
@@ -51,6 +56,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_bat_swarm
 Voice commands turn players into a slow, invulnerable swarm of bats, and back.
@@ -70,12 +76,14 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_charge
-Adds or removes rage.
+Adds, removes or sets rage.
 plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - slot "4": Ability slot
-- amount "10.0": Rage to add. Below 0 removes rage
+- amount "10.0": Rage to add. Below 0 removes rage. Formulas supported, "n" is the amount of living enemies
+- set "false": If the boss's rage becomes "amount" instead of adding it
 - block "0.0": Time the boss can't gain rage after this
 
 ## rage_condition
@@ -90,6 +98,7 @@ plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - nearest enemy "": Conditions and durations for the nearest enemy
 - random enemy "": Conditions and durations for a random enemy
 - distance "800.0": Max distance of enemies and allies
+- targets "": Section that chooses the players instead of these settings, with an "amount" in each part, see docs/targets.md
 - chance "100.0": Chance per condition and player, in percent
 - remove "false": If to remove the conditions instead. Ignores the durations
 
@@ -105,6 +114,7 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to disguise the nearest enemy
 - random enemy "false": If to disguise a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 - duration "10.0": Duration. 0 lasts until the disguise is lost
 - class "random": Class name. "random" copies the class of a random enemy, "target" copies the boss's target. One of: random Same as a random enemy, target Same as the target
 
@@ -143,6 +153,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_heal
 Heals players.
@@ -158,18 +169,4 @@ plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to heal the nearest enemy
 - random enemy "false": If to heal a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
-
-## rage_invisible
-Makes players invisible.
-plugin_name "ff2r_power_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- duration "10.0": Duration. 0 lasts until the round ends
-- blink "0.5": Time they can be seen after firing or getting hurt
-- boss "false": If the boss gets this
-- target "true": If the target gets this
-- enemies "false": If enemies get this
-- allies "false": If allies get this
-- aimed enemy "false": If the enemy under the crosshair gets this
-- nearest enemy "false": If the nearest enemy gets this
-- random enemy "false": If a random enemy gets this
-- distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md

@@ -38,6 +38,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## special_danmaku_waves
 Players have to survive timed waves.

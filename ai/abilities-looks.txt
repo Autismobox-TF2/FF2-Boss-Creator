@@ -16,6 +16,7 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to color the nearest enemy
 - random enemy "false": If to color a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_countdown
 Shows players the seconds left.
@@ -36,6 +37,7 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to show it to the nearest enemy
 - random enemy "false": If to show it to a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_flash
 A sprite flashes at players every second.
@@ -53,6 +55,7 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to flash at the nearest enemy
 - random enemy "false": If to flash at a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_fog
 Covers the map in fog.
@@ -82,6 +85,7 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to change the nearest enemy
 - random enemy "false": If to change a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_outline
 Shows players through walls to everyone.
@@ -96,15 +100,18 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to outline the nearest enemy
 - random enemy "false": If to outline a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_particle
 Shows a particle effect on players.
 plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- particle "ghost_appearation": Particle effect
+- particle "ghost_appearation": Particle effect. {team} becomes "red" or "blue", the player's team
 - duration "3.0": Duration
 - height "40.0": Height above the feet
 - attachment "": Attachment point of the model, such as "head". Overrides "height"
+- body "false": If the effect can spread over the whole body, such as fire. Overrides "height" and "attachment"
+- own view "true": If players see it on themselves. Only works with "body"
 - boss "true": If to show it on the boss
 - target "false": If to show it on the target
 - enemies "false": If to show it on enemies
@@ -113,6 +120,7 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to show it on the nearest enemy
 - random enemy "false": If to show it on a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_picture
 Shows an overlay to players.
@@ -128,6 +136,7 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy sees the overlay
 - random enemy "false": If a random enemy sees the overlay
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 - blind "false": If the rest of the screen goes black. For overlays with transparent parts
 - muffle "false": If affected players can't see other players during this
 - killed "false": If to only show it to players the boss kills. Ignores "slot" and the groups. Only plays the sound if the path is blank
@@ -156,20 +165,5 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to affect the nearest enemy
 - random enemy "false": If to affect a random enemy
 - distance "800.0": Max distance of enemies and allies
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 - Sound: a section "sound_prop" of the boss, like sound_begin. Optional
-
-## rage_skin
-Changes the skin of the model.
-plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- skin "1": Skin number. "random" picks one of the first "count"
-- count "2": Amount of skins to pick from with "random"
-- boss "true": If to change the boss
-- target "false": If to change the target
-- enemies "false": If to change enemies
-- allies "false": If to change allies
-- aimed enemy "false": If to change the enemy under the crosshair
-- nearest enemy "false": If to change the nearest enemy
-- random enemy "false": If to change a random enemy
-- distance "": Max distance of enemies and allies. Empty means: No max range
-- duration "0.0": Duration. 0 lasts until changed again

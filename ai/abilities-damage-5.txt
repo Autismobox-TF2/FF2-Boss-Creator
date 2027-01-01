@@ -2,6 +2,27 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+## special_airblast_speed
+Projectiles speed up each time they are airblasted.
+plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
+- multiplier "1.2": Speed multiplier per airblast. 1.2 is 20% faster
+- maximum "3000.0": Max speed. A normal rocket has 1100
+- boss "false": If it works for airblasts by the boss
+- target "false": If it works for airblasts by the target
+- enemies "true": If it works for airblasts by enemies
+- allies "false": If it works for airblasts by allies
+
+## special_black_hole
+The boss's rockets leave a black hole that pulls enemies in.
+plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
+- classname "tf_projectile_rocket": Projectile classname, such as "tf_projectile_pipe" for grenades. One of: tf_projectile_rocket Rocket, tf_projectile_sentryrocket Sentry rocket, tf_projectile_energy_ball Cow Mangler shot, tf_projectile_pipe Grenade, tf_projectile_pipe_remote Stickybomb, tf_projectile_arrow Arrow, tf_projectile_healing_bolt Crusader's Crossbow bolt, tf_projectile_flare Flare, tf_projectile_jar Jarate, tf_projectile_jar_milk Mad Milk, tf_projectile_cleaver Flying Guillotine, tf_projectile_stun_ball Sandman ball, tf_projectile_ball_ornament Wrap Assassin ornament, tf_projectile_energy_ring Righteous Bison shot, tf_projectile_spellfireball Fireball spell, tf_projectile_spellbats Bats spell, tf_projectile_lightningorb Ball of lightning spell, tf_projectile_spellmeteorshower Meteor shower spell, tf_projectile_spellmirv Pumpkin bombs spell
+- duration "4.0": Duration
+- radius "300.0": Pull radius
+- force "200.0": Pull strength. Below 0 pushes away
+- damage "5.0": Damage every 0.1 seconds
+- limit "5": Max black holes at a time
+- particle "": Particle effect
+
 ## special_burning_damage
 The boss deals more damage to burning players.
 plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.

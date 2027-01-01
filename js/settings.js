@@ -96,7 +96,7 @@ export function prepareSetting(s, own, titleOf) {
   if (over.least) out.least = over.least;
   if (over.each) out.each = over.each;
   if (over.usual) out.usual = over.usual;
-  out.hidden = !!over.hide || s.type === 'slot';
+  out.hidden = !!over.hide || ['slot', 'targets'].includes(s.type); // "targets" gets a card of its own
   if (s.settings) out.settings = s.settings;
   return out;
 }
@@ -163,7 +163,8 @@ export function titleBits(part, values, cards = false, target = '', names = {}) 
   const lasts = values.duration === ALWAYS ? 'for the whole round' : zero && zero.replace(/^the rest/, 'for the rest').replace(/^Until/, 'until');
   // A cooldown of 0 is no cooldown
   const ready = values.cooldown == null || same(values.cooldown, '0') ? t => t.replace(/, \{cooldown\} second cooldown/, '') : t => t;
-  return ready(lasts ? title.replace(/,? (?:for|during the next|after) \{duration\} seconds/, ` ${lasts}`) : title).split(/(\{[^}]+\})/).filter(Boolean).map(t => {
+  const all = same(values.count, '0') && part.name === 'rage_repeat' ? title.replace(' {count} times,', '') : title; // no end
+  return ready(lasts ? title.replace(/,? (?:for|during the next|after) \{duration\} seconds/, ` ${lasts}`) : all).split(/(\{[^}]+\})/).filter(Boolean).map(t => {
     if (t[0] !== '{') return t;
     const name = t.slice(1, -1), has = n => part.settings.find(s => s.name === n);
     if (name === 'who') { const on = whoOf(part.settings, values); return { value: FOUR.every(n => on.includes(n)) ? 'everyone' : join(on.map(n => (n === 'target' && lower(target)) || NAMES[n])) || 'nobody' }; }

@@ -89,7 +89,7 @@ function prepare(p) {
   }
   // A trigger can go inside another one, unless it needs the whole round or has a row of slots
   part.nests = p.kind === 'passive' && category === 'when' && !looks.alone.includes(p.name) && !part.items && links.every(l => ['range', 'one'].includes(l.type));
-  const spots = { ...looks.places[p.name], addons: looks.extras?.[p.name], filled: looks.filled?.[p.name], texts: looks.texts?.[p.name] };
+  const spots = { ...looks.places[p.name], addons: looks.extras?.[p.name], needs: looks.needs?.[p.name], filled: looks.filled?.[p.name], texts: looks.texts?.[p.name] };
   part.places = placesOf(part.settings, spots);
   part.main = looks.main?.[p.name];
   // One ability can be several cards. "is" has the settings that make it that card, with ! for any other value
@@ -107,7 +107,7 @@ function prepare(p) {
     return { ...part, title: t, short: short ?? shortTitle(t), icon: sign ?? part.icon, popup, about: popup, category: c, is, preset: true, settings, main: only ? undefined : part.main, places: placesOf(settings, spots) };
   });
   // The first card has no box for what makes the other ones
-  const apart = new Set(presets.filter(x => x.split).flatMap(x => Object.keys(x.is)));
+  const apart = new Set(presets.filter(x => x.split).flatMap(x => [...Object.keys(x.is), ...(x.own ?? [])]));
   if (apart.size) { part.settings = part.settings.map(s => (apart.has(s.name) ? { ...s, hidden: true } : s)); part.places = placesOf(part.settings, spots); }
   return part;
 }

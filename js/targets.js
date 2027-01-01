@@ -9,6 +9,7 @@
 // "rules" has cards for when a spell can be used, which are the bits of one number.
 // "addons" has cards for what else an ability can do, or when it may. Each is one setting, which has the value "off" without the card,
 // and can have more settings that only matter with it. texts has a text that is different with the card: [setting, without, with].
+// needs has the add-on that another one does nothing without.
 // one means a single card, and none is what happens without a card. more has other settings that belong to a card.
 // old has settings of earlier versions that mean the same as a card: [setting, value, card]. An engine that has only those
 // gets them, and "distance" names the ones for the max distance there.
@@ -58,7 +59,7 @@ export function placesOf(settings, looks = {}) {
   }
   // Not the settings that this card doesn't have, or that an older engine doesn't know
   const extra = Object.entries(looks.addons ?? {}).filter(([, [k]]) => shown.some(s => s.name === k)).map(([name, [key, off, on, ...more]]) => [name, { key, off, on, more: more.filter(k => shown.some(s => s.name === k)), setting: shown.find(s => s.name === key) }]);
-  if (extra.length) out.push({ key: 'addons', kind: 'addons', addons: Object.fromEntries(extra), settings: shown, names: extra.map(([n]) => n), none: 'Nothing else', filled: looks.filled, texts: looks.texts ?? {}, more: {}, owns: extra.flatMap(([, a]) => [a.key, ...a.more]) });
+  if (extra.length) out.push({ key: 'addons', kind: 'addons', addons: Object.fromEntries(extra), settings: shown, names: extra.map(([n]) => n), none: 'Nothing else', filled: looks.filled, needs: looks.needs ?? {}, texts: looks.texts ?? {}, more: {}, owns: extra.flatMap(([, a]) => [a.key, ...a.more]) });
   for (const p of out) p.owns ??= [...p.names, ...Object.values(p.more).flat()];
   return out;
 }

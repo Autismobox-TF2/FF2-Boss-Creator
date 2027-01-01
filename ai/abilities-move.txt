@@ -14,6 +14,7 @@ plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy drops
 - random enemy "false": If a random enemy drops
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 - speed "1000.0": Downward speed at the start
 - gravity "6.0": Gravity until they land. 1.0 is normal
 - fall damage "false": If the landing hurts players other than the boss
@@ -34,6 +35,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_gravity
 Changes the gravity for a while.
@@ -47,6 +49,7 @@ plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - nearest enemy "": Gravity of the nearest enemy
 - random enemy "": Gravity of a random enemy
 - distance "500.0": Max distance of enemies and allies
+- targets "": Section that chooses the players instead of these settings, with an "amount" in each part, see docs/targets.md
 - duration "10.0": Duration
 
 ## rage_launch
@@ -61,6 +64,7 @@ plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - nearest enemy "": Upward speed of the nearest enemy
 - random enemy "": Upward speed of a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, with an "amount" in each part, see docs/targets.md
 - forward "1.0": Multiplier of the speed they already have in other directions. 0 launches them straight up
 - push "0.0": Speed added where they look
 - Sound: a section "sound_launch" of the boss, like sound_begin. Optional
@@ -71,6 +75,7 @@ plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - where "look": Where to dash. "look" is where the boss looks. Also "target", "allies", "enemies", "aimed enemy", "nearest enemy" and "random enemy"
 - where distance "": Max distance of the player from "where". No dash if nobody is that close. No max range if left blank
+- targets "": Section that chooses the place instead of "where", see docs/targets.md
 - speed "1100.0": Dash speed
 - duration "1.0": Max duration
 - up "45.0": Max upward angle (0-90)
@@ -133,6 +138,7 @@ plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - random enemy "": Speed of a random enemy
 - no health "": Speed near death. The speeds above are for full health then, and health decides what is in between. No change if left blank
 - distance "500.0": Max distance of enemies and allies
+- targets "": Section that chooses the players instead of these settings, with an "amount" in each part, see docs/targets.md
 - duration "10.0": Duration
 
 ## rage_target_swap
@@ -146,29 +152,4 @@ plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to swap with the nearest enemy
 - random enemy "false": If to swap with a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
-
-## rage_teleport_aim
-Teleports the boss to where it looks.
-plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- where "look": Where to teleport. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
-- where distance "": Max distance of the players from "where". No max range if left blank
-- distance "9999.9": Max distance
-- preserve "false": If the boss keeps its speed
-- oldparticle "": Particle effect at the old position
-- newparticle "": Particle effect at the new position
-- Sound: a section "sound_teleport_aim" of the boss, like sound_begin. Optional
-
-## special_anchor
-Crouching gives the boss knockback resistance.
-plugin_name "ff2r_default_abilities". Always on, no slot needed. Works once per boss.
-- basic "0.5": Crouch time before gaining knockback resistance
-- full "3.5": Crouch time before gaining stun & airblast resistance
-- speed "175.0": Movement speed while crouching (Capped at 173 HU/s by default TF2)
-
-## special_bhop
-Hold jump to bunny hop without losing speed.
-plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
-- keep "1.0": Fraction of the speed kept per jump
-- add "0.0": Speed added per jump
-- maximum "0.0": Max speed. 0 means no limit
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
