@@ -1,289 +1,286 @@
-# Sounds of TF2, everything else, part 3 of 5
+# Sounds of TF2, everything else, part 3 of 13
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
-misc/outer_space_transition_01.wav
-misc/rd_finale_beep01.wav
-misc/rd_points_return01.wav
-misc/rd_robot_explosion01.wav
-misc/rd_spaceship01.wav
-misc/rubberglove_snap.wav
-misc/rubberglove_stretch.wav
-misc/sniper_railgun_double_kill.wav
-misc/talk.wav
-misc/taps_02 to 03.wav
-misc/tf_camera_01 to 11.wav
-misc/tf_crowd_walla_intro.wav
-misc/tf_crowd_walla_loop.wav
-misc/tf_domination.wav
-misc/tf_nemesis.wav
-misc/tf_revenge.wav
-misc/training_vid_arena_intro.mp3
-misc/training_vid_cp_badlands.mp3
-misc/training_vid_cp_dustbowl.mp3
-misc/training_vid_cp_granary.mp3
-misc/training_vid_cp_gravelpit.mp3
-misc/training_vid_cp_steel.mp3
-misc/training_vid_cp_well.mp3
-misc/training_vid_ctf_2fort.mp3
-misc/training_vid_ctf_well.mp3
-misc/training_vid_pl_badwater.mp3
-misc/training_vid_pl_goldrush.mp3
-misc/training_vid_tc_hydro.mp3
-misc/wolf_howl_01 to 03.wav
-misc/your_team_lost.mp3
-misc/your_team_lost.wav
-misc/your_team_stalemate.mp3
-misc/your_team_stalemate.wav
-misc/your_team_suddendeath.mp3
-misc/your_team_suddendeath.wav
-misc/your_team_won.mp3
-misc/your_team_won.wav
-music/bonus_round_30.wav
-music/bump_in_the_night.wav
-music/carousel_of_curses.wav
-music/class_menu_01 to 07.wav
-music/class_menu_07db.wav
-music/class_menu_08 to 09.wav
-music/class_menu_bg.wav
-music/conga_sketch_167bpm_01-04.wav
-music/cossack_sandvich.wav
-music/fortress_reel.wav
-music/fortress_reel_loop.wav
-music/fortress_reel_loop2.wav
-music/mannrobics.wav
-music/misfortune_teller.wav
-music/mvm_class_menu_01 to 09.wav
-music/mvm_class_menu_bg.wav
-music/mvm_class_select.wav
-music/mvm_end_last_wave.wav
-music/mvm_end_mid_wave.wav
-music/mvm_end_tank_wave.wav
-music/mvm_end_wave.wav
-music/mvm_lost_wave.wav
-music/mvm_start_last_wave.wav
-music/mvm_start_mid_wave.wav
-music/mvm_start_tank_wave.wav
-music/mvm_start_wave.wav
-music/rd_finale.wav
-music/taunt_bongos.wav
-music/taunt_bongos_stop.wav
-music/trombonetauntv2.mp3
-mvm/ambient_mp3/mvm_siren.mp3
-mvm/giant_common/giant_common_explodes_01 to 02.wav
-mvm/giant_common/giant_common_step_01 to 08.wav
-mvm/giant_demoman/giant_demoman_grenade_shoot.wav
-mvm/giant_demoman/giant_demoman_loop.wav
-mvm/giant_demoman/giant_demoman_step_01 to 04.wav
-mvm/giant_heavy/giant_heavy_entrance.wav
-mvm/giant_heavy/giant_heavy_gunfire.wav
-mvm/giant_heavy/giant_heavy_gunspin.wav
-mvm/giant_heavy/giant_heavy_gunwinddown.wav
-mvm/giant_heavy/giant_heavy_gunwindup.wav
-mvm/giant_heavy/giant_heavy_loop.wav
-mvm/giant_heavy/giant_heavy_step01 to 04.wav
-mvm/giant_pyro/giant_pyro_flamethrower_loop.wav
-mvm/giant_pyro/giant_pyro_flamethrower_start.wav
-mvm/giant_pyro/giant_pyro_loop.wav
-mvm/giant_pyro/giant_pyro_step_01 to 04.wav
-mvm/giant_scout/giant_scout_loop.wav
-mvm/giant_scout/giant_scout_step_01 to 04.wav
-mvm/giant_soldier/giant_soldier_explode.wav
-mvm/giant_soldier/giant_soldier_loop.wav
-mvm/giant_soldier/giant_soldier_rocket_explode.wav
-mvm/giant_soldier/giant_soldier_rocket_shoot.wav
-mvm/giant_soldier/giant_soldier_rocket_shoot_crit.wav
-mvm/giant_soldier/giant_soldier_step01 to 04.wav
-mvm/melee_impacts/arrow_impact_robo01 to 03.wav
-mvm/melee_impacts/bat_baseball_hit_robo01.wav
-mvm/melee_impacts/blade_hit_robo01 to 04.wav
-mvm/melee_impacts/blade_slice_robo01 to 03.wav
-mvm/melee_impacts/bottle_hit_robo01 to 03.wav
-mvm/melee_impacts/cbar_hitbod_robo01 to 03.wav
-mvm/melee_impacts/metal_gloves_hit_robo01 to 04.wav
-mvm/melee_impacts/pan_impact_robo01 to 03.wav
-mvm/melee_impacts/spyassassinknife_impact_robo01 to 02.wav
-mvm/mvm_bomb_explode.wav
-mvm/mvm_bomb_warning.wav
-mvm/mvm_bought_in.wav
-mvm/mvm_bought_upgrade.wav
-mvm/mvm_cpoint_klaxon.wav
-mvm/mvm_deploy_giant.wav
-mvm/mvm_deploy_small.wav
-mvm/mvm_fallpain01 to 02.wav
-mvm/mvm_money_pickup.wav
-mvm/mvm_money_vanish.wav
-mvm/mvm_mothership_loop.wav
-mvm/mvm_player_died.wav
-mvm/mvm_revive.wav
-mvm/mvm_robo_stun.wav
-mvm/mvm_tank_deploy.wav
-mvm/mvm_tank_end.wav
-mvm/mvm_tank_explode.wav
-mvm/mvm_tank_horn.wav
-mvm/mvm_tank_loop.wav
-mvm/mvm_tank_ping.wav
-mvm/mvm_tank_smash.wav
-mvm/mvm_tank_start.wav
-mvm/mvm_tele_activate.wav
-mvm/mvm_tele_deliver.wav
-mvm/mvm_used_powerup.wav
-mvm/mvm_warning.wav
-mvm/physics/robo_impact_bullet01 to 04.wav
-mvm/physics/robo_impact_hard_01 to 06.wav
-mvm/physics/robo_impact_soft_01 to 07.wav
-mvm/physics/robo_scrape_loop.wav
-mvm/player/footsteps/robostep_01 to 18.wav
-mvm/sentrybuster/mvm_sentrybuster_explode.wav
-mvm/sentrybuster/mvm_sentrybuster_intro.wav
-mvm/sentrybuster/mvm_sentrybuster_loop.wav
-mvm/sentrybuster/mvm_sentrybuster_spin.wav
-mvm/sentrybuster/mvm_sentrybuster_step_01 to 04.wav
-passtime/ball_catch.wav
-passtime/ball_dropped.wav
-passtime/ball_get.wav
-passtime/ball_homing.wav
-passtime/ball_idle.wav
-passtime/ball_intercepted.wav
-passtime/ball_smack.wav
-passtime/ball_stolen.wav
-passtime/crowd_boo.wav
-passtime/crowd_cheer.wav
-passtime/crowd_react_neg.wav
-passtime/crowd_react_pos.wav
-passtime/horn_air1 to 4.wav
-passtime/horn_big.wav
-passtime/pass_to_me.wav
-passtime/projectile_swoosh1 to 6.wav
-passtime/scroll_close.wav
-passtime/scroll_open.wav
-passtime/target_lock.wav
-passtime/tv1 to 3.wav
-passtime/whistle.wav
-physics/body/body_medium_impact_hard1 to 6.wav
-physics/body/body_medium_impact_soft1 to 7.wav
-physics/concrete/concrete_impact_flare1 to 4.wav
-pl_hoodoo/alarm_clock_alarm_3.wav
-pl_hoodoo/alarm_clock_ticking_3.wav
-plats/grandfather_clock_tick.wav
-player/brutal_legend_taunt.wav
-player/crit_death1 to 5.wav
-player/crit_hit.wav
-player/crit_hit2 to 5.wav
-player/crit_hit_mini.wav
-player/crit_hit_mini2 to 5.wav
-player/crit_received1 to 3.wav
-player/cyoa_pda_beep2 to 8.wav
-player/cyoa_pda_clothes_rustle.wav
-player/cyoa_pda_clothes_rustle_light.wav
-player/cyoa_pda_clothes_rustle_long.wav
-player/cyoa_pda_draw.wav
-player/cyoa_pda_equipment.wav
-player/cyoa_pda_equipment_light.wav
-player/cyoa_pda_fly_swoosh.wav
-player/cyoa_pda_grab.wav
-player/cyoa_pda_holster.wav
-player/cyoa_pda_holster_light.wav
-player/cyoa_pda_shake.wav
-player/cyoa_pda_soldier_drop1 to 2.wav
-player/cyoa_pda_spin.wav
-player/cyoa_pda_swipe.wav
-player/cyoa_pda_unholster.wav
-player/death.wav
-player/dissolve.wav
-player/doubledonk.wav
-player/drown1 to 3.wav
-player/fall_damage_dealt.wav
-player/fall_damage_indicator.wav
-player/fire.wav
-player/flame_out.wav
-player/flow.wav
-player/footsteps/chainlink1 to 4.wav
-player/footsteps/cleats_conc_01 to 04.wav
-player/footsteps/cleats_dirt_01 to 04.wav
-player/footsteps/concrete1 to 4.wav
-player/footsteps/dirt1 to 4.wav
-player/footsteps/duct1 to 4.wav
-player/footsteps/giant1 to 2.wav
-player/footsteps/grass1 to 4.wav
-player/footsteps/gravel1 to 4.wav
-player/footsteps/ice1 to 4.wav
-player/footsteps/ladder1 to 4.wav
-player/footsteps/metal1 to 4.wav
-player/footsteps/metalgrate1 to 4.wav
-player/footsteps/mud1 to 4.wav
-player/footsteps/sand1 to 4.wav
-player/footsteps/slosh1 to 6.wav
-player/footsteps/snow1 to 4.wav
-player/footsteps/tile1 to 4.wav
-player/footsteps/wade1 to 4.wav
-player/footsteps/wet1 to 4.wav
-player/footsteps/wood1 to 4.wav
-player/footsteps/woodpanel1 to 4.wav
-player/invuln_off_vaccinator.wav
-player/invuln_on_vaccinator.wav
-player/invulnerable_off.wav
-player/invulnerable_on.wav
-player/jingle.wav
-player/mannpower_invulnerable.wav
-player/medic_charged_death.wav
-player/pain.wav
-player/pl_fallpain.wav
-player/pl_fleshbreak.wav
-player/pl_impact_airblast1 to 4.wav
-player/pl_impact_flare1 to 3.wav
-player/pl_impact_stun.wav
-player/pl_impact_stun_range.wav
-player/pl_scout_dodge_can_crush.wav
-player/pl_scout_dodge_can_drink.wav
-player/pl_scout_dodge_can_drink_fast.wav
-player/pl_scout_dodge_can_open.wav
-player/pl_scout_dodge_can_pitch.wav
-player/pl_scout_dodge_tired.wav
-player/pl_scout_jump1 to 4.wav
-player/quickfix_invulnerable_on.wav
-player/recharged.wav
-player/resistance_heavy1 to 4.wav
-player/resistance_light1 to 4.wav
-player/resistance_medium1 to 4.wav
-player/shove1.wav
-player/shove10.wav
-player/shove2 to 9.wav
-player/sign_bass_solo.wav
-player/sleigh_bells/tf_xmas_sleigh_bells_01 to 20.wav
-player/souls_receive1 to 3.wav
-player/spy_cloak.wav
-player/spy_disguise.wav
-player/spy_shield_break.wav
-player/spy_uncloak.wav
-player/spy_uncloak_feigndeath.wav
-player/taunt_bell.wav
-player/taunt_bottle_ah.wav
-player/taunt_bottle_slosh.wav
-player/taunt_broom_fly.wav
-player/taunt_broom_fly_fade.wav
-player/taunt_bumper_car_go_loop.wav
-player/taunt_bumper_car_horn.wav
-player/taunt_bumper_car_quit.wav
-player/taunt_bumper_car_spawn.wav
-player/taunt_bumper_car_turn.wav
-player/taunt_bumpkins_banjo_music.wav
-player/taunt_bumpkins_banjo_music_fast.wav
-player/taunt_bumpkins_banjo_music_stop.wav
-player/taunt_bunnyhopper_catch.wav
-player/taunt_bunnyhopper_discard.wav
-player/taunt_bunnyhopper_hop1 to 7.wav
-player/taunt_bunnyhopper_step.wav
-player/taunt_burp.wav
-player/taunt_chest_thump.wav
-player/taunt_chest_thump_alt.wav
-player/taunt_cig_case_close.wav
-player/taunt_cig_flick.wav
-player/taunt_clip_spin.wav
-player/taunt_clip_spin_long.wav
-player/taunt_clothes_rustle.wav
-player/taunt_clothes_swipe.wav
-player/taunt_clothes_swipe2.wav
-player/taunt_demo_bigburp.wav
-player/taunt_demo_stagger_slosh1 to 4.wav
-player/taunt_didgeridoo_sit_down.wav
+ambient/spacebase/spacebase_drill.wav
+ambient/spacebase/spacebase_indoors.wav
+ambient/spacebase/spacebase_outdoors.wav
+ambient/spacebase/spacebase_rumble_01 to 09.wav
+ambient/steam_drum.wav
+ambient/thunder2 to 4.wav
+ambient/train.wav
+ambient/train_engine_idle.wav
+ambient/turbine1 to 6.wav
+ambient/underground.wav
+ambient/voices/appartments_crowd_loop1.wav
+ambient/voices/citizen_beaten1 to 5.wav
+ambient/voices/citizen_punches1 to 4.wav
+ambient/voices/cough1 to 4.wav
+ambient/voices/crying_loop1.wav
+ambient/voices/f_scream1.wav
+ambient/voices/m_scream1.wav
+ambient/voices/playground_memory.wav
+ambient/voices/squeal1.wav
+ambient/volcano_rumble.wav
+ambient/walkway_move.wav
+ambient/warbler.wav
+ambient/water/corridor_water.wav
+ambient/water/distant_drip1 to 4.wav
+ambient/water/distant_wave1 to 3.wav
+ambient/water/drip1 to 4.wav
+ambient/water/drip_loop1.wav
+ambient/water/lake_water.wav
+ambient/water/leak_1.wav
+ambient/water/rain_drip1 to 4.wav
+ambient/water/underwater.wav
+ambient/water/water_flow_loop1.wav
+ambient/water/water_in_boat1.wav
+ambient/water/water_pump_drainin1.wav
+ambient/water/water_run1.wav
+ambient/water/water_splash1 to 3.wav
+ambient/water/water_spray1 to 3.wav
+ambient/water/wave1 to 6.wav
+ambient/waterfall.wav
+ambient/waterfallinside.wav
+ambient/waterfalloutside.wav
+ambient/wind/wasteland_wind.wav
+ambient/wind/wind1.wav
+ambient/wind/wind_hit1 to 3.wav
+ambient/wind/wind_med1 to 2.wav
+ambient/wind/wind_moan1 to 2.wav
+ambient/wind/wind_moan4.wav
+ambient/wind/wind_rooftop1.wav
+ambient/wind/wind_snippet1 to 5.wav
+ambient/wind/wind_tunnel1.wav
+ambient/wind/windgust.wav
+ambient/wind/windgust_strong.wav
+ambient/wind_gust1 to 2.wav
+ambient/windwinter.wav
+ambient/windwinterinside.wav
+ambient/wolf01 to 03.wav
+ambient_mp3/alarms/doomsday_lift_alarm.mp3
+ambient_mp3/arrowlight.mp3
+ambient_mp3/bird1 to 3.mp3
+ambient_mp3/bumper_car_boo1 to 3.mp3
+ambient_mp3/bumper_car_cheer1 to 3.mp3
+ambient_mp3/bumper_car_floor_break.mp3
+ambient_mp3/bumper_car_floor_break_reverse.mp3
+ambient_mp3/bumper_car_quack1.mp3
+ambient_mp3/bumper_car_quack11.mp3
+ambient_mp3/bumper_car_quack2 to 5.mp3
+ambient_mp3/bumper_car_quack9.mp3
+ambient_mp3/cow1 to 3.mp3
+ambient_mp3/cp_harbor/car_1shot_01 to 06.mp3
+ambient_mp3/cp_harbor/furnace_1_shot_01 to 05.mp3
+ambient_mp3/cp_harbor/machinery_outdoors_1shot_03.mp3
+ambient_mp3/cp_harbor/train_1shot_01 to 05.mp3
+ambient_mp3/creak01 to 03.mp3
+ambient_mp3/crow1 to 4.mp3
+ambient_mp3/dog1 to 6.mp3
+ambient_mp3/forest_bird1 to 9.mp3
+ambient_mp3/grinder/grinderbot_01 to 03.mp3
+ambient_mp3/grinder/grinderhuman_01 to 02.mp3
+ambient_mp3/hallow01 to 08.mp3
+ambient_mp3/halloween/female_scream_01 to 10.mp3
+ambient_mp3/halloween/male_scream_03 to 23.mp3
+ambient_mp3/halloween/mysterious_perc_01 to 16.mp3
+ambient_mp3/halloween/thunder_01 to 10.mp3
+ambient_mp3/halloween/windgust_01 to 12.mp3
+ambient_mp3/hawk.mp3
+ambient_mp3/hell/hell_rumbles_01 to 07.mp3
+ambient_mp3/lair/animal_call_bird1.mp3
+ambient_mp3/lair/animal_call_bird10.mp3
+ambient_mp3/lair/animal_call_bird13 to 14.mp3
+ambient_mp3/lair/animal_call_bird2 to 9.mp3
+ambient_mp3/lair/animal_call_bird_loon1 to 4.mp3
+ambient_mp3/lair/animal_call_bird_weird1 to 6.mp3
+ambient_mp3/lair/animal_call_frog1 to 6.mp3
+ambient_mp3/lair/animal_call_hunter.mp3
+ambient_mp3/lair/animal_call_unknown_howl1 to 2.mp3
+ambient_mp3/lair/animal_call_unknown_howl6.mp3
+ambient_mp3/lair/animal_call_woodpecker1 to 4.mp3
+ambient_mp3/lair/animal_call_yeti1 to 7.mp3
+ambient_mp3/lair/cap_1_tone_metal_movement1 to 7.mp3
+ambient_mp3/lair/cap_3_rolling_thunder1 to 3.mp3
+ambient_mp3/lair/cap_3_tone_birds1a.mp3
+ambient_mp3/lair/cap_3_tone_birds1b.mp3
+ambient_mp3/lair/cap_3_tone_metal_movement1 to 6.mp3
+ambient_mp3/lair/cap_3_vista_thunder1 to 3.mp3
+ambient_mp3/lair/crocs_growl1 to 5.mp3
+ambient_mp3/lair/crocs_hiss1 to 4.mp3
+ambient_mp3/lair/jungle_underground_steam.mp3
+ambient_mp3/lair/jungle_underground_steam2.mp3
+ambient_mp3/lair/macaw1 to 8.mp3
+ambient_mp3/lair/rolling_thunder1 to 4.mp3
+ambient_mp3/lightsoff.mp3
+ambient_mp3/lightson.mp3
+ambient_mp3/medieval_doorclose.mp3
+ambient_mp3/medieval_dooropen.mp3
+ambient_mp3/medieval_dooropenlower.mp3
+ambient_mp3/medieval_dooropenraise.mp3
+ambient_mp3/medieval_falcon.mp3
+ambient_mp3/medieval_thunder2 to 4.mp3
+ambient_mp3/metrotrain_passby_01 to 02.mp3
+ambient_mp3/mvm_warehouse/car_horn_01 to 05.mp3
+ambient_mp3/mvm_warehouse/car_passby_01 to 07.mp3
+ambient_mp3/mvm_warehouse/metrotrain_passby_01 to 02.mp3
+ambient_mp3/mvm_warehouse/seagull_01 to 03.mp3
+ambient_mp3/mvm_warehouse/ship_horn_01 to 02.mp3
+ambient_mp3/mvm_warehouse/train_01 to 03.mp3
+ambient_mp3/owl1 to 4.mp3
+ambient_mp3/rottenburg/barrier_smash.mp3
+ambient_mp3/rottenburg/dove_01 to 05.mp3
+ambient_mp3/rottenburg/portcullis_down.mp3
+ambient_mp3/rottenburg/portcullis_slam.mp3
+ambient_mp3/rottenburg/portcullis_up.mp3
+ambient_mp3/rottenburg/rottenburg_belltower.mp3
+ambient_mp3/rottenburg/smallbird_01 to 07.mp3
+ambient_mp3/rottenburg/tunneldoor_closed_loud.mp3
+ambient_mp3/rottenburg/tunneldoor_closed_quiet.mp3
+ambient_mp3/rottenburg/tunneldoor_open.mp3
+ambient_mp3/rottenburg/tunneldoor_open_complete.mp3
+ambient_mp3/sawblade_impact1 to 2.mp3
+ambient_mp3/shredder_death_robo01 to 03.mp3
+ambient_mp3/shutter4 to 6.mp3
+ambient_mp3/siren.mp3
+ambient_mp3/slow_train.mp3
+ambient_mp3/slow_train_lead_in.mp3
+ambient_mp3/spacebase/spacebase_bang_01 to 04.mp3
+ambient_mp3/spacebase/spacebase_rumble_01 to 09.mp3
+ambient_mp3/thunder2 to 4.mp3
+ambient_mp3/walkway_move.mp3
+ambient_mp3/warbler.mp3
+ambient_mp3/water/water_splash1 to 3.mp3
+ambient_mp3/wind_gust1 to 2.mp3
+ambient_mp3/wolf01 to 03.mp3
+beams/beamstart5.wav
+buttons/blip1.wav
+buttons/button1.wav
+buttons/button10.wav
+buttons/button14 to 19.wav
+buttons/button2.wav
+buttons/button24.wav
+buttons/button3 to 6.wav
+buttons/button8 to 9.wav
+buttons/combine_button1 to 3.wav
+buttons/combine_button5.wav
+buttons/combine_button7.wav
+buttons/combine_button_locked.wav
+buttons/lever1 to 8.wav
+buttons/lightswitch2.wav
+coach/coach_attack_here.wav
+coach/coach_defend_here.wav
+coach/coach_go_here.wav
+coach/coach_look_here.wav
+coach/coach_student_died.wav
+common/bugreporter_failed.wav
+common/bugreporter_succeeded.wav
+common/null.wav
+common/warning.wav
+common/wpn_denyselect.wav
+common/wpn_hudoff.wav
+common/wpn_moveselect.wav
+common/wpn_select.wav
+doors/default_locked.wav
+doors/default_move.wav
+doors/default_stop.wav
+doors/door1_move.wav
+doors/door1_stop.wav
+doors/door_chainlink_close1 to 2.wav
+doors/door_chainlink_move1.wav
+doors/door_latch1.wav
+doors/door_latch3.wav
+doors/door_locked2.wav
+doors/door_metal_gate_move1.wav
+doors/door_metal_large_chamber_close1.wav
+doors/door_metal_large_close2.wav
+doors/door_metal_large_open1.wav
+doors/door_metal_medium_close1.wav
+doors/door_metal_medium_open1.wav
+doors/door_metal_rusty_move1.wav
+doors/door_metal_thin_close2.wav
+doors/door_metal_thin_move1.wav
+doors/door_metal_thin_open1.wav
+doors/door_screen_move1.wav
+doors/door_squeek1.wav
+doors/door_wood_close1.wav
+doors/doormove1 to 3.wav
+doors/doormove7.wav
+doors/doorstop1.wav
+doors/drawbridge_move1.wav
+doors/drawbridge_stop1.wav
+doors/garage_move1.wav
+doors/garage_stop1.wav
+doors/gate_move1.wav
+doors/generic_door_close.wav
+doors/generic_door_open.wav
+doors/handle_pushbar_locked1.wav
+doors/handle_pushbar_open1.wav
+doors/heavy_metal_move1.wav
+doors/heavy_metal_stop1.wav
+doors/latchlocked2.wav
+doors/latchunlocked1.wav
+doors/metal_move1.wav
+doors/metal_stop1.wav
+doors/vent_open1 to 3.wav
+doors/wood_move1.wav
+doors/wood_stop1.wav
+friends/friend_join.wav
+friends/friend_online.wav
+friends/message.wav
+hl1/ambience/alien_blipper.wav
+hl1/ambience/alien_cycletone.wav
+hl1/ambience/alien_minddrill.wav
+hl1/ambience/alien_powernode.wav
+hl1/ambience/computalk2.wav
+hl1/ambience/deadsignal2.wav
+hl1/ambience/des_wind2.wav
+hl1/ambience/labdrone2.wav
+hl1/ambience/particle_suck1 to 2.wav
+hl1/ambience/port_suckin1.wav
+hl1/ambience/port_suckout1.wav
+hl1/ambience/signalgear1.wav
+hl1/ambience/steamburst1.wav
+hl1/ambience/techamb2.wav
+hl1/fvox/_comma.wav
+hl1/fvox/acquired.wav
+hl1/fvox/activated.wav
+hl1/fvox/ammo_depleted.wav
+hl1/fvox/antidote_shot.wav
+hl1/fvox/antitoxin_shot.wav
+hl1/fvox/armor_gone.wav
+hl1/fvox/automedic_on.wav
+hl1/fvox/beep.wav
+hl1/fvox/bell.wav
+hl1/fvox/bio_reading.wav
+hl1/fvox/biohazard_detected.wav
+hl1/fvox/bleeding_stopped.wav
+hl1/fvox/blip.wav
+hl1/fvox/blood_loss.wav
+hl1/fvox/blood_plasma.wav
+hl1/fvox/blood_toxins.wav
+hl1/fvox/boop.wav
+hl1/fvox/buzz.wav
+hl1/fvox/chemical_detected.wav
+hl1/fvox/deactivated.wav
+hl1/fvox/eighty.wav
+hl1/fvox/evacuate_area.wav
+hl1/fvox/fifteen.wav
+hl1/fvox/fifty.wav
+hl1/fvox/five.wav
+hl1/fvox/flatline.wav
+hl1/fvox/fourty.wav
+hl1/fvox/fuzz.wav
+hl1/fvox/health_critical.wav
+hl1/fvox/health_dropping.wav
+hl1/fvox/health_dropping2.wav
+hl1/fvox/heat_damage.wav
+hl1/fvox/hev_critical_fail.wav
+hl1/fvox/hev_damage.wav
+hl1/fvox/hev_general_fail.wav
+hl1/fvox/hev_shutdown.wav
+hl1/fvox/hiss.wav
+hl1/fvox/immediately.wav
+hl1/fvox/innsuficient_medical.wav
+hl1/fvox/internal_bleeding.wav
+hl1/fvox/major_fracture.wav

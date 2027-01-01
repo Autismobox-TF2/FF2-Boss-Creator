@@ -1,258 +1,259 @@
-# Sounds of TF2, everything else, part 5 of 5
+# Sounds of TF2, everything else, part 5 of 13
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
-ui/duel_challenge.wav
-ui/duel_challenge_accepted.wav
-ui/duel_challenge_accepted_with_restriction.wav
-ui/duel_challenge_rejected.wav
-ui/duel_challenge_rejected_with_restriction.wav
-ui/duel_challenge_with_restriction.wav
-ui/duel_event.wav
-ui/duel_score_behind.wav
-ui/gamestartup1.mp3
-ui/gamestartup10 to 19.mp3
-ui/gamestartup2.mp3
-ui/gamestartup20 to 29.mp3
-ui/gamestartup3 to 9.mp3
-ui/halloween_boss_chosen_it.wav
-ui/halloween_boss_defeated.wav
-ui/halloween_boss_defeated_fx.wav
-ui/halloween_boss_defeated_monoculus.wav
-ui/halloween_boss_escape.wav
-ui/halloween_boss_escape_sixty.wav
-ui/halloween_boss_escape_ten.wav
-ui/halloween_boss_player_becomes_it.wav
-ui/halloween_boss_summon_rumble.wav
-ui/halloween_boss_summoned.wav
-ui/halloween_boss_summoned_fx.wav
-ui/halloween_boss_summoned_monoculus.wav
-ui/halloween_boss_tagged_other_it.wav
-ui/halloween_loot_found.wav
-ui/halloween_loot_spawn.wav
-ui/hint.wav
-ui/hitsound.wav
-ui/hitsound_beepo.wav
-ui/hitsound_electro1 to 3.wav
-ui/hitsound_menu_note1 to 7.wav
-ui/hitsound_menu_note7b.wav
-ui/hitsound_menu_note8 to 9.wav
-ui/hitsound_percussion1 to 5.wav
-ui/hitsound_retro1 to 5.wav
-ui/hitsound_space.wav
-ui/hitsound_squasher.wav
-ui/hitsound_vortex1 to 5.wav
-ui/holiday/gamestartup_halloween.mp3
-ui/holiday/gamestartup_halloween1.mp3
-ui/holiday/gamestartup_saxxy.mp3
-ui/holiday/gamestartup_soldier.mp3
-ui/item_acquired.wav
-ui/item_as_parasite_drop.wav
-ui/item_as_parasite_pickup.wav
-ui/item_bag_drop.wav
-ui/item_bag_pickup.wav
-ui/item_bald_head_pickup.wav
-ui/item_bottle_drop.wav
-ui/item_bottle_pickup.wav
-ui/item_boxing_gloves_drop.wav
-ui/item_boxing_gloves_pickup.wav
-ui/item_cardboard_drop.wav
-ui/item_cardboard_pickup.wav
-ui/item_contract_tracker_drop.wav
-ui/item_contract_tracker_pickup.wav
-ui/item_crate_drop.wav
-ui/item_crate_pickup.wav
-ui/item_default_drop.wav
-ui/item_default_pickup.wav
-ui/item_dueling_pistols_pickup.wav
-ui/item_gift_wrap_unwrap.wav
-ui/item_gift_wrap_use.wav
-ui/item_gooey_pickup.wav
-ui/item_hat_drop.wav
-ui/item_hat_pickup.wav
-ui/item_heavy_gun_drop.wav
-ui/item_heavy_gun_pickup.wav
-ui/item_helmet_drop.wav
-ui/item_helmet_pickup.wav
-ui/item_info_mouseover.wav
-ui/item_knife_large_pickup.wav
-ui/item_knife_small_pickup.wav
-ui/item_leather_pickup.wav
-ui/item_light_gun_drop.wav
-ui/item_light_gun_pickup.wav
-ui/item_medal_pickup.wav
-ui/item_metal_pot_drop.wav
-ui/item_metal_pot_pickup.wav
-ui/item_metal_scrap_drop.wav
-ui/item_metal_scrap_pickup.wav
-ui/item_metal_tiny_drop.wav
-ui/item_metal_tiny_pickup.wav
-ui/item_metal_weapon_drop.wav
-ui/item_metal_weapon_pickup.wav
-ui/item_mtp_drop.wav
-ui/item_mtp_pickup.wav
-ui/item_nvg_pickup.wav
-ui/item_open_crate.wav
-ui/item_open_crate_short.wav
-ui/item_open_holiday_crate.wav
-ui/item_pack_drop.wav
-ui/item_pack_pickup.wav
-ui/item_paint_can_pickup.wav
-ui/item_paper_pickup.wav
-ui/item_robot_arm_drop.wav
-ui/item_robot_arm_pickup.wav
-ui/item_rubber_pickup.wav
-ui/item_sandwich_drop.wav
-ui/item_sandwich_pickup.wav
-ui/item_shovel_drop.wav
-ui/item_shovel_pickup.wav
-ui/item_soda_can_drop.wav
-ui/item_soda_can_pickup.wav
-ui/item_store_add_to_cart.wav
-ui/item_umbrella_pickup.wav
-ui/item_warpaint_apply_start.wav
-ui/item_warpaint_apply_stop.wav
-ui/item_watch_drop.wav
-ui/item_watch_pickup.wav
-ui/item_wood_pole_drop.wav
-ui/item_wood_pole_pickup.wav
-ui/item_wood_weapon_drop.wav
-ui/item_wood_weapon_pickup.wav
-ui/itemcrate_shuffle.wav
-ui/itemcrate_smash_common.wav
-ui/itemcrate_smash_mid.wav
-ui/itemcrate_smash_rare.wav
-ui/itemcrate_smash_ultrarare.wav
-ui/itemcrate_smash_ultrarare_fireworks.wav
-ui/itemcrate_smash_ultrarare_short.wav
-ui/killsound.wav
-ui/killsound_beepo.wav
-ui/killsound_electro.wav
-ui/killsound_note.wav
-ui/killsound_percussion.wav
-ui/killsound_retro.wav
-ui/killsound_space.wav
-ui/killsound_squasher.wav
-ui/killsound_vortex.wav
-ui/medic_alert.wav
-ui/menu_focus.wav
-ui/message_update.wav
-ui/mm_comp_banner_down.wav
-ui/mm_comp_banner_up.wav
-ui/mm_door_close.wav
-ui/mm_door_close_lock.wav
-ui/mm_door_open.wav
-ui/mm_door_open_unlock.wav
-ui/mm_join.wav
-ui/mm_level_five_achieved.wav
-ui/mm_level_four_achieved.wav
-ui/mm_level_one_achieved.wav
-ui/mm_level_six_achieved.wav
-ui/mm_level_three_achieved.wav
-ui/mm_level_two_achieved.wav
-ui/mm_match_end_blue_win_music.wav
-ui/mm_match_end_lose_music_casual.wav
-ui/mm_match_end_red_win_music.wav
-ui/mm_match_end_win_music_casual.wav
-ui/mm_medal_bronze.wav
-ui/mm_medal_click.wav
-ui/mm_medal_click_rank_unknown.wav
-ui/mm_medal_click_rank_unknown_rare.wav
-ui/mm_medal_click_rare.wav
-ui/mm_medal_click_rare_yeti.wav
-ui/mm_medal_click_rare_yeti1 to 4.wav
-ui/mm_medal_gold.wav
-ui/mm_medal_none.wav
-ui/mm_medal_silver.wav
-ui/mm_medal_spin_hit.wav
-ui/mm_queue.wav
-ui/mm_rank_down_medal_shoot.wav
-ui/mm_rank_down_medal_shoot_impact.wav
-ui/mm_rank_five_achieved.wav
-ui/mm_rank_four_achieved.wav
-ui/mm_rank_one_achieved.wav
-ui/mm_rank_progress_tick_down.wav
-ui/mm_rank_progress_tick_up.wav
-ui/mm_rank_three_achieved.wav
-ui/mm_rank_two_achieved.wav
-ui/mm_rank_up.wav
-ui/mm_rank_up_achieved.wav
-ui/mm_round_end_blue_win_music.wav
-ui/mm_round_end_red_win_music.wav
-ui/mm_round_end_stalemate_music.wav
-ui/mm_round_start.wav
-ui/mm_round_start_casual.wav
-ui/mm_scoreboardpanel_slide.wav
-ui/mm_xp_chime.wav
-ui/notification_alert.wav
-ui/panel_close.wav
-ui/panel_open.wav
-ui/projector_movie.wav
-ui/projector_screen_down.wav
-ui/projector_screen_up.wav
-ui/projector_screen_up_long.wav
-ui/quest_alert.wav
-ui/quest_decode.wav
-ui/quest_decode_halloween.wav
-ui/quest_folder_close.wav
-ui/quest_folder_close_halloween.wav
-ui/quest_folder_keeper_slide_off_halloween.wav
-ui/quest_folder_keeper_slide_on_halloween.wav
-ui/quest_folder_open.wav
-ui/quest_folder_open_halloween.wav
-ui/quest_haunted_scroll_halloween.mp3
-ui/quest_operation_pass_buy.wav
-ui/quest_operation_pass_use.wav
-ui/quest_status_tick_advanced.wav
-ui/quest_status_tick_advanced_complete.wav
-ui/quest_status_tick_advanced_complete_pda.wav
-ui/quest_status_tick_advanced_friend.wav
-ui/quest_status_tick_advanced_pda.wav
-ui/quest_status_tick_bonus_complete_halloween.wav
-ui/quest_status_tick_complete_halloween.wav
-ui/quest_status_tick_expert.wav
-ui/quest_status_tick_expert_complete.wav
-ui/quest_status_tick_expert_complete_pda.wav
-ui/quest_status_tick_expert_friend.wav
-ui/quest_status_tick_expert_pda.wav
-ui/quest_status_tick_novice.wav
-ui/quest_status_tick_novice_complete.wav
-ui/quest_status_tick_novice_complete_pda.wav
-ui/quest_status_tick_novice_friend.wav
-ui/quest_status_tick_novice_pda.wav
-ui/quest_turn_in_accepted.wav
-ui/quest_turn_in_accepted_halloween.wav
-ui/quest_turn_in_accepted_light.wav
-ui/quest_turn_in_decode.wav
-ui/quest_turn_in_decode_halloween.wav
-ui/rd_2base_alarm.wav
-ui/scored.wav
-ui/slide_down.wav
-ui/slide_up.wav
-ui/system_message_alert.wav
-ui/trade_changed.wav
-ui/trade_failure.wav
-ui/trade_ready.wav
-ui/trade_success.wav
-ui/trade_up_apply_stamp.wav
-ui/trade_up_apply_sticker.wav
-ui/trade_up_crate_smash.wav
-ui/trade_up_envelope_fold.wav
-ui/trade_up_envelope_slide_in.wav
-ui/trade_up_envelope_slide_out.wav
-ui/trade_up_envelope_spin.wav
-ui/trade_up_panel_slide.wav
-ui/training_point_big.wav
-ui/training_point_small.wav
-ui/tv_static.wav
-ui/tv_tune.mp3
-ui/tv_tune.wav
-ui/tv_tune2.mp3
-ui/tv_tune2.wav
-ui/tv_tune3.mp3
-ui/tv_tune3.wav
-ui/vote_failure.wav
-ui/vote_no.wav
-ui/vote_started.wav
-ui/vote_success.wav
-ui/vote_yes.wav
+music/hl1_song14 to 15.mp3
+music/hl1_song17.mp3
+music/hl1_song19 to 21.mp3
+music/hl1_song24.mp3
+music/hl1_song25_remix3.mp3
+music/hl1_song26.mp3
+music/hl1_song3.mp3
+music/hl1_song5 to 6.mp3
+music/hl1_song9.mp3
+music/hl2_ambient_1.wav
+music/hl2_intro.mp3
+music/hl2_song0 to 1.mp3
+music/hl2_song10 to 11.mp3
+music/hl2_song12_long.mp3
+music/hl2_song13 to 17.mp3
+music/hl2_song19.mp3
+music/hl2_song2.mp3
+music/hl2_song20_submix0.mp3
+music/hl2_song20_submix4.mp3
+music/hl2_song23_suitsong3.mp3
+music/hl2_song25_teleporter.mp3
+music/hl2_song26.mp3
+music/hl2_song26_trainstation1.mp3
+music/hl2_song27_trainstation2.mp3
+music/hl2_song28 to 29.mp3
+music/hl2_song3.mp3
+music/hl2_song30 to 33.mp3
+music/hl2_song4.mp3
+music/hl2_song6 to 8.mp3
+music/mannrobics.wav
+music/misfortune_teller.wav
+music/mvm_class_menu_01 to 09.wav
+music/mvm_class_menu_bg.wav
+music/mvm_class_select.wav
+music/mvm_end_last_wave.wav
+music/mvm_end_mid_wave.wav
+music/mvm_end_tank_wave.wav
+music/mvm_end_wave.wav
+music/mvm_lost_wave.wav
+music/mvm_start_last_wave.wav
+music/mvm_start_mid_wave.wav
+music/mvm_start_tank_wave.wav
+music/mvm_start_wave.wav
+music/radio1.mp3
+music/ravenholm_1.mp3
+music/rd_finale.wav
+music/stingers/hl1_stinger_song16.mp3
+music/stingers/hl1_stinger_song27 to 28.mp3
+music/stingers/hl1_stinger_song7 to 8.mp3
+music/stingers/industrial_suspense1 to 2.wav
+music/taunt_bongos.wav
+music/taunt_bongos_stop.wav
+music/trombonetauntv2.mp3
+mvm/ambient_mp3/mvm_siren.mp3
+mvm/giant_common/giant_common_explodes_01 to 02.wav
+mvm/giant_common/giant_common_step_01 to 08.wav
+mvm/giant_demoman/giant_demoman_grenade_shoot.wav
+mvm/giant_demoman/giant_demoman_loop.wav
+mvm/giant_demoman/giant_demoman_step_01 to 04.wav
+mvm/giant_heavy/giant_heavy_entrance.wav
+mvm/giant_heavy/giant_heavy_gunfire.wav
+mvm/giant_heavy/giant_heavy_gunspin.wav
+mvm/giant_heavy/giant_heavy_gunwinddown.wav
+mvm/giant_heavy/giant_heavy_gunwindup.wav
+mvm/giant_heavy/giant_heavy_loop.wav
+mvm/giant_heavy/giant_heavy_step01 to 04.wav
+mvm/giant_pyro/giant_pyro_flamethrower_loop.wav
+mvm/giant_pyro/giant_pyro_flamethrower_start.wav
+mvm/giant_pyro/giant_pyro_loop.wav
+mvm/giant_pyro/giant_pyro_step_01 to 04.wav
+mvm/giant_scout/giant_scout_loop.wav
+mvm/giant_scout/giant_scout_step_01 to 04.wav
+mvm/giant_soldier/giant_soldier_explode.wav
+mvm/giant_soldier/giant_soldier_loop.wav
+mvm/giant_soldier/giant_soldier_rocket_explode.wav
+mvm/giant_soldier/giant_soldier_rocket_shoot.wav
+mvm/giant_soldier/giant_soldier_rocket_shoot_crit.wav
+mvm/giant_soldier/giant_soldier_step01 to 04.wav
+mvm/melee_impacts/arrow_impact_robo01 to 03.wav
+mvm/melee_impacts/bat_baseball_hit_robo01.wav
+mvm/melee_impacts/blade_hit_robo01 to 04.wav
+mvm/melee_impacts/blade_slice_robo01 to 03.wav
+mvm/melee_impacts/bottle_hit_robo01 to 03.wav
+mvm/melee_impacts/cbar_hitbod_robo01 to 03.wav
+mvm/melee_impacts/metal_gloves_hit_robo01 to 04.wav
+mvm/melee_impacts/pan_impact_robo01 to 03.wav
+mvm/melee_impacts/spyassassinknife_impact_robo01 to 02.wav
+mvm/mvm_bomb_explode.wav
+mvm/mvm_bomb_warning.wav
+mvm/mvm_bought_in.wav
+mvm/mvm_bought_upgrade.wav
+mvm/mvm_cpoint_klaxon.wav
+mvm/mvm_deploy_giant.wav
+mvm/mvm_deploy_small.wav
+mvm/mvm_fallpain01 to 02.wav
+mvm/mvm_money_pickup.wav
+mvm/mvm_money_vanish.wav
+mvm/mvm_mothership_loop.wav
+mvm/mvm_player_died.wav
+mvm/mvm_revive.wav
+mvm/mvm_robo_stun.wav
+mvm/mvm_tank_deploy.wav
+mvm/mvm_tank_end.wav
+mvm/mvm_tank_explode.wav
+mvm/mvm_tank_horn.wav
+mvm/mvm_tank_loop.wav
+mvm/mvm_tank_ping.wav
+mvm/mvm_tank_smash.wav
+mvm/mvm_tank_start.wav
+mvm/mvm_tele_activate.wav
+mvm/mvm_tele_deliver.wav
+mvm/mvm_used_powerup.wav
+mvm/mvm_warning.wav
+mvm/physics/robo_impact_bullet01 to 04.wav
+mvm/physics/robo_impact_hard_01 to 06.wav
+mvm/physics/robo_impact_soft_01 to 07.wav
+mvm/physics/robo_scrape_loop.wav
+mvm/player/footsteps/robostep_01 to 18.wav
+mvm/sentrybuster/mvm_sentrybuster_explode.wav
+mvm/sentrybuster/mvm_sentrybuster_intro.wav
+mvm/sentrybuster/mvm_sentrybuster_loop.wav
+mvm/sentrybuster/mvm_sentrybuster_spin.wav
+mvm/sentrybuster/mvm_sentrybuster_step_01 to 04.wav
+npc/antlion/attack_double1 to 3.wav
+npc/antlion/attack_single1 to 3.wav
+npc/antlion/charge_loop1.wav
+npc/antlion/digdown1.wav
+npc/antlion/digup1.wav
+npc/antlion/distract1.wav
+npc/antlion/fly1.wav
+npc/antlion/foot1 to 4.wav
+npc/antlion/idle1 to 5.wav
+npc/antlion/land1.wav
+npc/antlion/pain1 to 2.wav
+npc/antlion/rumble1.wav
+npc/antlion/shell_impact1 to 4.wav
+npc/antlion_grub/squashed.wav
+npc/antlion_guard/angry1 to 3.wav
+npc/antlion_guard/antlion_guard_die1 to 2.wav
+npc/antlion_guard/confused1.wav
+npc/antlion_guard/foot_heavy1 to 2.wav
+npc/antlion_guard/foot_light1 to 2.wav
+npc/antlion_guard/growl_high.wav
+npc/antlion_guard/growl_idle.wav
+npc/antlion_guard/shove1.wav
+npc/assassin/ball_zap1.wav
+npc/attack_helicopter/aheli_charge_up.wav
+npc/attack_helicopter/aheli_crash_alert2.wav
+npc/attack_helicopter/aheli_damaged_alarm1.wav
+npc/attack_helicopter/aheli_megabomb_siren1.wav
+npc/attack_helicopter/aheli_mine_drop1.wav
+npc/attack_helicopter/aheli_mine_seek_loop1.wav
+npc/attack_helicopter/aheli_rotor_loop1.wav
+npc/attack_helicopter/aheli_wash_loop3.wav
+npc/attack_helicopter/aheli_weapon_fire_loop3.wav
+npc/barnacle/barnacle_bark1 to 2.wav
+npc/barnacle/barnacle_crunch2 to 3.wav
+npc/barnacle/barnacle_die1 to 2.wav
+npc/barnacle/barnacle_digesting1 to 2.wav
+npc/barnacle/barnacle_gulp1 to 2.wav
+npc/barnacle/barnacle_pull1 to 4.wav
+npc/barnacle/barnacle_tongue_pull1 to 3.wav
+npc/barnacle/neck_snap1 to 2.wav
+npc/combine_gunship/attack_start2.wav
+npc/combine_gunship/attack_stop2.wav
+npc/combine_gunship/dropship_dropping_pod_loop1.wav
+npc/combine_gunship/dropship_engine_distant_loop1.wav
+npc/combine_gunship/dropship_engine_near_loop1.wav
+npc/combine_gunship/dropship_onground_loop1.wav
+npc/combine_gunship/engine_rotor_loop1.wav
+npc/combine_gunship/engine_whine_loop1.wav
+npc/combine_gunship/gunship_crashing1.wav
+npc/combine_gunship/gunship_engine_loop3.wav
+npc/combine_gunship/gunship_explode2.wav
+npc/combine_gunship/gunship_fire_loop1.wav
+npc/combine_gunship/gunship_moan.wav
+npc/combine_gunship/gunship_pain.wav
+npc/combine_gunship/gunship_ping_search.wav
+npc/combine_gunship/gunship_weapon_fire_loop6.wav
+npc/combine_gunship/ping_patrol.wav
+npc/combine_gunship/ping_search.wav
+npc/combine_gunship/see_enemy.wav
+npc/combine_soldier/die1 to 3.wav
+npc/combine_soldier/gear1 to 6.wav
+npc/combine_soldier/pain1 to 3.wav
+npc/combine_soldier/vo/_comma.wav
+npc/combine_soldier/vo/_period.wav
+npc/combine_soldier/vo/administer.wav
+npc/combine_soldier/vo/affirmative.wav
+npc/combine_soldier/vo/affirmative2.wav
+npc/combine_soldier/vo/affirmativewegothimnow.wav
+npc/combine_soldier/vo/alert1.wav
+npc/combine_soldier/vo/anticitizenone.wav
+npc/combine_soldier/vo/antiseptic.wav
+npc/combine_soldier/vo/apex.wav
+npc/combine_soldier/vo/bearing.wav
+npc/combine_soldier/vo/blade.wav
+npc/combine_soldier/vo/block31mace.wav
+npc/combine_soldier/vo/block64jet.wav
+npc/combine_soldier/vo/bodypackholding.wav
+npc/combine_soldier/vo/boomer.wav
+npc/combine_soldier/vo/bouncerbouncer.wav
+npc/combine_soldier/vo/callcontactparasitics.wav
+npc/combine_soldier/vo/callcontacttarget1.wav
+npc/combine_soldier/vo/callhotpoint.wav
+npc/combine_soldier/vo/cleaned.wav
+npc/combine_soldier/vo/closing.wav
+npc/combine_soldier/vo/closing2.wav
+npc/combine_soldier/vo/confirmsectornotsterile.wav
+npc/combine_soldier/vo/contact.wav
+npc/combine_soldier/vo/contactconfim.wav
+npc/combine_soldier/vo/contactconfirmprosecuting.wav
+npc/combine_soldier/vo/contained.wav
+npc/combine_soldier/vo/containmentproceeding.wav
+npc/combine_soldier/vo/copy.wav
+npc/combine_soldier/vo/copythat.wav
+npc/combine_soldier/vo/cover.wav
+npc/combine_soldier/vo/coverhurt.wav
+npc/combine_soldier/vo/coverme.wav
+npc/combine_soldier/vo/dagger.wav
+npc/combine_soldier/vo/dash.wav
+npc/combine_soldier/vo/degrees.wav
+npc/combine_soldier/vo/delivered.wav
+npc/combine_soldier/vo/designatetargetas.wav
+npc/combine_soldier/vo/displace.wav
+npc/combine_soldier/vo/displace2.wav
+npc/combine_soldier/vo/echo.wav
+npc/combine_soldier/vo/eight.wav
+npc/combine_soldier/vo/eighteen.wav
+npc/combine_soldier/vo/eighty.wav
+npc/combine_soldier/vo/eleven.wav
+npc/combine_soldier/vo/engagedincleanup.wav
+npc/combine_soldier/vo/engaging.wav
+npc/combine_soldier/vo/executingfullresponse.wav
+npc/combine_soldier/vo/extractoraway.wav
+npc/combine_soldier/vo/extractorislive.wav
+npc/combine_soldier/vo/fifteen.wav
+npc/combine_soldier/vo/fifty.wav
+npc/combine_soldier/vo/fist.wav
+npc/combine_soldier/vo/five.wav
+npc/combine_soldier/vo/fixsightlinesmovein.wav
+npc/combine_soldier/vo/flaredown.wav
+npc/combine_soldier/vo/flash.wav
+npc/combine_soldier/vo/flatline.wav
+npc/combine_soldier/vo/flush.wav
+npc/combine_soldier/vo/four.wav
+npc/combine_soldier/vo/fourteen.wav
+npc/combine_soldier/vo/fourty.wav
+npc/combine_soldier/vo/freeman3.wav
+npc/combine_soldier/vo/fullactive.wav
+npc/combine_soldier/vo/ghost.wav
+npc/combine_soldier/vo/ghost2.wav
+npc/combine_soldier/vo/goactiveintercept.wav
+npc/combine_soldier/vo/gosharp.wav
+npc/combine_soldier/vo/gosharpgosharp.wav
