@@ -142,7 +142,7 @@ dl div { display: flex; justify-content: space-between; }
 dd { margin: 0; font-weight: 700; }
 
 /* Abilities. Every kind has its color and its icon */
-.trigger, .hat { --c: var(--orange); --on: var(--ink); } .when { --c: #cf6a32; --on: #fff; } .aim { --c: var(--red); --on: #fff; } .flow { --c: #7a5c00; --on: #fff; } .mana { --c: #5b3f91; --on: #fff; }
+.trigger, .hat { --c: var(--orange); --on: var(--ink); } .when { --c: #cf6a32; --on: #fff; } .aim { --c: var(--red); --on: #fff; } .flow { --c: #7a5c00; --on: #fff; } .mana { --c: #5b3f91; --on: #fff; } .addon { --c: #3d6b2f; --on: #fff; }
 .damage { --c: var(--dark-red); --on: #fff; } .control { --c: #8650ac; --on: #fff; } .status { --c: #4d7455; --on: #fff; } .weapons { --c: var(--rust); --on: #fff; }
 .move { --c: #476291; --on: #fff; } .looks { --c: #3f6f72; --on: #fff; } .sounds { --c: var(--blu); --on: #fff; } .minions { --c: var(--umber); --on: #fff; }
 .buildings { --c: var(--dark-blu); --on: #fff; } .revive { --c: #9b4a6c; --on: #fff; } .other, .always { --c: var(--grey); --on: #fff; } .chain { --c: var(--brown); --on: #fff; }

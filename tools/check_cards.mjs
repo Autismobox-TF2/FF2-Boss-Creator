@@ -2,7 +2,8 @@
 // Checks the points of docs/cards.md that a script can see, for every card that people can add. Runs on every pull request.
 // Usage: node tools/check_cards.mjs    With --list it prints every card with its settings, to read them all.
 import { readFileSync } from 'node:fs';
-import { MOST_SHOWN, parts, setParts, shownSettings, splitSettings } from '../js/parts.js';
+import { apply, cardsIn, offered, putCard, settingsIn, takeCard } from '../js/targets.js';
+import { MOST_SHOWN, partOf, parts, setParts, shownSettings, splitSettings } from '../js/parts.js';
 import { check, eachBlock, emptyBoss, freshCard, newBlock, writeConfig } from '../js/boss.js';
 
 const root = new URL('../', import.meta.url), json = n => JSON.parse(readFileSync(new URL(`data/${n}.json`, root), 'utf8')), looks = json('block-looks');
@@ -23,6 +24,31 @@ for (const p of cards) {
     console.log(`${p.short}\n  ${p.title}\n  ${p.popup}\n  ${[...top.map(line), ...(extra.length ? ['--- more settings'] : []), ...extra.map(line)].join('\n  ')}\n`);
   }
 }
+// A card does one thing, see "One thing" in docs/cards.md. tools/atomic.json has every setting that only says how much, how long, how far or what
+// kind. Any other setting is a second effect or a condition, so it has to be an add-on. A new setting is in neither, and has to be looked at
+const atomic = JSON.parse(readFileSync(new URL('tools/atomic.json', root), 'utf8')), TWO = / and | or |, /;
+for (const p of cards) {
+  const own = p.places.find(x => x.kind === 'addons'), bad = text => wrong.push(`${p.name}${p.value ? `:${p.value}` : ''} (${p.short}): ${text}`), b = newBlock(p), on = own ? cardsIn(own, b.values) : [];
+  const title = p.title.replace(/, \{cooldown\} second cooldown|,? (?:up to|within|for|during the next|after|every) \{[^}]+\}( seconds| units)?( away)?/g, '');
+  if (TWO.test(title) && !atomic.titles[title]) bad(`the title names more than one thing: "${title}". Split the card, or say in "titles" of tools/atomic.json why it is one thing`);
+  const tunes = new Set((atomic.settings[p.name] ?? '').split(', ')), apart = new Set([...p.links.flatMap(l => [l.low, l.high]), ...p.places.flatMap(x => x.owns), p.items?.key]);
+  for (const s of p.settings) if (!s.hidden && !s.old && !s.off && !apart.has(s.name) && !tunes.has(s.name)) bad(`"${s.name}" is new. If it does something else than the card, or says when the card works, make it an add-on under "extras" in data/block-looks.json. If it only says how much, how long or what kind, add it to tools/atomic.json`);
+  const got = partOf(b);
+  if (got.title !== p.title && !(p.preset && !p.is)) bad(`a new card is "${got.short}" instead`);
+  if (on.join() !== (own?.filled ?? []).join()) bad(`a new card starts with ${on.join(', ') || 'no add-on'}`);
+  if (own?.filled?.length > 1) bad('a new card does more than one thing');
+  // An add-on changes its own settings and nothing else, and takes them back when it goes
+  for (const n of own ? offered(own) : []) {
+    const was = { ...b.values }, now = { ...was }, mine = [...settingsIn(own, n), own.texts[n]?.[0]];
+    if (on.includes(n)) continue;
+    apply(now, putCard(own, now, n));
+    if (cardsIn(own, now).join() !== own.names.filter(x => x === n || on.includes(x)).join()) bad(`adding "${n}" gives ${cardsIn(own, now).join(', ') || 'nothing'}`);
+    for (const k of new Set([...Object.keys(was), ...Object.keys(now)])) if (!mine.includes(k) && was[k] !== now[k]) bad(`"${n}" also changes "${k}"`);
+    apply(now, takeCard(own, now, n));
+    if (cardsIn(own, now).join() !== on.join() || now[mine[0]] !== was[mine[0]] || now[own.texts[n]?.[0]] !== was[own.texts[n]?.[0]]) bad(`"${n}" stays after it is taken out`);
+  }
+}
+for (const [name, text] of Object.entries(atomic.settings)) { const p = parts.list.find(x => x.name === name); for (const n of text.split(', ')) if (!p?.settings.some(s => s.name === n)) wrong.push(`tools/atomic.json has "${n}" of ${name}, which doesn't exist`); }
 // Every "Solve" button has to take its warning away, without a change to the settings of the cards that were there
 const valuesOf = boss => { const out = new Map(); eachBlock(boss, b => out.set(b.id, JSON.stringify(b.values ?? {}))); return out; };
 let solved = 0;
