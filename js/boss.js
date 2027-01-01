@@ -105,9 +105,9 @@ function settleSounds(boss, slots = new Map()) {
   eachBlock(boss, b => partById(b.part)?.sounds?.forEach(x => OF_SLOT.has(x.name) && blocks.push([b, x.name])));
   boss.sounds = boss.sounds.filter(s => {
     if (!OF_SLOT.has(s.event)) return true;
-    const mine = blocks.filter(x => x[1] === s.event), slot = valueOf(s) || '0', to = mine.find(([b]) => slots.get(b.id) === slot) ?? (slot === '0' ? mine[0] : undefined);
-    if (to) (to[0].sounds ??= []).push(s);
-    return !to;
+    const mine = blocks.filter(x => x[1] === s.event), slot = valueOf(s) || '0', here = mine.filter(([b]) => slots.get(b.id) === slot), to = here.length ? here : slot === '0' ? mine.slice(0, 1) : [];
+    for (const [b] of to) (b.sounds ??= []).push(structuredClone(s)); // abilities in one slot share their sounds
+    return !to.length;
   });
 }
 // A boss that was saved with an earlier list of parts
@@ -159,6 +159,8 @@ function readSounds({ k: event, c }) {
 function writeSounds(event, list) {
   const taken = new Set(list.map(s => s.num).filter(Boolean)), used = new Set(), once = new Set(), key = NOTES[event]?.[0] ?? 'vo';
   return list.flatMap(s => {
+    if (OF_SLOT.has(event) && s.nodes && once.has(s.path.toLowerCase())) s = { event, path: s.path, note: valueOf(s) }; // two sections can't have the same name
+    once.add(s.nodes ? s.path.toLowerCase() : '');
     if (s.nodes?.length) return { k: s.path, c: s.nodes };
     const note = s.note ?? '', path = s.path.toLowerCase(), again = once.has(path);
     once.add(path);
@@ -520,7 +522,17 @@ export function writeConfig(boss, files = []) {
   }
 
   function emit(list, slot, always = false) {
+    const heard = new Map(); // the sounds of this slot that belong to its abilities, by section
     for (const b of joined(list)) {
+      const asks = partById(b.part)?.sounds?.find(x => OF_SLOT.has(x.name))?.name, mine = (b.sounds ?? []).filter(s => s.path), same = JSON.stringify(mine.map(s => [s.path, s.nodes?.filter(x => x.k !== 'key')]));
+      if (asks && heard.has(asks) && heard.get(asks) !== same) {
+        // Two of these in one slot would play each other's sounds, so this one gets a slot of its own
+        const own = free();
+        summary.push([own, describe(b, boss)]);
+        relay(slot, own);
+        emit([b], own);
+        continue;
+      }
       if (b.sound) { b.sound.filter(Boolean).forEach(path => sounds.push({ event: 'sound_ability', path, note: String(slot) })); continue; }
       if (b.run) { if (slotOf.has(b.run)) relay(slot, slotOf.get(b.run)); continue; }
       if (b.on != null) {
@@ -532,7 +544,8 @@ export function writeConfig(boss, files = []) {
       const title = describe(b, boss), inside = part?.kind === 'passive' && !always, id = inside && ++whiles, shut = [];
       const button = inside && part.name === 'special_button' && !isOn(b.values.limited);
       abilities.push({ slot: inside ? 0 : slot, node });
-      for (const s of b.sounds ?? []) sounds.push(s.nodes ? { ...s, nodes: [{ k: 'key', v: String(slot) }, ...s.nodes.filter(x => x.k !== 'key')] } : { ...s, note: String(slot) });
+      if (!heard.has(asks)) for (const s of mine) sounds.push(s.nodes ? { ...s, nodes: [{ k: 'key', v: String(slot) }, ...s.nodes.filter(x => x.k !== 'key')] } : { ...s, note: String(slot) });
+      if (asks) heard.set(asks, same);
       if (part?.kind !== 'passive') c.push({ k: 'slot', v: String(slot) });
       for (const [k, v] of Object.entries(b.values)) c.push(toNode(k, v));
       for (const l of linksOfBlock(b)) {
