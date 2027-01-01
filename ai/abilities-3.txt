@@ -2,6 +2,23 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+## Looks and text
+All settings: https://bosscreator.autismobox.com/ai/abilities-looks-2.txt
+- rage_skin: Changes the skin of the model
+- rage_text: Shows a text
+- rage_tradespam: Covers screens with pictures at an increasing speed
+- spawn_many_objects_on_death: Drops pickups when the boss dies
+- spawn_many_objects_on_kill: Drops pickups from players the boss kills
+- special_arms: Changes the boss's viewmodel arms
+- special_dropprop: Killed players drop a prop
+- special_footsteps: The boss's footsteps shake the ground. Custom footstep sounds go in "sound_footstep"
+- special_hud_text: Always shows a text
+- special_kill_icon: Changes the kill feed icon
+- special_noanims: Changes how a custom model is animated
+- special_projectile_effect: Adds a particle effect to the boss's projectiles
+- special_projectile_model: Changes the model of the boss's projectiles
+- special_ragdoll: Changes the ragdolls of players the boss kills
+
 ## Sounds
 All settings: https://bosscreator.autismobox.com/ai/abilities-sounds.txt
 - rage_action_sounds: Turns on "special_action_sounds" for a while
@@ -16,6 +33,7 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-minions.txt
 - rage_minions: Brings dead players back as minions
 - rage_switch_team: Makes players fight for the boss for a while. Ends on death. The last enemy never switches
 - rage_target_boss: Turns the target into a boss on the same team as this boss
+- rage_target_player: Turns bosses into normal players who fight this boss. The last boss of a team never turns
 - special_bomb_point: A bomb that can be carried to the control point
 - special_minion_master: Stuns minions when the boss dies
 - special_mvm_teleporter: Minions spawn at the Engineer minion's teleporter

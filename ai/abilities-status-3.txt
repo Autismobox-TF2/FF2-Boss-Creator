@@ -1,0 +1,52 @@
+# Abilities: Conditions and health, part 3 of 3
+
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
+
+## special_condition
+Permanent conditions, or conditions toggled with a button for rage. Use other names for up to four, such as "special_condition_fast".
+plugin_name "ff2r_status_abilities". Always on, no slot needed.
+- start "": Conditions and durations on spawn
+- always "": Conditions without durations. Only while toggled on if "button" is set. 17 is a shield charge, which only speeds up Demomen
+- button "0": Toggle button (0=None, 11=M2, 13=Reload, 25=M3)
+- hold "true": If the button has to be held. Pressing again turns it off if false
+- minimum "20.0": Minimum rage to turn it on
+- cost "0.0": Rage cost to turn it on
+- drain "2.5": Rage cost per second
+- drain from "0.0": Minimum rage to drain. Stays on for free below this
+- drain to "0.0": Maximum rage to drain. Stays on for free above this. 0 means no limit
+- cooldown "0.0": Cooldown after turning it on
+- low "": Lowest slot to activate when turned on. Uses "high" if left blank
+- high "": Highest slot to activate when turned on. Uses "low" if left blank
+- end_low "": Lowest slot to activate when turned off. Uses "end_high" if left blank
+- end_high "": Highest slot to activate when turned off. Uses "end_low" if left blank
+
+## special_immune
+Makes the boss immune to conditions.
+plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
+- conditions "22 ; 25": 15=Stun, 22=Fire, 24=Jarate, 25=Bleeding, 27=Mad Milk
+- while "": Condition the boss needs for this to work, such as 4 for cloaked. Always works if left blank
+- outline "true": If players can see the boss's outline. Always off if false
+
+## special_rage_gain
+Passive rage gain that increases with fewer enemies left.
+plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
+- amount "2.0": Rage per second with one enemy left
+- players "5": Enemies left to start gaining rage
+
+## special_rage_regen
+Regenerates rage when the boss hasn't used any for a while.
+plugin_name "ff2r_status_abilities". Always on, no slot needed. Works once per boss.
+- delay "3.0": Delay after using rage
+- amount "20.0": Rage per second
+- ground "false": If the boss has to be on the ground
+- health "0.0": Health fraction below which "delay" is shorter, such as 0.5 for half
+- faster "2.0": Divides the delay at low health. 2.0 halves it
+- low "": Lowest slot to activate at low health. Uses "high" if left blank
+- high "": Highest slot to activate at low health. Uses "low" if left blank
+- Sound: a section "sound_rage_regen" of the boss, like sound_begin. Optional
+
+## special_razorback_shield
+A Razorback that absorbs damage until it breaks.
+plugin_name "ff2r_weapon_abilities". Always on, no slot needed.
+- secondary "false": Use secondary weapon slot instead of primary
+- durability "2250": Damage that can be absorbed before breaking

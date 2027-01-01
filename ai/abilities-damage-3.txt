@@ -8,6 +8,7 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - where "boss": Where it starts. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
 - where distance "": Max distance of the players from "where". No max range if left blank
+- targets "": Section that chooses the place instead of "where", see docs/targets.md
 - delay "1.0": Delay before it can stick to someone
 - duration "60.0": Total duration
 - stay "10.0": Max time on one enemy
@@ -44,6 +45,7 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - from "eyes": Where projectiles come from. "eyes" shoots where the boss looks, "sky" drops them, "ground" throws them up. One of: eyes Where the boss looks, sky The sky, ground The ground
 - where "boss": Place for "sky" and "ground". "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
 - where distance "": Max distance of the players from "where". No max range if left blank
+- targets "": Section that chooses the place instead of "where", see docs/targets.md
 - radius "450.0": Radius around the boss with "sky" and "ground"
 - height "800.0": Height above the boss with "sky"
 - steepness "50.0": Lowest angle they fall at with "sky", in degrees. 90.0 is straight down
@@ -87,6 +89,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_quake_machine
 Drops a machine that shakes the ground and hurts nearby enemies.
@@ -95,6 +98,7 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - model "": Machine model. A path that ends in .mdl
 - where "boss": Where to drop it. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
 - where distance "": Max distance of the players from "where". No max range if left blank
+- targets "": Section that chooses the place instead of "where", see docs/targets.md
 - duration "10.0": Duration
 - radius "1000.0": Radius
 - height "80.0": Enemies higher above the ground than this don't get hurt
@@ -135,13 +139,3 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - particle "": Particle effect on the rockets
 - hit_low "": Lowest slot to activate on hit. The hurt enemy becomes the target. Uses "hit_high" if left blank
 - hit_high "": Highest slot to activate on hit. Uses "hit_low" if left blank
-
-## rage_sentry_buster
-Explodes like a Sentry Buster.
-plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- death "false": If the boss also explodes on death. True if left blank
-- thirdperson "false": If the boss plays in third person
-- magnitude "750": Explosion magnitude
-- radius "300": Explosion radius
-- force "200.0": Explosion push force

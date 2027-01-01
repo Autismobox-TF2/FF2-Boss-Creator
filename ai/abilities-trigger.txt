@@ -24,6 +24,8 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - melee "true": If melee hits count
 - low "10": Lowest slot to activate. Uses "high" if left blank
 - high "10": Highest slot to activate. Uses "low" if left blank
+- cooldown low "": Lowest slot to activate for hits during the cooldown. No slot if both are left blank
+- cooldown high "": Highest slot to activate for hits during the cooldown
 - boss "false": If the boss gets this
 - target "true": If the target gets this
 - enemies "false": If enemies get this
@@ -32,6 +34,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_next_hit
 The boss's next hits activate slots. The hurt enemy becomes the target.
@@ -70,6 +73,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## special_airblast
 Activates slots when the boss airblasts an enemy, who becomes the target.

@@ -2,12 +2,23 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+## rage_sentry_buster
+Explodes like a Sentry Buster.
+plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- death "false": If the boss also explodes on death. True if left blank
+- thirdperson "false": If the boss plays in third person
+- magnitude "750": Explosion magnitude
+- radius "300": Explosion radius
+- force "200.0": Explosion push force
+
 ## rage_smite
 Lightning strikes players and keeps shocking them.
 plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - duration "10.0": Duration. 0 lasts until the round ends
 - damage "0.2": Damage of the lightning, as a fraction of max health. Never kills
+- shocks "true": If shocks follow the lightning
 - shock damage "0.04": Damage of each tick, as a fraction of max health
 - ticks "3": Damage ticks per shock
 - interval "2.3 ; 3.3": Minimum and maximum time between shocks. Taking damage makes it 1 second shorter
@@ -21,6 +32,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_spell
 Casts a Halloween spell.
@@ -51,6 +63,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_strike
 A delayed beam from the sky that damages an area.
@@ -58,6 +71,7 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - where "look": Where it hits. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
 - where distance "": Max distance of the players from "where". No max range if left blank
+- targets "": Section that chooses the place instead of "where", see docs/targets.md
 - share "1.0": Fraction of enemies in range that get a beam, picked at random (0.0 to 1.0). Always at least one
 - delay "6.0": Delay before the hit. Beams close in as a warning
 - damage "800.0": Damage at the center
@@ -92,6 +106,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_touch
 Hurts players the boss walks into.
@@ -118,6 +133,9 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - interval "0.2": Time between hits. Higher than "duration" hits once
 - radius "192.0": Radius
 - particle "god_rays_fog": Particle effect for each hit. No effect if left blank
+- edge particle "": Particle effects for each hit, such as "a ; b". Up to 8, each at a random spot on the edge. Only for effects that end by themselves. {team} becomes "red" or "blue", the player's team
+- sound "": Sound during it
+- pitch "100": Pitch of the sound
 - boss "false": If the boss gets this
 - target "true": If the target gets this
 - enemies "false": If enemies get this
@@ -126,6 +144,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_trap
 A trap that hurts enemies who touch it, such as a saw blade.
@@ -134,6 +153,7 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - model "models/props_forest/sawblade_moving.mdl": Model. A path that ends in .mdl
 - where "look": Where to place it. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
 - where distance "": Max distance of the players from "where". No max range if left blank
+- targets "": Section that chooses the place instead of "where", see docs/targets.md
 - scale "1.0": Size
 - animation "idle": Animation while active
 - height "90.0": Distance from the wall or ground
@@ -148,14 +168,3 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - reach "15.0": Touch radius
 - Sound: a section "sound_trap" of the boss, like sound_begin. Optional
 - Sound: a section "sound_trap_hit" of the boss, like sound_begin. Optional
-
-## special_black_hole
-The boss's rockets leave a black hole that pulls enemies in.
-plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
-- classname "tf_projectile_rocket": Projectile classname, such as "tf_projectile_pipe" for grenades. One of: tf_projectile_rocket Rocket, tf_projectile_sentryrocket Sentry rocket, tf_projectile_energy_ball Cow Mangler shot, tf_projectile_pipe Grenade, tf_projectile_pipe_remote Stickybomb, tf_projectile_arrow Arrow, tf_projectile_healing_bolt Crusader's Crossbow bolt, tf_projectile_flare Flare, tf_projectile_jar Jarate, tf_projectile_jar_milk Mad Milk, tf_projectile_cleaver Flying Guillotine, tf_projectile_stun_ball Sandman ball, tf_projectile_ball_ornament Wrap Assassin ornament, tf_projectile_energy_ring Righteous Bison shot, tf_projectile_spellfireball Fireball spell, tf_projectile_spellbats Bats spell, tf_projectile_lightningorb Ball of lightning spell, tf_projectile_spellmeteorshower Meteor shower spell, tf_projectile_spellmirv Pumpkin bombs spell
-- duration "4.0": Duration
-- radius "300.0": Pull radius
-- force "200.0": Pull strength. Below 0 pushes away
-- damage "5.0": Damage every 0.1 seconds
-- limit "5": Max black holes at a time
-- particle "": Particle effect

@@ -2,6 +2,52 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+## rage_shake
+Shakes the screen of players. Gets weaker over time.
+plugin_name "ff2r_power_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- duration "10.0": Duration. 0 lasts until the round ends
+- amplitude "25.0": Shake strength
+- frequency "25.0": Shake speed
+- boss "false": If the boss gets this
+- target "true": If the target gets this
+- enemies "false": If enemies get this
+- allies "false": If allies get this
+- aimed enemy "false": If the enemy under the crosshair gets this
+- nearest enemy "false": If the nearest enemy gets this
+- random enemy "false": If a random enemy gets this
+- distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
+
+## rage_shuffle
+Shuffles the positions of players.
+plugin_name "ff2r_movement_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- keep speed "true": If players take over the speed of the player they swap with
+- particle "": Particle effect on shuffled players
+- boss "false": If to shuffle the boss
+- enemies "true": If to shuffle enemies
+- allies "false": If to shuffle allies
+- aimed enemy "false": If to shuffle the enemy under the crosshair
+- nearest enemy "false": If to shuffle the nearest enemy
+- random enemy "false": If to shuffle a random enemy
+- distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
+
+## rage_slap
+Slaps players in a random direction.
+plugin_name "ff2r_control_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- boss "false": If to slap the boss
+- target "false": If to slap the target
+- enemies "true": If to slap enemies
+- allies "false": If to slap allies
+- aimed enemy "false": If to slap the enemy under the crosshair
+- nearest enemy "false": If to slap the nearest enemy
+- random enemy "false": If to slap a random enemy
+- distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
+
 ## rage_slow_blast
 Players slow down until they get hurt by a blast, over and over.
 plugin_name "ff2r_power_abilities". Happens when its slot is activated.
@@ -19,6 +65,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_slow_time
 Slows down the whole game.
@@ -53,6 +100,7 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - through uber "false": If invulnerable players also taunt
 - thriller "false": If to force the Thriller taunt
+- sounds "": Sounds from players who start taunting, such as "a.wav ; b.wav". Up to 8, picked at random. No sound if left blank
 - boss "false": If the boss taunts
 - target "false": If the target taunts
 - enemies "true": If enemies taunt
@@ -61,6 +109,7 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy taunts
 - random enemy "false": If a random enemy taunts
 - distance "": Max distance of enemies and allies. No max range if left blank
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_time_stop
 Freezes enemies, projectiles and buildings in time. Use "rage_overlay" for a visual effect.
@@ -73,6 +122,7 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - aimed enemy "false": If to stop the enemy under the crosshair
 - nearest enemy "false": If to stop the nearest enemy
 - random enemy "false": If to stop a random enemy
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 - projectiles "true": If to stop projectiles, including new ones
 - buildings "true": If to stop buildings
 - conditions "": Players with any of these conditions are immune
@@ -101,6 +151,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## special_late_kill
 Enemies the boss kills freeze for a moment before dying.

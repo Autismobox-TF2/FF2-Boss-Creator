@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 19dd129b074d0bfafcc011cafab32496bf38f56a. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to e2891ac390dfd8ecf86cfe24ec4f261eba8a1b01. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
@@ -62,6 +62,19 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - A warning when something starts at a lost life, but the boss has only one
 - Fixed: examples and texts that didn't do in the game what they said
 - A warning for "Give the boss extra lives" on a boss with one life, where it does nothing
+- New card: "For each target" picks players once and does everything inside for each of them
+- New card: "Make players immune to conditions"
+- New card: "Turn bosses into normal players"
+- New card: "Airblasts speed up projectiles"
+- New card: "Set the rage" gives the boss an exact amount of rage
+- New cards that add to a setting of another ability or multiply it, such as a timer that gets shorter with every rage
+- "Repeat" can go on without end, with 0 as the number of times
+- "On hits by players" can do something else for hits during the cooldown
+- The time that players and buildings are stunned can stay the same, whatever their health or level is
+- "Strike players with lightning" only strikes. The shocks are a card that goes into it
+- "Crouch to be hard to push" no longer changes the crouch speed of a new boss. There is a card for that, which goes into it
+- "Hold a button to fly" is silent on a new boss. Its sounds are cards that go into it
+- New sounds and particle effects for the toxic cloud, healing teammates, invisible players and taunts
 
 ## Version 1.2026.12.29
 

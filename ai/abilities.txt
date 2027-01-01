@@ -46,11 +46,12 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-flow.txt
 - rage_random_slot: Activates random slots
 - rage_repeat: Activates slots several times
 - rage_sequence: Activates the next slot in a list each use
-- rage_target_aim: Targets the enemy under the crosshair
 
 ## Timing and choices
 All settings: https://bosscreator.autismobox.com/ai/abilities-flow-2.txt
+- rage_target_aim: Targets the enemy under the crosshair
 - rage_target_class: Activates a slot based on the target's class
+- rage_target_each: Activates slots for each chosen player, who is the target during them. Players are chosen once, so every ability gets the same ones
 - rage_target_near: Targets the nearest enemy
 - special_rerolls: Shows "rage_dice" rolls to the boss and allows rerolls
 
@@ -88,10 +89,10 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-damage-3.txt
 - rage_pumpkins: Places a line of pumpkin bombs in front of players
 - rage_quake_machine: Drops a machine that shakes the ground and hurts nearby enemies
 - rage_rocket_ring: A ring of rockets that spirals away from the boss
-- rage_sentry_buster: Explodes like a Sentry Buster
 
 ## Attacks
 All settings: https://bosscreator.autismobox.com/ai/abilities-damage-4.txt
+- rage_sentry_buster: Explodes like a Sentry Buster
 - rage_smite: Lightning strikes players and keeps shocking them
 - rage_spell: Casts a Halloween spell
 - rage_star_orb: Players cast a slow orb that shoots stars at their enemies. A new one replaces the last one
@@ -100,10 +101,11 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-damage-4.txt
 - rage_touch: Hurts players the boss walks into
 - rage_toxic: Players hurt their enemies nearby
 - rage_trap: A trap that hurts enemies who touch it, such as a saw blade
-- special_black_hole: The boss's rockets leave a black hole that pulls enemies in
 
 ## Attacks
 All settings: https://bosscreator.autismobox.com/ai/abilities-damage-5.txt
+- special_airblast_speed: Projectiles speed up each time they are airblasted
+- special_black_hole: The boss's rockets leave a black hole that pulls enemies in
 - special_burning_damage: The boss deals more damage to burning players
 - special_damage_limit: Caps the boss's damage per hit before crits. Prevents a Half-Zatoichi from one-shotting another Half-Zatoichi
 - special_damage_multi: Changes the damage the boss deals. Other names, such as "special_damage_multi_2", multiply on top of each other
@@ -130,5 +132,3 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-control.txt
 - rage_dizzy: Makes the view of players sway
 - rage_drown: Enemies drown as if they are underwater
 - rage_drunk_walk: Every step of players has a random speed and turns their view
-- rage_freeze: Freezes players in a block of ice. Players in midair freeze after landing
-- rage_friendly_fire: Enables friendly fire

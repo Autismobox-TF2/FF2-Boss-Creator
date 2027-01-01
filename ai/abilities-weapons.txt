@@ -18,6 +18,7 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to change the nearest enemy
 - random enemy "false": If to change a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_danmaku_resupply
 Gives new weapons and can raise the difficulty.
@@ -42,9 +43,10 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to affect the nearest enemy
 - random enemy "false": If to affect a random enemy
 - distance "500.0": Max distance of enemies and allies
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_endless_ammo
-Players don't use ammo.
+Players get full ammo, and don't use any.
 plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - duration "10.0": Duration. 0 lasts until the round ends
@@ -57,6 +59,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_explosive_shots
 Arrows and crossbow bolts of players explode.
@@ -74,6 +77,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_give_weapon
 Gives players a weapon.
@@ -87,8 +91,9 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - quality "5": Weapon quality
 - preserve "true": If to keep the weapon's default attributes
 - rank "19": Weapon strange rank
-- clip "": Weapon clip (Can be a formula). Empty means: A full one
-- ammo "12": Weapon ammo (Can be a formula). Empty means: Keeps the ammo they had
+- clip "": Weapon clip. A full one if left blank (Can be a formula)
+- ammo "12": Weapon ammo (Can be a formula). n is the number of living enemies of whoever gets the weapon. Empty means: Keeps the ammo they had
+- maxammo "": Max ammo, for formulas
 - show "true": If others can see the weapon. Always visible in first person
 - worldmodel "": Weapon model. Empty means: The weapon's own model. A path that ends in .mdl
 - alpha "255": Weapon alpha
@@ -106,6 +111,7 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to give it to the nearest enemy
 - random enemy "false": If to give it to a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_heavy_shots
 Rockets of players fall down.
@@ -121,6 +127,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_homing_shots
 Projectiles of players turn towards their enemies.
@@ -138,6 +145,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_multiply_ammo
 Multiplies the ammo of players.
@@ -153,6 +161,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_restore_loadout
 Resets the boss's class, model or weapons to the config. Keeps health and lives.
@@ -161,19 +170,3 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - class "true": If to reset the class
 - model "true": If to reset the model
 - weapons "true": If to give the weapons back
-
-## rage_target_copy_weapons
-Copies the target's weapons.
-plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- melee "false": If to also copy the melee weapon
-- tools "false": If to also copy an Engineer's PDAs and toolbox
-- class "true": If to copy the target's class. Keeps the boss's model
-- delay "1.0": Attack delay
-- target "true": If to copy the target
-- enemies "false": If to copy a random one of the enemies in range
-- allies "false": If to copy a random ally in range
-- aimed enemy "false": If to copy the enemy under the crosshair
-- nearest enemy "false": If to copy the nearest enemy
-- random enemy "false": If to copy a random enemy
-- distance "": Max distance of enemies and allies. Empty means: No max range

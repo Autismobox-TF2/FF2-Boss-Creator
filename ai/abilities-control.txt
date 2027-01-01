@@ -8,6 +8,7 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - where "boss": Middle of the beams. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
 - where distance "": Max distance of the players from "where". No max range if left blank
+- targets "": Section that chooses the place instead of "where", see docs/targets.md
 - count "15": Amount of beams
 - interval "0.25": Time between new beams
 - distance "600.0": Max distance from the boss
@@ -47,6 +48,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_blind
 Turns the screen of players dark.
@@ -64,6 +66,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_charm
 Forces players to look at and walk to the boss.
@@ -78,6 +81,7 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to affect the nearest enemy
 - random enemy "false": If to affect a random enemy
 - distance "800.0": Max distance of enemies
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_class
 Changes the class of players. Keeps their health. Bosses and minions keep their weapons.
@@ -93,6 +97,7 @@ plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to change the nearest enemy
 - random enemy "false": If to change a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_daze
 Stuns players for an exact duration.
@@ -111,6 +116,7 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to stun the nearest enemy
 - random enemy "false": If to stun a random enemy
 - distance "800": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_dizzy
 Makes the view of players sway.
@@ -131,6 +137,7 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to affect the nearest enemy
 - random enemy "false": If to affect a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_drown
 Enemies drown as if they are underwater.
@@ -145,6 +152,7 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to affect the nearest enemy
 - random enemy "false": If to affect a random enemy
 - distance "1000.0": Max distance of enemies and allies
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_drunk_walk
 Every step of players has a random speed and turns their view.
@@ -162,30 +170,4 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
-
-## rage_freeze
-Freezes players in a block of ice. Players in midair freeze after landing.
-plugin_name "ff2r_control_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- duration "7.5": Freeze duration
-- medic duration "": Freeze duration for Medics. Same as "duration" if left blank
-- model "": Ice model. No model if left blank. A path that ends in .mdl
-- alpha "90": Ice alpha (0 to 255). 255 is solid
-- health "350": Ice health. Players can shoot it to free someone. 0 means it can't break
-- presses "0": Key presses needed to break free. 0 means they can't
-- breaks "0": Other ways to break free, added together. Add up: 1 A melee hit by the boss, 2 Fire, 4 Water, 8 A blast by their own team, 16 Being invulnerable
-- boss "false": If to freeze the boss
-- target "true": If to freeze the target
-- enemies "false": If to freeze enemies
-- allies "false": If to freeze allies
-- aimed enemy "false": If to freeze the enemy under the crosshair
-- nearest enemy "false": If to freeze the nearest enemy
-- random enemy "false": If to freeze a random enemy
-- distance "": Max distance of enemies and allies. Empty means: No max range
-- Sound: a section "sound_freeze" of the boss, like sound_begin. Optional
-
-## rage_friendly_fire
-Enables friendly fire.
-plugin_name "ff2r_control_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- duration "10.0": Duration
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md

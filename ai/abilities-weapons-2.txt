@@ -2,6 +2,23 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+## rage_target_copy_weapons
+Copies the target's weapons.
+plugin_name "ff2r_weapon_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- melee "false": If to also copy the melee weapon
+- tools "false": If to also copy an Engineer's PDAs and toolbox
+- class "true": If to copy the target's class. Keeps the boss's model
+- delay "1.0": Attack delay
+- target "true": If to copy the target
+- enemies "false": If to copy a random one of the enemies in range
+- allies "false": If to copy a random ally in range
+- aimed enemy "false": If to copy the enemy under the crosshair
+- nearest enemy "false": If to copy the nearest enemy
+- random enemy "false": If to copy a random enemy
+- distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
+
 ## rage_throwables
 Sets how many throwables players have, such as baseballs, Jarate and Sandviches.
 plugin_name "ff2r_power_abilities". Happens when its slot is activated.
@@ -15,6 +32,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_traitor_shots
 Projectiles of players that miss come back as fireballs.
@@ -32,6 +50,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_weapon_cases
 Packs the primary and secondary weapons of players into cases. Breaking a case gives the weapon back.
@@ -49,6 +68,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_weapon_mixup
 Players switch to their next weapon after every shot.
@@ -64,6 +84,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_weapon_steal
 Lets the boss pick up and use dropped weapons.

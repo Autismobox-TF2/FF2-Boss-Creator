@@ -19,6 +19,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_attack
 The boss attacks automatically.
@@ -127,6 +128,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_damage
 Damages players.
@@ -143,6 +145,7 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - distance "500.0": Max distance of enemies and allies
 - share "1.0": Fraction of enemies in range that get hurt, picked at random. 0.5 is half of them. Always at least one
 - angle "0.0": Max angle from the boss's crosshair, in degrees. Needs line of sight. 0 hits all around the boss
+- targets "": Section that chooses the players instead of these settings, with an "amount" in each part, see docs/targets.md
 - combo "0.0": Added to the damage multiplier each time this hits anyone
 - combo time "2.0": Combo duration. Each hit extends it by this much
 - falloff "0.0": Fraction of the damage lost at max distance

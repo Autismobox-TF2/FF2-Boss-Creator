@@ -4,6 +4,8 @@ Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
 ## Control players
 All settings: https://bosscreator.autismobox.com/ai/abilities-control-2.txt
+- rage_freeze: Freezes players in a block of ice. Players in midair freeze after landing
+- rage_friendly_fire: Enables friendly fire
 - rage_grab: The boss can grab and throw players
 - rage_hold: Stops players from moving, aiming and attacking
 - rage_hop: Players can't stop jumping
@@ -13,12 +15,12 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-control-2.txt
 - rage_pull: Pulls players to the boss. Use "rage_target_aim" first to pull the player the boss looks at
 - rage_reverse: Reverses the movement keys of players
 - rage_scramble: Randomly interrupts the controls of players
-- rage_shake: Shakes the screen of players. Gets weaker over time
-- rage_shuffle: Shuffles the positions of players
-- rage_slap: Slaps players in a random direction
 
 ## Control players
 All settings: https://bosscreator.autismobox.com/ai/abilities-control-3.txt
+- rage_shake: Shakes the screen of players. Gets weaker over time
+- rage_shuffle: Shuffles the positions of players
+- rage_slap: Slaps players in a random direction
 - rage_slow_blast: Players slow down until they get hurt by a blast, over and over
 - rage_slow_time: Slows down the whole game
 - rage_swallow: The boss inhales enemies, swallows them, and spits them out
@@ -32,19 +34,20 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-control-3.txt
 All settings: https://bosscreator.autismobox.com/ai/abilities-status.txt
 - rage_attributes: Gives players attributes for a while, see https://wiki.teamfortress.com/wiki/List_of_item_attributes. Most weapon attributes affect all their weapons
 - rage_aura_conditions: Players give conditions to themselves and their teammates nearby
-- rage_aura_heal: Players heal themselves and their teammates nearby
+- rage_aura_heal: Players heal themselves and their teammates nearby, except cloaked and disguised Spies
 - rage_bat_swarm: Voice commands turn players into a slow, invulnerable swarm of bats, and back
-- rage_charge: Adds or removes rage
+- rage_charge: Adds, removes or sets rage
 - rage_condition: Gives conditions, see https://wiki.teamfortress.com/wiki/Cheats#addcond. 22 ignites players and 25 makes them bleed. A duration of 0 removes the condition
 - rage_disguise: Disguises players as one of their enemies
 - rage_dodge_hitscan: Slows down time and lets the boss dodge attacks
 - rage_feign: The next hit fakes the boss's death and turns the boss invisible
 - rage_full_meters: Keeps the meters of players full
 - rage_heal: Heals players
-- rage_invisible: Makes players invisible
 
 ## Conditions and health
 All settings: https://bosscreator.autismobox.com/ai/abilities-status-2.txt
+- rage_immune: Makes players immune to conditions for a while. Ends on death. Use "special_immune" for a boss who is always immune
+- rage_invisible: Makes players invisible
 - rage_meters: Randomizes player meters, such as cloak and ÜberCharge
 - rage_next_crit: The next attack of players crits
 - rage_scale: Changes the size. Players can get stuck when growing in a tight space
@@ -53,6 +56,9 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-status-2.txt
 - rage_steal_conditions: Steals conditions from the target, such as Mannpower powerups
 - rage_uber: Makes the boss invulnerable
 - special_class_damage: Changes how much damage each class deals to the boss
+
+## Conditions and health
+All settings: https://bosscreator.autismobox.com/ai/abilities-status-3.txt
 - special_condition: Permanent conditions, or conditions toggled with a button for rage. Use other names for up to four, such as "special_condition_fast"
 - special_immune: Makes the boss immune to conditions
 - special_rage_gain: Passive rage gain that increases with fewer enemies left
@@ -64,17 +70,17 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-weapons.txt
 - rage_ammo: Sets the ammo and metal of players
 - rage_danmaku_resupply: Gives new weapons and can raise the difficulty
 - rage_disarm: Removes weapons
-- rage_endless_ammo: Players don't use ammo
+- rage_endless_ammo: Players get full ammo, and don't use any
 - rage_explosive_shots: Arrows and crossbow bolts of players explode
 - rage_give_weapon: Gives players a weapon
 - rage_heavy_shots: Rockets of players fall down
 - rage_homing_shots: Projectiles of players turn towards their enemies
 - rage_multiply_ammo: Multiplies the ammo of players
 - rage_restore_loadout: Resets the boss's class, model or weapons to the config. Keeps health and lives
-- rage_target_copy_weapons: Copies the target's weapons
 
 ## Weapons
 All settings: https://bosscreator.autismobox.com/ai/abilities-weapons-2.txt
+- rage_target_copy_weapons: Copies the target's weapons
 - rage_throwables: Sets how many throwables players have, such as baseballs, Jarate and Sandviches
 - rage_traitor_shots: Projectiles of players that miss come back as fireballs
 - rage_weapon_cases: Packs the primary and secondary weapons of players into cases. Breaking a case gives the weapon back
@@ -97,12 +103,12 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-move.txt
 - rage_sky_dive: The boss drops from the sky as a steerable bomb, then returns
 - rage_speed: Sets the movement speed. Scouts have 400, most classes 300. "* 0.5" halves the current speed, "+ 100" adds to it
 - rage_target_swap: Swaps the positions of the boss and the target
-- rage_teleport_aim: Teleports the boss to where it looks
-- special_anchor: Crouching gives the boss knockback resistance
-- special_bhop: Hold jump to bunny hop without losing speed
 
 ## Movement
 All settings: https://bosscreator.autismobox.com/ai/abilities-move-2.txt
+- rage_teleport_aim: Teleports the boss to where it looks
+- special_anchor: Crouching gives the boss knockback resistance
+- special_bhop: Hold jump to bunny hop without losing speed
 - special_climb: Hold a button in midair to cling to walls. Look up or down and walk to climb. Jump to leap off
 - special_democharge: Shield charge that uses rage
 - special_flap: Hold jump in midair to fly up. Costs rage
@@ -112,12 +118,12 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-move-2.txt
 - special_rolling: Constantly rolls forward and hurts enemies on contact, such as a boulder minion. Steered with A and D or the mouse
 - special_rope: A grappling rope thrown in midair. Forward and back to swing, crouch to go down, jump to let go
 - special_speed: Changes the boss's speed based on health. Replaces "maxspeed". Overridden by "rage_speed"
-- special_steady: Removes knockback on the boss
-- special_wall_hit: Climb walls by hitting them with a melee weapon
-- special_wall_jump: Jump off walls
 
 ## Movement
 All settings: https://bosscreator.autismobox.com/ai/abilities-move-3.txt
+- special_steady: Removes knockback on the boss
+- special_wall_hit: Climb walls by hitting them with a melee weapon
+- special_wall_jump: Jump off walls
 - special_weighdown: Look down and crouch in midair to fall fast
 
 ## Looks and text
@@ -131,20 +137,3 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-looks.txt
 - rage_particle: Shows a particle effect on players
 - rage_picture: Shows an overlay to players
 - rage_prop: Puts a prop on players. Use "rage_hold" and "hide" to turn them into it
-- rage_skin: Changes the skin of the model
-
-## Looks and text
-All settings: https://bosscreator.autismobox.com/ai/abilities-looks-2.txt
-- rage_text: Shows a text
-- rage_tradespam: Covers screens with pictures at an increasing speed
-- spawn_many_objects_on_death: Drops pickups when the boss dies
-- spawn_many_objects_on_kill: Drops pickups from players the boss kills
-- special_arms: Changes the boss's viewmodel arms
-- special_dropprop: Killed players drop a prop
-- special_footsteps: The boss's footsteps shake the ground. Custom footstep sounds go in "sound_footstep"
-- special_hud_text: Always shows a text
-- special_kill_icon: Changes the kill feed icon
-- special_noanims: Changes how a custom model is animated
-- special_projectile_effect: Adds a particle effect to the boss's projectiles
-- special_projectile_model: Changes the model of the boss's projectiles
-- special_ragdoll: Changes the ragdolls of players the boss kills

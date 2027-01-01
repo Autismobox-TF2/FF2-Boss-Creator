@@ -32,6 +32,7 @@ plugin_name "ff2r_minion_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy switches
 - random enemy "false": If a random enemy switches
 - distance "800.0": Max distance of enemies
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 - back "false": If to return everyone who switched instead
 - Sound: a section "sound_switch_team" of the boss, like sound_begin. Optional
 
@@ -49,6 +50,20 @@ plugin_name "ff2r_minion_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to change the nearest enemy
 - random enemy "false": If to change a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
+
+## rage_target_player
+Turns bosses into normal players who fight this boss. The last boss of a team never turns.
+plugin_name "ff2r_minion_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- boss "false": If this boss turns into a player
+- target "true": If the target turns into a player
+- enemies "false": If enemy bosses turn into players
+- allies "false": If allied bosses turn into players
+- aimed enemy "false": If the enemy boss under the crosshair turns into a player
+- nearest enemy "false": If the nearest enemy turns into a player. Does nothing if that isn't a boss
+- random enemy "false": If a random enemy turns into a player. Does nothing if that isn't a boss
+- distance "": Max distance of enemies and allies. No max range if left blank
 
 ## special_bomb_point
 A bomb that can be carried to the control point.
