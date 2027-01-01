@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to c8af396a5b2a5a3b628b97a214c40290aed66e95. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to b57ea2e82aac3ae3d93071f092931252e089389e. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
@@ -10,6 +10,17 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - Fixed: the eagle of the Freedom Staff, and parts of six festive and other weapons, had no texture
 - Hands that a boss brings along show in first person, also when only its plugin uses them, with their own animations
 - Fixed: opening a large zip could stop halfway in Chrome
+- Particle effects, models, weapons and attributes are lists of what TF2 has. You can search in them, or type your own
+- The card for "the player from the trigger" says who that is, such as "The hit player" when a rocket hits someone
+- "Give players attributes" says what each attribute does, shows an example with two, and its link to the TF2 Wiki works again
+- "Give players a weapon" shows which weapon it gives. The weapon class and item number are below it, for weapons that aren't in the list
+- New cards: Super Jump right away, Push players away, Pick one at random, Shoot and reload faster, and Airblast faster
+- The results of "Roll dice" and "Do what the boss chose" each have their own box for a name
+- "Go through a list in order" is now called "One step of a list each time", because every use does the next step
+- "Change rage" is now called "Add or take rage"
+- Cards with a duration of 0 seconds say how long that lasts, such as "until the round ends"
+- Older bosses with a random choice open with the choices apart. They all happened at once before
+- "Pick one at random" warns when it picks more than it has choices, because that breaks the ability in the game
 
 ## Version 1.2026.12.29
 
