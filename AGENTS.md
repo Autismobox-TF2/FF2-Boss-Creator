@@ -24,6 +24,7 @@
 | `js/tf2.js`, `tf2/` | TF2's own models, animations and sounds, each loaded only when someone picks it. `tf2/hands/` and `tf2/first-person.json` are for the first-person view: the hands of each class with their animations, and which weapon uses which animation. `tf2/animations.json` lists the rarer animations of each class. Those are in `<class>_all.bin` and `<class>_workshop.bin`, which load when someone picks one |
 | `ff2ot/`, `examples/` | The four default bosses, which New starts from. Saxton Hale opens first. Run `tools/pack_ff2r.py` again when one of them changes in the engine, so the downloads stay the same |
 | `tools/pack_tf2.py`, `tools/pack_map.py`, `tools/pack_ff2r.py` | Make the files in `tf2/` and `ff2ot/` |
+| `tools/encode_sounds.py` | Makes the copies of TF2's sounds that `pack_tf2.py` puts in `tf2/sounds/`. All of them together are about 330 MB, and GitHub Pages allows 1 GB for the whole site, so don't raise the quality without looking at the size |
 | `js/keyvalues.js`, `js/zip.js`, `js/formula.js`, `js/files.js` | Config text, zip files, health formulas and dropped files |
 | `data/parts.json` | A copy of `docs/parts.json` of the newest engine release, so every boss works on servers with that release. Do not edit it here, but run `node tools/new_release.mjs VERSION PARTS.JSON` after a release |
 | `data/releases.json` | Which abilities and settings came with which release, so the export can say which one a boss needs |
