@@ -1,1 +1,0 @@
-- Turn off that the boss gains rage from taking damage, under "Health and rage"
