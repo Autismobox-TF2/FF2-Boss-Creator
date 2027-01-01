@@ -12,7 +12,7 @@ for (const p of read(file).parts) {
   if (added.length) settings[p.name] = added;
 }
 const releases = read(path('releases'));
-if (abilities.length || Object.keys(settings).length) releases[version] = { abilities: abilities.sort(), settings };
+if (abilities.length || Object.keys(settings).length) releases[version] = { ...releases[version], abilities: abilities.sort(), settings };
 const lines = JSON.stringify(releases, null, 1).replace(/\[[^\][]*\]/g, l => l.replace(/\s*\n\s*/g, ' '));
 writeFileSync(path('releases'), `${lines}\n`);
 writeFileSync(path('parts'), readFileSync(file));
