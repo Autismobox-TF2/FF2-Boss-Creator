@@ -868,9 +868,10 @@
     },
     "special_hazard": {
       "result": "The boss goes back to their spawn when they fall in a pit.",
-      "example": {"always": [["special_hazard", {"damage": "50.0"}, {"": [["rage_place", {}]]}]]},
+      "example": {"always": [["special_hazard", {"damage": "50.0", "block": "true"}, {"": [["rage_place", {}]]}]]},
       "steps": [
         {"card": "special_hazard", "settings": ["damage"], "text": "Smaller damage of the map doesn't count."},
+        {"card": "special_hazard", "settings": ["block"], "text": "The add-on keeps the boss alive. Without it the pit still hurts them."},
         {"card": "rage_place", "text": "Put what should happen behind it. {rage_place} goes to the spawn when no place was saved."}
       ]
     },
