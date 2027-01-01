@@ -19,7 +19,7 @@ import { ALWAYS, shownValue, titleBits } from './settings.js';
 import { evaluate } from './formula.js';
 import { usualAmmo } from './ammo.js';
 import { OF_SLOT, VALUES, mend, momentOf, valueOf } from './sounds.js';
-import { apply, cardsIn, onlyAddons, putCard, takeCard } from './targets.js';
+import { apply, cardsIn, faultOf, hasSection, listOf, onlyAddons, onlyTarget, partsIn, putCard, takeCard } from './targets.js';
 
 export const TRIGGERS = {
   '0': 'When the boss uses their rage',
@@ -712,11 +712,12 @@ export const slug = boss => (boss.file || boss.props.name || 'boss').toLowerCase
 // ---------- Checks ----------
 
 // Cards that only do something to the target, which another card has to pick first
-const onTarget = b => (partById(b.part)?.kind === 'passive' ? [] : partOf(b)?.places ?? []).filter(p => cardsIn(p, b.values).join() === 'target');
+const onTarget = b => (partById(b.part)?.kind === 'passive' ? [] : partOf(b)?.places ?? []).filter(p => (p.list ? onlyTarget(p, b.values) : cardsIn(p, b.values).join() === 'target'));
 export const needsTarget = b => onTarget(b).length > 0;
 // Where nothing picks a target, a new card goes to all enemies, or to the one under the crosshair when it only takes one
 export function withoutTarget(b) {
   for (const p of onTarget(b)) {
+    if (hasSection(p, b.values)) continue;
     const other = ['enemies', 'aimed enemy'].find(n => p.names.includes(n) && !(p.one && n === 'enemies'));
     if (other) { apply(b.values, putCard(p, b.values, other)); if (!p.one) apply(b.values, takeCard(p, b.values, 'target') ?? {}); }
   }
@@ -801,7 +802,8 @@ const NEEDS = {
   rage_command: v => (v.command ? `runs "${v.command}" on your server. Only use this boss if you trust who made it` : 'needs a command'),
   rage_change_setting: (v, boss) => {
     if (!v.ability) return 'needs a card to change';
-    if (cardByName(boss, v.ability)) return false;
+    const to = cardByName(boss, v.ability), place = to && listOf(partOf(to));
+    if (to) return !!place && v.setting !== 'targets' && place.owns.includes(v.setting) && hasSection(place, to.values) && `changes "${v.setting}" of "${partOf(to).short}", which does nothing with the targets that it has now`;
     const part = findPart(v.ability), own = part?.kind === 'passive' && v.ability.toLowerCase().startsWith(part.name) && !/ /.test(v.ability);
     return { text: `changes "${own ? part.short : v.ability}", but the boss doesn't have that card`, solve: own && (() => addTo(boss, 'always', part.name, {}, v.ability)) };
   },
@@ -910,6 +912,8 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     const part = partOf(b);
     if (needsTarget(b) && !hasTarget(boss, b)) lost.push(b.id);
     if (part?.places.some(p => p.kind !== 'where' && !p.none && !cardsIn(p, b.values).length)) nobody.push(b.id);
+    const list = listOf(part), faults = list && hasSection(list, b.values) ? partsIn(list, b.values).map(x => faultOf(list, x.part)).filter(Boolean) : [];
+    for (const fault of new Set(faults)) warn(`"${title(part)}" ${fault}.`, 'abilities', here);
     // These do nothing by themselves
     if (part?.places.some(p => p.filled && !cardsIn(p, b.values).length) && part.name !== 'rage_mark' && !b.values.model) warn(`"${title(part)}" does nothing yet. Put an add-on in it.`, 'abilities', here);
     const need = part && NEEDS[part.name]?.(b.values, boss, b);

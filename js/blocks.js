@@ -4,9 +4,10 @@ import { parts, partById, partOf, mouthLabel, shownSettings, splitSettings } fro
 import { OF_SLOT, newSound, valueOf } from './sounds.js';
 import { ALWAYS, group as grouped, settingRow, titleBits, shownValue } from './settings.js';
 import { loadNames } from './lists.js';
-import { apply, cardsIn, offered, putCard, settingsIn, swapCard, takeCard } from './targets.js';
+import { accepts, apply, cardsIn, changePart, dropPart, nameOfPart, offered, partIn, putCard, putPart, say, settingsIn, swapCard, swapPart, takeCard } from './targets.js';
+import { partRow, partSettings, targetMap } from './chooser.js';
 import { demo, demoOf, tip } from './demos.js';
-import { rangeOf, rangeTip } from './range.js';
+import { rangeOf, rangeOfPart, rangeTip } from './range.js';
 import { loadTutorials, openTutorial, tutorialFor, tutorialOf } from './tutorial.js';
 import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowNames, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, mostOf, freshCard, cardByName, cardChoices, namesFor } from './boss.js';
 
@@ -190,10 +191,21 @@ const allPlaces = b => [...(partOf(b)?.places ?? []), ...(b.items ?? []).flatMap
 const placeOf = (b, key) => allPlaces(b).find(p => p.key === key);
 const valuesOf = (b, place) => (place.item == null ? b : b.items[place.item]).values;
 const settingsOf = (b, place) => (place.item == null ? partOf(b) : partOf(b).items).settings;
-const targetTitle = (b, place, name) => (name === 'target' && place.kind !== 'map' && targetName(app.boss, b)) || parts.targets[name].title;
+const isReady = name => !!parts.targets[name]?.part;
+// The setting for what the players of a target card get, for abilities with an amount for each
+const amountOf = (b, place, part) => place.kind === 'amount' && settingsOf(b, place).find(s => s.name === (place.names.includes(part?.who) ? part.who : place.names.includes('enemies') ? 'enemies' : place.names[0]));
+const SIGNS = { look: 'crosshair', 'aimed enemy': 'semi-closed-eye', 'nearest enemy': 'radar-sweep', 'random enemy': 'perspective-dice-six-faces-random', target: 'bullseye', allies: 'minions', enemies: 'three-friends' };
+// The name, icon and description of a target card. One of the "targets" section has a name that says what is set
+function cardOf(b, place, name) {
+  if (parts.targets[name]) return parts.targets[name];
+  const part = partIn(place, valuesOf(b, place), name) ?? {}, who = part.who ?? 'enemies';
+  return { name, category: 'aim', part, title: say(part, { single: place.single, target: targetName(app.boss, b) }), icon: { boss: 'crown', target: 'bullseye', 'other bosses': 'crown', minions: 'minions', 'random spot': 'position-marker' }[who] ?? SIGNS[part.around] ?? (who === 'allies' ? 'minions' : 'three-friends') };
+}
+const targetTitle = (b, place, name) => (name === 'target' && place.kind !== 'map' && targetName(app.boss, b)) || cardOf(b, place, name).title;
 // The names of target cards with what is set on them, such as "Every enemy, within 800 units"
 function targetText(b, place, name) {
-  const all = settingsOf(b, place), bits = [];
+  const all = settingsOf(b, place), bits = [], own = !parts.targets[name] && cardOf(b, place, name);
+  if (own) return [own.title, own.part.amount && el('b', {}, `: ${shownValue({ amount: own.part.amount }, { ...amountOf(b, place, own.part), name: 'amount' })}`)];
   if (place.kind === 'amount') bits.push(`: ${shownValue(b.values, all.find(s => s.name === name))}`);
   if (place.kind === 'addons') {
     const { setting: s, key } = place.addons[name];
@@ -204,30 +216,42 @@ function targetText(b, place, name) {
   if (far && parseFloat(b.values[far]) > 0) bits.push(`, within ${shownValue(b.values, all.find(s => s.name === far))} units`);
   return [targetTitle(b, place, name), bits.length > 0 && el('b', {}, bits)];
 }
+// What changes when a card is taken out of a place
+const takeTarget = (place, values, name) => (parts.targets[name] ? takeCard(place, values, name) : dropPart(place, values, name));
 // The arrow on a target card, to put another one there
 function targetMenu(b, place, name) {
   if (['rules', 'addons'].includes(place.kind) || place.names.length < 2) return null;
+  const ready = place.list ? Object.values(parts.targets).filter(t => t.part && accepts(place, t.name, t.part)) : [], own = !place.names.includes(name);
   const now = cardsIn(place, valuesOf(b, place)), change = e => {
-    const other = e.target.value, edits = other ? swapCard(place, valuesOf(b, place), name, other) : takeCard(place, valuesOf(b, place), name);
+    const other = e.target.value;
+    if (place.list && other && (own || isReady(other))) {
+      const { edits, part } = swapPart(place, valuesOf(b, place), name, other, parts.targets[other].part);
+      app.change(() => apply(valuesOf(b, place), edits));
+      select(b.id, { key: place.key, name: nameOfPart(place, valuesOf(b, place), part) });
+      drawBlocks();
+      return;
+    }
+    const edits = other ? swapCard(place, valuesOf(b, place), name, other) : takeTarget(place, valuesOf(b, place), name);
     if (!edits) { toast('This card can\'t go there.'); drawBlocks(); return; }
     app.change(() => apply(valuesOf(b, place), edits));
     if (other) select(b.id, { key: place.key, name: other }); else picked = null;
     drawBlocks();
   };
   return el('select.swap', { ariaLabel: 'Change the target', title: 'Change the target', onclick: e => e.stopPropagation(), onkeydown: e => e.stopPropagation(), onchange: change },
-    place.names.map(n => el('option', { value: n, selected: n === name, disabled: n !== name && now.includes(n) }, targetTitle(b, place, n))), takeCard(place, valuesOf(b, place), name) && el('option', { value: '' }, 'Remove'));
+    own && el('option', { value: name, selected: true, disabled: true }, targetTitle(b, place, name)),
+    place.names.map(n => el('option', { value: n, selected: n === name, disabled: n !== name && now.includes(n) }, targetTitle(b, place, n))), ready.map(t => el('option', { value: t.name }, t.title)), takeTarget(place, valuesOf(b, place), name) && el('option', { value: '' }, 'Remove'));
 }
 function drawTarget(b, place, name) {
-  const { icon: sign, category } = parts.targets[name], open = e => { e.stopPropagation(); select(b.id, { key: place.key, name }); };
+  const { icon: sign, category, part } = cardOf(b, place, name), open = e => { e.stopPropagation(); select(b.id, { key: place.key, name }); };
   const node = el(`div.target.${category}`, { tabIndex: 0, role: 'button', dataset: { key: place.key, name }, onclick: open, onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) open(e); } }, icon(sign), el('span', {}, targetText(b, place, name)), targetMenu(b, place, name));
-  dragBlock(node, () => ({ target: name, from: { id: b.id, key: place.key } }), true);
+  dragBlock(node, () => ({ target: name, part, from: { id: b.id, key: place.key } }), true);
   return node;
 }
 const placeInfo = new WeakMap(); // the page's places -> { b, place }
 function drawPlaces(b, places = partOf(b)?.places ?? []) {
   return places.map(place => {
     const own = place.kind === 'addons', what = own ? 'add-on' : place.kind === 'rules' ? 'rule' : 'target', cards = cardsIn(place, valuesOf(b, place)), waits = spot?.id === b.id && spot.key === place.key;
-    const more = !place.one && offered(place).some(n => !cards.includes(n)), wait = e => { e.stopPropagation(); chooseSpot(waits ? null : { id: b.id, key: place.key }); };
+    const more = place.list ? !place.single : !place.one && offered(place).some(n => !cards.includes(n)), wait = e => { e.stopPropagation(); chooseSpot(waits ? null : { id: b.id, key: place.key }); };
     const node = el(`div.place${waits ? '.chosen' : ''}`, {}, place.label && el('span.label', {}, place.label), cards.map(n => drawTarget(b, place, n)),
       // Most cards do without add-ons, so an empty place is small
       own && !waits && !(place.filled && !cards.length) ? more && el('button.plus', { type: 'button', title: 'Add an add-on', ariaLabel: 'Add an add-on', onclick: wait }, '+')
@@ -245,25 +269,27 @@ function chooseSpot(at) {
   drawBlocks();
 }
 // from is the place that a card is dragged out of
-function putTarget(b, place, name, from) {
-  const edits = putCard(place, valuesOf(b, place), name);
+// part is there for a card of the "targets" section, and add for a place that can have more than one
+function putTarget(b, place, name, from, part, add = false) {
+  const values = valuesOf(b, place), section = place.list && (part || cardsIn(place, values).some(n => !parts.targets[n]) || (place.one && (add || cardsIn(place, values).length > 1)));
+  const made = section && (accepts(place, name, part) || !part && accepts(place, name)) ? putPart(place, values, name, part, add) : null, edits = made ? made.edits : part && !place.names.includes(name) ? null : putCard(place, values, name);
   if (!edits) { toast(`This card can't go there.`); return; }
   app.change(() => {
-    if (from && !(from.id === b.id && from.key === place.key)) { const old = locate(from.id).block, left = placeOf(old, from.key); apply(valuesOf(old, left), takeCard(left, valuesOf(old, left), name) ?? {}); }
-    apply(valuesOf(b, place), edits);
+    if (from && !(from.id === b.id && from.key === place.key)) { const old = locate(from.id).block, left = placeOf(old, from.key); apply(valuesOf(old, left), takeTarget(left, valuesOf(old, left), name) ?? {}); }
+    apply(values, edits);
   });
-  select(b.id, { key: place.key, name });
+  select(b.id, { key: place.key, name: made ? nameOfPart(place, values, made.part) : name });
   drawBlocks();
 }
 // A click on a target card in the palette
 function addTarget(name) {
   const at = locate(spot?.id ?? selected), all = at ? allPlaces(at.block) : [];
-  const places = spot ? all.filter(p => p.key === spot.key) : picked ? all.filter(p => p.key === picked.key) : all, fit = places.filter(p => p.names.includes(name)), place = fit.find(p => !cardsIn(p, valuesOf(at.block, p)).includes(name)) ?? fit[0];
+  const places = spot ? all.filter(p => p.key === spot.key) : picked ? all.filter(p => p.key === picked.key) : all, { part } = parts.targets[name], fit = places.filter(p => accepts(p, name, part)), place = fit.find(p => !cardsIn(p, valuesOf(at.block, p)).includes(name)) ?? fit[0];
   if (!place) { toast(places.length ? 'This card can\'t go there.' : 'Click the card of an ability first, or drag this onto one.'); return; }
-  putTarget(at.block, place, name);
+  putTarget(at.block, place, name, undefined, part, !!spot);
 }
 function removeTarget(id = selected, card = picked) {
-  const b = locate(id)?.block, place = b && placeOf(b, card.key), edits = place && takeCard(place, valuesOf(b, place), card.name);
+  const b = locate(id)?.block, place = b && placeOf(b, card.key), edits = place && takeTarget(place, valuesOf(b, place), card.name);
   if (!edits) { toast('This ability always needs a place. Put another card here instead.'); return; }
   app.change(() => apply(valuesOf(b, place), edits));
   picked = null;
@@ -280,7 +306,7 @@ function dragBlock(node, make, from) {
     start() {
       const b = make();
       node.classList.add('lifted');
-      const g = b.target ? el(`div.target.${parts.targets[b.target].category}`, {}, icon(parts.targets[b.target].icon), el('span', {}, parts.targets[b.target].title)) : drawBlock(b);
+      const g = b.target ? el(`div.target.${parts.targets[b.target]?.category ?? 'aim'}`, {}, icon(parts.targets[b.target]?.icon ?? 'crosshair'), el('span', {}, parts.targets[b.target]?.title ?? say(b.part))) : drawBlock(b);
       g.dragged = b;
       dragBlock.now = b;
       return g;
@@ -292,7 +318,7 @@ function dragBlock(node, make, from) {
       clearAim();
       if (!e) return;
       const over = document.elementFromPoint(e.clientX, e.clientY);
-      if (b.target) { if (t) putTarget(t.b, t.place, b.target, b.from); else if (b.from && over?.closest('#palette')) removeTarget(b.from.id, { key: b.from.key, name: b.target }); } else if (t) {
+      if (b.target) { if (t) putTarget(t.b, t.place, b.target, b.from, b.part); else if (b.from && over?.closest('#palette')) removeTarget(b.from.id, { key: b.from.key, name: b.target }); } else if (t) {
         app.change(() => {
           let { list, n } = t;
           const always = alwaysOn()?.blocks, old = from && locate(b.id);
@@ -330,7 +356,7 @@ function aim(e, b, lifted) {
   let best = null;
   if (b.target) {
     for (const node of canvas.querySelectorAll('.place')) {
-      if (lifted && node.contains(lifted) || !placeInfo.get(node).place.names.includes(b.target)) continue;
+      if (lifted && node.contains(lifted) || !accepts(placeInfo.get(node).place, b.target, b.part)) continue;
       const r = node.closest('.head, .say').getBoundingClientRect(), p = node.getBoundingClientRect();
       const away = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)), score = away * 1000 + Math.abs(e.clientY - (p.top + p.bottom) / 2);
       if (away < 60 && (!best || score < best.score)) best = { node, score };
@@ -405,7 +431,7 @@ function groups() {
   // Target cards, and the rules of spells
   // An empty place only shows the add-ons that fit there
   const at = spot && locate(spot.id)?.block, here = at && placeOf(at, spot.key), only = here?.kind === 'addons' && offered(here).filter(n => !cardsIn(here, valuesOf(at, here)).includes(n));
-  const small = (cat, name) => Object.values(parts.targets).filter(t => t.category === cat && (cat !== 'addon' || (only || addons()).includes(t.name)) && match({ aim: 'target', addon: 'add-on' }[cat] ?? 'rule', t.title, t.about, name)).map(t => paletteItem(cat, t.icon, t.title, t.popup, () => ({ target: t.name }), () => addTarget(t.name)));
+  const small = (cat, name) => Object.values(parts.targets).filter(t => t.category === cat && (cat !== 'addon' || (only || addons()).includes(t.name)) && match({ aim: 'target', addon: 'add-on' }[cat] ?? 'rule', t.title, t.about, name)).map(t => paletteItem(cat, t.icon, t.title, t.popup, () => ({ target: t.name, part: t.part }), () => addTarget(t.name)));
   const all = Object.entries(parts.categories).map(([cat, name]) => [cat, name, [
     cat === 'aim' && small(cat, name),
     cat === 'trigger' && ['0', '-1', '4', '5', '7'].filter(t => match('trigger', TRIGGERS[t])).map(t => paletteItem('trigger', TRIGGER_ICONS[t], TRIGGERS[t], 'Can also go inside another trigger', () => ({ id: newId(), on: t, mouths: { '': [] } }), () => addTrigger(t))),
@@ -576,8 +602,45 @@ function demoBox(b) {
   if (shownDemo.id !== b.id || shownDemo.card !== card) shownDemo = { id: b.id, card, box: demo(card) };
   return shownDemo.box;
 }
+let shownMap = {}, chooserOpen = false;
+// The tutorial of a card of the "targets" section is the one of the card in the list that is the most like it
+function tutorialOfPart(part) {
+  const keys = p => Object.keys(p).filter(k => k !== 'amount' && !(k === 'who' && p.who === 'enemies')).sort().join(), like = Object.values(parts.targets).filter(t => t.part && keys(t.part) === keys(part) && ['who', 'around', 'order'].every(k => (t.part[k] ?? '') === (k === 'who' && part.who === 'enemies' ? '' : part[k] ?? '')));
+  return `target:${like[0]?.name ?? 'own'}`;
+}
+// A target card of an ability that takes all of them: a map with who it picks, and boxes to change that
+function drawChooser(box, b, place) {
+  const values = valuesOf(b, place), card = picked, part = partIn(place, values, card.name), { icon: sign, popup } = cardOf(b, place, card.name), trigger = targetName(app.boss, b), key = `${b.id}/${place.key}`;
+  const change = (now, again, merge) => {
+    app.change(() => apply(values, changePart(place, values, card.name, now)), merge && `${key}/${merge}`);
+    // A card that FF2 always could do has a name of its own
+    card.name = nameOfPart(place, values, now) ?? card.name;
+    map.show(now);
+    drawCanvas();
+    // A box can need another one, such as who goes first when there is a number of players
+    const typed = document.activeElement?.closest?.('[data-box]')?.dataset.box, at = document.activeElement?.selectionStart, boxes = list => list.map(s => s.name).join();
+    if (again || boxes(partSettings(place, now, { name: partOf(b).name })[0]) !== boxes(main.filter(s => s.name !== 'amount'))) {
+      drawInspector(true);
+      const input = !again && typed && box.querySelector(`[data-box="${typed}"] input`);
+      if (input) { input.focus(); input.setSelectionRange(at, at); }
+    } else box.querySelector('h2 > span').textContent = targetTitle(b, place, card.name);
+  };
+  if (shownMap.key !== key || !box.contains(shownMap.map.node)) shownMap = { key, map: targetMap(part, { single: place.single, trigger }) };
+  const { map } = shownMap, [main, more] = partSettings(place, part, { name: partOf(b).name, trigger, amount: amountOf(b, place, part) });
+  map.show(part);
+  const now = () => partIn(place, values, card.name) ?? part, draw = s => { const node = partRow(now, s, change, app.files()); node.dataset.box = s.name; return rangeTip(node, () => rangeOfPart(now(), s), app.bossModel); };
+  fill(box, el('h2', {}, icon(sign), el('span', {}, targetTitle(b, place, card.name))),
+    el('button.x', { title: 'Close', onclick: () => { selected = picked = null; drawBlocks(); } }, '×'),
+    map.node,
+    tutorialButton(parts.targets[card.name] ? `target:${card.name}` : tutorialOfPart(part), targetTitle(b, place, card.name), b),
+    el('div.acts', {}, el('button', { onclick: () => select(b.id) }, icon('return-arrow'), nameOf(b)), takeTarget(place, values, card.name) && el('button.main', { onclick: () => removeTarget() }, icon('trash-can'), 'Delete')),
+    popup && card.name === 'target' && el('p', {}, `${popup}.`),
+    main.map(draw),
+    more.length > 0 && el('details.more', { open: chooserOpen, ontoggle: e => { chooserOpen = e.target.open; } }, el('summary', {}, more.length === 1 ? 'One more setting' : `${more.length} more settings`), el('div', {}, more.map(draw))));
+}
 // The settings of a target card
 function drawTargetInspector(box, b, place) {
+  if (place.list) { drawChooser(box, b, place); return; }
   const { icon: sign, about } = parts.targets[picked.name], title = targetTitle(b, place, picked.name), names = settingsIn(place, picked.name), card = picked, values = valuesOf(b, place);
   // Several cards in one place share their max distance
   const shared = cardsIn(place, values).filter(n => n !== card.name && settingsIn(place, n).some(k => names.includes(k))).map(n => parts.targets[n].title);

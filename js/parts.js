@@ -4,7 +4,7 @@
 import { iconOf } from './dom.js';
 import { fetchFile } from './get.js';
 import { group, prepareSetting, setConditions, shortTitle, unused } from './settings.js';
-import { cardsIn, isOneEnemy, placesOf, rulesOf } from './targets.js';
+import { accepts, cardsIn, isOneEnemy, placesOf, rulesOf } from './targets.js';
 
 export const parts = { list: [], categories: {}, targets: {}, from: {} };
 let looks, details = {};
@@ -29,11 +29,12 @@ export function setParts(data, look, about = {}, conditions = {}, releases = {})
   parts.categories = { ...looks.categories, other: 'Other' };
   const cards = (list, category) => Object.entries(list).map(([name, [title, icon, about]]) => [name, { name, title, icon, about: about ?? '', popup: about || looks.popup?.[`target:${name}`], category }]);
   parts.from = looks.from ?? {};
-  parts.targets = Object.fromEntries([...cards(looks.targets, 'aim'), ...cards(looks.addons ?? {}, 'addon'), ...cards(looks.rules, 'mana')]);
+  parts.targets = Object.fromEntries([...cards(looks.targets, 'aim'), ...cards(looks.ready ?? {}, 'aim').map(([name, card]) => [name, { ...card, part: looks.ready[name][3] }]), ...cards(looks.addons ?? {}, 'addon'), ...cards(looks.rules, 'mana')]);
   parts.list = [...data.parts, NOTHING].map(prepare);
   // Not the cards that nothing accepts in this version of the engine
   const known = new Set(parts.list.flatMap(p => [...p.places, ...(p.items?.places ?? [])].flatMap(x => x.names)));
-  for (const name of Object.keys(parts.targets)) if (!known.has(name)) delete parts.targets[name];
+  const places = parts.list.flatMap(p => p.places), fits = ({ name, part }) => (part ? places.some(p => accepts(p, name, part)) : known.has(name));
+  for (const name of Object.keys(parts.targets)) if (!fits(parts.targets[name])) delete parts.targets[name];
   Object.assign(iconOf, looks.icons);
 }
 
