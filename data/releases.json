@@ -204,5 +204,12 @@
    "rage_class": [ "targets" ],
    "rage_give_weapon": [ "maxammo", "targets" ]
   }
+ },
+ "1.3.1356": {
+  "abilities": [],
+  "settings": {
+   "rage_target_player": [ "targets" ],
+   "rage_immune": [ "targets" ]
+  }
  }
 }

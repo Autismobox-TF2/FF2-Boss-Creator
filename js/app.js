@@ -12,6 +12,7 @@ import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
 import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classOf, classModel, classOfModel, classOfAnimations, allMoves, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames, loadFirstPerson, handsModel, defaultBosses, loadWhole } from './tf2.js';
 import { createViewer } from './viewer.js';
 import { readMdl } from './mdl.js';
+import { look as fileOf } from './materials.js';
 import { isHands } from './anim.js';
 import { evaluate } from './formula.js';
 import { writeKV, parseKV, get, find } from './keyvalues.js';
@@ -272,6 +273,17 @@ function droppedHands() {
   dropped = [...files.keys()].find(p => /\.mdl$/i.test(p) && fits(p)) ?? '';
   return dropped;
 }
+// Weapons that cover the screen with the hands of some classes. FF2 gives the boss the hands of the class that the weapon is from,
+// as in ClearFirstPersonView in tf2items.sp of the engine: [weapon class, item numbers, classes of the boss, hands]
+const CLEAR_VIEW = [
+  ['tf_weapon_grenadelauncher', [19, 206, 1007, 15077, 15079, 15091, 15092, 15116, 15117, 15142, 15158], ['scout', 'soldier', 'pyro', 'heavy'], 'demo'],
+  ['tf_weapon_cannon', [996], ['soldier', 'pyro', 'heavy'], 'demo'],
+  ['tf_weapon_revolver', [61, 460, 525], ['soldier', 'pyro', 'heavy'], 'spy'],
+  ['tf_weapon_fists', [43, 239, 331, 587, 656, 1084, 1184], ['engineer', 'demo'], 'heavy'],
+];
+const clearHands = (w, cls) => CLEAR_VIEW.find(([name, items, of]) => w?.name === name && items.includes(+get(w.nodes, 'index', '')) && of.includes(cls))?.[3] ?? cls;
+// The hands only hold a custom model that has one of their bones, as in HasHandBone in core/firstperson.sp of the engine
+const inHands = path => { try { return readMdl(fileOf(path)).bones.some(b => /^(weapon_bone|vm_weapon_bone|bip_hand)/i.test(b.name)); } catch { return false; } };
 // Puts the hands of the boss in view, with the chosen weapon
 async function armFirst() {
   if (!viewer.first?.on) return;
@@ -288,13 +300,17 @@ async function armFirst() {
   const speeds = w ? speedsOf(w, item, rules) : {}, shared = w && Object.entries(SHARED).find(([k]) => (k === 'saxxy' ? w.name.startsWith(k) : w.name === k))?.[1];
   const name = !w ? '' : shared ? `tf_weapon_${shared[cls] ?? 'shotgun_soldier'}` : w.name;
   const other = app.boss.scripts.flatMap(s => s.blocks).find(b => b.name === 'special_arms' && b.values.model && (!b.values.classname || b.values.classname === name))?.values.model || droppedHands();
-  const own = other && (findFile(other) || packsOf(other).length) ? other : '', hands = own || handsModel(speeds.gunslinger ? 'gunslinger' : cls), weapon = item?.none ? '' : [item?.models?.[cls], x?.model].find(m => m && packsOf(m).length) ?? '';
+  const own = other && (findFile(other) || packsOf(other).length) ? other : '', arms = clearHands(w, cls), hands = own || handsModel(speeds.gunslinger ? 'gunslinger' : arms), normal = item?.none ? '' : [item?.models?.[cls], x?.model].find(m => m && packsOf(m).length) ?? '';
+  // FF2 only uses the custom model of a weapon that others can see
+  const custom = w && truthy(get(w.nodes, 'show', '')) ? get(w.nodes, 'worldmodel', '') : '';
   // Hands of another class bring their own moves
-  if (!await fetchPacks([`hands/${cls}`, ...(speeds.gunslinger ? ['hands/engineer', 'hands/gunslinger'] : []), ...packsOf(own), ...borrowed(own), ...packsOf(weapon)])) { empty('The hands of TF2 did not load. Try again later.'); return; }
+  if (!await fetchPacks([`hands/${cls}`, `hands/${arms}`, ...(speeds.gunslinger ? ['hands/engineer', 'hands/gunslinger'] : []), ...packsOf(own), ...borrowed(own), ...packsOf(normal), ...(custom && !findFile(custom) ? packsOf(custom) : [])])) { empty('The hands of TF2 did not load. Try again later.'); return; }
   if (turn !== arming || !viewer.first.on) return;
+  // Old first-person models have the hands and the weapon in one, so there FF2 leaves the normal weapon
+  const problem = !custom ? '' : !fileOf(custom) ? 'missing' : /\/v_/i.test(hands) ? 'hands' : inHands(custom) ? '' : 'bone', held = !!custom && !problem;
   viewer.first.arm({
-    hands, weapon, cls, name, item: item || undefined, slot: x?.slot, speeds, skin: $('skin-box').hidden || +$('skin').value === 1 ? 1 : 0, crits: truthy(app.boss.props.crits ?? '1'),
-    rules: rules.classes[name] ?? { role: 'melee' }, custom: !!(w && get(w.nodes, 'worldmodel', '')), arms: !!other && !own, own: !!findFile(own), version,
+    hands, weapon: held ? custom : normal, held, customSkin: +get(w?.nodes ?? [], 'skin', '') || 0, cls, name, item: item || undefined, slot: x?.slot, speeds, skin: $('skin-box').hidden || +$('skin').value === 1 ? 1 : 0, crits: truthy(app.boss.props.crits ?? '1'),
+    rules: rules.classes[name] ?? { role: 'melee' }, custom: problem, arms: !!other && !own, own: !!findFile(own), version,
   });
 }
 let listOpen = false; // the list of animations is open
