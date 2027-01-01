@@ -33,7 +33,7 @@
       "example": {"0": [["rage_target_aim", {"distance": "1000.0", "width": "40.0"}, {"": [["rage_freeze", {"duration": "5.0"}]]}]]},
       "steps": [
         {"card": "rage_target_aim", "settings": ["distance", "width"], "text": "Set how far the boss can aim, and how far next to the crosshair still counts."},
-        {"card": "rage_freeze", "target": "target", "text": "Put what happens to that enemy behind \"found someone\". {target} on it is that same enemy."},
+        {"card": "rage_freeze", "target": "target", "text": "Put what happens to that enemy behind \"found someone\". Drop {target} on it."},
         {"card": "rage_target_aim", "text": "Cards behind \"found nobody\" start when there is no enemy. It can stay empty."}
       ]
     },
@@ -794,7 +794,7 @@
       "result": "Hitting an enemy sets them on fire.",
       "example": {"always": [["special_hit", {"cooldown": "0.0"}, {"": [["rage_condition:give", {"boss": null, "target": "22 ; 5.0"}]]}]]},
       "steps": [
-        {"card": "rage_condition:give", "target": "target", "text": "Put what happens behind it. Use {target} for the player who got hit."},
+        {"card": "rage_condition:give", "target": "target", "text": "Put what happens behind it. Drop {target} on it."},
         {"card": "special_hit", "settings": ["melee", "ranged"], "text": "Pick if melee hits count, other weapons, or both."},
         {"card": "special_hit", "settings": ["cooldown", "chance"], "text": "Use these to make it happen less often."}
       ]
@@ -822,14 +822,14 @@
       "example": {"always": [["special_airblast", {}, {"": [["rage_freeze", {"duration": "2.0"}]]}]]},
       "steps": [
         {"card": "special_airblast", "text": "Give the boss a flamethrower in the Boss screen."},
-        {"card": "rage_freeze", "target": "target", "text": "Put what happens behind it. {target} is the enemy who got airblasted."}
+        {"card": "rage_freeze", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
       ]
     },
     "special_stabbed": {
       "result": "A Spy who backstabs the boss gets launched into the air.",
       "example": {"always": [["special_stabbed", {}, {"": [["rage_launch", {"boss": null, "target": "1000.0"}]]}]]},
       "steps": [
-        {"card": "rage_launch", "target": "target", "text": "Put what happens behind it. {target} is the Spy."}
+        {"card": "rage_launch", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
       ]
     },
     "special_kill_streak": {
@@ -886,7 +886,7 @@
       "example": {"always": [["special_sense:decloak", {"decloak": "800.0"}, {"": [["rage_outline", {"enemies": null, "boss": null, "target": "true", "duration": "5.0"}]]}]]},
       "steps": [
         {"card": "special_sense:decloak", "settings": ["decloak", "cooldown"], "text": "Set how close the Spy has to be. The same Spy counts again after the cooldown."},
-        {"card": "rage_outline", "target": "target", "text": "Put what happens behind it. {target} is the Spy."}
+        {"card": "rage_outline", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
       ]
     },
     "special_sense:sentry": {
@@ -894,7 +894,7 @@
       "example": {"always": [["special_sense:sentry", {"sentry": "1000.0"}, {"": [["rage_outline", {"enemies": null, "boss": null, "target": "true", "duration": "5.0"}]]}]]},
       "steps": [
         {"card": "special_sense:sentry", "settings": ["sentry", "cooldown"], "text": "Set how close the Engineer has to be."},
-        {"card": "rage_outline", "target": "target", "text": "Put what happens behind it. {target} is the Engineer."}
+        {"card": "rage_outline", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
       ]
     },
     "special_sense:uber": {
@@ -902,7 +902,7 @@
       "example": {"always": [["special_sense:uber", {"uber": "600.0"}, {"": [["rage_launch", {"boss": null, "target": "800.0"}]]}]]},
       "steps": [
         {"card": "special_sense:uber", "settings": ["uber", "cooldown"], "text": "Set how close they have to be."},
-        {"card": "rage_launch", "target": "target", "text": "Put what happens behind it. {target} is that enemy. Choose something that works on invulnerable players."}
+        {"card": "rage_launch", "target": "target", "text": "Put what happens behind it. Drop {target} on it. Choose something that works on invulnerable players."}
       ]
     },
     "special_sense:banner": {
@@ -918,7 +918,7 @@
       "example": {"always": [["special_sense:aim", {"aim": "3000.0", "cooldown": "15.0"}, {"": [["rage_shake", {"duration": "4.0"}]]}]]},
       "steps": [
         {"card": "special_sense:aim", "settings": ["aim", "cooldown"], "text": "Set how far away the Sniper can be."},
-        {"card": "rage_shake", "target": "target", "text": "Put what happens behind it. {target} is the Sniper."}
+        {"card": "rage_shake", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
       ]
     },
     "rage_next_hit": {
@@ -927,7 +927,7 @@
       "steps": [
         {"card": "trigger:0", "text": "Use this when only the hits after a rage or key should count. {special_hit} works all the time."},
         {"card": "rage_next_hit", "settings": ["hits", "duration"], "text": "Set how many hits count, and how long the boss has for them."},
-        {"card": "rage_freeze", "target": "target", "text": "Put what the hit does behind it. {target} is who got hit."}
+        {"card": "rage_freeze", "target": "target", "text": "Put what the hit does behind it. Drop {target} on it."}
       ]
     },
     "rage_next_voice": {
@@ -953,7 +953,7 @@
       "steps": [
         {"card": "rage_gaze", "settings": ["angle"], "text": "A smaller angle means they have to look more straight at the boss."},
         {"card": "rage_gaze", "settings": ["cooldown"], "text": "The same enemy is safe for this long after it."},
-        {"card": "rage_freeze", "target": "target", "text": "Put what happens behind it. {target} is who looked."}
+        {"card": "rage_freeze", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
       ]
     },
     "special_timer": {
@@ -2033,7 +2033,7 @@
       "steps": [
         {"card": "rage_hits", "target": "boss", "text": "Drop target cards on it for whose hits count."},
         {"card": "rage_hits", "settings": ["duration", "minimum"], "text": "Small hits below this damage don't count."},
-        {"card": "rage_condition:give", "target": "target", "text": "Put what a hit does behind it. {target} is who got hurt."}
+        {"card": "rage_condition:give", "target": "target", "text": "Put what a hit does behind it. Drop {target} on it."}
       ]
     },
     "rage_voice": {
@@ -2042,7 +2042,7 @@
       "steps": [
         {"card": "rage_voice", "target": "enemies", "text": "Drop target cards on it for whose voice commands count."},
         {"card": "rage_voice", "settings": ["cooldown", "uses"], "text": "Set how often one player can start it."},
-        {"card": "rage_damage", "target": "target", "text": "Put what happens behind it. {target} is the player who calls."}
+        {"card": "rage_damage", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
       ]
     },
     "special_spell_menu": {
@@ -2190,7 +2190,7 @@
       "example": {"0": [["rage_target_near", {"distance": "800.0"}, {"": [["rage_freeze", {"duration": "4.0"}]]}]]},
       "steps": [
         {"card": "rage_target_near", "settings": ["distance", "count"], "text": "Set how far it looks and how many enemies it takes."},
-        {"card": "rage_freeze", "target": "target", "text": "Put what happens to them behind \"found someone\". {target} on it is that same enemy."},
+        {"card": "rage_freeze", "target": "target", "text": "Put what happens to them behind \"found someone\". Drop {target} on it."},
         {"card": "rage_target_near", "text": "Use this when several cards have to work on the same enemy. For one card, {nearest enemy} is enough."}
       ]
     },
@@ -2369,7 +2369,7 @@
       "example": {"6": [["rage_launch", {"boss": null, "target": "1000.0"}]]},
       "steps": [
         {"card": "trigger:6", "text": "This starts at every backstab on the boss."},
-        {"card": "rage_launch", "target": "target", "text": "Put what should happen under it. {target} is the Spy."}
+        {"card": "rage_launch", "target": "target", "text": "Put what should happen under it. Drop {target} on it."}
       ]
     },
     "trigger:7": {
@@ -2377,7 +2377,7 @@
       "example": {"7": [["rage_launch", {"boss": null, "target": "1000.0"}]]},
       "steps": [
         {"card": "trigger:7", "text": "This starts when someone hits the boss with a Market Gardener while rocket jumping."},
-        {"card": "rage_launch", "target": "target", "text": "Put what should happen under it. {target} is that Soldier."}
+        {"card": "rage_launch", "target": "target", "text": "Put what should happen under it. Drop {target} on it."}
       ]
     },
     "sound": {
