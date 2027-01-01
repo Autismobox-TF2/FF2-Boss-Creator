@@ -173,7 +173,7 @@
       ]
     },
     "rage_chain": {
-      "result": "Lightning hits the nearest enemy for 150 damage and jumps to others close to them.",
+      "result": "Lightning hits the nearest enemy and jumps to others close to them. Each one gets less damage.",
       "example": {"0": [["rage_chain", {"damage": "150.0", "distance": "600.0", "players": "5"}]]},
       "steps": [
         {"card": "rage_chain", "target": "nearest enemy", "text": "The target card is who gets hit first. {target} works inside a card such as {special_hit}."},
@@ -182,10 +182,11 @@
       ]
     },
     "rage_damage": {
-      "result": "The rage does 100 damage to every enemy within 500 units.",
-      "example": {"0": [["rage_damage", {"enemies": "100.0", "distance": "500.0"}]]},
+      "result": "The rage does 200 damage to every enemy within 500 units.",
+      "example": {"0": [["rage_damage", {"enemies": "200.0", "distance": "500.0"}]]},
       "steps": [
         {"card": "rage_damage", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who gets hurt. Click {enemies} to set the damage and how far it reaches."},
+        {"card": "rage_damage", "target": "enemies", "text": "Players get three times the damage from hits of up to 160. Turn on \"Do normal damage with weapons\" in the Boss screen to stop that."},
         {"card": "trigger:0", "text": "It happens at once. Put it in {rage_repeat} to hurt players several times."}
       ]
     },
@@ -1867,7 +1868,7 @@
     },
     "special_action_sounds": {
       "result": "The boss makes a sound at each jump, attack and kill.",
-      "example": {"always": [["special_action_sounds"]]},
+      "example": {"always": [["special_action_sounds", {}, {"sounds": {"sound_action_jump": ["vo/heavy_laughshort01.mp3"], "sound_action_attack": ["vo/heavy_cheers02.mp3"], "sound_action_kill": ["vo/heavy_laughlong01.mp3"]}}]]},
       "steps": [
         {"card": "special_action_sounds", "text": "Put it under Always on, and add the sounds on this card or in the Sounds screen."},
         {"card": "special_action_sounds", "settings": ["start"], "text": "Turn this off if they should only work after {rage_action_sounds}."}
@@ -1875,7 +1876,7 @@
     },
     "rage_action_sounds": {
       "result": "For 8 seconds after the rage, the boss makes sounds at each jump, attack and kill.",
-      "example": {"0": [["rage_action_sounds", {"duration": "8.0"}]], "always": [["special_action_sounds", {"start": "false"}]]},
+      "example": {"0": [["rage_action_sounds", {"duration": "8.0"}]], "always": [["special_action_sounds", {"start": "false"}, {"sounds": {"sound_action_jump": ["vo/heavy_laughshort01.mp3"], "sound_action_attack": ["vo/heavy_cheers02.mp3"], "sound_action_kill": ["vo/heavy_laughlong01.mp3"]}}]]},
       "steps": [
         {"card": "special_action_sounds", "settings": ["start"], "text": "Put {special_action_sounds} under Always on, and turn off {special_action_sounds/start}. That card has the sounds."},
         {"card": "rage_action_sounds", "settings": ["duration"], "text": "Put {rage_action_sounds} where they should start."}
@@ -2339,11 +2340,11 @@
       ]
     },
     "trigger:5": {
-      "result": "The boss explodes when they die.",
-      "example": {"5": [["rage_sentry_buster"]]},
+      "result": "Everyone within 400 units gets hurt when the boss dies.",
+      "example": {"5": [["rage_damage", {"enemies": "300.0", "distance": "400.0"}]]},
       "steps": [
         {"card": "trigger:5", "text": "This starts when the boss loses their last life."},
-        {"card": "rage_sentry_buster", "text": "Put what should happen under it. {rage_delay} doesn't work here."}
+        {"card": "rage_damage", "text": "Put what should happen under it. {rage_delay} doesn't work here."}
       ]
     },
     "trigger:6": {

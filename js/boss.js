@@ -791,6 +791,7 @@ const NEEDS = {
   rage_mana: (v, boss) => needsMenu(v, boss) || (flat(v, ['multiply'], 1) && flat(v, ['add'], 0) && 'changes nothing yet'),
   rage_menu_mode: needsMenu,
   special_projectile_model: noList('a projectile'),
+  rage_lives: (v, boss) => !(parseFloat(v.maximum) > 0) && isOn(v.limit ?? 'true') && !(parseFloat(boss.props.lives) > 1) && 'does nothing, because the boss starts with one life. Give the boss more lives in the Boss screen',
   rage_target_sound: (_v, _boss, b) => !b.sounds?.some(s => s.path) && 'has no sound',
   special_condition: (v, boss, b) => !v.always && !v.start && !Object.values(b.mouths ?? {}).some(m => m.length) && 'needs a condition',
   special_kill_icon: noList('an icon', 'icons'),
@@ -943,7 +944,7 @@ export function check(boss, files, known = () => false, counts = new Map()) {
   const perLife = boss.scripts.find(s => s.trigger === '-1' && s.blocks.length);
   if (perLife && !(parseFloat(p.lives) > 1)) {
     let more = false;
-    eachBlock(boss, b => { if (partById(b.part)?.name === 'rage_lives') more = true; });
+    eachBlock(boss, b => { const v = partById(b.part)?.name === 'rage_lives' && b.values; if (v && (parseFloat(v.maximum) > 0 || !isOn(v.limit ?? 'true'))) more = true; });
     if (!more) warn(`The boss has one life, so "${TRIGGERS['-1']}" never starts. Give the boss more lives in the Boss screen.`, 'abilities', { script: '-1' });
   }
   const buttons = buttonCards(boss).map(b => b.id);

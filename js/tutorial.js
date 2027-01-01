@@ -37,10 +37,10 @@ const partOfCard = card => parts.list.flatMap(p => [p, ...(p.variants ?? []), ..
 // A card in an example: [card, values, { connection: [cards] }]. Without values it is a new card as it comes out of the list.
 // A connection with options has a list of cards for each of them, and "spells" has [values, { connection: [cards] }] for each spell.
 // ["sound", path] plays a sound, and ["chain", name] runs a chain
-function makeCard([card, values = {}, mouths = {}], chains) {
+function makeCard([card, values = {}, mouths = {}], chains, boss) {
   if (card === 'sound') return { id: newId(), sound: [values] };
   if (card === 'chain') { if (!chains.has(values)) throw new Error(`The example has no chain "${values}"`); return { id: newId(), run: chains.get(values) }; }
-  const part = partOfCard(card), make = list => list.map(c => makeCard(c, chains));
+  const part = partOfCard(card), make = list => list.map(c => makeCard(c, chains, boss));
   if (!part) throw new Error(`There is no card "${card}"`);
   const b = newBlock(part);
   const put = (to, settings, from) => { for (const [k, v] of Object.entries(from)) { if (k !== 'name' && !settings.some(s => s.name === k)) throw new Error(`"${card}" has no setting "${k}"`); if (v === null) delete to[k]; else to[k] = structuredClone(v); } };
@@ -49,7 +49,8 @@ function makeCard([card, values = {}, mouths = {}], chains) {
   put(b.values, part.settings, values);
   for (const [k, options] of rows) { b.rows[k] = options.map(make); delete rest[k]; }
   connect(b.mouths, rest);
-  if (sounds) b.sounds = sounds.map(path => newSound(part.sounds.map(s => s.name).find(n => OF_SLOT.has(n)), path));
+  if (sounds && !Array.isArray(sounds)) for (const [event, paths] of Object.entries(sounds)) boss.sounds.push(...paths.map(path => newSound(event, path))); // sounds of the whole boss
+  else if (sounds) b.sounds = sounds.map(path => newSound(part.sounds.map(s => s.name).find(n => OF_SLOT.has(n)), path));
   if (spells) b.items = spells.map(([own, then], n) => { const i = newItem(part, n); put(i.values, part.items.settings, own); connect(i.mouths, then); return i; });
   return b;
 }
@@ -57,7 +58,7 @@ function makeCard([card, values = {}, mouths = {}], chains) {
 export function exampleBoss({ example, addon }) {
   const boss = emptyBoss(), chains = new Map(Object.keys(example).filter(k => CHAIN.test(k)).map(k => [k.replace(CHAIN, ''), newId()])), kept = new Set();
   for (const [trigger, list] of Object.entries(example)) {
-    const blocks = list.map(c => makeCard(c, chains)), name = CHAIN.test(trigger) && trigger.replace(CHAIN, '');
+    const blocks = list.map(c => makeCard(c, chains, boss)), name = CHAIN.test(trigger) && trigger.replace(CHAIN, '');
     boss.scripts = boss.scripts.filter(s => name || s.trigger !== trigger);
     const script = name ? { id: chains.get(name), trigger: 'chain', name, blocks } : { id: `example-${trigger}`, trigger, blocks };
     boss.scripts.push(script);

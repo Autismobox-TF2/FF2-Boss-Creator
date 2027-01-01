@@ -72,8 +72,9 @@ async function tryCard(page, card) {
   }
   const has = inside(boss), wanted = inside(readConfig(example)), other = [...has.filter(x => !wanted.includes(x)).map(x => `has ${x}`), ...wanted.filter(x => !has.includes(x)).map(x => `misses ${x}`)];
   if (other.length || has.length !== wanted.length) throw new Error(`the boss isn't the example: ${other.join(', ') || `${has.length} cards instead of ${wanted.length}`}`);
+  for (const s of readConfig(example).sounds) if (!boss.sounds.some(x => x.event === s.event && x.path === s.path)) throw new Error(`the boss misses the sound ${s.path} of ${s.event}`);
   await open(writeConfig(boss));
-  const warnings = (await page.evaluate(() => globalThis.bossCreator.warnings())).filter(w => !usual.includes(w) && !/^The boss has one life/.test(w)); // the tutorial says to give more
+  const warnings = (await page.evaluate(() => globalThis.bossCreator.warnings())).filter(w => !usual.includes(w) && !/^The boss has one life|the boss starts with one life/.test(w)); // the tutorial says to give more
   if (warnings.length) throw new Error(`warning: ${warnings.join(', ')}`);
 }
 

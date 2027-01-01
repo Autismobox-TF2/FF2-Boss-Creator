@@ -86,6 +86,7 @@ function addExample(example, instead) {
       to.blocks.push(b);
       made.push(b);
     }
+    for (const s of example.sounds) if (!boss.sounds.some(x => x.event === s.event && x.path === s.path)) boss.sounds.push(s);
     const chains = all.filter(s => s.trigger === 'chain'), at = boss.scripts.findIndex(x => x.trigger === 'always');
     boss.scripts.splice(at < 0 ? boss.scripts.length : at, 0, ...chains);
   });
