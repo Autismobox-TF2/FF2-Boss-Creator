@@ -78,8 +78,9 @@ const START = 90, END = 91; // what a power does while it is on, and after it
 
 // The settings of one old ability
 class Ability {
-  constructor(name, nodes, boss) {
+  constructor(name, nodes, boss, plugin = '') {
     this.name = name;
+    this.plugin = plugin;
     this.boss = boss;
     this.values = {};
     for (const n of nodes) if (!n.c) this.values[low(n.k)] ??= n.v.trim(); // older versions used the first one
@@ -130,9 +131,11 @@ function uses(a, name, text, { button, amount, add }, use) {
 }
 const WC3 = { 2: '11', 3: '13', 4: '25', 5: '25' };
 
+// A stun with a distance of 0 or less. Newer plugins used the boss's own distance then
+const reachesNobody = a => +a.num(2, a.boss.distance) <= 0 && !/^ffbat_|vsh2defaults/.test(a.plugin);
 function stun(a) {
   a.called('duration distance flags slowdown sound particle uber friendly basejumper delay max add solo');
-  if (+a.num(2, a.boss.distance) <= 0) return []; // reached nobody
+  if (reachesNobody(a)) return [];
   const flags = a.text(3), duration = a.num(1, '5'), solo = a.num(13), slow = a.num(4);
   return [part('rage_stun', {
     slot: a.slot, delay: a.num(10, '0.1'), duration, distance: a.distance(2), flags: /^0x/i.test(flags) ? String(parseInt(flags, 16) || 225) : number(flags) || '225', slowdown: slow, sound: isSound(a.text(5)) ? soundPath(a.text(5)) : '',
@@ -142,7 +145,7 @@ function stun(a) {
 function stunSentries(a) {
   a.called('duration distance health ammo rocket particle building friendly');
   const duration = a.num(1, '7'), far = a.distance(2), particle = a.text(6, 'yikes_fx');
-  if (+far <= 0) return [];
+  if (reachesNobody(a)) return [];
   return [part('rage_stunsg', {
     slot: a.slot, delay: '0.1', duration, distance: +far < 200 ? round(Math.hypot(far, 75), 1) : far, // measured from the eyes now, not from the feet
     health: a.num(3, '1'), ammo: a.num(4, '1'), rocket: a.num(5, '1'), particle: number(particle) ? 'yikes_fx' : particle, building: a.is(7) ? a.num(7) : '1', add: '0', max: duration, solo: duration,
@@ -190,7 +193,8 @@ function speed(a) {
     return out;
   }
   more('boss', a.num(1), a.num(2, '5'));
-  if (+a.num(3) > 0) more('enemies', a.num(4), a.num(5), a.num(3));
+  const reach = a.num(3), slower = [a.num(4), a.num(5)];
+  if (+reach > 0) more('enemies', ...slower, reach);
   if (isSound(a.text(7))) boss.sound('sound_ability', a.text(7), a.slot === '0' ? '' : a.slot);
   return out;
 }
@@ -394,7 +398,7 @@ function stripped(a) {
 }
 const SCREENS = ['tp_eyefx/tp_eyefx', 'strider_bulge_dudv', 'tp_eyefx/tpeye', 'tp_eyefx/tpeye2', 'tp_eyefx/tpeye3', 'com_shield003a', 'ar2_altfire1', 'screenwarp', 'tvscreen_noise002a'];
 const objects = name => a => { a.called('classname model skin amount distance'); return [part(name, { model: model(a, 2), skin: a.num(3), amount: a.num(4, '14'), distance: a.num(5, '30') })]; };
-const overlay = a => { a.called('path duration'); return a.text(1) ? [part('rage_overlay', { slot: a.slot, path: picture(a.text(1)), duration: a.num(2, '6'), blind: 'false', muffle: 'false' })] : []; };
+const overlay = a => { a.called('path duration'); a.called('overlay'); return a.text(1) ? [part('rage_overlay', { slot: a.slot, path: picture(a.text(1)), duration: a.num(2, '6'), blind: 'false', muffle: 'false' })] : []; };
 const nothing = () => [];
 const always = condition => () => [part('special_condition', { always: condition })];
 
@@ -461,6 +465,7 @@ const ABILITIES = {
   'm7_customizable:rage_cleaver': a => [weapon(a, 'tf_weapon_cleaver', a.num(1, '812'), '77 ; 0 ; 258 ; 1 ; 37 ; 0 ; 25 ; 0', { ammo: a.num(2, '1'), 'weapon slot': '1' })],
   rage_cliplessweapons: clipless, lifelose_transformation: transform, rage_buildable: tools, ff2_zatoichi_workaround: a => [part('special_damage_limit', { damage: a.num(1, '65'), classname: 'tf_weapon_katana' })],
   replace_projectile: a => {
+    a.called('projectile model');
     const all = Object.keys(a.values).filter(k => /^tf_projectile/.test(k)).map(k => [k, model(a, k)]); // newer ones have the projectile itself as a setting
     if (a.text(1) && a.text(2)) all.push([low(a.text(1)), model(a, 2)]);
     return all.map(([k, path]) => part('special_projectile_model', { [k]: nodesOf({ model: path, hitbox: 'false', scale: [0, 1].includes(+a.num(3)) ? '' : a.num(3) }) }));
@@ -560,6 +565,12 @@ Object.assign(ABILITIES, {
   special_duckpyro: a => { const { slot } = a, duration = a.num(4, '5'), distance = a.num(2, '1000'); return [damage(a, a.num(3, '10'), distance, { type: '256' }), part('rage_hold', { slot, duration, boss: 'false', target: 'false', enemies: 'true', distance }), part('rage_prop', { slot, model: 'models/workshop/player/items/pyro/eotl_ducky/eotl_bonus_duck.mdl', duration, scale: '4', hide: 'true', enemies: 'true', distance }), part('rage_touch', { slot, duration, damage: '9999' })]; },
   special_trails: a => forever(a, ['rage_particle', { particle: 'utaunt_rainbow_teamcolor_blue', duration: '9999', height: '10' }]),
   pausemerc: a => {
+    // The first version of this plugin had no delay, so its settings mean something else. Its range is where the duration is now
+    if (+a.num(2) > 300) {
+      const far = a.num(2), what = a.num(5);
+      return [part('rage_time_stop', { slot: a.slot, duration: a.num(1, '10'), distance: +far < 9000 ? far : '0', enemies: 'true', projectiles: String(what !== '0'), buildings: String(what !== '0'), damage: a.is(7) ? 'later' : 'normal', turn: 'false', 'max damage': a.is(8) ? a.num(8) : '' }),
+        ...(a.is(3) && +a.num(4) > 0 ? [part('rage_speed', { slot: a.slot, enemies: a.num(4), distance: far, duration: a.num(1, '10') })] : [])];
+    }
     const kind = a.num(4, '4'), wait = a.num(1), far = a.num(3), [slot, ...delay] = +wait > 0 ? later(a, wait) : [a.slot];
     return [...delay, part('rage_time_stop', { slot, duration: a.num(2, '4'), distance: +far < 9000 ? far : '0', enemies: String(kind !== '2'), projectiles: String(kind !== '1'), buildings: String(['1', '4'].includes(kind)), conditions: list(a.text(6)), damage: a.is(7) ? 'later' : 'normal', turn: String(a.is(9)), 'max damage': a.is(8) ? a.num(8) : '' })];
   },
@@ -696,6 +707,9 @@ function fromWords(nodes, lost) {
 
 // ---------- The whole boss ----------
 
+// Values that change nothing: normal gravity, and whether the rage or a menu uses an ability
+const SAME = { dynamic_weighdown: { arg3: '1' }, rage_random_weapon: { arg1: '1' }, rage_front_protection: { arg1: '1' }, rage_fake_dead_ringer: { arg1: '1' }, rage_dodge_specific_damage: { arg1: '1' }, rage_steal_next_weapon: { arg1: '1' } };
+
 const RENAMED = { 'rage distance': 'ragedist', 'rage damage': 'ragedamage', 'block voice': 'sound_block_vo', block_vo: 'sound_block_vo', speed: 'maxspeed', maxpseed: 'maxspeed', health: 'health_formula', 'health formula': 'health_formula', 'rage max charge': 'ragemax' };
 const OPTIONS = ['name', 'class', 'model', 'health_formula', 'lives', 'ragedamage', 'ragemax', 'ragemin', 'ragemode', 'maxspeed', 'sound_block_vo', 'companion', 'blocked', 'command', 'pickups', 'bossteam', 'hidden', 'nofirst', 'group', 'map_only', 'map_exclude', 'triple', 'crits', 'knockback', 'healing', 'fversion'];
 const DEFAULTS = { health_formula: '(((760.8 + n) * (n - 1)) ^ 1.0341) + 2046', ragedamage: '1900', maxspeed: '340', triple: '1', crits: '0', knockback: '0', healing: '0' };
@@ -707,10 +721,13 @@ const weaponSections = all => all.map((w, n) => (all.filter(x => x.name === w.na
 
 function convert(source) {
   const lost = [], left = [], options = {}, sounds = new Map(), files = { precache: new Map(), download: new Map() }, extras = [], waiting = [], spells = [];
+  // New slots skip every number that the config has somewhere: a slot can be in any setting
+  const taken = new Set([String(START), String(END)]), look = n => (n.c ? n.c.forEach(look) : taken.add(number(n.v)));
+  source.forEach(look);
   let abilities = [], slot = 50;
   const boss = {
-    options, weapons: [], free: () => String(slot++), has: (name, more = () => true) => waiting.some(w => (name.test ? name.test(w.name) : w.name === name) && more(w.name.replace(/_?\d+$/, ''))),
-    olds: name => waiting.filter(w => w.name.replace(/_?\d+$/, '') === name).map(w => new Ability(w.name, w.c, boss)), old: name => boss.olds(name)[0], soundsOf: event => sounds.get(event) ?? [],
+    options, weapons: [], free() { while (taken.has(String(slot))) slot++; return String(slot++); }, has: (name, more = () => true) => waiting.some(w => (name.test ? name.test(w.name) : w.name === name) && more(w.name.replace(/_?\d+$/, ''))),
+    olds: name => waiting.filter(w => w.name.replace(/_?\d+$/, '') === name).map(w => new Ability(w.name, w.c, boss, w.plugin)), old: name => boss.olds(name)[0], soundsOf: event => sounds.get(event) ?? [],
     sound(event, path, note, nodes) { const l = sounds.get(event) ?? sounds.set(event, []).get(event); l.push({ path: soundPath(path), note, nodes }); },
   };
   const nodes = fromWords(source, lost);
@@ -766,11 +783,11 @@ function convert(source) {
   };
   nodes.forEach(n => n.c && section(n));
 
-  const menu = waiting.find(w => w.name === 'special_menu_manager' && /^ffbat_menu/.test(w.plugin));
+  const menu = waiting.find(w => w.name === 'special_menu_manager' && /^(ffbat_menu|$)/.test(w.plugin)); // some configs leave its plugin out
   if (menu) abilities.push(...spellMenu(menu, waiting, boss, sounds));
   for (const { name, c, plugin, slot: forced } of waiting) {
     if (menu && name === 'special_menu_manager') continue;
-    const base = name.replace(/_?\d+$/, ''), a = new Ability(name, c, boss), now = findPart(name, plugin);
+    const base = name.replace(/_?\d+$/, ''), a = new Ability(name, c, boss, plugin), now = findPart(name, plugin);
     if (forced) a.slot = forced;
     if (now && /^ff2r_/.test(plugin)) { abilities.push({ name, c: c.filter(x => low(x.k) !== 'name').map(x => (forced && x.k === 'slot' ? { k: 'slot', v: forced } : x)), plugin }); continue; }
     const make = ABILITIES[`${plugin}:${base}`] ?? ABILITIES[name] ?? (/^rage_condition/.test(name) ? null : ABILITIES[base]), first = MENU_FIRST.test(base) && !on(a.values.arg1);
@@ -783,8 +800,8 @@ function convert(source) {
     const parts = make?.(a);
     if (parts) {
       abilities.push(...parts);
-      const more = Object.entries(a.values).filter(([k, v]) => !a.asked.has(k) && !/^arg100\d$/.test(k) && on(v)).map(([k, v]) => `${k}=${v}`);
-      if (more.length) left.push(`${plugin}:${name} ${more.join(', ')}`);
+      const more = Object.entries(a.values).filter(([k, v]) => !a.asked.has(k) && !/^arg100\d$/.test(k) && on(v) && SAME[base]?.[k] !== number(v));
+      if (more.length) left.push([name, more]);
     } else {
       lost.push([name, plugin]);
       // FF2OT gives an old plugin its settings by number, so those stay
@@ -878,7 +895,8 @@ function spellMenu({ c }, waiting, boss, sounds) {
   return [part('special_spell_menu', { slot: '0', tickrate: a.num('tick', '0.1'), weapon: a.num('weapon', '-1'), limit: +a.num('random') > 0 ? a.num('random') : '-1', refresh: String(parseInt(a.text('refresh')) || 0), jarate: a.num('jarate', '10'), manas: manas.map(([m, x]) => ({ k: String(40 + m), c: x })), spells })];
 }
 
-// Gives null for a config that is made for Overtime already. lost has [ability, plugin] of what has no card, and left what a card can't do
+// Gives null for a config that is made for Overtime already. lost has [ability, plugin] of what has no card, and left has
+// [ability, [[setting, value]]] of what a card can't do
 export function fromOld(text) {
   // With a forgotten quote, a setting goes on over the next lines
   const wrong = n => n.k.includes('\n') || (n.c ? n.c.some(wrong) : n.v.includes('\n') && !/^desc/i.test(n.k));
@@ -897,4 +915,13 @@ export function fromOld(text) {
   if (!old) return whole ? null : { text: writeKV([{ ...first, c: nodes }]), lost: [], left: [], old };
   const { root, lost, left } = convert(nodes);
   return { text: writeKV([root]), lost, left, old };
+}
+// What the person loses, in one sentence, such as: dynamic_jump (arg6 and 2 texts)
+export function leftText(left) {
+  const isText = v => /[^\W\d_]{2,}[^;]*\s/.test(v) && !isSound(v), said = new Map();
+  for (const [name, settings] of left) {
+    const texts = settings.filter(([, v]) => isText(v)).length, keys = settings.filter(([, v]) => !isText(v)).map(([k]) => k);
+    said.set(name, [keys.join(', '), texts && `${texts} ${texts === 1 ? 'text' : 'texts'}`].filter(Boolean).join(' and '));
+  }
+  return said.size ? `These settings of the old boss have no place here, so they are gone: ${[...said].map(([name, what]) => `${name} (${what})`).join(', ')}.` : '';
 }

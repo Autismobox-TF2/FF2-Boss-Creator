@@ -45,7 +45,7 @@ Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. T
 
 - `ABILITIES` has a function for each old ability, which returns abilities of Overtime. To support another one, add it there. When two plugins use the same name, put the plugin in front: `"plugin:ability"`
 - Old plugins gave their settings as `arg1` or as words. `a.called('duration distance')` makes the words `arg1` and `arg2`
-- An ability without a function stays in the config with its old plugin, and the site warns about it
+- An ability without a function stays in the config with its old plugin, and the site warns about it. It also warns about settings that a function never asks for. When such a value changes nothing, put it in `SAME`
 - Keep what the boss did, also when it looks like a mistake: old versions used the first of two equal settings, and read nothing after a `}` too many. A forgotten quote is repaired, because those bosses did work
 - Test a change with many real configs: each has to convert, open and export. Do not add configs of others to this repository
 

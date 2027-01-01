@@ -3,7 +3,7 @@ import { parts, loadParts } from './parts.js';
 import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, emptySlots, slug, neededRelease, allSounds, soundFile } from './boss.js';
 import { SOURCES, PICTURES } from './convert/kinds.js';
 import { convertSounds } from './convert/sound.js';
-import { fromOld } from './convert/old.js';
+import { fromOld, leftText } from './convert/old.js';
 import { fetchFile } from './get.js';
 import { files, unpack, addFiles, findConfigs, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
@@ -584,7 +584,7 @@ function openConfig(text, name, more = '', also = '') {
   try {
     const past = fromOld(text), boss = readConfig(past?.text ?? text, name), called = boss.props.name || name || 'the boss', without = new Set(past?.lost.filter(([, plugin]) => plugin).map(([ability]) => ability)).size;
     replaceBoss(boss, `${past?.old ? `Converted ${called} from an older Freak Fortress 2.${without ? ` ${without} of its abilities ${without === 1 ? 'has' : 'have'} no card here, see the warnings.` : ''}` : `Opened ${called}.`}${also}`);
-    opened = emptySlots(past?.text ?? text);
+    opened = [...emptySlots(past?.text ?? text), leftText(past?.left ?? [])].filter(Boolean);
     $('hello').hidden = true;
     draw();
     status();
