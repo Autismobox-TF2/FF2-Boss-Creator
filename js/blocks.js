@@ -612,8 +612,10 @@ function demoBox(b) {
 let shownMap = {}, chooserOpen = false;
 // The tutorial of a card of the "targets" section is the one of the card in the list that is the most like it
 function tutorialOfPart(part) {
-  const keys = p => Object.keys(p).filter(k => k !== 'amount' && !(k === 'who' && p.who === 'enemies')).sort().join(), like = Object.values(parts.targets).filter(t => t.part && keys(t.part) === keys(part) && ['who', 'around', 'order'].every(k => (t.part[k] ?? '') === (k === 'who' && part.who === 'enemies' ? '' : part[k] ?? '')));
-  return `target:${like[0]?.name ?? 'own'}`;
+  // The ready-made card with the same settings, or else one that only differs in its distance or in who it is for
+  const looks = (p, ...not) => (/spot/.test(p.who) ? p.who : '') + JSON.stringify(Object.keys(p).filter(k => k !== 'amount' && !not.includes(k) && !(k === 'who' && p.who === 'enemies')).sort().map(k => [k, ['who', 'around', 'order'].includes(k) ? p[k] : '']));
+  const all = Object.values(parts.targets).filter(t => t.part && Object.keys(t.part).length), like = (...not) => all.find(t => looks(t.part, ...not) === looks(part, ...not) && looks(t.part, ...not) !== '[]')?.name;
+  return `target:${like() ?? like('distance') ?? like('who') ?? 'own'}`;
 }
 // A target card of an ability that takes all of them: a map with who it picks, and boxes to change that
 function drawChooser(box, b, place) {
