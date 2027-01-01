@@ -89,7 +89,7 @@ export function prepareSetting(s, own, titleOf) {
   if (over.off) out.off = over.off;
   if (over.with) out.with = over.with;
   if (over.top) out.top = true;
-  if (over.d) out.unset = over.d; // what FF2 uses when a config leaves it out
+  if (over.d != null) out.unset = over.d; // what FF2 uses when a config leaves it out
   if (over.many) out.many = over.many;
   if (over.from) out.from = over.from;
   if (over.least) out.least = over.least;

@@ -8,7 +8,7 @@
 // "where" has one setting with the name of the card, and "map" has a setting with a value for each combination in "sets".
 // "rules" has cards for when a spell can be used, which are the bits of one number.
 // "addons" has cards for what else an ability can do, or when it may. Each is one setting, which has the value "off" without the card,
-// and can have more settings that only matter with it.
+// and can have more settings that only matter with it. texts has a text that is different with the card: [setting, without, with].
 // one means a single card, and none is what happens without a card. more has other settings that belong to a card.
 // old has settings of earlier versions that mean the same as a card: [setting, value, card]. An engine that has only those
 // gets them, and "distance" names the ones for the max distance there.
@@ -58,7 +58,7 @@ export function placesOf(settings, looks = {}) {
   }
   // Not the settings that this card doesn't have, or that an older engine doesn't know
   const extra = Object.entries(looks.addons ?? {}).filter(([, [k]]) => shown.some(s => s.name === k)).map(([name, [key, off, on, ...more]]) => [name, { key, off, on, more: more.filter(k => shown.some(s => s.name === k)), setting: shown.find(s => s.name === key) }]);
-  if (extra.length) out.push({ key: 'addons', kind: 'addons', addons: Object.fromEntries(extra), settings: shown, names: extra.map(([n]) => n), none: 'Nothing else', filled: looks.filled, more: {}, owns: extra.flatMap(([, a]) => [a.key, ...a.more]) });
+  if (extra.length) out.push({ key: 'addons', kind: 'addons', addons: Object.fromEntries(extra), settings: shown, names: extra.map(([n]) => n), none: 'Nothing else', filled: looks.filled, texts: looks.texts ?? {}, more: {}, owns: extra.flatMap(([, a]) => [a.key, ...a.more]) });
   for (const p of out) p.owns ??= [...p.names, ...Object.values(p.more).flat()];
   return out;
 }
@@ -118,6 +118,10 @@ function become(place, values, names) {
       const a = place.addons[n], usual = k => { const s = place.settings.find(x => x.name === k); return s.start ?? (s.example || undefined); };
       if (now.includes(n) && !names.includes(n)) { out[a.key] = without(a); for (const k of a.more) if (!keep.has(k)) out[k] = null; }
       if (!now.includes(n) && names.includes(n)) { out[a.key] = a.on ?? usual(a.key) ?? ''; for (const k of a.more) if (values[k] == null && usual(k) != null) out[k] = usual(k); }
+    }
+    // A text that names the button of an add-on, as long as nobody has changed it
+    for (const [n, [key, less, full]] of Object.entries(place.texts)) {
+      if (now.includes(n) !== names.includes(n) && (values[key] ?? full) === (now.includes(n) ? full : less)) out[key] = now.includes(n) ? less : full;
     }
     return out;
   }
