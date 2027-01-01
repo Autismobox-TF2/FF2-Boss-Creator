@@ -81,6 +81,8 @@ export function prepareSetting(s, own, titleOf) {
   out.hint = hints.join('. ');
   out.unit = over.u ?? unitOf(out, s.name, over.t ?? s.description ?? '');
   if (over.n !== undefined) out.start = over.n;
+  // FF2R only leaves these out when they are there and blank. Without the line in the config it uses its own
+  if (/^No /.test(out.blank ?? '') && s.example && ['text', 'particle', 'model'].includes(out.type)) out.clear = true;
   // Something that another card does better now. A boss that uses it still shows it
   if (over.old) out.rare = true;
   // On in the game when a config leaves it out. A new boss turns it off
@@ -115,7 +117,9 @@ export function group(settings) {
 // ---------- Boxes ----------
 
 const same = (a, b) => a === b || (DECIMAL.test(a ?? '') && DECIMAL.test(b ?? '') && +a === +b);
-const optionText = o => BUTTONS[o.text] ? capital(BUTTONS[o.text]) : o.text;
+// The buttons with the key that they are on in TF2, unless someone changed it
+const KEYS = { 'alt-fire': 'right mouse button', reload: 'R', 'special attack': 'middle mouse button', jump: 'space', attack: 'left mouse button' };
+const optionText = o => { const name = BUTTONS[o.text]; return name ? `${capital(name)}${KEYS[name] ? ` (${KEYS[name]})` : ''}` : o.text; };
 const UNIT_HELP = { units: 'A Soldier is 82 units tall', 'units per second': 'A Scout runs 400 units per second, a Heavy 230' };
 
 export function shownValue(values, s) {
@@ -152,7 +156,9 @@ export function titleBits(part, values, cards = false, target = '') {
   const title = (cards ? part.title.replace('{who}', 'players').replace(/: \{each\}/, '') : part.title.replace(/: \{(?:attributes|index)\}/, '')).replace(/,? (?:up to|within) \{([^}]+)\}(?: units away| units)?/g, (all, name) => (values[name] && !inCards(name) ? all : ''));
   const zero = same(values.duration, '0') && part.settings.find(s => s.name === 'duration')?.zero;
   const lasts = values.duration === ALWAYS ? 'for the whole round' : zero && zero.replace(/^the rest/, 'for the rest').replace(/^Until/, 'until');
-  return (lasts ? title.replace(/,? (?:for|during the next|after) \{duration\} seconds/, ` ${lasts}`) : title).split(/(\{[^}]+\})/).filter(Boolean).map(t => {
+  // A cooldown of 0 is no cooldown
+  const ready = values.cooldown == null || same(values.cooldown, '0') ? t => t.replace(/, \{cooldown\} second cooldown/, '') : t => t;
+  return ready(lasts ? title.replace(/,? (?:for|during the next|after) \{duration\} seconds/, ` ${lasts}`) : title).split(/(\{[^}]+\})/).filter(Boolean).map(t => {
     if (t[0] !== '{') return t;
     const name = t.slice(1, -1), has = n => part.settings.find(s => s.name === n);
     if (name === 'who') { const on = whoOf(part.settings, values); return { value: FOUR.every(n => on.includes(n)) ? 'everyone' : join(on.map(n => (n === 'target' && lower(target)) || NAMES[n])) || 'nobody' }; }
@@ -161,7 +167,7 @@ export function titleBits(part, values, cards = false, target = '') {
   });
 }
 // The title without the values in it: "Freeze {who} for {duration} seconds" is "Freeze players"
-export const shortTitle = title => title.replace('{who}', 'players').replace(/[,:]? ?(for|every|up to|after|to|within|with|by|of|under)? (exactly )?\{[^}]+\}( seconds| units away| units| lives| health| damage|%| times)?/g, '').replace(/\s+/g, ' ').replace(/[,: ]+$/, '').trim() || title.replace(/[{}]/g, '');
+export const shortTitle = title => title.replace(', {cooldown} second cooldown', '').replace('{who}', 'players').replace(/[,:]? ?(for|every|up to|after|to|within|with|by|of|under)? (exactly )?\{[^}]+\}( seconds| units away| units| lives| health| damage|%| times)?/g, '').replace(/\s+/g, ' ').replace(/[,: ]+$/, '').trim() || title.replace(/[{}]/g, '');
 
 function conditionPicker(value, put, empty) {
   const known = Object.entries(conditions);
@@ -243,7 +249,7 @@ function killIconEditor(value, save) {
 
 // One setting. change(edits, again, merge) gets the new values, null to remove one. again draws the settings anew
 export function settingRow(values, s, change, files) {
-  const v = values[s.name], put = (x, merge) => change({ [s.name]: x === '' ? null : x }, false, merge && s.name);
+  const v = values[s.name], put = (x, merge) => change({ [s.name]: x === '' && !s.clear ? null : x }, false, merge && s.name);
   const names = (s.members ?? [s]).filter(Boolean).map(m => m.name).join(', '), hint = s.hint && el('span.hint', {}, s.hint);
   const box = (...inside) => el('label', { title: names }, el('span', {}, s.label), ...inside, hint), set = (...inside) => el('fieldset', { title: names }, el('legend', {}, s.label), ...inside, hint);
   if (s.type === 'killicons' && hasTf2()) return set(killIconEditor(v, (x, again) => change({ [s.name]: x.length ? x : null }, again)));

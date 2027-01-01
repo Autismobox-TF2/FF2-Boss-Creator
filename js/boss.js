@@ -68,7 +68,7 @@ export function newBlock(part) {
     // Only the players that it is for
     if (s.type === 'boolean' && (s.start ?? s.example) === 'false' && part.places.some(p => p.kind === 'who' && p.names.includes(s.name)) && !(s.example === 'true')) continue;
     const v = s.start ?? s.example;
-    if (v != null && v !== '') b.values[s.name] = String(v);
+    if (v != null && (v !== '' || s.clear)) b.values[s.name] = String(v);
   }
   addLinks(b, part);
   if (part.items) b.items = [newItem(part, 0)];
