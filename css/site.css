@@ -309,6 +309,7 @@ button.more[hidden] { display: none; }
 .note input, .note select { width: 120px !important; margin: 0 !important; }
 dialog .pair { margin-bottom: 10px; }
 .music { order: 1; flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.music input:not([inputmode=decimal]) { width: 200px !important; }
 .line > .note select { width: auto !important; max-width: 190px; }
 button[data-play] { min-width: 66px; }
 /* The player, below the page or in the window with the sounds of TF2 */
