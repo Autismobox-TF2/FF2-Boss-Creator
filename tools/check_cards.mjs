@@ -10,7 +10,7 @@ const root = new URL('../', import.meta.url), json = n => JSON.parse(readFileSyn
 setParts(json('parts'), looks, json('setting-looks'), json('conditions'), json('releases'));
 
 // Cards that start with a sound, because it is what the card is about
-const SOUNDS = { 'rage_music/path': 'the song itself', 'rage_beacon/sound': 'everyone has to hear where the player is', 'special_projectile_blast/sound': 'the bang of the explosion', 'special_flight/sound': 'FF2 can\'t turn it off yet', 'special_flight/end sound': 'FF2 can\'t turn it off yet' };
+const SOUNDS = { 'rage_music/path': 'the song itself', 'rage_beacon/sound': 'everyone has to hear where the player is', 'special_projectile_blast/sound': 'the bang of the explosion' };
 
 const wrong = [], cards = parts.list.flatMap(p => [...(p.hidden ? [] : p.variants ?? [p]), ...p.presets]);
 for (const p of cards) {
@@ -75,8 +75,8 @@ function solveAll(where, boss) {
     solved++;
     if (!card?.id || !after.has(card.id)) wrong.push(`${where}: "Solve" of "${c.text}" gives no card to show`);
     if (check(boss, [], () => true).some(x => x.text === c.text)) wrong.push(`${where}: "Solve" doesn't solve "${c.text}"`);
-    // Only a target card goes into a card that is there
-    if (!/Put a target card in it/.test(c.text)) for (const [id, v] of before) if (after.get(id) !== v) wrong.push(`${where}: "Solve" of "${c.text}" changed ${v} into ${after.get(id)}`);
+    // Only a target card or an add-on goes into a card that is there
+    if (!/Put a target card in it|does nothing without/.test(c.text)) for (const [id, v] of before) if (after.get(id) !== v) wrong.push(`${where}: "Solve" of "${c.text}" changed ${v} into ${after.get(id)}`);
   }
 }
 const withCard = (trigger, make) => { const boss = emptyBoss(); boss.scripts.find(s => s.trigger === trigger).blocks.push(freshCard(boss, make())); return boss; };

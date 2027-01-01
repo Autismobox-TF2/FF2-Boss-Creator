@@ -22,7 +22,9 @@ export function addonTutorial(addon, host, all = tutorials) {
   const part = partOfCard(host), place = extras(part), t = all[host];
   if (!t || !place?.names.includes(addon)) return null;
   const names = settingsIn(place, addon).filter(k => part.settings.some(s => s.name === k && !s.hidden)), boxes = names.filter(k => part.settings.find(s => s.name === k).type !== 'boolean');
+  const first = place.needs[addon]; // the add-on that it does nothing without
   return { result: `${parts.targets[addon].about}.`, example: t.example, addon: [host, addon], steps: [
+    ...(first ? [{ card: host, target: first, text: `Drop {${first}} on {${host}} first.` }] : []),
     { card: host, target: addon, text: `Drop {${addon}} on {${host}}.` },
     ...(boxes.length ? [{ card: host, settings: names, text: 'Click it to change what it does.' }] : []),
   ] };
@@ -66,7 +68,7 @@ export function exampleBoss({ example, addon }) {
     kept.add(script);
   }
   boss.scripts = boss.scripts.filter(s => kept.has(s));
-  if (addon) { const b = findCard(boss, addon[0]), place = extras(partOf(b)); if (!cardsIn(place, b.values).includes(addon[1])) apply(b.values, putCard(place, b.values, addon[1])); }
+  if (addon) { const b = findCard(boss, addon[0]), place = extras(partOf(b)); for (const n of [place.needs[addon[1]], addon[1]]) if (n && !cardsIn(place, b.values).includes(n)) apply(b.values, putCard(place, b.values, n)); }
   return boss;
 }
 

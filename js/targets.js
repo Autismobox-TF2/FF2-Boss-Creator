@@ -9,6 +9,7 @@
 // "rules" has cards for when a spell can be used, which are the bits of one number.
 // "addons" has cards for what else an ability can do, or when it may. Each is one setting, which has the value "off" without the card,
 // and can have more settings that only matter with it. texts has a text that is different with the card: [setting, without, with].
+// needs has the add-on that another one does nothing without.
 // one means a single card, and none is what happens without a card. more has other settings that belong to a card.
 // old has settings of earlier versions that mean the same as a card: [setting, value, card]. An engine that has only those
 // gets them, and "distance" names the ones for the max distance there.
@@ -62,7 +63,7 @@ export function placesOf(settings, looks = {}) {
   if (chosen) Object.assign(chosen, { list: true, single: !!chosen.single || (chosen.key === 'who' && !!chosen.one) });
   // Not the settings that this card doesn't have, or that an older engine doesn't know
   const extra = Object.entries(looks.addons ?? {}).filter(([, [k]]) => shown.some(s => s.name === k)).map(([name, [key, off, on, ...more]]) => [name, { key, off, on, more: more.filter(k => shown.some(s => s.name === k)), setting: shown.find(s => s.name === key) }]);
-  if (extra.length) out.push({ key: 'addons', kind: 'addons', addons: Object.fromEntries(extra), settings: shown, names: extra.map(([n]) => n), none: 'Nothing else', filled: looks.filled, texts: looks.texts ?? {}, more: {}, owns: extra.flatMap(([, a]) => [a.key, ...a.more]) });
+  if (extra.length) out.push({ key: 'addons', kind: 'addons', addons: Object.fromEntries(extra), settings: shown, names: extra.map(([n]) => n), none: 'Nothing else', filled: looks.filled, needs: looks.needs ?? {}, texts: looks.texts ?? {}, more: {}, owns: extra.flatMap(([, a]) => [a.key, ...a.more]) });
   for (const p of out) p.owns ??= [...p.names, ...Object.values(p.more).flat()];
   if (chosen) chosen.owns = [...chosen.owns, 'targets'];
   return out;
@@ -286,6 +287,8 @@ export function swapPart(place, values, name, other, part) {
   return { edits: write(place, values, partsIn(place, values).map(p => (p.name === name ? { part: now } : p))), part: now };
 }
 export const dropPart = (place, values, name) => write(place, values, partsIn(place, values).filter(p => p.name !== name));
+// FF2 uses the first part that a player fits in, so this is for amounts that belong to fewer players
+export const firstPart = (place, values, name) => { const all = partsIn(place, values); return write(place, values, [...all.filter(p => p.name === name), ...all.filter(p => p.name !== name)]); };
 
 // If a place is only about the player that another card picks
 export const onlyTarget = (place, values) => { const all = partsIn(place, values).map(p => p.part); return all.length > 0 && all.every(p => p.who === 'target' || (p.around === 'target' && !['boss', 'target'].includes(p.who))); };
@@ -298,6 +301,17 @@ export function faultOf(place, part) {
   if (place.kind === 'amount' && !part.amount) return 'has a target that gets nothing';
   if (part.distance && num(part['min distance']) > num(part.distance)) return 'has a target with a min distance above the max distance, so it finds nobody';
   return '';
+}
+// A card for everyone, and one that picks some of the same players: the second adds nobody. Returns the names of both
+export function coveredBy(place, values) {
+  const all = partsIn(place, values).map(p => ({ ...p, who: wordsOf(p.part.who ?? 'enemies') })), amounts = place.kind === 'amount';
+  if (place.single || (amounts && !hasSection(place, values))) return null;
+  const everyone = part => ['distance', 'min distance', 'height', 'angle', 'width', 'count', 'skip'].every(k => !num(part[k])) && !isOn(part.visible);
+  for (const [n, a] of all.entries()) {
+    const less = everyone(a.part) && all.find((b, i) => b !== a && (!amounts || i > n) && b.who.every(w => a.who.includes(w) && !PLACES.includes(w)));
+    if (less) return { all: a.name, less: less.name };
+  }
+  return null;
 }
 const WHO_WORDS = ['enemies', 'allies', 'boss', 'target', 'other bosses', 'minions', ...PLACES];
 

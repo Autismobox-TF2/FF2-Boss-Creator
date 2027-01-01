@@ -834,6 +834,15 @@
         {"card": "rage_freeze", "target": "target", "text": "Put what happens behind it. Drop {target} on it."}
       ]
     },
+    "special_airblast_speed": {
+      "result": "The boss shoots three rockets, and they get 20% faster each time a Pyro airblasts them.",
+      "example": {"0": [["rage_projectiles:eyes", {"count": "3", "interval": "0.5"}]], "always": [["special_airblast_speed", {"multiplier": "1.2"}]]},
+      "steps": [
+        {"card": "special_airblast_speed", "target": "enemies", "text": "Put it under Always on. Target cards on it are for whose airblasts count."},
+        {"card": "special_airblast_speed", "settings": ["multiplier", "maximum"], "text": "Set how much faster each airblast makes them, and where that stops."},
+        {"card": "rage_projectiles:eyes", "text": "It works on every projectile that can be airblasted, such as these rockets."}
+      ]
+    },
     "special_stabbed": {
       "result": "A Spy who backstabs the boss gets launched into the air.",
       "example": {"always": [["special_stabbed", {}, {"": [["rage_launch", {"boss": null, "target": "1000.0"}]]}]]},
@@ -1257,8 +1266,7 @@
       "example": {"always": [["special_anchor"]]},
       "steps": [
         {"card": "special_anchor", "text": "Put it under Always on."},
-        {"card": "special_anchor", "settings": ["basic", "full"], "text": "After the first time, knockback gets weaker. After the second, airblasts and stuns do nothing."},
-        {"card": "special_anchor", "settings": ["speed"], "text": "The boss walks this fast while crouching."}
+        {"card": "special_anchor", "settings": ["basic", "full"], "text": "After the first time, knockback gets weaker. After the second, airblasts and stuns do nothing."}
       ]
     },
     "special_democharge": {
@@ -1615,6 +1623,14 @@
         {"card": "special_immune", "settings": ["conditions"], "text": "Pick the effects that don't work on the boss."}
       ]
     },
+    "rage_immune": {
+      "result": "The boss can't be stunned or set on fire for 10 seconds.",
+      "example": {"0": [["rage_immune", {"conditions": "15 ; 22", "duration": "10.0"}]]},
+      "steps": [
+        {"card": "rage_immune", "settings": ["conditions", "duration"], "text": "Pick what doesn't work on them, and for how long."},
+        {"card": "rage_immune", "target": "boss", "text": "Drop target cards on it for who gets this."}
+      ]
+    },
     "rage_heal": {
       "result": "The boss gets 10% of their health back.",
       "example": {"0": [["rage_heal", {"amount": "0.1", "boss": "true"}]]},
@@ -1647,6 +1663,14 @@
       "steps": [
         {"card": "trigger:4", "text": "Put it where the boss should get rage."},
         {"card": "rage_charge", "settings": ["amount"], "text": "A negative number takes rage away."}
+      ]
+    },
+    "rage_charge:Set the rage": {
+      "result": "When the boss loses a life, their rage is full at once.",
+      "example": {"-1": [["rage_charge:Set the rage", {"amount": "100"}]]},
+      "steps": [
+        {"card": "trigger:-1", "text": "Put it where the rage should change. This one needs a boss with more than one life."},
+        {"card": "rage_charge:Set the rage", "settings": ["amount"], "text": "100 is enough for one rage. 0 takes all of it away."}
       ]
     },
     "special_rage_regen": {
@@ -1930,6 +1954,14 @@
         {"card": "rage_target_boss", "settings": ["minion"], "text": "With this on, the round can end while the new boss is alive."}
       ]
     },
+    "rage_target_player": {
+      "result": "The rage turns the other bosses on the team into normal players, who then fight this boss.",
+      "example": {"0": [["rage_target_player", {"target": null, "enemies": null, "allies": "true"}]]},
+      "steps": [
+        {"card": "rage_target_player", "target": "allies", "text": "Drop a target card on it for who stops being a boss. Players who aren't a boss stay as they are."},
+        {"card": "rage_target_player", "text": "The last boss of a team never turns, so this only does something in a round with more bosses."}
+      ]
+    },
     "rage_switch_team": {
       "result": "Enemies within 500 units fight for the boss for 8 seconds.",
       "example": {"0": [["rage_switch_team", {"duration": "8.0", "distance": "500.0"}]]},
@@ -2184,6 +2216,24 @@
         {"card": "rage_change_setting", "settings": ["value"], "text": "Fill in the new value. It stays for the rest of the round."}
       ]
     },
+    "rage_change_setting:Add to a setting of another ability": {
+      "result": "A beam falls on a random enemy every 20 seconds. Each rage makes that 2 seconds less, down to 6.",
+      "example": {"0": [["rage_change_setting:Add to a setting of another ability", {"ability": "special_timer", "setting": "interval", "value": "-2", "minimum": "6"}]], "always": [["special_timer", {"interval": "20.0"}, {"": [["rage_strike", {"where": "random enemy", "delay": "2.0", "damage": "200.0", "radius": "200.0"}]]}]]},
+      "steps": [
+        {"card": "special_timer", "text": "The boss needs the card that changes."},
+        {"card": "rage_change_setting:Add to a setting of another ability", "settings": ["ability", "setting"], "text": "Pick that card and one of its settings with a number."},
+        {"card": "rage_change_setting:Add to a setting of another ability", "settings": ["value", "minimum"], "text": "This is added every time. A negative number makes it less, until the lowest it can get."}
+      ]
+    },
+    "rage_change_setting:Multiply a setting of another ability": {
+      "result": "Every kill makes the Super Jump 20% higher, up to twice as high.",
+      "example": {"4": [["rage_change_setting:Multiply a setting of another ability", {"ability": "special_mobility", "setting": "upward", "value": "1.2", "maximum": "1500"}]], "always": [["special_mobility:1", {"upward": "750"}]]},
+      "steps": [
+        {"card": "special_mobility:1", "text": "The boss needs the card that changes."},
+        {"card": "rage_change_setting:Multiply a setting of another ability", "settings": ["ability", "setting"], "text": "Pick that card and one of its settings with a number."},
+        {"card": "rage_change_setting:Multiply a setting of another ability", "settings": ["value", "maximum"], "text": "1.2 is 20% more every time, until the highest it can get."}
+      ]
+    },
     "rage_target_near": {
       "result": "The rage freezes the nearest enemy.",
       "example": {"0": [["rage_target_near", {"distance": "800.0"}, {"": [["rage_freeze", {"duration": "4.0"}]]}]]},
@@ -2191,6 +2241,15 @@
         {"card": "rage_target_near", "settings": ["distance", "count"], "text": "Set how far it looks and how many enemies it takes."},
         {"card": "rage_freeze", "target": "target", "text": "Put what happens to them behind \"found someone\". Drop {target} on it."},
         {"card": "rage_target_near", "text": "Use this when several cards have to work on the same enemy. For one card, {nearest enemy} is enough."}
+      ]
+    },
+    "rage_target_each": {
+      "result": "The rage freezes every enemy within 600 units and takes 50 health from each of them.",
+      "example": {"0": [["rage_target_each", {"enemies": "true", "distance": "600.0"}, {"": [["rage_freeze", {"duration": "4.0"}], ["rage_damage", {"enemies": null, "target": "50.0"}]]}]]},
+      "steps": [
+        {"card": "rage_target_each", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who it picks."},
+        {"card": "rage_freeze", "target": "target", "text": "Put what happens to each of them inside, and drop {target} on those cards. With another target card, that happens once for every player it picks."},
+        {"card": "rage_damage", "target": "target", "text": "Every card inside gets the same players, also when they are picked at random."}
       ]
     },
     "rage_random_slot": {

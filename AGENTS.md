@@ -14,7 +14,8 @@
 | `js/player.js` | Plays sounds, with the bar for pause, stop and volume. Every play button of the site goes through it |
 | `js/ammo.js` | How much spare ammo each weapon has |
 | `js/parts.js` | Turns the engine's list of parts into blocks |
-| `js/targets.js` | The cards inside a block that say who it hits and where, and the add-ons |
+| `js/targets.js` | The cards inside a block that say who it hits and where, and the add-ons. Who and where is a list of parts, as in the "targets" section of the engine (`docs/targets.md` there). The site writes the older settings whenever they can say the same, so older bosses stay as they were |
+| `js/chooser.js` | The settings of a target card, with the small map that shows who it picks |
 | `js/mdl.js`, `js/vtf.js`, `js/materials.js`, `js/viewer.js` | Read and show TF2 models and textures |
 | `js/convert/` | Turns models from other programs into models of TF2: `read.js` opens them, `fit.js` gives them the skeleton of a class, `write.js` makes the files and `dialog.js` is the window. `sound.js` turns sounds into ones that TF2 plays. `old.js` turns configs for older versions of Freak Fortress 2 into ones for Overtime |
 | `js/settings.js` | How each setting of an ability looks |
@@ -37,6 +38,7 @@
 | `docs/cards.md`, `tools/check_cards.mjs`, `tools/atomic.json` | What every card has to live up to, and the check for it. It fails for a card without a description, or with one that only repeats its title. Runs on every pull request |
 | `data/tutorials.json`, `js/tutorial.js` | The Tutorial button of a card: an example that works and how to make it, see `docs/tutorials.md`. `tools/check_tutorials.mjs` checks them on every pull request, and `tools/check_examples.mjs` adds every example to a boss in the browser |
 | `tools/check_demos.mjs` | Checks that every card has a clip or a picture, and that it was looked at after the ability changed. Runs on every pull request |
+| `tools/check_targets.mjs` | Puts random targets on every ability that has them, writes them and reads them back, and fails when something got lost. Runs on every pull request |
 | `tools/check_sounds.mjs` | Checks that FF2 plays the sounds of an export, and that each stays with its card. Runs on every pull request |
 | `tools/check_site.mjs` | Opens the site in Chromium and Firefox and fails on any error, also with files of the version before still in the browser. Runs on every pull request |
 | `tools/check_fps.mjs` | Measures the fps and the stutter of the 3D preview next to the version before, on the same machine, and fails when it got clearly slower or the camera turns unevenly. With `?fps` after the address, the site shows the same numbers. Does not run by itself: use it when you change how the preview draws or turns |

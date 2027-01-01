@@ -17,7 +17,7 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - ability "special_mobility": Ability name
 - setting "options": Setting name. Only works for settings that are read during the round
 - value "2": New value, or the number to add or multiply by
-- change "set": How to change it. "set", "add" or "multiply". The last two need the other ability to have a number for the setting
+- change "set": How to change it. "set", "add" or "multiply". The last two need the other ability to have a number for the setting. One of: set Changes it to the value, add Adds the value, multiply Multiplies by the value
 - minimum "": Lowest number after adding or multiplying. No limit if left blank
 - maximum "": Highest number after adding or multiplying. No limit if left blank
 

@@ -17,6 +17,10 @@ When an ability does more, that is an **add-on**: a small card that goes into th
 
 A config can leave a setting out. The card then has to show what FF2 does, which isn't always the example in the engine's list. Put that in `"d"` of `data/setting-looks.json`. `node tools/check_defaults.mjs ENGINE_FOLDER` compares every add-on with the engine's code. Run it after a change to `extras`, and for a new engine release.
 
+An add-on that does nothing without another one goes in `needs`, so the card warns about it and adds the other one.
+
+A **target** is one card too, whatever it picks. Common choices are `ready` in `data/block-looks.json`: the title, the icon, the pop-up, and the settings of the `"targets"` section that it fills in. They show up on every ability that has the section by themselves. Add one there instead of a setting on the ability. Each needs a tutorial and a clip, as `target:` and its name.
+
 `tools/atomic.json` lists the settings that only tune. A setting that is in neither list fails the check, so every new one gets looked at. When an ability always does two things and has no setting to turn one off, change the ability in the engine.
 
 ## Description

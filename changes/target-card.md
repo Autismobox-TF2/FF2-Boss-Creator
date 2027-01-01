@@ -1,0 +1,6 @@
+- New: choose exactly who an ability is for and where, such as a random enemy near where the boss looks, the 3 enemies with the least health or everyone in a cone. Works on more than 100 cards
+- A small map on every target shows who it picks, with a crosshair that you can drag
+- New ready-made targets, such as enemies in front of the boss, in a line, behind the boss, only who the boss can see, other bosses, minions and random spots
+- One ability can have several targets, each with its own amount where it has one
+- A warning when a target adds nobody, because another one has them already
+- "Wait" inside "For each target" waits for every player
