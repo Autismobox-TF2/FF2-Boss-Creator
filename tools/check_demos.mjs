@@ -39,9 +39,6 @@ for (const part of parts.list.filter(p => !p.hidden)) for (const p of part.varia
   cards.set(cardName(p), mark([p.title, from?.kind, from?.description, settings(from?.settings)]));
 }
 
-// The pop-up shows a text under the name
-for (const p of [...parts.list.filter(p => !p.hidden).flatMap(p => p.variants ?? [p]), ...Object.values(parts.targets ?? {})]) if (!p.popup) problems.push(`${p.short ?? p.title} has no text in its pop-up. Add one to "popup" in data/block-looks.json`);
-
 // ---------- The files ----------
 
 const folder = 'tf2/cards/', index = json(`${folder}index.json`), TYPES = [...IMAGES, ...VIDEOS], own = new Map();

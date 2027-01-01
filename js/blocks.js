@@ -54,18 +54,30 @@ function tutorialButton(card, title, b) {
   return t && el('button.tutorial', { type: 'button', onclick: () => openTutorial(t, title, {
     draw: boss => during(boss, () => showTree(boss.scripts)),
     setting: (boss, b, s) => during(boss, () => aboutCards(b, s)),
-    adder: example => (canAdd(example) ? () => addExample(example) : null),
+    adder: example => adderOf(example, b),
   }) }, icon('spell-book'), 'Tutorial');
 }
-// Some cards only work once, so they can't come with an example when the boss already has them
-const canAdd = example => { let can = true; eachBlock(example, b => { if (used(partById(b.part))) can = false; }); return can; };
-function addExample(example) {
+// The abilities that the boss would have too many of with the example on it, because they only work once or a few times
+function tooMany(example, without) {
+  const count = (boss, part, skip) => { let n = 0; eachBlock(boss, x => { if (x.id !== skip?.id && partById(x.part)?.id === part.id) n++; }); return n; }, found = new Set();
+  eachBlock(example, x => { const part = partById(x.part), most = part?.single ? 1 : part && mostOf(part); if (most && count(app.boss, part, without) + count(example, part) > most) found.add(part); });
+  return [...found];
+}
+// What the button of an example does. The card that the tutorial was opened from makes room when it is one that only works once
+function adderOf(example, b) {
+  const full = tooMany(example), own = full.length > 0 && b && !tooMany(example, b).length;
+  if (!full.length) return { text: 'Add this example to my boss', run: () => addExample(example) };
+  return own ? { text: `Replace my "${nameOf(b)}" with this example`, run: () => addExample(example, b) } : { full: full.map(p => p.short) };
+}
+function addExample(example, instead) {
   const all = [...example.scripts].sort((a, b) => (b.trigger === 'always') - (a.trigger === 'always')), names = new Map(), { boss } = app, made = []; // the cards that others are about come first
   const look = (b, run) => { run(b); lists(b).flat().forEach(x => look(x, run)); };
   app.change(() => {
+    const old = instead && locate(instead.id);
+    if (old) old.list.splice(old.n, 1);
     for (const s of all) for (const b of s.blocks) {
       const old = new Map();
-      look(b, x => { old.set(x, x.name); if (names.has(x.values?.ability)) x.values.ability = names.get(x.values.ability); });
+      look(b, x => { old.set(x, x.name); if (x.values?.ability && names.has(x.values.ability)) x.values.ability = names.get(x.values.ability); });
       freshCard(boss, b);
       look(b, x => names.set(old.get(x), x.name));
       if (s.trigger === 'chain') continue;
@@ -74,6 +86,7 @@ function addExample(example) {
       to.blocks.push(b);
       made.push(b);
     }
+    for (const s of example.sounds) if (!boss.sounds.some(x => x.event === s.event && x.path === s.path)) boss.sounds.push(s);
     const chains = all.filter(s => s.trigger === 'chain'), at = boss.scripts.findIndex(x => x.trigger === 'always');
     boss.scripts.splice(at < 0 ? boss.scripts.length : at, 0, ...chains);
   });
@@ -633,7 +646,7 @@ function drawInspector(force = false) {
   fill(box, el('h2', { title: part ? `${b.name}, ${part.plugin}` : b.name ?? '' }, icon(b.on != null ? TRIGGER_ICONS[b.on] : part?.icon ?? (b.sound ? 'sounds' : b.run ? 'chain' : 'other')), nameOf(b)),
     el('button.x', { title: 'Close', onclick: () => { selected = null; drawBlocks(); } }, '×'),
     demoBox(b),
-    tutorialButton(tutorialOf(b), nameOf(b)),
+    tutorialButton(tutorialOf(b), nameOf(b), b),
     el('div.acts', {}, act('Move up', swap(-1), !n, 'arrow-up'), act('Move down', swap(1), n === list.length - 1, 'plain-arrow'),
       act('Duplicate', () => { const c = freshCard(app.boss, copy(b)); list.splice(n + 1, 0, c); selected = c.id; }, hasSingle(b), 'files'), el('button.main', { onclick: () => askRemove(b.id) }, icon('trash-can'), 'Delete')),
     el('div.warnings', { dataset: { of: b.id } }, warningsOf(b.id)),
