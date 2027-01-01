@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 542a4e245190a0ad669accadf1a691a6fcdb7333. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 008ce685793d3e1fc5a7997ec3b75ab0b1e40e7d. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
@@ -84,6 +84,8 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - One ability can have several targets, each with its own amount where it has one
 - A warning when a target adds nobody, because another one has them already
 - "Wait" inside "For each target" waits for every player
+- First person shows the custom model of a weapon in the hands, as FF2 does since 1.3.1356. It says why when a model can't show there
+- Fixed: weapons of another class no longer cover the screen in first person, such as a Grenade Launcher for the Heavy
 
 ## Version 1.2026.12.29
 

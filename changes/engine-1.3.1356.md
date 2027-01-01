@@ -1,2 +1,0 @@
-- First person shows the custom model of a weapon in the hands, as FF2 does since 1.3.1356. It says why when a model can't show there
-- Fixed: weapons of another class no longer cover the screen in first person, such as a Grenade Launcher for the Heavy
