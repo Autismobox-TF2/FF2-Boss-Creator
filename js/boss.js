@@ -92,7 +92,9 @@ export function rowOf(b, link) {
   while (row.length < count) row.push([]);
   return count ? row.slice(0, count) : row;
 }
-export const rowName = (b, link, n) => (typeof b.values[link.names] === 'string' && b.values[link.names].split(';')[n]?.trim()) || `option ${n + 1}`;
+export const rowName = (b, link, n) => (typeof b.values[link.names] === 'string' && b.values[link.names].split(';')[n]?.trim()) || `${partById(b.part)?.word ?? 'option'} ${n + 1}`;
+// The name of an option as people type it, and all of them again with other names. Empty names at the end are left out
+export const rowNames = (b, link, count) => { const all = String(b.values[link.names] ?? '').split(';').map(x => x.trim()); return Array.from({ length: count }, (_, n) => all[n] ?? ''); };
 
 // A boss that was saved with an earlier list of parts
 export function upgrade(boss) {
@@ -659,6 +661,8 @@ const NEEDS = {
     eachBlock(boss, b => { if ((b.name || partById(b.part)?.name || '').toLowerCase() === name) any = true; });
     return !any && `changes "${v.ability}", but the boss doesn't have that ability`;
   },
+  // FF2 reads past the end of its list then
+  rage_random_slot: (v, _boss, b) => { const most = b.rows?.['']?.length; return most && !isOn(v.repeat) && +v.count > 1 && +v.count > most && `picks ${v.count}, but has only ${most === 1 ? '1 choice' : `${most} choices`}. Add choices, or let it pick the same one twice`; },
   rage_button_uses: (_v, boss) => { let any = false; eachBlock(boss, b => { if (isOn(b.values?.limited)) any = true; }); return !any && 'needs a button that only works with uses'; },
 };
 // If a target has been picked by the time this block runs. When that can't be known, the answer is yes
@@ -676,15 +680,24 @@ export function hasTarget(boss, block) {
 }
 
 // What the card for the target is called here: who the trigger or card around it is about
-export function targetName(boss, block) {
+export function targetName(boss, block, seen = []) {
+  // The connection of a card can say it too, such as "hit_" for a rocket that hits someone
+  const inside = (b, part, key) => (b.on != null ? parts.from[b.on] : part && (parts.from[`${part.name}:${key}`] ?? parts.from[`*:${key}`] ?? parts.from[`${part.name}:${part.value}`] ?? parts.from[part.name]));
   const look = (list, name) => {
     for (const b of list) {
       if (b === block) return name ?? '';
-      const part = b.part && partOf(b), own = b.on != null ? parts.from[b.on] : part && (parts.from[`${part.name}:${part.value}`] ?? parts.from[part.name]);
-      for (const l of lists(b)) { const hit = look(l, own ?? name); if (hit != null) return hit; }
+      const part = b.part && partOf(b), all = [...Object.entries(b.mouths ?? {}), ...Object.entries(b.rows ?? {}).flatMap(([k, r]) => r.map(l => [k, l])), ...(b.items ?? []).flatMap(i => Object.entries(i.mouths))];
+      // Who rolls the dice is the target, when it isn't only for the boss
+      const rolls = part?.name === 'rage_dice' && part.places.some(p => cardsIn(p, b.values).length) && 'The player who rolled';
+      for (const [k, l] of all) { const hit = look(l, rolls || (inside(b, part, k) ?? name)); if (hit != null) return hit; }
     }
   };
-  for (const s of boss.scripts) { const hit = look(s.blocks, parts.from[s.trigger]); if (hit != null) return hit; }
+  for (const s of boss.scripts) {
+    // A chain is about the same player as the places that run it, when they agree
+    const from = () => { const names = new Set(); eachBlock(boss, b => { if (b.run === s.id) names.add(targetName(boss, b, [...seen, s.id])); }); return names.size === 1 ? [...names][0] : ''; };
+    const hit = look(s.blocks, s.trigger === 'chain' ? '' : parts.from[s.trigger]);
+    if (hit != null) return hit || (s.trigger !== 'chain' || seen.includes(s.id) ? '' : from());
+  }
   return '';
 }
 

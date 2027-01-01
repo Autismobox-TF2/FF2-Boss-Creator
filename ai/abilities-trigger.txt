@@ -141,7 +141,7 @@ plugin_name "ff2r_trigger_abilities". Always on, no slot needed. Works once per 
 - ally_high "": Highest slot to activate per ally hit, including the boss. Uses "ally_low" if left blank
 - radius "200.0": Splash radius
 - usual "false": If enemies also get the jar's normal effect
-- model "": Model of the thrown jar. Uses the default model if left blank
+- model "": Model of the thrown jar. Uses the default model if left blank. A path that ends in .mdl
 
 ## special_kill_streak
 Activates slots on a killstreak.

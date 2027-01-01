@@ -6,8 +6,11 @@ const [version, file] = process.argv.slice(2), path = name => new URL(`../data/$
 if (!/^\d+(\.\d+)+$/.test(version ?? '') || !file) throw new Error('Usage: node tools/new_release.mjs VERSION PARTS.JSON');
 const before = new Map(read(path('parts')).parts.map(p => [p.name, p])), abilities = [], settings = {};
 for (const p of read(file).parts) {
-  const old = before.get(p.name)?.settings.map(s => s.name);
-  if (!old) { abilities.push(p.name); continue; }
+  const was = before.get(p.name), old = was?.settings.map(s => s.name);
+  if (!old || was.plugin !== p.plugin) { // an older release doesn't find one that moved to another plugin
+    abilities.push(p.name);
+    continue;
+  }
   const added = p.settings.map(s => s.name).filter(n => !old.includes(n));
   if (added.length) settings[p.name] = added;
 }

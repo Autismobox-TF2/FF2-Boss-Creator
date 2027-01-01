@@ -278,6 +278,23 @@ button.more[hidden] { display: none; }
 .chips span { display: block; padding: 4px 11px; background: var(--cream); border: 2px solid var(--khaki); border-radius: var(--r); }
 .chips input:checked + span { background: var(--dark-red); border-color: var(--dark-red); color: #fff; }
 .chips input:focus-visible + span { outline: 3px solid var(--orange); }
+/* A list to search in */
+.pick { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: #fffaf6; border: 1px solid var(--khaki); padding: 7px 10px; }
+.pick span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick::after { content: "▼"; font-size: 10px; color: var(--umber); }
+.picker { flex: 1; }
+.choices { border: 1px solid var(--khaki); border-top: 0; background: var(--cream); padding: 6px; }
+.choices input { width: 100%; }
+.options { max-height: 260px; overflow-y: auto; margin-top: 6px; }
+.options h4 { margin: 6px 0 2px; font: 700 var(--small)/1.4 Cabin; color: var(--umber); position: sticky; top: 0; background: var(--cream); }
+.options button { display: block; width: 100%; text-align: left; background: none; padding: 4px 8px; overflow-wrap: anywhere; }
+.options [aria-selected=true] { background: var(--khaki); }
+.attribute { display: flex; flex-direction: column; gap: 4px; padding-bottom: 6px; border-bottom: 2px solid var(--khaki); }
+.attribute .row { flex-wrap: nowrap; }
+.attribute .row input { width: 80px !important; flex: none; }
+.attribute .hint { flex: 1; }
+.own { margin-top: 6px; }
+.own label { margin-top: 8px; }
 .rows { display: flex; flex-direction: column; gap: 6px; }
 .rows .row > select { flex: 1 0 100%; }
 .rows .unit { width: 150px; }

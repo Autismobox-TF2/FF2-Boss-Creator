@@ -4,6 +4,7 @@
 import { usualAmmo } from './ammo.js';
 import { el, fill } from './dom.js';
 import { parseKV, writeKV } from './keyvalues.js';
+import { attributeEditor, attributeText, manyPicker, modelGroups, pairs, particleGroups, picker, weaponName } from './lists.js';
 import { WHO, isOneEnemy, whoOf } from './targets.js';
 import { hasTf2, loadWeapons } from './tf2.js';
 
@@ -52,9 +53,15 @@ export function prepareSetting(s, own, titleOf) {
     const whole = listed.length > 1 && listed.every(([v]) => /^-?\d+$/.test(v));
     if (!whole) { out.type = 'number'; hints.push(...notes.map(([v, t]) => `${v} means ${t[0].toLowerCase()}${t.slice(1)}`)); } else out.type = s.type === 'flags' && bits(listed) ? 'flags' : 'choice';
   }
-  if (!['choice', 'flags', 'suggest', 'class'].includes(out.type)) delete out.options;
+  if (!['choice', 'flags', 'suggest', 'class', 'model'].includes(out.type)) delete out.options;
   if (out.type === 'text' && /colou?r/i.test(s.name) && !/colors/.test(s.name)) out.type = 'color';
   if (/^(target )?(condition|without)$|^while$/.test(s.name)) out.type = 'condition';
+  if (out.type === 'text' && /particles?2?$/.test(s.name)) out.type = 'particle';
+  if (out.type === 'text' && /(^| )model$|^worldmodel$/.test(s.name)) out.type = 'model';
+  // Which part of the list comes first
+  const about = s.description ?? '';
+  if (out.type === 'particle') out.kind = over.k ?? (/explosion|landing|hit\b|arrival|position|stun|hurt|shuffled|above/i.test(about) ? 'Explosions and flashes' : /trail|rocket|meteor|projectile/i.test(`${s.name} ${about}`) ? 'Trails' : 'Around a player');
+  if (out.type === 'model') out.kind = over.k ?? (s.name === 'worldmodel' ? 'Weapons' : /arms/i.test(about) ? 'Arms' : /rocket|projectile|meteor|jar|hook/i.test(about) ? 'Projectiles' : 'Things');
 
   text = text.replace(/^(red ?[;,] ?green ?(?:[;,]|and) ?blue(?:(?: ?[;,]| and) ?alpha)?)(?= of|[.]|$)/i, 'Color');
   // "X if left blank" goes in the empty box
@@ -68,6 +75,8 @@ export function prepareSetting(s, own, titleOf) {
   if (range) { text = text.replace(range[0], '').replace(/ +\./, '.'); hints.push(`0 to ${range[1]}`); }
   const [, first, more] = /^(.*?)(?:\.\s+(.*))?$/s.exec(text.replace(/\.$/, ''));
   out.label = capital(first.replace(/^If (to )?(?=\w)/, '').replace(/^they /, 'They ').replace(/\s+/g, ' ').trim()) || capital(s.name.replace(/_/g, ' '));
+  // What 0 means for a duration, for the title
+  out.zero = over.z ?? (s.name === 'duration' ? /\b0 (?:lasts |= ?)(.*?)(?:\.|$)/.exec(over.t ?? s.description ?? '')?.[1] : undefined);
   if (more) hints.unshift(more.replace(/\.$/, ''));
   out.hint = hints.join('. ');
   out.unit = over.u ?? unitOf(out, s.name, over.t ?? s.description ?? '');
@@ -77,6 +86,10 @@ export function prepareSetting(s, own, titleOf) {
   // On in the game when a config leaves it out. A new boss turns it off
   if (over.off) out.off = over.off;
   if (over.with) out.with = over.with;
+  if (over.top) out.top = true;
+  if (over.d) out.unset = over.d; // what FF2 uses when a config leaves it out
+  if (over.many) out.many = over.many;
+  if (over.each) out.each = over.each;
   if (over.usual) out.usual = over.usual;
   out.hidden = !!over.hide || s.type === 'slot';
   if (s.settings) out.settings = s.settings;
@@ -92,10 +105,11 @@ export function group(settings) {
   const rgb = ['red', 'green', 'blue'].every(has);
   for (const s of settings) {
     if (rgb && ['red', 'green', 'blue', 'alpha'].includes(s.name)) { if (s.name === 'red') out.push({ ...s, type: 'color', members: ['red', 'green', 'blue', 'alpha'].map(has).filter(Boolean) }); continue; }
-    if (s.type === 'weapon') { out.push({ ...s, members: [has('classname'), s] }); continue; }
+    if (s.type === 'weapon' && hasTf2()) { out.push({ ...s, members: [has('classname'), s] }); continue; }
+    if (s.name === 'classname' && hasTf2() && settings.some(x => x.type === 'weapon')) continue; // it is in the box of the weapon
     out.push(s);
   }
-  return out;
+  return out.sort((a, b) => !!b.top - !!a.top);
 }
 
 // ---------- Boxes ----------
@@ -105,10 +119,12 @@ const optionText = o => BUTTONS[o.text] ? capital(BUTTONS[o.text]) : o.text;
 const UNIT_HELP = { units: 'A Soldier is 82 units tall', 'units per second': 'A Scout runs 400 units per second, a Heavy 230' };
 
 export function shownValue(values, s) {
-  const v = values[s.name];
+  const v = values[s.name] ?? s.unset;
   if (Array.isArray(v)) return 'a list';
   const o = s.options?.find(x => same(String(x.value), v ?? ''));
   if (o) return BUTTONS[o.text] ?? o.text;
+  if (s.type === 'attributes') return pairs(v).map(p => attributeText(...p) || `attribute ${p[0]}`).join(' and ') || 'no';
+  if (s.type === 'weapon') return weaponName(v) ?? (v ? `item ${v}` : '…');
   if (s.type === 'class') return CLASSES.find(c => c[0] === v)?.[1] ?? v ?? '…';
   if (s.type === 'conditions' || s.type === 'conditionlist') return v ? conditionNames(v, s.type === 'conditions') : 'nothing';
   if (s.type === 'model' && v) return v.replace(/^.*\/|\.mdl$/g, '');
@@ -122,20 +138,25 @@ const join = list => (list.length < 2 ? list.join('') : `${list.slice(0, -1).joi
 const FOUR = ['boss', 'target', 'enemies', 'allies'];
 const NAMES = { boss: 'the boss', target: 'the player from the trigger', enemies: 'enemies', allies: 'allies', 'aimed enemy': 'the enemy under the crosshair', 'nearest enemy': 'the nearest enemy', 'random enemy': 'a random enemy' };
 
+const lower = t => t && t[0].toLowerCase() + t.slice(1);
+
 // The duration of a card under "Always on"
 export const ALWAYS = '9999';
 
 // The title of a card in pieces: text, and { value } for what the settings fill in.
 // Next to its target cards (cards), a title doesn't say who it is for
-export function titleBits(part, values, cards = false) {
+export function titleBits(part, values, cards = false, target = '') {
   const inCards = name => cards && part.places.some(p => p.owns.includes(name));
   // An empty distance has no limit, so it isn't mentioned
-  const title = (cards ? part.title.replace('{who}', 'players').replace(/: \{each\}/, '') : part.title).replace(/,? (?:up to|within) \{([^}]+)\}(?: units away| units)?/g, (all, name) => (values[name] && !inCards(name) ? all : ''));
-  return (values.duration === ALWAYS ? title.replace(/ for \{duration\} seconds/, ' for the whole round') : title).split(/(\{[^}]+\})/).filter(Boolean).map(t => {
+  // The attributes and the weapon are only for the card. Comments in the config don't have them
+  const title = (cards ? part.title.replace('{who}', 'players').replace(/: \{each\}/, '') : part.title.replace(/: \{(?:attributes|index)\}/, '')).replace(/,? (?:up to|within) \{([^}]+)\}(?: units away| units)?/g, (all, name) => (values[name] && !inCards(name) ? all : ''));
+  const zero = same(values.duration, '0') && part.settings.find(s => s.name === 'duration')?.zero;
+  const lasts = values.duration === ALWAYS ? 'for the whole round' : zero && zero.replace(/^the rest/, 'for the rest').replace(/^Until/, 'until');
+  return (lasts ? title.replace(/,? (?:for|during the next|after) \{duration\} seconds/, ` ${lasts}`) : title).split(/(\{[^}]+\})/).filter(Boolean).map(t => {
     if (t[0] !== '{') return t;
     const name = t.slice(1, -1), has = n => part.settings.find(s => s.name === n);
-    if (name === 'who') { const on = whoOf(part.settings, values); return { value: FOUR.every(n => on.includes(n)) ? 'everyone' : join(on.map(n => NAMES[n])) || 'nobody' }; }
-    if (name === 'each') return { value: join(WHO.filter(n => has(n) && values[n] && values[n] !== '0').map(n => `${isOneEnemy(n) ? NAMES[n] : n} ${shownValue(values, has(n))}`)) || 'nobody' };
+    if (name === 'who') { const on = whoOf(part.settings, values); return { value: FOUR.every(n => on.includes(n)) ? 'everyone' : join(on.map(n => (n === 'target' && lower(target)) || NAMES[n])) || 'nobody' }; }
+    if (name === 'each') return { value: join(WHO.filter(n => has(n) && values[n] && values[n] !== '0').map(n => `${n === 'target' && target ? lower(target) : isOneEnemy(n) ? NAMES[n] : n} ${shownValue(values, has(n))}`)) || 'nobody' };
     return has(name) ? { value: shownValue(values, has(name)) } : '';
   });
 }
@@ -188,13 +209,19 @@ const otherWeapon = (values, s, x) => ({
   ...(values['weapon slot'] !== '-2' && { 'weapon slot': null }),
   ...(values.attributes === FOR_THE_BOW && { attributes: '2 ; 3.0 ; 6 ; 0.5' }),
 });
+const SLOT_NAMES = [['primary', 'Primary'], ['secondary', 'Secondary'], ['melee', 'Melee']];
+const weaponGroups = () => loadWeapons().then(list => {
+  const row = w => [String(w.index), w.name], by = f => list.filter(f).map(row).sort((a, b) => a[1].localeCompare(b[1]));
+  return [...SLOT_NAMES.map(([slot, name]) => [name, by(w => w.slot === slot)]), ['Other', by(w => !SLOT_NAMES.some(([slot]) => w.slot === slot))]];
+});
+// Below it are the two things in the config that make a weapon, for one that isn't in the list
 function weaponEditor(values, s, put) {
-  const pick = el('select', {}, el('option', { value: '' }, values[s.name] ? `Item ${values[s.name]}` : 'Choose a weapon'));
-  loadWeapons().then(list => {
-    pick.append(...list.map(x => el('option', { value: x.index, selected: String(x.index) === values[s.name] }, x.name)).sort((a, b) => a.textContent.localeCompare(b.textContent)));
-    pick.onchange = () => { const x = list.find(i => String(i.index) === pick.value); if (x) put(otherWeapon(values, s, x), true); };
-  });
-  return pick;
+  const pick = picker({ value: values[s.name], groups: weaponGroups(), none: 'Choose a weapon', clear: false, own: 'Search, or type an item number', label: s.label,
+    put: async v => { const x = (await loadWeapons()).find(i => String(i.index) === v); put(x ? otherWeapon(values, s, x) : { [s.name]: v }, true); } });
+  const text = (name, label, hint) => el('label', { title: name }, el('span', {}, label), el('input', { value: values[name] ?? '', spellcheck: false, oninput: e => put({ [name]: e.target.value.trim() || null }, false, name) }), el('span.hint', {}, hint));
+  const own = el('details.own', {}, el('summary', {}, 'Another weapon'), text('classname', 'Weapon class', 'How it works, such as tf_weapon_rocketlauncher'), text(s.name, 'Item number', 'Which weapon it is. Gives it the looks and the stats'));
+  loadWeapons().then(list => { const x = list.find(i => String(i.index) === values[s.name]); own.open = !x || x.class !== values.classname; });
+  return [pick, own];
 }
 
 // Icons of the kill feed by the name that TF2 has for them
@@ -230,13 +257,19 @@ export function settingRow(values, s, change, files) {
   if (s.usual && same(v ?? '', s.example)) return set(el('div.row', {}, el('span', {}, s.usual), el('button', { type: 'button', onclick: e => e.target.closest('.row').replaceWith(conditionEditor(v, x => put(x), s.type === 'conditions')) }, 'Change')));
   if (s.type === 'conditions' || s.type === 'conditionlist') return set(conditionEditor(v, x => put(x), s.type === 'conditions'));
   if (s.type === 'condition') return box(conditionPicker(v ?? '', x => put(x), s.blank ?? 'Not needed'));
-  if (s.type === 'weapon' && hasTf2()) return box(weaponEditor(values, s, change));
+  if (s.type === 'weapon' && hasTf2()) return set(weaponEditor(values, s, change));
+  if (hasTf2()) {
+    if (s.type === 'attributes') return set(attributeEditor(v, x => put(x, true)));
+    const list = s.type === 'particle' ? particleGroups(s.kind) : s.type === 'model' ? modelGroups(s.kind, files, (s.options ?? []).map(o => [o.value, o.text])) : null;
+    if (list && s.many) return set(manyPicker(v, x => put(x, true), { groups: list, label: s.label }, s.many, s.each && { word: s.each[1], amount: s.each[0], count: () => +values[s.each[0]] || 0 }));
+    if (list) return set(picker({ value: v, groups: list, none: s.blank ?? 'None', label: s.label, put: x => put(x ?? '') }));
+  }
   if (s.type === 'choice' || s.type === 'class') {
     const options = s.type === 'class' ? [...CLASSES.map(([value, text]) => ({ value, text })), ...(s.options ?? [])] : s.options, found = options.some(o => same(String(o.value), v ?? ''));
     return box(el('select', { onchange: e => put(e.target.value) }, !found && el('option', { value: v ?? '' }, v ? v : s.blank ?? 'Not set'), options.map(o => el('option', { value: o.value, selected: same(String(o.value), v ?? '') }, optionText(o)))));
   }
   if (s.type === 'flags') { const on = +(v ?? 0); return set(s.options.map(o => el('label.switch', {}, el('input', { type: 'checkbox', checked: on & o.value, onchange: e => change({ [s.name]: String(e.target.checked ? on | o.value : on & ~o.value) }, true) }), el('span', {}, o.text)))); }
-  const input = el('input', { value: v ?? '', placeholder: s.blank ?? (s.example ? `Usually ${s.example}` : 'Not set'), spellcheck: false, inputMode: s.type === 'number' ? 'decimal' : 'text', oninput: e => put(e.target.value, true) });
+  const input = el('input', { value: v ?? '', placeholder: s.blank ?? (s.example ? `Usually ${s.example}` : 'Not set'), spellcheck: false, inputMode: s.type === 'number' ? 'decimal' : 'text', oninput: e => { put(e.target.value, true); document.querySelectorAll(`[data-amount="${s.name}"]`).forEach(x => x.again()); } });
   const options = s.type === 'suggest' ? s.options.map(o => [o.value, o.text]) : s.type === 'model' ? files.filter(f => /\.mdl$/i.test(f)).map(f => [f]) : [];
   if (!options.length) return box(unitBox(input, s.unit));
   const list = el('datalist', { id: `list-${Math.random().toString(36).slice(2)}` }, options.map(([value, text]) => el('option', { value }, text ?? '')));
