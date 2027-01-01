@@ -19,7 +19,7 @@ import { ALWAYS, shownValue, titleBits } from './settings.js';
 import { evaluate } from './formula.js';
 import { usualAmmo } from './ammo.js';
 import { OF_SLOT, VALUES, mend, momentOf, valueOf } from './sounds.js';
-import { apply, cardsIn, onlyAddons, putCard, takeCard } from './targets.js';
+import { apply, cardsIn, coveredBy, faultOf, firstPart, hasSection, listOf, onlyAddons, onlyTarget, partIn, partsIn, putCard, say, takeCard } from './targets.js';
 
 export const TRIGGERS = {
   '0': 'When the boss uses their rage',
@@ -712,11 +712,12 @@ export const slug = boss => (boss.file || boss.props.name || 'boss').toLowerCase
 // ---------- Checks ----------
 
 // Cards that only do something to the target, which another card has to pick first
-const onTarget = b => (partById(b.part)?.kind === 'passive' ? [] : partOf(b)?.places ?? []).filter(p => cardsIn(p, b.values).join() === 'target');
+const onTarget = b => (partById(b.part)?.kind === 'passive' ? [] : partOf(b)?.places ?? []).filter(p => (p.list ? onlyTarget(p, b.values) : cardsIn(p, b.values).join() === 'target'));
 export const needsTarget = b => onTarget(b).length > 0;
 // Where nothing picks a target, a new card goes to all enemies, or to the one under the crosshair when it only takes one
 export function withoutTarget(b) {
   for (const p of onTarget(b)) {
+    if (hasSection(p, b.values)) continue;
     const other = ['enemies', 'aimed enemy'].find(n => p.names.includes(n) && !(p.one && n === 'enemies'));
     if (other) { apply(b.values, putCard(p, b.values, other)); if (!p.one) apply(b.values, takeCard(p, b.values, 'target') ?? {}); }
   }
@@ -803,7 +804,8 @@ const NEEDS = {
   rage_command: v => (v.command ? `runs "${v.command}" on your server. Only use this boss if you trust who made it` : 'needs a command'),
   rage_change_setting: (v, boss, b) => {
     if (!v.ability) return 'needs a card to change';
-    const to = cardByName(boss, v.ability);
+    const to = cardByName(boss, v.ability), place = to && listOf(partOf(to));
+    if (place && v.setting !== 'targets' && place.owns.includes(v.setting) && hasSection(place, to.values)) return `changes "${v.setting}" of "${partOf(to).short}", which does nothing with the targets that it has now`;
     // FF2 doesn't know what the other ability uses when a setting isn't there
     if (to) return SUMS.includes(v.change) && v.setting && !/^\s*-?\d*\.?\d+\s*$/.test(to.values[v.setting] ?? '') && { text: `can only change a plain number. Put one in "${labelOf(to, v.setting)}" of "${partOf(to).short}"`, blocks: [to.id, b.id] };
     const part = findPart(v.ability), own = part?.kind === 'passive' && v.ability.toLowerCase().startsWith(part.name) && !/ /.test(v.ability);
@@ -838,6 +840,22 @@ export function hasTarget(boss, block) {
   };
   for (const s of boss.scripts) { const hit = look(s.blocks, !['0', '-1', 'always'].includes(s.trigger)); if (hit !== undefined) return hit; }
   return true;
+}
+
+// A wait behind "For each target" starts once for every player. FF2 restarts a wait that runs already,
+// unless it says not to, so then only the last player gets what comes after it
+export function sharedWaits(boss) {
+  const found = new Set(), chains = new Map(boss.scripts.map(s => [s.id, s.blocks])), seen = new Set();
+  const look = (list, each) => {
+    for (const b of list) {
+      const name = b.part && partById(b.part)?.name;
+      if (each && name === 'rage_delay' && !(b.values.restart && !isOn(b.values.restart))) found.add(b);
+      if (b.run && each && !seen.has(b.run)) { seen.add(b.run); look(chains.get(b.run) ?? [], true); }
+      lists(b).forEach(l => look(l, each || name === 'rage_target_each'));
+    }
+  };
+  boss.scripts.forEach(s => look(s.blocks, false));
+  return [...found];
 }
 
 // What the card for the target is called here: who the trigger or card around it is about
@@ -914,6 +932,11 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     const part = partOf(b);
     if (needsTarget(b) && !hasTarget(boss, b)) lost.push(b.id);
     if (part?.places.some(p => p.kind !== 'where' && !p.none && !cardsIn(p, b.values).length)) nobody.push(b.id);
+    const list = listOf(part), faults = list && hasSection(list, b.values) ? partsIn(list, b.values).map(x => faultOf(list, x.part)).filter(Boolean) : [];
+    for (const fault of new Set(faults)) warn(`"${title(part)}" ${fault}.`, 'abilities', here);
+    const both = list && coveredBy(list, b.values), words = n => say(partIn(list, b.values, n), { target: targetName(boss, b) });
+    if (both && list.kind === 'amount') warn(`"${words(both.less)}" on "${title(part)}" does nothing, because "${words(both.all)}" comes first.`, 'abilities', here, () => { apply(b.values, firstPart(list, b.values, both.less)); return b; });
+    else if (both) warn(`"${words(both.less)}" on "${title(part)}" adds nobody, because "${words(both.all)}" is on it too. Remove one of them.`, 'abilities', here);
     // These do nothing by themselves
     if (part?.places.some(p => p.filled && !cardsIn(p, b.values).length) && part.name !== 'rage_mark' && !b.values.model) warn(`"${title(part)}" does nothing yet. Put an add-on in it.`, 'abilities', here);
     for (const p of part?.places.filter(x => x.kind === 'addons') ?? []) for (const n of cardsIn(p, b.values)) {
@@ -957,6 +980,8 @@ export function check(boss, files, known = () => false, counts = new Map()) {
   }
   const buttons = buttonCards(boss).map(b => b.id);
   if (buttons.length > MOST_BUTTONS) bad(`${buttons.length} cards start with a button. Only ${MOST_BUTTONS} work.`, 'abilities', { blocks: buttons });
+  const shared = sharedWaits(boss);
+  if (shared.length) warn('"Wait" inside "For each target" restarts for every player, so only the last one gets what comes after it.', 'abilities', { blocks: shared.map(b => b.id) }, () => { shared.forEach(b => { b.values.restart = 'false'; }); return shared[0]; });
   if (late.length) warn('"Wait" does not work after the boss dies.', 'abilities', { blocks: late });
   for (const s of boss.scripts) if (s.trigger === 'chain' && !run.has(s.id)) warn(`The chain "${s.name}" is never used.`, 'abilities', { script: s.id });
   const several = (list, tab, at) => list.length && warn(`${list.length === 1 ? 'One sound is' : `${list.length} sounds are`} not among your files.`, tab, at);

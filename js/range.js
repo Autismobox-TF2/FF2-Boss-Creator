@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { el, fill } from './dom.js';
 import { loadFigure } from './figure.js';
-import { cardsIn } from './targets.js';
+import { cardsIn, hasSection, num, partsIn } from './targets.js';
 import { texture } from './materials.js';
 import { makeProps, makeSky } from './stage.js';
 import { classModel, hasTf2, inTf2, loadPack } from './tf2.js';
@@ -30,11 +30,22 @@ export function rangeOf(part, values, s) {
   if (!from) from = /in front of the boss/i.test(s.label) ? 'front' : /the boss/i.test(s.label) || !/radius|^reach$/.test(s.name) ? 'boss' : 'place';
   if (from === 'place') {
     const where = part.places.find(p => p.kind === 'where'), who = part.places.find(p => p.key === 'who'), card = cardsIn(where ?? who ?? { kind: 'who', settings: [] }, values);
-    from = card.length === 1 && card[0] === 'boss' ? 'boss' : where && card[0] === 'look' ? 'spot' : where || who ? 'enemy' : 'boss';
+    const list = [where, who].find(p => p?.list && hasSection(p, values)), first = list && partsIn(list, values)[0].part;
+    if (list) from = first.who === 'boss' && partsIn(list, values).length === 1 ? 'boss' : ['spot', 'random spot'].includes(first.who) && (first.around ?? 'boss') === 'boss' ? 'boss' : ['spot', 'random spot'].includes(first.who) && first.around === 'look' ? 'spot' : 'enemy';
+    else from = card.length === 1 && card[0] === 'boss' ? 'boss' : where && card[0] === 'look' ? 'spot' : where || who ? 'enemy' : 'boss';
   }
   const text = values[s.name] || (s.blank ? '' : s.example), number = parseFloat(text);
   if (!text || (number === 0 && ENDLESS.includes(key))) return { from, radius: Infinity };
   return Number.isFinite(number) && number >= 0 ? { from, radius: number } : null;
+}
+
+// The same for a setting of a target card. A cone or line in front of the boss is angle in degrees or width in units
+export function rangeOfPart(part, s) {
+  if (!['distance', 'min distance', 'around distance'].includes(s.name)) return null;
+  const around = part.around?.toLowerCase() || 'boss', blank = part[s.name] == null || part[s.name] === '', from = s.name === 'around distance' || around === 'boss' ? 'boss' : around === 'look' ? 'spot' : 'enemy', moved = ['forward', 'right', 'up'].some(k => num(part[k]));
+  const shape = s.name !== 'around distance' && from === 'boss' && !moved ? { angle: num(part.angle), width: num(part.width) } : {};
+  if (moved && s.name !== 'around distance') return null; // the spot isn't where the picture has it
+  return blank ? { from, radius: s.name === 'min distance' ? 0 : Infinity, ...shape } : num(part[s.name]) >= 0 ? { from, radius: num(part[s.name]), ...shape } : null;
 }
 
 // ---------- The picture ----------
@@ -43,7 +54,7 @@ const WIDE = 400, TALL = 250, AHEAD = 420, MARK = 20; // AHEAD is how far from t
 const COLOR = new THREE.Color(0xffa02e);
 // Where enemies stand around the middle: how far, and at which angle
 const PLACES = [[75, 110], [150, 75], [240, 320], [340, 160], [450, 35], [560, 250], [700, 335], [850, 80], [1000, 190], [1200, 20], [1450, 275], [1700, 100]];
-const uniforms = { rangeAt: { value: new THREE.Vector3() }, rangeFrom: { value: new THREE.Vector3() }, rangeWide: { value: 0 }, rangeLine: { value: 0 }, rangeColor: { value: COLOR } };
+const uniforms = { rangeAt: { value: new THREE.Vector3() }, rangeFrom: { value: new THREE.Vector3() }, rangeWide: { value: 0 }, rangeLine: { value: 0 }, rangeAngle: { value: 0 }, rangeLane: { value: 0 }, rangeColor: { value: COLOR } };
 
 // Lights up what is in range. A player counts from the feet, as in the game, and is dark when out of range
 function lightUp(material, player) {
@@ -57,10 +68,10 @@ function lightUp(material, player) {
         rangeSpot = instanceMatrix * rangeSpot;
       #endif
       vRange = (modelMatrix * rangeSpot).xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRange; uniform vec3 rangeAt; uniform vec3 rangeFrom; uniform vec3 rangeColor; uniform float rangeWide; uniform float rangeLine;').replace('#include <opaque_fragment>', `
-      float rangeFar = distance(vRange, rangeAt);
-      ${player ? 'if (rangeFar > rangeWide) outgoingLight = vec3(dot(outgoingLight, vec3(0.3, 0.6, 0.1)) * 0.3);' : `
-      float rangeEdge = rangeFar - rangeWide;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRange; uniform vec3 rangeAt; uniform vec3 rangeFrom; uniform vec3 rangeColor; uniform float rangeWide; uniform float rangeLine; uniform float rangeAngle; uniform float rangeLane;\n  // How far outside of a cone or line in front of the boss, who looks along Z here. Below 0 is inside\n  float rangeBeside(vec2 off) { float far = -100000.0; if (rangeAngle > 0.0) { float turn = atan(abs(off.x), off.y) - rangeAngle; far = turn < 1.57 ? length(off) * sin(turn) : length(off); } if (rangeLane > 0.0) far = max(far, max(abs(off.x) - rangeLane * 0.5, -off.y)); return far; }').replace('#include <opaque_fragment>', `
+      float rangeFar = distance(vRange, rangeAt), rangeOut = rangeBeside(vRange.xz - rangeFrom.xz);
+      ${player ? 'if (rangeFar > rangeWide || rangeOut > 0.0) outgoingLight = vec3(dot(outgoingLight, vec3(0.3, 0.6, 0.1)) * 0.3);' : `
+      float rangeEdge = max(rangeFar - rangeWide, rangeOut);
       if (rangeLine > 0.0) { // from the boss to the spot
         vec2 way = rangeAt.xz - rangeFrom.xz, off = vRange.xz - rangeFrom.xz;
         rangeEdge = min(rangeEdge, distance(off, way * clamp(dot(off, way) / max(dot(way, way), 1.0), 0.0, 1.0)) - 3.0);
@@ -97,26 +108,32 @@ function makeGround() {
   return [layer('ground_06'), over];
 }
 
-// Everything is in the space of the game: the boss looks along X, and Z is up
-// Makes a picture of its own: put its canvas somewhere, wear() gives the boss a model and show() changes the range
-export async function createRangeView() {
-  await Promise.all([loadPack('map/badlands'), loadPack('eyes')]);
-  const classes = await Promise.all([...['soldier', 'scout', 'pyro'].map(c => loadFigure(classModel(c), 0))]);
+// The open ground with the sky and the sun, for a picture of its own. Everything in world is in the space of the game: X is where
+// the boss looks, and Z is up. more are other things that stand there. null when the browser can't show 3D
+export function makeField(more = [], shadows = 2048) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return null; }
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-  renderer.setSize(WIDE, TALL, false);
-  const sun = new THREE.DirectionalLight(0xffe2b8, 3), scene = new THREE.Scene(), world = new THREE.Group(), camera = new THREE.PerspectiveCamera(40, WIDE / TALL, 4, 16000);
-  scene.add(new THREE.HemisphereLight(0xfff3dd, 0x7a6250, 2.7), sun, world);
+  const sun = new THREE.DirectionalLight(0xffe2b8, 3), scene = new THREE.Scene(), world = new THREE.Group(), camera = new THREE.PerspectiveCamera(40, 1.6, 4, 16000);
+  scene.add(new THREE.HemisphereLight(0xfff3dd, 0x7a6250, 2.7), sun, sun.target, world);
   world.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
-  const seen = new Set(), ground = makeGround(), props = makeProps(PROPS);
+  const ground = makeGround(), props = makeProps([...PROPS, ...more]);
   world.add(...ground, ...props, makeSky());
-  for (const m of [...ground, ...props]) if (!seen.has(m.material)) { seen.add(m.material); lightUp(m.material); }
   for (const m of props) m.castShadow = m.receiveShadow = true;
   sun.castShadow = renderer.shadowMap.enabled = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(shadows, shadows);
   sun.shadow.normalBias = 2;
-  scene.add(sun.target);
+  return { renderer, scene, world, camera, sun, ground, props };
+}
+
+// Makes a picture of its own: put its canvas somewhere, wear() gives the boss a model and show() changes the range
+export async function createRangeView() {
+  await Promise.all([loadPack('map/badlands'), loadPack('eyes')]);
+  const classes = await Promise.all([...['soldier', 'scout', 'pyro'].map(c => loadFigure(classModel(c), 0))]), field = makeField();
+  if (!field) return null;
+  const { renderer, scene, world, camera, sun, ground, props } = field, seen = new Set();
+  renderer.setSize(WIDE, TALL, false);
+  for (const m of [...ground, ...props]) if (!seen.has(m.material)) { seen.add(m.material); lightUp(m.material); }
 
   const enemies = PLACES.map((_, n) => {
     const figure = classes[n % classes.length]?.copy();
@@ -169,7 +186,7 @@ export async function createRangeView() {
   return {
     canvas: renderer.domElement, wear,
     // spot is how far in front of the boss the middle is, for a range around an enemy or a spot
-    show({ from, radius, spot = AHEAD }) {
+    show({ from, radius, spot = AHEAD, angle = 0, width = 0 }) {
       const front = from === 'front', x = front ? radius : from === 'boss' ? 0 : spot, wide = front ? MARK : Math.min(radius, 5000);
       const size = front ? Math.max(120, radius) : Math.max(110, Math.min(radius, 1500));
       PLACES.forEach(([far, angle], n) => {
@@ -180,6 +197,8 @@ export async function createRangeView() {
       });
       if (middle) { put(middle, x, 0, Math.PI); middle.visible = from === 'enemy'; }
       uniforms.rangeLine.value = front ? 1 : 0;
+      uniforms.rangeAngle.value = (Math.min(angle, 180) * Math.PI) / 180;
+      uniforms.rangeLane.value = width;
       const onMap = a => world.localToWorld(new THREE.Vector3(a, 0, 0));
       now = { at: onMap(x), from: onMap(0), wide, away: 150 + size * 2.3, high: 0.5 + 0.35 * Math.min(1, size / 900) };
       view ??= { ...now, at: now.at.clone(), from: now.from.clone() };
@@ -193,7 +212,7 @@ export async function createRangeView() {
 const AROUND = { boss: 'around the boss', enemy: 'around the player', spot: 'around where it hits', front: 'in front of the boss' };
 let picture, pop, owner;
 // The settings are drawn again after some changes
-const gone = typeof MutationObserver === 'function' && new MutationObserver(() => { if (!owner.isConnected) hide(); });
+const gone = typeof MutationObserver === 'function' && new MutationObserver(() => { if (owner && !owner.isConnected) hide(); });
 
 // What the picture shows, for screen readers
 const label = ({ from, radius }) => (radius === Infinity ? 'No max range' : `${Math.round(radius * 10) / 10} units ${AROUND[from]}`);

@@ -5,7 +5,7 @@ import { usualAmmo } from './ammo.js';
 import { el, fill } from './dom.js';
 import { parseKV, writeKV } from './keyvalues.js';
 import { attributeEditor, attributeText, manyPicker, modelGroups, pairs, particleGroups, picker, weaponName } from './lists.js';
-import { WHO, isOneEnemy, whoOf } from './targets.js';
+import { WHO, hasSection, isOneEnemy, isPart, listOf, partsIn, say, whoOf } from './targets.js';
 import { hasTf2, loadWeapons } from './tf2.js';
 
 export const BUTTONS = { M2: 'alt-fire', 'Alt-fire': 'alt-fire', Reload: 'reload', M3: 'special attack', 'Special attack': 'special attack', Jump: 'jump', Attack: 'attack', None: 'none' };
@@ -103,8 +103,9 @@ export function prepareSetting(s, own, titleOf) {
   return out;
 }
 
+// "targets" has its own count, so "share" does nothing with it
 // If a setting is in the way. Some only still work for older bosses, and show when a boss uses them. Some only work with one of the target cards
-export const unused = (s, values, targets = []) => (s.off ? values[s.name] === s.off : s.old ? values[s.name] == null : s.rare || (s.with && !targets.includes(s.with)) ? values[s.name] == null || same(values[s.name], String(s.start ?? s.example ?? '')) : false);
+export const unused = (s, values, targets = []) => (s.off ? values[s.name] === s.off : s.old ? values[s.name] == null : s.rare || (s.with && !targets.includes(s.with) && !(s.name !== 'share' && targets.some(isPart))) ? values[s.name] == null || same(values[s.name], String(s.start ?? s.example ?? '')) : false);
 
 // The parts of a color become one box
 export function group(settings) {
@@ -169,6 +170,8 @@ export function titleBits(part, values, cards = false, target = '', names = {}) 
   return ready(lasts ? title.replace(/,? (?:for|during the next|after) \{duration\} seconds/, ` ${lasts}`) : all).split(/(\{[^}]+\})/).filter(Boolean).map(t => {
     if (t[0] !== '{') return t;
     const name = t.slice(1, -1), has = n => part.settings.find(s => s.name === n);
+    const list = ['who', 'each'].includes(name) && listOf(part);
+    if (list && hasSection(list, values)) return { value: join(partsIn(list, values).map(({ part: p }) => `${lower(say(p, { single: list.single, target }))}${p.amount ? ` ${shownValue({ [list.names[0]]: p.amount }, has(list.names[0]))}` : ''}`)) };
     if (name === 'who') { const on = whoOf(part.settings, values); return { value: FOUR.every(n => on.includes(n)) ? 'everyone' : join(on.map(n => (n === 'target' && lower(target)) || NAMES[n])) || 'nobody' }; }
     if (name === 'each') return { value: join(WHO.filter(n => has(n) && values[n] && values[n] !== '0').map(n => `${n === 'target' && target ? lower(target) : isOneEnemy(n) ? NAMES[n] : n} ${shownValue(values, has(n))}`)) || 'nobody' };
     return has(name) ? { value: names[name] ?? shownValue(values, has(name)) } : '';

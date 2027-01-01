@@ -148,6 +148,27 @@ To use an ability twice, add a suffix to the second one: "rage_stun" and "rage_s
 
 Some abilities ask who they are for with "boss", "target", "enemies", "allies", "aimed enemy" (under the crosshair), "nearest enemy" and "random enemy", each "true" or "false". Some have "where" instead, for a place: "look" is where the boss looks, and the other values are the same names. "target" only works after another ability picked one, such as rage_target_aim, in the slot that it activates. Without one, use "enemies" where the ability has it.
 
+For anything more exact, an ability with the setting "targets" takes a section instead. It then ignores "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy", "random enemy", "where" and its own max distance and angle, so leave those out. This is for a random enemy close to where the boss looks:
+
+	"targets"
+	{
+		"1"
+		{
+			"who"		"enemies"
+			"around"	"look"
+			"distance"	"400.0"
+			"order"		"random"
+			"count"		"1"
+		}
+	}
+
+- Parts are "1", "2" and so on, without gaps. A player who fits in more than one is affected once, by the first
+- "who": enemies, allies, boss, target, other bosses, minions. Only for things that happen at a place also spot or random spot. More than one with commas
+- "around": boss, look, target, enemies, allies, aimed enemy, nearest enemy or random enemy. "forward", "right" and "up" move that point
+- "distance" and "min distance" are from that point. "height" is how far above or below it. "angle" makes it a cone and "width" a line, both in the direction that the boss looks. "visible" "true" leaves out who is behind a wall
+- "count" is how many, or a part such as "50%". "order" is who goes first: closest, farthest, random, crosshair, lowest health, highest health or most damage. "skip" leaves out the first ones
+- An ability with an amount for each group, such as rage_damage, needs "amount" in every part
+
 Conditions, such as an ÜberCharge, are numbers: https://bosscreator.autismobox.com/ai/conditions.txt
 
 Distances are in units. A Soldier is 82 units tall. The rage of Saxton Hale reaches 800.
