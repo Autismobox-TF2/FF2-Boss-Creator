@@ -1,6 +1,6 @@
 # For agents and contributors
 
-`README.md` says what this site is, how to run it, and the rules for issues and pull requests. This file says where things are and how to change them. [docs/notes.md](docs/notes.md) has what earlier changes taught us about FF2, TF2 and testing the site.
+`README.md` says what this site is, how to run it, and the rules for issues and pull requests. This file says where things are and how to change them. [docs/notes.md](docs/notes.md) lists surprising things that FF2 and TF2 do with a boss.
 
 ## Where things are
 
