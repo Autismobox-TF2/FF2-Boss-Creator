@@ -37,6 +37,8 @@
 
 A new ability shows up once `data/parts.json` has it. Add a line to `data/block-looks.json` to give it a name and an icon, and make its animation, see `demos/README.md`. The pop-up of a card shows its description under the name. When that doesn't say enough, put a text in `popup`. A card does one thing: an ability that does more gets several cards under `variants`. Who it hits and where are target cards. The site finds the shared settings of the engine for those, and `places` is for abilities with settings of their own. `rules` are the cards for when a spell can be used. The animation can be added here before the ability is in the engine.
 
+`docs/notes.md` has what earlier changes taught us about FF2, TF2 and testing the site.
+
 Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. The four bosses in `ff2ot/` are the only models made by others here, see `ff2ot/README.md`. Do not add more of those.
 
 ## Pull requests
