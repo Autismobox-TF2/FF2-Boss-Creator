@@ -15,7 +15,7 @@ plugin_name "ff2r_control_abilities". Happens when its slot is activated.
 - width "40.0": Max distance from the crosshair
 - speed "3000.0": Throw speed
 - damage "125.0": Throw damage
-- text "Hold: SPECIAL ATTACK (%d)\nThrow: RELOAD (%d)": Text shown to the boss
+- text "Hold: SPECIAL ATTACK (%d)": Text shown to the boss
 - Sound: a section "sound_grab_hold" of the boss, like sound_begin. Optional
 - Sound: a section "sound_grab_throw" of the boss, like sound_begin. Optional
 

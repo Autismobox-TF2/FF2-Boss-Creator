@@ -36,8 +36,15 @@ export async function loadStage() {
     group.add(over);
   }
 
-  // Models that stand in the map. The same one is only drawn from one copy
-  const places = Map.groupBy ? Map.groupBy(info.props, p => `${p[0]}|${p[7]}`) : info.props.reduce((m, p) => m.set(`${p[0]}|${p[7]}`, [...(m.get(`${p[0]}|${p[7]}`) ?? []), p]), new Map());
+  group.add(...makeProps(info.props), makeSky());
+  group.traverse(o => { o.matrixAutoUpdate = false; });
+  return group;
+}
+
+// Models that stand in the map: [path, x, y, z, pitch, yaw, roll, skin]. The same one is only drawn from one copy
+export function makeProps(props) {
+  const out = [];
+  const places = Map.groupBy ? Map.groupBy(props, p => `${p[0]}|${p[7]}`) : props.reduce((m, p) => m.set(`${p[0]}|${p[7]}`, [...(m.get(`${p[0]}|${p[7]}`) ?? []), p]), new Map());
   for (const list of places.values()) {
     const [path, , , , , , , skin] = list[0], stem = path.slice(0, -4), rad = Math.PI / 180;
     const { mdl, vvd, meshes } = buildModel(...['.mdl', '.vvd', '.dx90.vtx'].map(e => inTf2(stem + e)));
@@ -52,13 +59,15 @@ export async function loadStage() {
       const all = new THREE.InstancedMesh(g, material, at.length);
       at.forEach((matrix, n) => all.setMatrixAt(n, matrix));
       all.frustumCulled = false;
-      all.userData = { props: list.map(p => info.props.indexOf(p)) };
-      group.add(all);
+      all.userData = { props: list.map(p => props.indexOf(p)) };
+      out.push(all);
     }
   }
-  group.traverse(o => { o.matrixAutoUpdate = false; });
+  return out;
+}
 
-  // The sky. Its pictures lie on a box around everything
+// The sky. Its pictures lie on a box around everything
+export function makeSky() {
   const sky = new THREE.Group();
   const face = (name, forward, right, up) => {
     const picture = inTf2(`${SKY}${name}.vtf`), map = texture(picture), f = new THREE.Vector3(...forward), r = new THREE.Vector3(...right), u = new THREE.Vector3(...up);
@@ -77,6 +86,5 @@ export async function loadStage() {
   face('up', [0, 0, 1], [0, -1, 0], [-1, 0, 0]);
   sky.renderOrder = -10;
   sky.children.forEach(m => { m.renderOrder = -10; });
-  group.add(sky);
-  return group;
+  return sky;
 }

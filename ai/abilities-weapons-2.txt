@@ -2,6 +2,20 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+## rage_throwables
+Sets how many throwables players have, such as baseballs, Jarate and Sandviches.
+plugin_name "ff2r_power_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- amount "20": Amount
+- boss "false": If the boss gets this
+- target "true": If the target gets this
+- enemies "false": If enemies get this
+- allies "false": If allies get this
+- aimed enemy "false": If the enemy under the crosshair gets this
+- nearest enemy "false": If the nearest enemy gets this
+- random enemy "false": If a random enemy gets this
+- distance "": Max distance of enemies and allies. Empty means: No max range
+
 ## rage_traitor_shots
 Projectiles of players that miss come back as fireballs.
 plugin_name "ff2r_power_abilities". Happens when its slot is activated.

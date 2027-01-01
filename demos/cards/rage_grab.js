@@ -1,4 +1,4 @@
-// The boss grabs a player, holds them up and throws them away
+// The boss grabs a player, holds them up and lets go
 import { during, ease, go, mix, part, wave } from '../kit.js';
 
 export default {
@@ -9,6 +9,6 @@ export default {
     const up = go(t, TAKE, TAKE + 0.4), fly = part(t, THROW, THROW + 0.6);
     if (t < TAKE) s.man([mix(3.2, 2.4, ease(p)), 1.7], { kind: 'soldier', look: -0.8, arms: p });
     else if (held) s.man([mix(2.4, 1.85, up), 1.7, up * 0.95 + wave(t, 0.3, 0.02)], { kind: 'soldier', look: wave(t, 0.4, 0.8), arms: 0.6 + wave(t, 0.3, 0.4), step: wave(t, 0.25) }, { turn: wave(t, 0.5, 0.12) });
-    else s.man([mix(1.85, 5.6, fly), 1.7, 0.95 + 0.7 * fly * (1 - fly) - fly * 0.4], { kind: 'soldier', arms: 1 }, { turn: fly * 6, alpha: 1 - part(fly, 0.85, 1) });
+    else s.man([1.85 + fly * 0.35, 1.7, 0.95 * (1 - fly * fly)], { kind: 'soldier', look: -0.8, arms: 1 - fly });
   },
 };
