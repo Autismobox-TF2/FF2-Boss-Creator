@@ -99,6 +99,10 @@ let weapons;
 // [{ index, name, class, slot, model, kind }]. The kind says which animations go with it. It can differ per class
 export const loadWeapons = () => (weapons ??= !index ? Promise.resolve([]) : get('weapons.json').then(r => r.json()).then(l => l.map(([index, name, cls, slot, model, kind]) => ({ index, name, class: cls, slot, model, kind })), () => { weapons = undefined; return []; }));
 
+let lists;
+// Particle effects, models and attributes to choose from: { particles: { group: [[name, title]] }, models, attributes: [[number, text, format, value]] }
+export const loadLists = () => (lists ??= !index ? Promise.resolve({ particles: {}, models: {}, attributes: [] }) : get('lists.json').then(r => r.json()).catch(() => { lists = undefined; return { particles: {}, models: {}, attributes: [] }; }));
+
 let firstPerson;
 // How weapons look in first person, from tf2/first-person.json
 export const loadFirstPerson = () => (firstPerson ??= get('first-person.json').then(r => r.json()).catch(e => { firstPerson = undefined; throw e; }));

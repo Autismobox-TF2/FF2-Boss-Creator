@@ -64,7 +64,7 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - low "10": Lowest slot
 - high "15": Highest slot
-- names "Snake eyes ; Nothing ; Full house": Name of each slot, from lowest to highest. Shown to the boss
+- names "": Name of each slot, from lowest to highest. Shown to the boss
 - boss "false": If the boss also gets their own roll and becomes the target. Only with another group
 - target "false": If the target gets their own roll
 - enemies "false": If every enemy gets their own roll and becomes the target. Can't be rerolled
@@ -128,6 +128,15 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - low "20": Slot of the first level. Each next level uses the next slot
 - use "0.0": Fraction of the power to use up (1.0=All)
 
+## rage_random_slot
+Activates random slots.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- low "10": Lowest slot to activate
+- high "14": Highest slot to activate
+- count "1": Amount of unique slots to activate
+- repeat "false": If can cast the same slot when count is enabled
+
 ## rage_repeat
 Activates slots several times.
 plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
@@ -156,19 +165,3 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - high "10": Highest slot to activate if a target was found. Uses "low" if left blank
 - miss_low "": Lowest slot to activate without a target. Uses "miss_high" if left blank
 - miss_high "": Highest slot to activate without a target. Uses "miss_low" if left blank
-
-## rage_target_class
-Activates a slot based on the target's class.
-plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
-- slot "10": Ability slot
-- closest "false": If to target the closest enemy first
-- scout "11": Slot for Scouts. None if left blank
-- soldier "12": Slot for Soldiers
-- pyro "13": Slot for Pyros
-- demoman "14": Slot for Demomen
-- heavy "15": Slot for Heavies
-- engineer "16": Slot for Engineers
-- medic "17": Slot for Medics
-- sniper "18": Slot for Snipers
-- spy "19": Slot for Spies
-- cooldown "0.0": Cooldown

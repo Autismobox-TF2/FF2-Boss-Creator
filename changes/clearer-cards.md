@@ -1,0 +1,11 @@
+- Particle effects, models, weapons and attributes are lists of what TF2 has. You can search in them, or type your own
+- The card for "the player from the trigger" says who that is, such as "The hit player" when a rocket hits someone
+- "Give players attributes" says what each attribute does, shows an example with two, and its link to the TF2 Wiki works again
+- "Give players a weapon" shows which weapon it gives. The weapon class and item number are below it, for weapons that aren't in the list
+- New cards: Super Jump right away, Push players away, Pick one at random, Shoot and reload faster, and Airblast faster
+- The results of "Roll dice" and "Do what the boss chose" each have their own box for a name
+- "Go through a list in order" is now called "One step of a list each time", because every use does the next step
+- "Change rage" is now called "Add or take rage"
+- Cards with a duration of 0 seconds say how long that lasts, such as "until the round ends"
+- Older bosses with a random choice open with the choices apart. They all happened at once before
+- "Pick one at random" warns when it picks more than it has choices, because that breaks the ability in the game

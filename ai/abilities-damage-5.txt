@@ -2,6 +2,23 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+## special_damage_multi
+Changes the damage the boss deals. Other names, such as "special_damage_multi_2", multiply on top of each other.
+plugin_name "ff2r_attack_abilities". Always on, no slot needed.
+- players "2.0": Damage against players
+- buildings "2.0": Damage against buildings
+
+## special_drain_beam
+Hold attack to damage the enemy in front of the boss with a beam. Meant for a Medi Gun.
+plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
+- weapon "tf_weapon_medigun": Classname of the weapon the boss has to hold
+- interval "0.15": Time between hits
+- damage "6.0": Damage per hit
+- heal "0.0": Health the boss gets per hit
+- distance "450.0": Max distance
+- width "40.0": Max distance from the crosshair
+- color "255 ; 60 ; 60 ; 255": Red ; Green ; Blue ; Alpha
+
 ## special_projectile_blast
 The boss's projectiles explode near enemies.
 plugin_name "ff2r_attack_abilities". Always on, no slot needed. Works once per boss.
@@ -29,5 +46,5 @@ plugin_name "ff2r_attack_abilities". Always on, no slot needed.
 - explosion distance "100.0": Distance between explosions
 - explosion radius "150.0": Explosion radius
 - explosion damage "1.0": Damage multiplier of the explosions
-- model "": Rocket model. Uses the default model if left blank
+- model "": Rocket model. Uses the default model if left blank. A path that ends in .mdl
 - particle "": Particle effect on the rockets

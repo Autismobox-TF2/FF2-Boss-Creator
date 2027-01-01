@@ -12,7 +12,7 @@
 // GitHub gives all files the time of the last update. A new script goes on this list too, and tools/check_site.mjs says so when it isn't
 {
   const time = Date.parse(document.lastModified) / 1000, at = path => `${path}?v=${time}`;
-  const scripts = 'js/ammo js/anim js/app js/blocks js/boss js/convert/dialog js/convert/fit js/convert/kinds js/convert/read js/convert/sound js/convert/write js/demos js/dom js/files js/firstperson js/formula js/fps js/get js/jiggle js/keyvalues js/materials js/mdl js/parts js/player js/settings js/sounds js/stage js/targets js/tf2 js/viewer js/vtf js/zip demos/kit demos/things';
+  const scripts = 'js/ammo js/anim js/app js/blocks js/boss js/convert/dialog js/convert/fit js/convert/kinds js/convert/read js/convert/sound js/convert/write js/demos js/dom js/files js/firstperson js/formula js/fps js/get js/jiggle js/keyvalues js/lists js/materials js/mdl js/parts js/player js/settings js/sounds js/stage js/targets js/tf2 js/viewer js/vtf js/zip demos/kit demos/things';
   const imports = { three: './vendor/three.module.min.js' };
   for (const s of scripts.split(' ')) imports[`./${s}.js`] = at(`./${s}.js`);
   document.write(`<link rel="stylesheet" href="${at('css/site.css')}"><link rel="stylesheet" href="${at('css/demos.css')}"><script type="importmap">${JSON.stringify({ imports })}<\/script>`);

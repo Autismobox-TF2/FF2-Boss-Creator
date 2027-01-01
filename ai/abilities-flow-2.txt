@@ -2,6 +2,22 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+## rage_target_class
+Activates a slot based on the target's class.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "10": Ability slot
+- closest "false": If to target the closest enemy first
+- scout "11": Slot for Scouts. None if left blank
+- soldier "12": Slot for Soldiers
+- pyro "13": Slot for Pyros
+- demoman "14": Slot for Demomen
+- heavy "15": Slot for Heavies
+- engineer "16": Slot for Engineers
+- medic "17": Slot for Medics
+- sniper "18": Slot for Snipers
+- spy "19": Slot for Spies
+- cooldown "0.0": Cooldown
+
 ## rage_target_near
 Targets the nearest enemy.
 plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
