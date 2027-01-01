@@ -13,7 +13,7 @@ export const loadTutorials = () => fetchFile('data/tutorials.json').then(r => r.
 const TRIGGER = /^trigger:/, CHAIN = /^chain:/;
 // A card that is another card with other values has its title behind the name of the ability, such as "rage_place:Save a place"
 export const nameOf = part => (part.preset ? `${part.name}:${part.short}` : cardName(part));
-// Cards that share their animation with another card still have a tutorial of their own
+// Cards that share their clip with another card still have a tutorial of their own
 export const tutorialOf = b => { const part = partOf(b), own = part && nameOf(part); return own in tutorials ? own : demoOf(b); };
 const extras = part => part?.places.find(p => p.kind === 'addons');
 // The tutorial of an add-on is that of its card, with the add-on in it

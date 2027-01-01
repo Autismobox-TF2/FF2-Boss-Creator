@@ -1,49 +1,38 @@
-// The small animations of the cards: in the pop-up of a card, and in the details of a block. demos/README.md is about making them.
+// The clips and pictures of the cards: in the pop-up of a card, and in the details of a block. tf2/cards/README.md is about making them.
 import { el, fill, icon } from './dom.js';
 import { address, fetchFile } from './get.js';
 import { partOf } from './parts.js';
 
-// The name of the card of a block, which is also the name of its animation. A card made out of one value of an ability has
+// The name of the card of a block, which is also the name of its clip. A card made out of one value of an ability has
 // that value behind it, such as "special_mobility:1"
 export const cardName = part => part.name + (part.value != null ? `:${part.value}` : '');
 // An ability that is split into several cards can be on the board as a whole, such as one from a config. Then it shows the first card.
-// Old abilities without a card of their own show the one that took their place
-const INSTEAD = { rage_rockets: 'rage_projectiles:eyes', rage_meteors: 'rage_projectiles:sky', special_gravity: 'rage_gravity', special_scale: 'rage_scale', special_color: 'rage_color', rage_danmaku_teleport: 'rage_teleport_aim', rage_block_weapon: 'rage_disarm', rage_stun: 'rage_daze', rage_overlay: 'rage_picture:show', rage_cloneattack: 'rage_minions:dead', rage_new_weapon: 'rage_give_weapon', special_menu_manager: 'special_spell_menu', rage_random_slot: 'rage_dice', special_interval: 'special_timer' };
-export const partCard = part => (!part || part.preset ? null : part.variants?.length ? cardName(part.variants[0]) : INSTEAD[part.name] ?? cardName(part));
+// Old abilities without a card of their own show the one that took their place, or the closest one
+const INSTEAD = { rage_rockets: 'rage_projectiles:eyes', rage_meteors: 'rage_projectiles:sky', special_gravity: 'rage_gravity', special_scale: 'rage_scale', special_color: 'rage_color', rage_danmaku_teleport: 'rage_teleport_aim', rage_block_weapon: 'rage_disarm', rage_stun: 'rage_daze', rage_overlay: 'rage_picture:show', rage_cloneattack: 'rage_minions:dead', rage_new_weapon: 'rage_give_weapon', special_menu_manager: 'special_spell_menu', special_interval: 'special_timer', rage_lock_up: 'rage_projectiles:homing', rage_instant_teleport: 'rage_teleport_aim', rage_matrix_attack: 'rage_slow_time', special_dissolve: 'special_ragdoll', rage_slam: 'special_weighdown', special_water_weakness: 'special_water', rage_command: 'rage_change_setting' };
+export const partCard = part => (!part || part.preset ? null : INSTEAD[part.name] ?? cardName(part.variants?.[0] ?? part));
 export const demoOf = b => (b.target ? `target:${b.target}` : b.on != null ? `trigger:${b.on}` : b.sound ? 'sound' : b.run ? 'chain' : partCard(partOf(b)));
 export const fileName = card => card.replace(/[: ]/g, '-');
-export const demoFile = card => `demos/cards/${fileName(card)}.js`;
-// Animations made by humans can be any of these, in any style and size
-export const VIDEOS = ['webm', 'mp4'], IMAGES = ['gif', 'webp', 'png', 'svg'];
+export const VIDEOS = ['webm', 'mp4'], IMAGES = ['jpg', 'png', 'webp'];
 
 let list;
-const known = () => (list ??= fetchFile('demos/index.json').then(r => (r.ok ? r.json() : {})).catch(() => ({})));
+const known = () => (list ??= fetchFile('tf2/cards/index.json').then(r => (r.ok ? r.json() : {})).catch(() => ({})));
 
-// A box with the animation, which stays hidden when a card has none. Nothing is loaded before this is called
+// A box with the clip, which stays hidden when a card has none. Nothing is loaded before this is called
 export function demo(card) {
   const box = el('div.demo', { hidden: true });
   const load = async () => {
-    if (!card || !(card in await known())) return;
-    // The list has the file of a human-made animation behind the letters of the card
-    const human = (await known())[card].split(' ')[1], type = human?.split('.').pop();
-    if (human && type !== 'js') {
-      box.classList.add('own');
-      box.append(await (VIDEOS.includes(type) ? video : image)(address(`demos/human/${human}`)));
-      box.hidden = false;
-    } else {
-      const [kit, { default: scene }] = await Promise.all([import('../demos/kit.js'), import(address(human ? `../demos/human/${human}` : `../${demoFile(card)}`))]);
-      const canvas = el('canvas', { ariaHidden: 'true' });
-      box.append(canvas);
-      box.hidden = false;
-      kit.play(canvas, scene);
-    }
+    // The list has the file behind the letters of the card
+    const file = card && (await known())[card]?.split(' ')[1];
+    if (!file) return;
+    box.append(await (VIDEOS.includes(file.split('.').pop()) ? video : image)(address(`tf2/cards/${file}`)));
+    box.hidden = false;
     box.dispatchEvent(new Event('ready'));
   };
-  load().catch(() => { /* the card works without its animation */ });
+  load().catch(() => { /* the card works without its clip */ });
   return box;
 }
 
-// A click pauses these too. A paused picture goes back to its first moment
+// A click pauses it
 async function video(src) {
   const node = el('video', { src, muted: true, loop: true, playsInline: true, autoplay: true, ariaHidden: 'true' });
   await new Promise((done, fail) => { node.onloadeddata = done; node.onerror = fail; node.load(); });
@@ -53,10 +42,6 @@ async function video(src) {
 async function image(src) {
   const node = el('img', { src, alt: '' });
   await node.decode();
-  const first = el('canvas', { width: node.naturalWidth || 480, height: node.naturalHeight || 256, ariaHidden: 'true' });
-  first.getContext('2d').drawImage(node, 0, 0, first.width, first.height);
-  first.addEventListener('click', () => first.replaceWith(node));
-  node.addEventListener('click', () => node.replaceWith(first));
   return node;
 }
 

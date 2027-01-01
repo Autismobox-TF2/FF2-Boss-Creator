@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const playwright = createRequire(import.meta.url)('playwright');
 const HERE = fileURLToPath(new URL('../', import.meta.url));
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.webm': 'video/webm', '.jpg': 'image/jpeg' };
 const value = name => { const n = process.argv.indexOf(name); return n < 0 ? null : process.argv[n + 1]; };
 const before = value('--before') && resolve(value('--before')), browsers = value('--browser')?.split(',') ?? ['chromium', 'firefox'];
 const problems = [];
@@ -41,7 +41,7 @@ const address = `http://127.0.0.1:${server.address().port}/`;
 // ---------- The list of scripts in index.html ----------
 
 const list = readFileSync(join(HERE, 'index.html'), 'utf8').match(/const scripts = '([^']*)'/)[1].split(' ').map(s => `${s}.js`);
-const scripts = ['js', 'js/convert', 'demos'].flatMap(d => readdirSync(join(HERE, d)).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`));
+const scripts = ['js', 'js/convert'].flatMap(d => readdirSync(join(HERE, d)).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`));
 for (const s of scripts) if (!list.includes(s)) problems.push(`${s} is not on the list of scripts in index.html`);
 for (const s of list) if (!scripts.includes(s)) problems.push(`index.html has ${s} on its list of scripts, but that file is gone`);
 
@@ -57,7 +57,7 @@ function watch(page, where, bare = true) {
   page.on('response', r => { if (r.status() >= 400) add(`${r.url().replace(address, '')} gives error ${r.status()}`); });
   if (bare) page.on('request', r => {
     const path = r.url().replace(address, '');
-    if (/^(js|css|data|demos|examples|icons)\b.*\.(js|css|json|svg|txt)$/.test(path)) add(`${path} is loaded without "?v=". Use address() or fetchFile() from js/get.js, or the list in index.html`);
+    if (/^(js|css|data|examples|icons)\b.*\.(js|css|json|svg|txt)$/.test(path)) add(`${path} is loaded without "?v=". Use address() or fetchFile() from js/get.js, or the list in index.html`);
   });
   return add;
 }
@@ -88,10 +88,14 @@ async function use(page) {
     await page.waitForTimeout(3000);
     await page.click('#first');
   }
-  // The pop-up of a card has an animation
+  // The pop-up of a card has a clip
   await page.click('[data-tab="abilities"]');
-  const card = page.locator('[draggable="true"]:visible').first();
-  if (await card.count()) { await card.hover(); await page.waitForTimeout(1500); }
+  const find = page.locator('#find');
+  await find.fill('super jump');
+  const card = page.locator('#palette .piece:visible').first();
+  await card.hover({ timeout: 10000 });
+  await page.waitForFunction(() => document.querySelector('#tip video')?.currentTime > 0, null, { timeout: 10000 }).catch(() => { throw new Error('The pop-up of a card plays no clip'); });
+  await find.fill('');
   // The picture of a range. Without 3D, it never comes
   for (const block of await page.locator('#canvas .block .head').all()) {
     await block.click();
