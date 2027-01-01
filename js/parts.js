@@ -3,8 +3,8 @@
 
 import { iconOf } from './dom.js';
 import { fetchFile } from './get.js';
-import { prepareSetting, setConditions, shortTitle } from './settings.js';
-import { isOneEnemy, placesOf, rulesOf } from './targets.js';
+import { group, prepareSetting, setConditions, shortTitle, unused } from './settings.js';
+import { cardsIn, isOneEnemy, placesOf, rulesOf } from './targets.js';
 
 export const parts = { list: [], categories: {}, targets: {}, from: {} };
 let looks, details = {};
@@ -87,17 +87,33 @@ function prepare(p) {
   // A trigger can go inside another one, unless it needs the whole round or has a row of slots
   part.nests = p.kind === 'passive' && category === 'when' && !looks.alone.includes(p.name) && !part.items && links.every(l => ['range', 'one'].includes(l.type));
   part.places = placesOf(part.settings, looks.places[p.name]);
+  part.main = looks.main?.[p.name];
   // One ability can be several cards. "is" has the settings that make it that card, with ! for any other value
   const split = looks.variants[p.name];
   if (split) part.variants = Object.entries(split).map(([value, { title: t, icon: sign, hide = [], is, start = {} }]) => {
     const settings = part.settings.map(s => ({ ...s, start: start[s.name] ?? (is[s.name]?.[0] === '!' ? undefined : is[s.name]) ?? s.start, hidden: s.hidden || hide.includes(s.name) || (s.name in is && is[s.name][0] !== '!') }));
-    return { ...part, about: about[`${p.name}:${value}`] ?? part.about, popup: looks.popup?.[`${p.name}:${value}`] ?? (about[`${p.name}:${value}`] || part.popup), title: t, short: looks.short[`${p.name}:${value}`] ?? shortTitle(t), icon: sign, value, is, settings, unlinked: links.filter(l => hide.includes(l.low)).map(l => l.key), places: placesOf(settings, looks.places[p.name]) };
+    return { ...part, main: looks.main?.[`${p.name}:${value}`] ?? part.main, about: about[`${p.name}:${value}`] ?? part.about, popup: looks.popup?.[`${p.name}:${value}`] ?? (about[`${p.name}:${value}`] || part.popup), title: t, short: looks.short[`${p.name}:${value}`] ?? shortTitle(t), icon: sign, value, is, settings, unlinked: links.filter(l => hide.includes(l.low)).map(l => l.key), places: placesOf(settings, looks.places[p.name]) };
   });
   // The same ability with other values to start with. With "is", a block with those values has that name too
   part.presets = (looks.presets?.[p.name] ?? []).map(({ title: t, short, icon: sign, start = {}, is, popup, category: c = category }) => ({
     ...part, title: t, short: short ?? shortTitle(t), icon: sign ?? part.icon, popup, about: popup, category: c, is, preset: true, settings: part.settings.map(s => ({ ...s, start: start[s.name] ?? s.start })),
   }));
   return part;
+}
+
+// The settings of a card that have a box: not its connections, its target cards, and what does nothing with these values
+export function shownSettings(part, values, hidden = new Set()) {
+  const skip = new Set([...linked(part.links), part.items?.key, ...part.places.flatMap(p => p.owns), ...hidden]), targets = part.places.flatMap(p => cardsIn(p, values));
+  return group(part.settings.filter(s => !skip.has(s.name) && !s.hidden && !unused(s, values, targets)));
+}
+// The settings that are on the card, and the ones that are folded in below it. "main" in block-looks.json has the first ones, in
+// their order. Without it, only a short list fits, and nothing is folded in
+export const MOST_SHOWN = 7;
+export function splitSettings(part, all) {
+  const first = part?.main ?? [], of = s => { const n = first.indexOf(s.name); return n < 0 ? first.length : n; };
+  const top = all.filter(s => first.includes(s.name) || part?.title.includes(`{${s.name}}`)).sort((a, b) => of(a) - of(b)), rest = all.filter(s => !top.includes(s));
+  const room = part?.main ? 0 : rest.length > MOST_SHOWN ? Math.max(0, 5 - top.length) : rest.length, extra = rest.slice(room);
+  return extra.length < 2 ? [[...top, ...rest], []] : [[...top, ...rest.slice(0, room)], extra];
 }
 
 // The card of a block. A boss can use an ability in a way that none of its cards do. Then the block has all settings of the ability

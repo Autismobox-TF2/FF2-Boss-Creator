@@ -1,7 +1,7 @@
 // The Abilities screen: the palette, the blocks and the settings of the selected block.
 import { $, el, fill, icon, draggable, scrollButton, scrollRow, toast } from './dom.js';
-import { parts, partById, partOf, linked, mouthLabel } from './parts.js';
-import { ALWAYS, group as grouped, settingRow, titleBits, shownValue, unused } from './settings.js';
+import { parts, partById, partOf, mouthLabel, shownSettings, splitSettings } from './parts.js';
+import { ALWAYS, group as grouped, settingRow, titleBits, shownValue } from './settings.js';
 import { loadNames } from './lists.js';
 import { apply, cardsIn, putCard, settingsIn, swapCard, takeCard } from './targets.js';
 import { demo, demoOf, tip } from './demos.js';
@@ -520,17 +520,14 @@ function drawInspector(force = false) {
       app.soundAdder(path => { app.change(() => b.sound.push(path)); drawBlocks(); }, 'Add another sound'));
   } else if (!b.run && b.on == null) {
     if (part?.about) rows.unshift(el('p', {}, linkify(`${part.about}.`)));
-    const known = new Set(part?.settings.map(s => s.name)), hidden = linked(part?.links ?? []).add(part?.items?.key);
+    const known = new Set(part?.settings.map(s => s.name)), hidden = new Set();
     for (const l of part?.links ?? []) if (l.names === 'names' && b.rows?.[l.key]) { hidden.add('names'); rows.push(resultNames(b, l, part.settings.find(s => s.name === 'names'))); }
-    const title = part?.title ?? '', targets = (part?.places ?? []).flatMap(p => cardsIn(p, b.values));
-    part?.places.forEach(p => p.owns.forEach(k => hidden.add(k)));
     if (b.values.duration === ALWAYS && list === alwaysOn()?.blocks) hidden.add('duration');
     const who = targetName(app.boss, b), about = s => (who && /the player from the trigger/i.test(s.label) ? { ...s, label: s.label.replace(/the player from the trigger/i, who[0].toLowerCase() + who.slice(1)) } : s);
-    const all = [...grouped((part?.settings ?? []).filter(s => !hidden.has(s.name) && !s.hidden && !unused(s, b.values, targets))), ...Object.keys(b.values).filter(k => !known.has(k)).map(name => ({ name, label: name, type: 'text' }))];
-    // The ones in the title come first, and long lists are folded in
-    const main = all.filter(s => title.includes(`{${s.name}}`)), rest = all.filter(s => !main.includes(s)), room = rest.length > 7 ? Math.max(0, 5 - main.length) : rest.length;
-    rows.push([...main, ...rest.slice(0, room)].map(s => row(b.values, about(s), b.id)));
-    if (rest.length > room) rows.push(el('details.more', { open: moreOpen, ontoggle: e => { moreOpen = e.target.open; } }, el('summary', {}, `${rest.length - room} more settings`), el('div', {}, rest.slice(room).map(s => row(b.values, about(s), b.id)))));
+    const all = [...(part ? shownSettings(part, b.values, hidden) : []), ...Object.keys(b.values).filter(k => !known.has(k)).map(name => ({ name, label: name, type: 'text' }))];
+    const [main, extra] = splitSettings(part, all);
+    rows.push(main.map(s => row(b.values, about(s), b.id)));
+    if (extra.length) rows.push(el('details.more', { open: moreOpen, ontoggle: e => { moreOpen = e.target.open; } }, el('summary', {}, `${extra.length} more settings`), el('div', {}, extra.map(s => row(b.values, about(s), b.id)))));
     for (const l of part?.links ?? []) if (b.rows?.[l.key] && l.names !== 'names' && !rowCount(b, l)) {
       const options = b.rows[l.key];
       rows.push(el('div.row', {}, act(`Add a ${part.word ?? 'option'}`, () => options.push([])), act(`Remove the last ${part.word ?? 'option'}`, () => options.pop(), options.length < 2 || options.at(-1).length > 0)));
