@@ -684,6 +684,7 @@
     "special_hud_text": "It stays on the screen, such as to explain a button",
     "rage_disguise": "They look like one of their enemies, as if they used a Disguise Kit",
     "special_mvm_teleporter": "Without a teleporter, they come in at the normal place",
+    "rage_weapon_steal": "The rage also makes the next hit take the weapon of an enemy",
     "special_minion_master": "They can't do anything for a while. Minions often die together with the boss, so turn that off on their card",
     "special_glide": "The boss falls slowly for a while. Jumping again stops it",
     "rage_shuffle": "They trade places with each other",

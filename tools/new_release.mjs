@@ -22,7 +22,7 @@ const lines = JSON.stringify(releases, null, 1).replace(/\[[^\][]*\]/g, l => l.r
 writeFileSync(path('releases'), `${lines}\n`);
 writeFileSync(path('parts'), readFileSync(file));
 console.log(`${abilities.length} new abilities, new settings on ${Object.keys(settings).length} others`);
-// What the new cards still need, such as a description, a tutorial or an animation. The same checks run on the pull request
+// What the new cards still need, such as a description, a tutorial or a clip. The same checks run on the pull request
 for (const check of ['cards', 'tutorials', 'demos']) {
   const { status, stdout, stderr } = spawnSync(process.execPath, [fileURLToPath(new URL(`check_${check}.mjs`, import.meta.url))], { encoding: 'utf8' });
   if (status) console.log(`\nStill to do, from tools/check_${check}.mjs:\n${stdout}${stderr}`);

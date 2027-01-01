@@ -1818,10 +1818,10 @@
       ]
     },
     "rage_weapon_steal": {
-      "result": "After the rage, the boss can pick up weapons of dead players.",
+      "result": "After the rage, the next hit takes the weapon of that enemy instead of hurting them. The boss can also pick up dropped weapons.",
       "example": {"0": [["rage_weapon_steal"]]},
       "steps": [
-        {"card": "rage_weapon_steal", "settings": ["pickups"], "text": "The boss walks over a weapon to get it."}
+        {"card": "rage_weapon_steal", "settings": ["pickups"], "text": "The boss walks over a weapon to get it. That works the whole round, also before the rage."}
       ]
     },
     "special_danmaku_soul": {
