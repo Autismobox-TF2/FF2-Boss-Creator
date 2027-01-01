@@ -6,7 +6,8 @@ import { emptyBoss, eachBlock, newBlock, newId, newItem, targetName } from './bo
 import { parts, partOf } from './parts.js';
 import { group, settingRow } from './settings.js';
 import { OF_SLOT, newSound } from './sounds.js';
-import { apply, cardsIn, putCard, settingsIn } from './targets.js';
+import { apply, cardsIn, listOf, partIn, putCard, settingsIn } from './targets.js';
+import { partRow, partSettings } from './chooser.js';
 
 let tutorials = {};
 export const loadTutorials = () => fetchFile('data/tutorials.json').then(r => r.json()).then(t => { tutorials = t.cards; }).catch(() => { /* the cards work without them */ });
@@ -45,7 +46,7 @@ function makeCard([card, values = {}, mouths = {}], chains, boss) {
   const part = partOfCard(card), make = list => list.map(c => makeCard(c, chains, boss));
   if (!part) throw new Error(`There is no card "${card}"`);
   const b = newBlock(part);
-  const put = (to, settings, from) => { for (const [k, v] of Object.entries(from)) { if (k !== 'name' && !settings.some(s => s.name === k)) throw new Error(`"${card}" has no setting "${k}"`); if (v === null) delete to[k]; else to[k] = structuredClone(v); } };
+  const put = (to, settings, from) => { for (const [k, v] of Object.entries(from)) { if (k !== 'name' && !settings.some(s => s.name === k)) throw new Error(`"${card}" has no setting "${k}"`); if (v === null) delete to[k]; else to[k] = k === 'targets' ? v.map((part, n) => ({ k: String(n + 1), c: Object.entries(part).map(([k, v]) => ({ k, v })) })) : structuredClone(v); } };
   const connect = (to, from) => { for (const [k, list] of Object.entries(from)) { if (!to[k]) throw new Error(`"${card}" has no connection "${k}"`); to[k] = make(list); } };
   const { spells, sounds, ...rest } = mouths, rows = Object.entries(rest).filter(([k]) => b.rows?.[k]);
   put(b.values, part.settings, values);
@@ -97,6 +98,11 @@ function readText(text) {
     return { name };
   });
 }
+// The card of the "targets" section that a step is about, with its boxes
+function partOfStep(block, target) {
+  const place = target && listOf(partOf(block)), part = place && partIn(place, block.values, target);
+  return part && target[0] === '#' ? { part, all: partSettings(place, part, { name: partOf(block).name }).flat() } : null;
+}
 // The settings of a card, or of a spell in it
 const settingsOf = (block, spell) => (spell != null ? partOf(block)?.items.settings : partOf(block)?.settings) ?? [];
 // Goes through a tutorial without drawing it, and throws when something in it doesn't exist. For tools/check_tutorials.mjs
@@ -104,8 +110,8 @@ export function checkTutorial(t) {
   const boss = exampleBoss(t);
   for (const text of [t.result, ...t.steps.map(s => s.text)]) readText(text);
   for (const s of t.steps) {
-    const { block } = aboutStep(boss, s);
-    for (const name of s.settings ?? []) if (!settingsOf(block, s.spell).some(x => x.name === name && !x.hidden)) throw new Error(`"${s.card}" shows no setting "${name}"`);
+    const { block, target } = aboutStep(boss, s), own = partOfStep(block, target);
+    for (const name of s.settings ?? []) if (own ? !own.all.some(x => x.name === name) : !settingsOf(block, s.spell).some(x => x.name === name && !x.hidden)) throw new Error(`"${s.card}" shows no setting "${name}"`);
   }
   return boss;
 }
@@ -120,7 +126,8 @@ export function openTutorial(t, title, { draw, setting, adder }) {
     const { block, target, trigger } = aboutStep(boss, s), at = trigger != null ? tree.querySelector(`[data-trigger="${trigger}"] > .hat`) : tree.querySelector(`[data-id="${block.id}"]`).querySelector(target ? `.target[data-name="${target}"]` : '.head');
     const numbers = [...at.children].find(x => x.matches('.numbers')) ?? at.appendChild(el('span.numbers'));
     numbers.append(el('b.number', {}, n + 1));
-    const rows = block ? group(settingsOf(block, s.spell).filter(x => s.settings?.includes(x.name))).map(x => (s.spell != null ? settingRow(block.items[s.spell].values, x, () => {}, []) : settingRow(block.values, setting(boss, block, x), () => {}, []))) : [];
+    const own = block && partOfStep(block, target);
+    const rows = own ? own.all.filter(x => s.settings?.includes(x.name)).map(x => partRow(() => own.part, x, () => {})) : block ? group(settingsOf(block, s.spell).filter(x => s.settings?.includes(x.name))).map(x => (s.spell != null ? settingRow(block.items[s.spell].values, x, () => {}, []) : settingRow(block.values, setting(boss, block, x), () => {}, []))) : [];
     return el('li', {}, el('b.number', {}, n + 1), el('div', {}, el('p', {}, words(s.text, target === 'target' && targetName(boss, block))), rows.length > 0 && el('div.shown', { inert: true }, rows)));
   });
   d.classList.add('wide', 'tutorial');

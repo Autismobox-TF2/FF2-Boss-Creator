@@ -45,7 +45,7 @@ async function tryCard(page, card) {
   // First the card itself: out of the list, or for the ones that go in another card, on a boss that has it
   if (kind === 'target' || kind === 'chain') {
     await open(example);
-    await click(kind === 'target' ? `#canvas .target[data-name="${value}"]` : '#canvas .block.chain .head');
+    await click(kind === 'target' ? parts.targets[value]?.part ? '#canvas .target[data-name^="#"]' : `#canvas .target[data-name="${value}"]` : '#canvas .block.chain .head');
   } else if (kind === 'trigger') {
     const boss = emptyBoss();
     boss.scripts.find(s => s.trigger === '0').blocks.push({ id: newId(), on: value, mouths: { '': [freshCard(boss, newBlock(offered.find(p => p.name === 'rage_freeze')))] } });

@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to e2891ac390dfd8ecf86cfe24ec4f261eba8a1b01. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 542a4e245190a0ad669accadf1a691a6fcdb7333. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
@@ -75,6 +75,15 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - "Crouch to be hard to push" no longer changes the crouch speed of a new boss. There is a card for that, which goes into it
 - "Hold a button to fly" is silent on a new boss. Its sounds are cards that go into it
 - New sounds and particle effects for the toxic cloud, healing teammates, invisible players and taunts
+- Fixed: the card "Change the music" kept a length of 60 seconds for every song. It now fills in the length of the song
+- Fixed: a sound typed with "sound/" in front, or with a space around it, now plays, and a song typed like that gets its length too
+- Added: a "Reset" button next to the length of a song, which turns it back to how long the song really is
+- New: choose exactly who an ability is for and where, such as a random enemy near where the boss looks, the 3 enemies with the least health or everyone in a cone. Works on more than 100 cards
+- A picture from the game on every target shows who it picks. You can drag the spot where the boss looks
+- New ready-made targets, such as enemies in front of the boss, in a line, behind the boss, only who the boss can see, other bosses, minions and random spots
+- One ability can have several targets, each with its own amount where it has one
+- A warning when a target adds nobody, because another one has them already
+- "Wait" inside "For each target" waits for every player
 
 ## Version 1.2026.12.29
 

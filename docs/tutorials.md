@@ -8,6 +8,8 @@ An add-on needs none. The site shows the example of the card that it is on, with
 - `example`: the cards under each trigger, as `[card, { setting: value }, { connection: [cards] }]`. Triggers have their slot or `always` as name. Settings that are left out are those of a new card, and `null` removes one. The first connection is `""`. One with options, such as the results of dice, has a list of cards for each option. `"spells"` has `[settings, connections]` for each spell. `"sounds"` has the paths of the sounds of a card such as `rage_target_sound`, or `{ section: [paths] }` for sounds of the whole boss. `["sound", path]` plays a sound, and `["chain", name]` runs the cards under the trigger `chain:name`.
 - `steps`: `text`, and `card` for the card that gets the number. `target` puts it on a target card. `settings` are shown below the text as they are in the example. `trigger:0` is a trigger, and `spell` the number of a spell that the settings belong to.
 
+Who and where can also be `"targets": [{ "who": "enemies", "around": "look", "distance": "400.0" }]`, with the settings of the engine's section for each card. `"target": "#1"` in a step is the first of them, and `settings` are then settings of that card.
+
 Write the name of a card as `{rage_freeze}` and of a setting as `{rage_freeze/duration}`. The site fills in what they are called now, so a tutorial stays right when a name changes.
 
 - Show one use that someone would really put on a boss, as small as possible. Visitors can add it to their boss with one click, so it has to work without changes.
