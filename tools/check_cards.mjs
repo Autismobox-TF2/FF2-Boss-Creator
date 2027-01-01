@@ -3,7 +3,7 @@
 // Usage: node tools/check_cards.mjs    With --list it prints every card with its settings, to read them all.
 import { readFileSync } from 'node:fs';
 import { MOST_SHOWN, parts, setParts, shownSettings, splitSettings } from '../js/parts.js';
-import { newBlock } from '../js/boss.js';
+import { check, eachBlock, emptyBoss, freshCard, newBlock, writeConfig } from '../js/boss.js';
 
 const root = new URL('../', import.meta.url), json = n => JSON.parse(readFileSync(new URL(`data/${n}.json`, root), 'utf8')), looks = json('block-looks');
 setParts(json('parts'), looks, json('setting-looks'), json('conditions'), json('releases'));
@@ -23,6 +23,45 @@ for (const p of cards) {
     console.log(`${p.short}\n  ${p.title}\n  ${p.popup}\n  ${[...top.map(line), ...(extra.length ? ['--- more settings'] : []), ...extra.map(line)].join('\n  ')}\n`);
   }
 }
+// Every "Solve" button has to take its warning away, without a change to the settings of the cards that were there
+const valuesOf = boss => { const out = new Map(); eachBlock(boss, b => out.set(b.id, JSON.stringify(b.values ?? {}))); return out; };
+let solved = 0;
+function solveAll(where, boss) {
+  for (let n = 0; n < 9; n++) {
+    const c = check(boss, [], () => true).find(x => x.solve);
+    if (!c) return;
+    if (n > 7) wrong.push(`${where}: "Solve" goes on and on with "${c.text}"`);
+    const before = valuesOf(boss), card = c.solve(), after = valuesOf(boss);
+    solved++;
+    if (!card?.id || !after.has(card.id)) wrong.push(`${where}: "Solve" of "${c.text}" gives no card to show`);
+    if (check(boss, [], () => true).some(x => x.text === c.text)) wrong.push(`${where}: "Solve" doesn't solve "${c.text}"`);
+    // Only a target card goes into a card that is there
+    if (!/Put a target card in it/.test(c.text)) for (const [id, v] of before) if (after.get(id) !== v) wrong.push(`${where}: "Solve" of "${c.text}" changed ${v} into ${after.get(id)}`);
+  }
+}
+const withCard = (trigger, make) => { const boss = emptyBoss(); boss.scripts.find(s => s.trigger === trigger).blocks.push(freshCard(boss, make())); return boss; };
+for (const p of cards) {
+  const boss = withCard(p.kind === 'passive' ? 'always' : '0', () => newBlock(p));
+  solveAll(p.short, boss);
+  // And with none of its target cards
+  const bare = withCard(p.kind === 'passive' ? 'always' : '0', () => { const b = newBlock(p); for (const k of p.places.flatMap(x => x.owns)) delete b.values[k]; return b; });
+  solveAll(`${p.short} without a target`, bare);
+  writeConfig(boss);
+}
+// The uses of one button say nothing about another
+{
+  const boss = emptyBoss(), always = boss.scripts.find(s => s.trigger === 'always').blocks, rage = boss.scripts.find(s => s.trigger === '0').blocks, card = name => freshCard(boss, newBlock(parts.list.find(p => p.name === name)));
+  always.push(card('special_button'));
+  always.push(card('special_button'));
+  rage.push(card('rage_button_uses'));
+  const [one, two] = always, uses = rage[0], about = () => check(boss, [], () => true).filter(c => /uses/.test(c.text)).length;
+  uses.values.ability = one.name;
+  two.values.limited = 'true';
+  if (one.name === two.name) wrong.push('two buttons have the same name');
+  if (about() !== 2) wrong.push(`uses for a button without "limited", and a "limited" button without uses, should give two warnings, not ${about()}`);
+  uses.values.ability = two.name;
+  if (about() !== 0) wrong.push('uses for the right button still give a warning');
+}
 for (const key of Object.keys(looks.main)) { const [name, value] = key.split(':'), p = parts.list.find(x => x.name === name); if (!p || (value && !p.variants?.some(v => v.value === value))) wrong.push(`"main" has "${key}", which is not a card`); }
-console.log(wrong.length ? `${wrong.join('\n')}\n\n${wrong.length} of ${cards.length} cards need another look, see docs/cards.md` : `All ${cards.length} cards are fine`);
+console.log(wrong.length ? `${wrong.join('\n')}\n\n${wrong.length} of ${cards.length} cards need another look, see docs/cards.md` : `All ${cards.length} cards are fine, and "Solve" worked ${solved} times`);
 process.exit(wrong.length ? 1 : 0);

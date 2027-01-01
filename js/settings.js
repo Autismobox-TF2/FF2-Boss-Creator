@@ -148,7 +148,8 @@ export const ALWAYS = '9999';
 
 // The title of a card in pieces: text, and { value } for what the settings fill in.
 // Next to its target cards (cards), a title doesn't say who it is for
-export function titleBits(part, values, cards = false, target = '') {
+// names has what to say for some settings instead of their value
+export function titleBits(part, values, cards = false, target = '', names = {}) {
   const inCards = name => cards && part.places.some(p => p.owns.includes(name));
   // An empty distance has no limit, so it isn't mentioned
   // The attributes and the weapon are only for the card. Comments in the config don't have them
@@ -162,7 +163,7 @@ export function titleBits(part, values, cards = false, target = '') {
     const name = t.slice(1, -1), has = n => part.settings.find(s => s.name === n);
     if (name === 'who') { const on = whoOf(part.settings, values); return { value: FOUR.every(n => on.includes(n)) ? 'everyone' : join(on.map(n => (n === 'target' && lower(target)) || NAMES[n])) || 'nobody' }; }
     if (name === 'each') return { value: join(WHO.filter(n => has(n) && values[n] && values[n] !== '0').map(n => `${n === 'target' && target ? lower(target) : isOneEnemy(n) ? NAMES[n] : n} ${shownValue(values, has(n))}`)) || 'nobody' };
-    return has(name) ? { value: shownValue(values, has(name)) } : '';
+    return has(name) ? { value: names[name] ?? shownValue(values, has(name)) } : '';
   });
 }
 // The title without the values in it: "Freeze {who} for {duration} seconds" is "Freeze players"
@@ -246,9 +247,9 @@ function killIconEditor(value, save) {
   return box;
 }
 
-// One setting. change(edits, again, merge) gets the new values, null to remove one. again draws the settings anew
+// One setting. s.also gets a new value and gives the edits that go with it. change(edits, again, merge) gets the new values, null to remove one. again draws the settings anew
 export function settingRow(values, s, change, files) {
-  const v = values[s.name], put = (x, merge) => change({ [s.name]: x === '' && !s.clear ? null : x }, false, merge && s.name);
+  const v = values[s.name], put = (x, merge) => change({ [s.name]: x === '' && !s.clear ? null : x, ...s.also?.(x) }, !!s.also, merge && s.name);
   const names = (s.members ?? [s]).filter(Boolean).map(m => m.name).join(', '), hint = s.hint && el('span.hint', {}, s.hint);
   const box = (...inside) => el('label', { title: names }, el('span', {}, s.label), ...inside, hint), set = (...inside) => el('fieldset', { title: names }, el('legend', {}, s.label), ...inside, hint);
   if (s.type === 'killicons' && hasTf2()) return set(killIconEditor(v, (x, again) => change({ [s.name]: x.length ? x : null }, again)));

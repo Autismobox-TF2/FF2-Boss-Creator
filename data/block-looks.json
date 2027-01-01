@@ -251,7 +251,7 @@
     "rage_danmaku_condition": ["damage", "Multiply damage by {damage} for {duration} seconds", "aura"],
     "special_start": ["when", "When the round starts, after {delay} seconds", "play-button"],
     "special_button": ["when", "When the boss presses {button}, {cooldown} second cooldown", "click"],
-    "rage_button_uses": ["flow", "Add {uses} uses to the button {ability}", "ammo-box"],
+    "rage_button_uses": ["flow", "Add {uses} uses to {ability}", "ammo-box"],
     "special_hit": ["when", "When the boss hurts an enemy", "punch-blast"],
     "special_swing": ["when", "When the boss attacks", "sword-slice"],
     "special_jar": ["when", "When a thrown jar hits players", "powder"],
