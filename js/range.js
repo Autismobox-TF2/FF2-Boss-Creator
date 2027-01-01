@@ -191,16 +191,12 @@ export async function createRangeView() {
 // ---------- The pop-up ----------
 
 const AROUND = { boss: 'around the boss', enemy: 'around the player', spot: 'around where it hits', front: 'in front of the boss' };
-const SCOUT = 400; // units per second
 let picture, pop, owner;
 // The settings are drawn again after some changes
 const gone = typeof MutationObserver === 'function' && new MutationObserver(() => { if (!owner.isConnected) hide(); });
 
-function caption({ from, radius }) {
-  if (radius === Infinity) return 'No max range';
-  const seconds = Math.round((radius / SCOUT) * 10) / 10;
-  return `${Math.round(radius * 10) / 10} units ${AROUND[from]}${seconds >= 0.5 ? `. A Scout runs that in ${seconds} ${seconds === 1 ? 'second' : 'seconds'}` : ''}`;
-}
+// What the picture shows, for screen readers
+const label = ({ from, radius }) => (radius === Infinity ? 'No max range' : `${Math.round(radius * 10) / 10} units ${AROUND[from]}`);
 function hide(node) {
   if (node && node !== owner) return;
   gone.disconnect();
@@ -219,11 +215,11 @@ async function show(node, ask, model) {
   if (owner !== node) {
     hide();
     owner = node;
-    pop = el('div.range', { role: 'img' }, el('div.view', {}, el('p', {}, 'Map loading...')), el('p'));
+    pop = el('div.range', { role: 'img' }, el('div.view', {}, el('p', {}, 'Map loading...')));
     document.body.append(pop);
     gone.observe(document.body, { childList: true, subtree: true });
   }
-  pop.lastChild.textContent = pop.ariaLabel = caption(range);
+  pop.ariaLabel = label(range);
   place();
   picture ??= createRangeView().catch(e => { console.warn(e); picture = undefined; return null; });
   const made = await picture, latest = owner === node && ask();
