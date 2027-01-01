@@ -6081,7 +6081,7 @@
 				{
 					"name": "worldmodel",
 					"example": "",
-					"description": "Weapon worldmodel",
+					"description": "Weapon model. Only shows in first person if it has the bone weapon_bone",
 					"type": "text"
 				},
 				{
@@ -8952,6 +8952,12 @@
 					"example": "",
 					"description": "Max distance of enemies and allies. No max range if left blank",
 					"type": "number"
+				},
+				{
+					"name": "targets",
+					"example": "",
+					"description": "Section that chooses the players instead of these settings, see docs/targets.md",
+					"type": "targets"
 				}
 			]
 		},
@@ -15945,6 +15951,12 @@
 					"example": "",
 					"description": "Max distance of enemies and allies. No max range if left blank",
 					"type": "number"
+				},
+				{
+					"name": "targets",
+					"example": "",
+					"description": "Section that chooses the players instead of these settings, see docs/targets.md",
+					"type": "targets"
 				}
 			]
 		},
@@ -19761,7 +19773,7 @@
 				{
 					"name": "worldmodel",
 					"example": "",
-					"description": "Weapon model",
+					"description": "Weapon model. Only shows in first person if it has the bone weapon_bone",
 					"type": "text"
 				},
 				{

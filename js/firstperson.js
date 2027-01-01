@@ -36,6 +36,12 @@ const MOVES = [
   ['Draw', 'ACT_GRAPPLE_DRAW', HOOK], ['Stand', 'ACT_GRAPPLE_IDLE', HOOK], ['Shoot the hook', 'ACT_GRAPPLE_FIRE_START', HOOK], ['The hook flies', 'ACT_GRAPPLE_FIRE_IDLE', HOOK], ['Start pulling', 'ACT_GRAPPLE_PULL_START', HOOK], ['Pull', 'ACT_GRAPPLE_PULL_IDLE', HOOK], ['Stop pulling', 'ACT_GRAPPLE_PULL_END', HOOK],
 ];
 
+// Why the hands hold the normal model of a weapon that has a custom one
+const CUSTOM = {
+  missing: 'Drop in the files of the custom model of this weapon to see it.',
+  hands: 'In first person, players see the normal model of this weapon, because the arms are an old model with a weapon of its own. Only others see the custom one.',
+  bone: 'In first person, players see the normal model of this weapon, because the custom one has no bone for the hands, such as weapon_bone. Only others see the custom one.',
+};
 // The game has fields of view for a 4:3 screen. A wider one shows more at the sides and the same height
 const upright = fov => 2 * Math.atan(Math.tan((fov * RAD) / 2) * 0.75) / RAD;
 // Which move belongs to a weapon, as in s_viewmodelacttable
@@ -91,7 +97,7 @@ export function createFirstPerson({ canvas, build, lights, onInfo, onTime }) {
   }
 
   // setup: { hands, weapon, cls, name, item, rules, speeds, skin, crits, show, own }. hands and weapon are paths of models,
-  // and own says that the hands are files of the person
+  // own says that the hands are files of the person, and held that the weapon is a custom model. custom says why it isn't
   function arm(next) {
     const now = JSON.stringify({ ...next, skin: 0 });
     if (now === armed) { if (setup.skin !== next.skin) { setup.skin = next.skin; if (hands) skins(); } report(); return; }
@@ -115,7 +121,7 @@ export function createFirstPerson({ canvas, build, lights, onInfo, onTime }) {
         const made = build(setup.weapon), names = hands.data.mdl.bones.map(b => b.name.toLowerCase()), { bones } = made.data.mdl;
         const follow = bones.map(b => names.indexOf(b.name.toLowerCase()));
         // Hands of the person that have no place for a weapon show none
-        if (!setup.own || follow.some(n => n >= 0)) weapon = { ...made, follow, loose: jiggler(bones, follow), local: bones.map((b, n) => (b.parent < 0 ? made.rest[n].clone() : made.rest[b.parent].clone().invert().multiply(made.rest[n]))), barrel: bones.findIndex(b => b.name.toLowerCase() === 'barrel') };
+        if (!setup.own || follow.some(n => n >= 0)) weapon = { ...made, follow, loose: jiggler(bones, follow), local: bones.map((b, n) => (b.parent < 0 ? made.rest[n].clone() : made.rest[b.parent].clone().invert().multiply(made.rest[n]))), barrel: setup.held ? -1 : bones.findIndex(b => b.name.toLowerCase() === 'barrel') };
       }
       if (setup.name) body.add(...hands.meshes, ...(weapon?.meshes ?? []));
       skins();
@@ -133,7 +139,9 @@ export function createFirstPerson({ canvas, build, lights, onInfo, onTime }) {
     const missing = [], { item = {}, rules, skin } = setup;
     dress(hands, item.skin?.[skin] ?? (rules.teams ? skin : 0), missing);
     if (hands.data.mdl.skins.length <= (item.skin?.[skin] ?? 0)) dress(hands, 0, missing);
-    if (weapon) dress(weapon, item.skin?.[skin] ?? (rules.teams ? skin : 0), missing);
+    // The skin of the normal item isn't for the custom model
+    if (weapon && setup.held) dress(weapon, setup.customSkin > 0 ? setup.customSkin : rules.teams ? skin : 0, missing);
+    else if (weapon) dress(weapon, item.skin?.[skin] ?? (rules.teams ? skin : 0), missing);
   }
 
   // ---------- Moves, as in CTFWeaponBase ----------
@@ -307,13 +315,13 @@ export function createFirstPerson({ canvas, build, lights, onInfo, onTime }) {
     const has = act => moves.has(translate(act)), who = `${/^e/.test(setup.cls) ? 'An' : 'A'} ${CLASS_NAMES[setup.cls]}`, { name, item } = setup;
     if (note) return note;
     if (!setup.name) return 'Without a weapon, TF2 shows no hands in first person.';
-    if (!item) return 'This weapon is not on the list of the site, so only the hands are here.';
-    if (item.none) return 'TF2 shows nothing in the hands for this item.';
+    if (!item && !setup.held) return 'This weapon is not on the list of the site, so only the hands are here.';
+    if (item?.none && !setup.held) return 'TF2 shows nothing in the hands for this item.';
     const hits = isMelee() ? (/fists/.test(name) ? has('ACT_VM_HITLEFT') : /robot_arm/.test(name) ? moves.has('ACT_ITEM2_VM_HITCENTER') : has('ACT_VM_HITCENTER')) : has('ACT_VM_PRIMARYATTACK');
     const text = [];
     if (!has('ACT_VM_IDLE') && !has('ACT_VM_DRAW')) text.push(`${who} has no animation in TF2 for holding this weapon. The hands stay in the pose of the class’s normal weapon.`);
     if (!hits && !/pda|builder|sapper|laser_pointer|mechanical_arm|lunchbox|buff_item|grapplinghook|parachute/.test(name)) text.push(isMelee() && has('ACT_VM_SWINGHARD') ? `${who} only swings this on a critical hit, because TF2 has no animation for normal hits. They still work.` : `${who} has no animation in TF2 for attacking with this weapon. Attacks still work.`);
-    if (setup.custom) text.push('In first person, players see the normal model of this weapon. Only others see the custom one.');
+    if (setup.custom) text.push(CUSTOM[setup.custom]);
     if (setup.arms) text.push('Drop in the files of the arms to see them.');
     return text.join(' ');
   }
