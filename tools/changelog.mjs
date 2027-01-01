@@ -9,6 +9,7 @@ import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'no
 
 const FILE = 'CHANGELOG.md', DONE = /<!-- Up to ([0-9a-f]{7,40})\. .*? -->/;
 const SITE = /^(ai|css|data|demos|examples|ff2ot|fonts|js|tf2|vendor)\/|^(index\.html|llms\.txt|icons?\.svg)$/;
+const onSite = f => SITE.test(f) && !/(^|\/)README\.md$/.test(f); // visitors never see those
 const NEWEST = /^## Version 1\.(\d{4}\.\d\d\.\d\d)$/m; // these sort as text
 const CHANGE = /^changes\/(?!README\.md$)[^/]+\.md$/;
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28 });
@@ -24,7 +25,7 @@ function update() {
     const [commit, time] = line.split(' '), files = changed(`${commit}^1`, commit);
     const written = changed(`${commit}^1`, commit, '--diff-filter=AM').filter(f => CHANGE.test(f));
     let lines = written.flatMap(f => linesOf(git('show', `${commit}:${f}`)));
-    if (!written.length && files.some(f => SITE.test(f))) {
+    if (!written.length && files.some(onSite)) {
       // Nobody wrote a file, so the title of the pull request has to do
       const [subject, , title] = git('log', '-1', '--format=%B', commit).split('\n');
       lines = [`- ${(/Merge pull request #\d+ from /.test(subject) && title ? title : subject).replace(/^\[[^\]]*\]\s*/, '').replace(/\s*\(#\d+\)$/, '')}`];
@@ -73,7 +74,7 @@ function check(base) {
     if (loose) fail(`${f} has a line that doesn't start with "- ": "${loose.trim()}". Keep every point on one line.`);
   }
   if (files.includes(FILE)) console.log(`${FILE} is written automatically. Put new lines in changes/ instead.`);
-  if (files.some(f => SITE.test(f)) && !added.length) fail('This changes the site. Add a file such as changes/my-update.md with a line about it, see "Changelog" in AGENTS.md.');
+  if (files.some(onSite) && !added.length) fail('This changes the site. Add a file such as changes/my-update.md with a line about it, see "Changelog" in AGENTS.md.');
   console.log('The changelog is fine.');
 }
 function fail(text) { console.error(text); process.exit(1); }

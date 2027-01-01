@@ -92,6 +92,15 @@ async function use(page) {
   await page.click('[data-tab="abilities"]');
   const card = page.locator('[draggable="true"]:visible').first();
   if (await card.count()) { await card.hover(); await page.waitForTimeout(1500); }
+  // The picture of a range. Without 3D, it never comes
+  for (const block of await page.locator('#canvas .block .head').all()) {
+    await block.click();
+    const distance = page.locator('#inspector [data-range]:visible input').first();
+    if (!await distance.count()) continue;
+    await distance.fill('600');
+    await page.waitForTimeout(3000);
+    break;
+  }
   await page.waitForLoadState('networkidle');
 }
 

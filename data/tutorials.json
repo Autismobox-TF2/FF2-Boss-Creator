@@ -737,7 +737,7 @@
       "example": {"always": [["special_footsteps", {"distance": "600.0", "strength": "15.0"}]]},
       "steps": [
         {"card": "special_footsteps", "settings": ["distance", "strength"], "text": "Set how far players feel it and how strong it is."},
-        {"card": "special_footsteps", "settings": ["level"], "text": "This is how far they hear the steps. Add your own sounds in the Sounds screen."}
+        {"card": "special_footsteps", "settings": ["level"], "text": "This is how far they hear the steps. Add your own sounds on this card or in the Sounds screen."}
       ]
     },
     "rage_picture:show": {
@@ -1883,10 +1883,10 @@
     },
     "rage_target_sound": {
       "result": "A sound plays from the player the boss hit.",
-      "example": {"always": [["special_hit", {}, {"": [["rage_target_sound"]]}]]},
+      "example": {"always": [["special_hit", {}, {"": [["rage_target_sound", {}, {"sounds": ["misc/happy_birthday.wav"]}]]}]]},
       "steps": [
         {"card": "rage_target_sound", "target": "target", "text": "The sound comes from the player on the target card."},
-        {"card": "rage_target_sound", "text": "Pick the sound below the settings of the card."},
+        {"card": "rage_target_sound", "text": "Pick the sound at the top of the card."},
         {"card": "rage_target_sound", "settings": ["count"], "text": "Play it more times at once to make it louder."}
       ]
     },
