@@ -1,0 +1,1 @@
+- Fixed: the sounds of the default bosses had no length in the player

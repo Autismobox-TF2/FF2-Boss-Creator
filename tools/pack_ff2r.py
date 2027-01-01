@@ -10,6 +10,7 @@ import struct
 import subprocess
 import re
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -62,11 +63,18 @@ def purpose(path, model, config, folder):
     return numbered[1] if numbered and f'"{numbered[1]}"' in config else None
 
 
+def small(path):
+    """A sound in Opus. ffmpeg writes its length at the end, and can't do that in a pipe"""
+    with tempfile.TemporaryDirectory() as folder:
+        made = Path(folder) / "sound.webm"
+        subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", "48000", "-c:a", "libopus", "-b:a", "48k", "-map_metadata", "-1", "-fflags", "+bitexact", made], check=True)
+        return made.read_bytes()
+
+
 if __name__ == "__main__":
     pack_tf2.OUT = out = Path(__file__).parent.parent / "ff2ot"
     engine, examples = Path(sys.argv[1]), out.parent / "examples"
     folder = engine / "custom/ff2r_defaults"
-    small = lambda f: subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", "48000", "-c:a", "libopus", "-b:a", "48k", "-map_metadata", "-1", "-fflags", "+bitexact", "-f", "webm", "-"], stdout=subprocess.PIPE, check=True).stdout
     bosses, more, index = [], [], []
     for name, short, about, borrowed in BOSSES:
         raw = (engine / f"addons/sourcemod/configs/freak_fortress_2/{name}.cfg").read_bytes()
