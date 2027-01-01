@@ -15,6 +15,8 @@ How a card's own thing looks, such as the model or the trail of its rocket, is p
 
 When an ability does more, that is an **add-on**: a small card that goes into the card of the ability, next to its targets. Add-ons are in `extras` and `addons` of `data/block-looks.json`, and a new card starts without them. They are another look at the same settings, so a config that is opened shows them by itself and stays the same.
 
+A config can leave a setting out. The card then has to show what FF2 does, which isn't always the example in the engine's list. Put that in `"d"` of `data/setting-looks.json`. `node tools/check_defaults.mjs ENGINE_FOLDER` compares every add-on with the engine's code. Run it after a change to `extras`, and for a new engine release.
+
 `tools/atomic.json` lists the settings that only tune. A setting that is in neither list fails the check, so every new one gets looked at. When an ability always does two things and has no setting to turn one off, change the ability in the engine.
 
 ## Settings

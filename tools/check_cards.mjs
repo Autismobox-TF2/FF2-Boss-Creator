@@ -39,13 +39,13 @@ for (const p of cards) {
   if (own?.filled?.length > 1) bad('a new card does more than one thing');
   // An add-on changes its own settings and nothing else, and takes them back when it goes
   for (const n of own ? offered(own) : []) {
-    const was = { ...b.values }, now = { ...was }, mine = settingsIn(own, n);
+    const was = { ...b.values }, now = { ...was }, mine = [...settingsIn(own, n), own.texts[n]?.[0]];
     if (on.includes(n)) continue;
     apply(now, putCard(own, now, n));
     if (cardsIn(own, now).join() !== own.names.filter(x => x === n || on.includes(x)).join()) bad(`adding "${n}" gives ${cardsIn(own, now).join(', ') || 'nothing'}`);
     for (const k of new Set([...Object.keys(was), ...Object.keys(now)])) if (!mine.includes(k) && was[k] !== now[k]) bad(`"${n}" also changes "${k}"`);
     apply(now, takeCard(own, now, n));
-    if (cardsIn(own, now).join() !== on.join() || now[mine[0]] !== was[mine[0]]) bad(`"${n}" stays after it is taken out`);
+    if (cardsIn(own, now).join() !== on.join() || now[mine[0]] !== was[mine[0]] || now[own.texts[n]?.[0]] !== was[own.texts[n]?.[0]]) bad(`"${n}" stays after it is taken out`);
   }
 }
 for (const [name, text] of Object.entries(atomic.settings)) { const p = parts.list.find(x => x.name === name); for (const n of text.split(', ')) if (!p?.settings.some(s => s.name === n)) wrong.push(`tools/atomic.json has "${n}" of ${name}, which doesn't exist`); }
