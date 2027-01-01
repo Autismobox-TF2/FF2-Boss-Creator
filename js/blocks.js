@@ -5,6 +5,7 @@ import { ALWAYS, group as grouped, settingRow, titleBits, shownValue } from './s
 import { loadNames } from './lists.js';
 import { apply, cardsIn, putCard, settingsIn, swapCard, takeCard } from './targets.js';
 import { demo, demoOf, tip } from './demos.js';
+import { hasTutorial, loadTutorials, openTutorial } from './tutorial.js';
 import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowNames, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, mostOf, freshCard, cardByName, cardChoices, namesFor } from './boss.js';
 
 let app, selected = null, chosen = null, search = '', group = 'trigger';
@@ -14,6 +15,7 @@ const TRIGGER_ICONS = { 0: 'rage', '-1': 'life', 4: 'kill', 5: 'death', 6: 'stab
 
 export function initBlocks(a) {
   app = a;
+  loadTutorials().then(() => drawInspector());
   loadNames().then(() => { if (app.boss) drawCanvas(); });
   $('inspector').after(scrollButton($('inspector'), 'More settings'));
   addEventListener('keydown', e => {
@@ -36,8 +38,41 @@ function choose(list) {
 const stillThere = list => { let hit = false; const look = l => { if (l === list) hit = true; l.forEach(b => lists(b).forEach(look)); }; app.boss.scripts.forEach(s => look(s.blocks)); return hit; };
 
 // A small tree to look at, for the guide
-export function showTree(blocks) {
-  return el('div.example', { inert: true }, el('div.script', {}, el('div.hat', {}, icon('rage'), el('span', {}, TRIGGERS[0])), drawList(blocks, '')));
+export function showTree(scripts) {
+  return el('div.example', {}, el('div', { inert: true }, scripts.map(s => el('div.script', { dataset: { trigger: s.trigger } }, el(`div.hat${s.trigger === 'always' ? '.always' : ''}`, {}, icon(TRIGGER_ICONS[s.trigger]), el('span', {}, s.trigger === 'always' ? 'Always on' : TRIGGERS[s.trigger])), drawList(s.blocks, '')))));
+}
+
+// ---------- Tutorials ----------
+
+// Cards look up other cards on the boss, such as the button that gets uses. Here they find those of the example
+function during(boss, run) { const own = app.boss; app.boss = boss; try { return run(); } finally { app.boss = own; } }
+// The button below the animation. Opens a small example of the card, which can go on the boss
+function tutorialButton(card, title) {
+  return hasTutorial(card) && el('button.tutorial', { type: 'button', onclick: () => openTutorial(card, title, {
+    draw: boss => during(boss, () => showTree(boss.scripts)),
+    setting: (boss, b, s) => during(boss, () => aboutCards(b, s)),
+    add: addExample,
+  }) }, icon('spell-book'), 'Tutorial');
+}
+function addExample(example) {
+  const all = [...example.scripts].sort((a, b) => (b.trigger === 'always') - (a.trigger === 'always')), names = new Map(), { boss } = app, made = []; // the cards that others are about come first
+  const look = (b, run) => { run(b); lists(b).flat().forEach(x => look(x, run)); };
+  if (all.some(s => s.blocks.some(hasSingle))) { toast('The boss already has a card of this example that only works once.'); return; }
+  app.change(() => {
+    for (const s of all) for (const b of s.blocks) {
+      const old = new Map();
+      look(b, x => { old.set(x, x.name); if (names.has(x.values?.ability)) x.values.ability = names.get(x.values.ability); });
+      freshCard(boss, b);
+      look(b, x => names.set(old.get(x), x.name));
+      let to = boss.scripts.find(x => x.trigger === s.trigger);
+      if (!to) boss.scripts.splice(boss.scripts.findLastIndex(x => !['always', 'chain'].includes(x.trigger)) + 1, 0, to = { id: newId(), trigger: s.trigger, blocks: [] });
+      to.blocks.push(b);
+      made.push(b);
+    }
+  });
+  select(made[0].id);
+  drawBlocks();
+  toast('The example is on the boss.', 'Undo', app.undo);
 }
 
 export function drawBlocks() {
@@ -505,6 +540,7 @@ function drawTargetInspector(box, b, place) {
   fill(box, el('h2', {}, icon(sign), title),
     el('button.x', { title: 'Close', onclick: () => { selected = picked = null; drawBlocks(); } }, '×'),
     demoBox({ id: `${b.id}/${place.key}/${card.name}`, target: card.name }),
+    tutorialButton(`target:${card.name}`, title),
     el('div.acts', {}, el('button', { onclick: () => select(b.id) }, icon('return-arrow'), nameOf(b)), takeCard(place, values, card.name) && el('button.main', { onclick: () => removeTarget() }, icon('trash-can'), 'Delete')),
     about && el('p', {}, `${about}.`),
     names.map(k => settingsOf(b, place).find(s => s.name === k)).filter(Boolean).map(s => row(values, s, `${b.id}/${card.name}`)),
@@ -562,6 +598,7 @@ function drawInspector(force = false) {
   fill(box, el('h2', { title: part ? `${b.name}, ${part.plugin}` : b.name ?? '' }, icon(b.on != null ? TRIGGER_ICONS[b.on] : part?.icon ?? (b.sound ? 'sounds' : b.run ? 'chain' : 'other')), nameOf(b)),
     el('button.x', { title: 'Close', onclick: () => { selected = null; drawBlocks(); } }, '×'),
     demoBox(b),
+    tutorialButton(demoOf(b), nameOf(b)),
     el('div.acts', {}, act('Move up', swap(-1), !n, 'arrow-up'), act('Move down', swap(1), n === list.length - 1, 'plain-arrow'),
       act('Duplicate', () => { const c = freshCard(app.boss, copy(b)); list.splice(n + 1, 0, c); selected = c.id; }, hasSingle(b), 'files'), el('button.main', { onclick: () => askRemove(b.id) }, icon('trash-can'), 'Delete')),
     el('div.warnings', { dataset: { of: b.id } }, warningsOf(b.id)),

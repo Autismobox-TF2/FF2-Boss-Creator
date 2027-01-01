@@ -1,0 +1,54 @@
+{
+  "about": "What the Tutorial button of a card shows, see docs/tutorials.md.",
+  "cards": {
+    "rage_button_uses": {
+      "result": "Each kill lets the boss fire one beam with a key.",
+      "example": {
+        "4": [["rage_button_uses", {"uses": "1", "ability": "special_button", "add": "true"}]],
+        "always": [["special_button", {"button": "13", "limited": "true", "cooldown": "1.0", "cost": "0.0", "text": "Eye beam"}, {"": [["rage_beam", {"duration": "3.0"}]]}]]
+      },
+      "steps": [
+        {"card": "special_button", "settings": ["button", "limited"], "text": "Put {special_button} under Always on. Pick the key that the boss presses in TF2 and turn on {special_button/limited}."},
+        {"card": "rage_beam", "text": "Put the ability that the key starts behind it."},
+        {"card": "rage_button_uses", "settings": ["ability", "uses"], "text": "Put {rage_button_uses} where the boss earns a use, such as a kill. Pick the button of step 1."}
+      ]
+    },
+    "special_button": {
+      "result": "The boss presses a key to freeze every enemy within 400 units. It costs 20% rage and has a 10 second cooldown.",
+      "example": {
+        "always": [["special_button", {"button": "25", "cooldown": "10.0", "cost": "20.0", "text": "Freeze"}, {"": [["rage_freeze", {"target": null, "enemies": "true", "distance": "400.0", "duration": "4.0"}]]}]]
+      },
+      "steps": [
+        {"card": "special_button", "settings": ["button"], "text": "Put {special_button} under Always on and pick a key. The boss presses this key in TF2."},
+        {"card": "special_button", "settings": ["cooldown", "cost", "text"], "text": "Set how often it works and what it costs. The text shows on the boss's screen, and turns red while the key doesn't work."},
+        {"card": "rage_freeze", "text": "Put what the key does behind it. Any ability works."}
+      ]
+    },
+    "rage_freeze": {
+      "result": "The rage freezes every enemy within 600 units for 5 seconds.",
+      "example": {"0": [["rage_freeze", {"target": null, "enemies": "true", "distance": "600.0", "duration": "5.0"}]]},
+      "steps": [
+        {"card": "trigger:0", "text": "Put {rage_freeze} under the moment it should happen, such as the rage."},
+        {"card": "rage_freeze", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who gets frozen. Click {enemies} to set how far it reaches."},
+        {"card": "rage_freeze", "settings": ["duration"], "text": "Click the card itself for the duration and everything else."}
+      ]
+    },
+    "rage_target_aim": {
+      "result": "The rage freezes the enemy the boss aims at. The boss gets a speed boost if nobody is there.",
+      "example": {"0": [["rage_target_aim", {"distance": "1000.0", "width": "40.0"}, {"": [["rage_freeze", {"duration": "5.0"}]], "miss_": [["rage_speed", {}]]}]]},
+      "steps": [
+        {"card": "rage_target_aim", "settings": ["distance", "width"], "text": "Set how far the boss can aim, and how far next to the crosshair still counts."},
+        {"card": "rage_freeze", "target": "target", "text": "Put what happens to that enemy behind \"found someone\". The target card on it is that same enemy."},
+        {"card": "rage_speed", "text": "Put what happens without an enemy behind \"found nobody\", or leave it empty."}
+      ]
+    },
+    "target:look": {
+      "result": "A beam from the sky hits the spot the boss looks at, and hurts everyone near it.",
+      "example": {"0": [["rage_strike", {"where": "look", "damage": "300.0", "radius": "300.0"}]]},
+      "steps": [
+        {"card": "rage_strike", "target": "look", "text": "Drop {look} on an ability that happens at a place. It hits the ground or wall behind the crosshair."},
+        {"card": "rage_strike", "settings": ["radius"], "text": "Click the ability to set how far around that spot it reaches."}
+      ]
+    }
+  }
+}

@@ -425,3 +425,19 @@ dialog.wide { width: min(860px, calc(100vw - 32px)); }
 #first-box input { width: 90px; }
 #first-box output { min-width: 1.4em; }
 #first-keys { margin: 0; }
+
+/* How to use a card */
+#inspector .tutorial { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+dialog.tutorial h2 { display: flex; align-items: center; gap: 10px; padding-right: 30px; }
+dialog.tutorial > .x { position: absolute; top: 12px; right: 10px; }
+.tutorial .example { margin-top: 14px; padding: 18px; background: var(--tan); }
+.tutorial .example > div { display: flex; flex-direction: column; gap: 22px; }
+dialog.tutorial { width: min(960px, calc(100vw - 32px)); }
+.tutorial ol { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.tutorial li { display: flex; gap: 12px; }
+.tutorial li > div { flex: 1; }
+.number { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--orange); color: var(--ink); line-height: 1; }
+.example .numbers { position: absolute; top: -14px; right: -12px; z-index: 3; display: flex; gap: 3px; }
+.example .number { box-shadow: 0 1px 4px #0006; }
+.example .target { position: relative; }
+.shown { margin-top: 10px; padding: 12px; background: var(--tan); border-radius: var(--r); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; align-items: start; }
