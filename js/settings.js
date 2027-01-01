@@ -92,6 +92,8 @@ export function prepareSetting(s, own, titleOf) {
   if (over.top) out.top = true;
   if (over.d != null) out.unset = over.d; // what FF2 uses when a config leaves it out
   if (over.many) out.many = over.many;
+  if (over.length) out.length = over.length;
+  if (over.song) out.song = over.song;
   if (over.from) out.from = over.from;
   if (over.least) out.least = over.least;
   if (over.each) out.each = over.each;
@@ -271,7 +273,7 @@ function killIconEditor(value, save) {
 }
 
 // One setting. s.also gets a new value and gives the edits that go with it. change(edits, again, merge) gets the new values, null to remove one. again draws the settings anew
-export function settingRow(values, s, change, files, soundInput) {
+export function settingRow(values, s, change, files, soundInput, lengthReset) {
   const v = values[s.name], put = (x, merge) => change({ [s.name]: x === '' && !s.clear ? null : x, ...s.also?.(x) }, !!s.also, merge && s.name);
   const names = (s.members ?? [s]).filter(Boolean).map(m => m.name).join(', '), hint = s.hint && el('span.hint', {}, s.hint);
   const box = (...inside) => el('label', { title: names }, el('span', {}, s.label), ...inside, hint), set = (...inside) => el('fieldset', { title: names }, el('legend', {}, s.label), ...inside, hint);
@@ -303,7 +305,9 @@ export function settingRow(values, s, change, files, soundInput) {
   // An empty box means no sound, also when the ability has a usual one. For the ability that is not the same as a missing one
   if (s.type === 'sound' && soundInput) {
     const save = x => put(x, true);
-    if (s.name !== 'sounds') return set(soundInput(v, save, undefined, s.blank));
+    // The length of a song goes in its own setting, or FF2 starts it over too soon or too late
+    const length = s.length && ((path, seconds) => seconds().then(t => { if (t && values[s.name] === path) change({ [s.length]: t }, true); }));
+    if (s.name !== 'sounds') return set(soundInput(v, save, length || undefined, s.blank));
     const list = (v ?? '').split(';').map(x => x.trim()), rows = el('div.rows');
     const store = () => save(list.filter(Boolean).join(' ; '));
     const draw = () => fill(rows, list.map((x, n) => soundInput(x, now => { list[n] = now; store(); }, undefined, s.blank)), el('button', { type: 'button', onclick: () => { list.push(''); draw(); } }, 'Add another sound'));
@@ -312,6 +316,7 @@ export function settingRow(values, s, change, files, soundInput) {
   }
   const input = el('input', { value: v ?? '', placeholder: s.blank ?? (s.example ? `Usually ${s.example}` : 'Not set'), spellcheck: false, inputMode: s.type === 'number' ? 'decimal' : 'text', oninput: e => { put(e.target.value, true); document.querySelectorAll(`[data-amount="${s.name}"]`).forEach(x => x.again()); } });
   const options = s.type === 'suggest' ? s.options.map(o => [o.value, o.text]) : s.type === 'model' ? files.filter(f => /\.mdl$/i.test(f)).map(f => [f]) : [];
+  if (s.song && lengthReset) return box(el('span.unit', {}, input, el('span', {}, s.unit), lengthReset(() => values[s.song], t => change({ [s.name]: t }, true))));
   if (!options.length) return box(unitBox(input, s.unit));
   const list = el('datalist', { id: `list-${Math.random().toString(36).slice(2)}` }, options.map(([value, text]) => el('option', { value }, text ?? '')));
   input.setAttribute('list', list.id);

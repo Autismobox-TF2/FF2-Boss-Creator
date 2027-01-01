@@ -1883,10 +1883,10 @@
     },
     "rage_music": {
       "result": "The music changes when the boss loses a life.",
-      "example": {"-1": [["rage_music", {"path": "ui/gamestartup2.mp3", "time": "70.0"}]]},
+      "example": {"-1": [["rage_music", {"path": "ui/gamestartup2.mp3", "time": "241.7"}]]},
       "steps": [
         {"card": "rage_music", "settings": ["path"], "text": "Pick a song of TF2, or add your own in the Files screen."},
-        {"card": "rage_music", "settings": ["time"], "text": "Fill in how long the song is, so that it starts again at the right moment."},
+        {"card": "rage_music", "settings": ["time"], "text": "This is how long the song is, so that it starts again at the right moment. It fills itself in when you pick a song."},
         {"card": "rage_music", "settings": ["duration"], "text": "With 0 it stays for the rest of the round."}
       ]
     },
