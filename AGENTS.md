@@ -75,4 +75,4 @@ If an agent makes your commits, each one ends with the line `Co-authored-by: You
 
 Every day with an update of the site is one version, called after its date, such as 1.2026.12.28. All updates of that day are in it, and a day without an update has none. The site shows `CHANGELOG.md` behind the version number at the top, and every version is a [release](https://github.com/Autismobox-TF2/FF2-Boss-Creator/releases) too.
 
-A pull request that changes the site adds a file to `changes/` with its lines, see `changes/README.md`. A check on the pull request looks for it. After the merge, `.github/workflows/changelog.yml` puts the lines under the version of that day. Without a file, it uses the title of the pull request.
+A pull request that changes the site adds a file to `changes/` with its lines, see `changes/README.md`. A check on the pull request looks for it. Documents, tests and workflows need no file. After the merge, `.github/workflows/changelog.yml` puts the lines under the version of that day. Without a file, it uses the title of the pull request.
