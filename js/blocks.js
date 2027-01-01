@@ -8,7 +8,7 @@ import { apply, cardsIn, offered, putCard, settingsIn, swapCard, takeCard } from
 import { demo, demoOf, tip } from './demos.js';
 import { rangeOf, rangeTip } from './range.js';
 import { loadTutorials, openTutorial, tutorialFor, tutorialOf } from './tutorial.js';
-import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowNames, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, mostOf, freshCard, cardByName, cardChoices, namesFor } from './boss.js';
+import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowNames, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, mostOf, freshCard, cardByName, cardChoices, namesFor, SUMS } from './boss.js';
 
 let app, selected = null, chosen = null, search = '', group = 'trigger';
 // The selected target card: { place, name } of the selected block. spot is an empty place that the next clicked target card goes to: { id, key }
@@ -545,7 +545,7 @@ function aboutCards(b, s) {
     return { ...s, type: 'choice', options: [...(own || !now ? [] : [{ value: now, text: 'No button yet' }]), ...list(cardChoices(boss, 'special_button'))], blank: 'No button yet', also: () => ({}) };
   }
   // Only a number can get higher or lower, and it starts with how much instead of the value that is there
-  const sum = ['add', 'multiply'].includes(b.values.change), settings = to ? settingsOfCard(to).filter(x => !sum || ['number', 'formula'].includes(x.type)) : [], of = n => (to && partOf(to).settings.find(x => x.name === n));
+  const sum = SUMS.includes(b.values.change), settings = to ? settingsOfCard(to).filter(x => !sum || ['number', 'formula'].includes(x.type)) : [], of = n => (to && partOf(to).settings.find(x => x.name === n));
   const nowOf = (card, x) => String(card.values[x.name] ?? x.start ?? x.example ?? '');
   if (s.name === 'ability') return { ...s, type: 'choice', blank: 'Choose a card', options: [...(to ? [] : [{ value: b.values.ability ?? '', text: b.values.ability ? `${b.values.ability}, not on this boss` : 'Choose a card' }]), ...list(cardChoices(boss))],
     also: v => { const card = cardByName(boss, v), first = card && settingsOfCard(card).find(x => !sum || ['number', 'formula'].includes(x.type)); return first ? { setting: first.name, ...(!sum && { value: nowOf(card, first) }) } : {}; } };

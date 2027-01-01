@@ -78,7 +78,7 @@
     "rage_hammer": {"damage": "Damage under the hammer. Nobody gets the kill", "radius": "Reach of the damage", "push": {"t": "Push speed. Throws everyone nearby away, the boss too", "u": "units per second"}, "wait": "Waits for players in midair to land. Skips them if off"},
     "rage_repeat": {"restart": "Using it again starts over. Both go on if off", "count": "Times. 0 goes on without end"},
     "rage_toxic": {"interval": "Time between hits", "particle": "Particle effect of the cloud. No effect if left blank", "edge particle": {"t": "Particle effects, one at a time at a random spot", "y": "particle", "k": "Explosions and flashes"}, "sound": "Sound", "pitch": "Pitch of the sound. 100 is normal, 200 is twice as high"},
-    "special_airblast_speed": {"multiplier": "Speed after an airblast. 1.2 is 20% faster", "maximum": "Max speed. A normal rocket has 1100"},
+    "special_airblast_speed": {"multiplier": "Speed multiplier of one airblast. 1.2 is 20% faster", "maximum": "Max speed. A normal rocket has 1100"},
     "rage_taunt": {"sounds": {"t": "Sounds from players who start taunting, picked at random. No sound if left blank", "y": "sound", "n": ""}},
     "rage_invisible": {"bump": "Bumping into an enemy counts too", "particle": {"t": "Particle effect. Only works with effects that end by themselves", "k": "Explosions and flashes"}, "sound": "Sound"},
     "rage_aura_heal": {"particle": "Particle effect", "sound": "Sound until their health is full", "full sound": {"t": "Sound", "y": "sound"}},
