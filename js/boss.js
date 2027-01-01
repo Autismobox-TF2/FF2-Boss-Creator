@@ -101,14 +101,21 @@ export function damageOf(w) {
   return found.every(v => v && !isNaN(v)) ? String(+found.reduce((x, v) => x * v, 1).toFixed(4)) : found.map(v => `(${v})`).join(' * ');
 }
 export function setDamage(w, damage) {
-  const v = damage.replace(/[;"{}]/g, '').trim(), a = find(w.nodes, 'attributes'), list = a?.c ?? pairs(a?.v ?? ''), is = isDamage(a), first = list.find(is);
-  const left = list.filter(n => !is(n) || (v && n === first));
+  const v = damage.replace(/[;"{}]/g, '').trim(), a = find(w.nodes, 'attributes'), list = a?.c ?? pairs(a?.v ?? ''), is = isDamage(a), first = list.find(is), own = find(w.nodes, 'override');
+  let left = list.filter(n => !is(n) || (v && n === first));
   if (v) { if (first) first.v = v; else left.unshift({ k: a?.c ? 'damage bonus' : '2', v }); }
   if (a?.c) { a.c = left; return; }
-  // Without FF2's own 3.1. The other thing that FF2 adds, no fall damage, stays
+  // Without FF2's own 3.1. The other thing that FF2 adds, no fall damage, stays. "added" remembers what was there, for when the box is empty again
   if (v && !overrides(w)) {
-    set(w.nodes, 'override', 'true');
-    if (!left.some(n => n.k === '275')) left.push({ k: '275', v: '1' });
+    w.added = { override: own?.v ?? null, fall: !left.some(n => n.k === '275') };
+    if (own) own.v = 'true'; else w.nodes.push({ k: 'override', v: 'true' });
+    if (w.added.fall) left.push({ k: '275', v: '1' });
+  } else if (!v && w.added) {
+    if (overrides(w)) {
+      if (w.added.override == null) w.nodes = w.nodes.filter(n => n !== own); else own.v = w.added.override;
+      if (w.added.fall) left = left.filter(n => n.k !== '275' || n.v !== '1');
+    }
+    delete w.added;
   }
   if (left.length) set(w.nodes, 'attributes', left.map(n => `${n.k} ; ${n.v}`).join(' ; ')); else w.nodes = w.nodes.filter(n => n !== a);
 }
@@ -720,6 +727,8 @@ export function check(boss, files, known = () => false, counts = new Map()) {
   boss.weapons.forEach((w, n) => { if (doubled(w)) warn(`Weapon ${n + 1} does ${damageOf(w)} times the damage. FF2 already gives it ${BY_FF2} times, and the attributes come on top.`, 'boss', { ids: [`w${n}-damage`] }); });
   if (!Object.entries(p).some(([k, v]) => k.startsWith('description') && v)) warn('The boss has no description.', 'boss', { ids: ['f-description_en'] });
   if (!boss.scripts.find(s => s.trigger === '0')?.blocks.length) warn('Nothing happens when the boss uses their rage.', 'abilities', { script: '0' });
+  if (p.companion) warn(`The companion "${p.companion}" is a separate boss. Install it on the server too, or this boss plays alone.`, 'boss', { ids: ['f-companion'] });
+  if (isOn(p.blocked)) warn('Players only see this boss as the companion of another boss. Install that boss on the server too.', 'boss', {});
   const run = new Set(), once = new Map(), inBlocks = new Map(), late = [], lost = [], nobody = [];
   eachBlock(boss, (b, script) => {
     const here = { blocks: [b.id] };

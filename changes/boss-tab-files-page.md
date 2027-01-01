@@ -4,3 +4,4 @@
 - Warnings about files stay on the Files page until you close them
 - The steps for installing a boss are open by default, with the full path of the config file
 - Fixed: Random critical hits was shown as off for bosses that have them
+- A warning for bosses with a companion, because both have to be on the server
