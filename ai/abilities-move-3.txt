@@ -2,6 +2,34 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+## special_steady
+Removes knockback on the boss.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
+- sentries "true": If it works against sentry guns
+- players "false": If it works against players
+
+## special_wall_hit
+Climb walls by hitting them with a melee weapon.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed. Works once per boss.
+- upward "600.0": Upward speed
+- distance "100.0": Max distance to the wall
+- limit "0": Max climbs before touching the ground. 0 means no limit
+- cooldown "0.0": Attack cooldown after a climb. 0 uses the weapon's own
+- Sound: a section "sound_wall_hit" of the boss, like sound_begin. Optional
+
+## special_wall_jump
+Jump off walls.
+plugin_name "ff2r_movement_abilities". Always on, no slot needed.
+- walljumps "true": If to allow wall jumps
+- stale "false": Wall jump cooldown increases each jump until landed
+- wall_jump "2.0": Jump height multiplier
+- wall_speed "1.3": Jump speed multiplier (Capped at 520 HU/s by default TF2)
+- wall_air "10.0": Air control multiplier that decays over time
+- double "true": Restore double jumps after wall jump
+- double_jump "1.0": Jump height multiplier
+- double_speed "1.3": Jump speed multiplier (Capped at 520 HU/s by default TF2)
+- double_air "5.0": Air control multiplier that decays over time
+
 ## special_weighdown
 Look down and crouch in midair to fall fast.
 plugin_name "ff2r_default_abilities". Always on. Keep the slot below. Works once per boss.

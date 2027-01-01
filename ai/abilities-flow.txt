@@ -16,7 +16,10 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - ability "special_mobility": Ability name
 - setting "options": Setting name. Only works for settings that are read during the round
-- value "2": New value
+- value "2": New value, or the number to add or multiply by
+- change "set": How to change it. "set", "add" or "multiply". The last two need the other ability to have a number for the setting
+- minimum "": Lowest number after adding or multiplying. No limit if left blank
+- maximum "": Highest number after adding or multiplying. No limit if left blank
 
 ## rage_check
 Activates slots if all requirements are met.
@@ -73,7 +76,9 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets their own roll
 - random enemy "false": If a random enemy gets their own roll
 - distance "": Max distance of enemies and allies. No max range if left blank
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 - no repeats "0": Last rolls a player can't get again (0 to 4)
+- one at a time "false": If players can't roll again during the "time" of their last roll
 - rolls (section): More about each slot, for players who get their own roll
   - 1 (section): Number of the slot, 1 is the lowest one
     - name "Snake eyes": Name. Replaces the one in "names"
@@ -141,7 +146,7 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 Activates slots several times.
 plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- count "3": Amount of times
+- count "3": Amount of times. 0 means no limit
 - interval "1.0": Time between them
 - restart "false": If using it again stops the earlier series. Both continue if false
 - low "10": Lowest slot to activate. Uses "high" if left blank
@@ -153,15 +158,3 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - slots "10 ; 11 ; 12": Slots to activate
 - repeat "true": If the list starts over after the last slot. Keeps using the last slot if false
-
-## rage_target_aim
-Targets the enemy under the crosshair.
-plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
-- slot "0": Ability slot
-- distance "10000.0": Max distance
-- width "20.0": Max distance from the crosshair
-- friendly "false": If teammates can be targeted
-- low "10": Lowest slot to activate if a target was found. Uses "high" if left blank
-- high "10": Highest slot to activate if a target was found. Uses "low" if left blank
-- miss_low "": Lowest slot to activate without a target. Uses "miss_high" if left blank
-- miss_high "": Highest slot to activate without a target. Uses "miss_low" if left blank

@@ -2,6 +2,18 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+## rage_target_aim
+Targets the enemy under the crosshair.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- distance "10000.0": Max distance
+- width "20.0": Max distance from the crosshair
+- friendly "false": If teammates can be targeted
+- low "10": Lowest slot to activate if a target was found. Uses "high" if left blank
+- high "10": Highest slot to activate if a target was found. Uses "low" if left blank
+- miss_low "": Lowest slot to activate without a target. Uses "miss_high" if left blank
+- miss_high "": Highest slot to activate without a target. Uses "miss_low" if left blank
+
 ## rage_target_class
 Activates a slot based on the target's class.
 plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
@@ -17,6 +29,24 @@ plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
 - sniper "18": Slot for Snipers
 - spy "19": Slot for Spies
 - cooldown "0.0": Cooldown
+
+## rage_target_each
+Activates slots for each chosen player, who is the target during them. Players are chosen once, so every ability gets the same ones.
+plugin_name "ff2r_trigger_abilities". Happens when its slot is activated.
+- slot "0": Ability slot
+- boss "false": If to choose the boss
+- target "false": If to choose the target
+- enemies "true": If to choose enemies
+- allies "false": If to choose allies
+- aimed enemy "false": If to choose the enemy under the crosshair
+- nearest enemy "false": If to choose the nearest enemy
+- random enemy "false": If to choose a random enemy
+- distance "": Max distance of enemies and allies. No max range if left blank
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
+- low "10": Lowest slot to activate for each player. Uses "high" if left blank
+- high "10": Highest slot to activate for each player. Uses "low" if left blank
+- miss_low "": Lowest slot to activate if nobody was found. Uses "miss_high" if left blank
+- miss_high "": Highest slot to activate if nobody was found. Uses "miss_low" if left blank
 
 ## rage_target_near
 Targets the nearest enemy.

@@ -40,6 +40,7 @@ plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - where "": Where to place it. In front of the boss if left blank. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
 - where distance "": Max distance of the players from "where". No max range if left blank
+- targets "": Section that chooses the place instead of "where", see docs/targets.md
 - level "1": Sentry level. One of: 1 1, 2 2, 3 3
 - max "0": Max sentry guns. Moves the furthest one here when at the limit. 0 means no limit
 - speed "0.0": Throw speed. 0 places it in front of the boss
@@ -86,7 +87,7 @@ plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 Disables nearby buildings.
 plugin_name "ff2r_default_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- duration "5.0": Base stun duration
+- duration "5.0": Stun duration of a level 1 building. "scaling" changes it for other buildings
 - distance "800.0": Stun radius
 - health "0.6": Building health multiplier
 - ammo "0.5": Building ammo/metal multiplier
@@ -95,8 +96,9 @@ plugin_name "ff2r_default_abilities". Happens when its slot is activated.
 - building "1": Building types (1 = Sentry, 2 = Dispenser, 4 = Teleporter)
 - friendly "": Friendly fire (Auto detects if removed). Empty means: Follows the server's friendly fire
 - add "1.0": Duration added per building hit
-- max "10.0": Max stun duration
+- max "10.0": Max stun duration, before "scaling"
 - solo "5.75": Stun duration on single hit
+- scaling "true": If the level changes the stun duration. 10% longer at level 2, 20% at level 3, 20% shorter for mini-sentries. Always the same duration if false
 
 ## rage_totem
 Places a Dispenser that gives conditions to nearby players until destroyed.
@@ -104,6 +106,7 @@ plugin_name "ff2r_building_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - where "look": Where to place it. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
 - where distance "": Max distance of the players from "where". No max range if left blank
+- targets "": Section that chooses the place instead of "where", see docs/targets.md
 - health "450": Dispenser health
 - duration "0.0": Lifetime (0=Unlimited)
 - distance "1000.0": Max placement distance

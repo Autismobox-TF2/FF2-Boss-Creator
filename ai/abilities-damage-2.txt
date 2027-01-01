@@ -54,6 +54,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_hammer
 A giant Helltower hammer hits where players stand. It hurts everyone there, except for bosses.
@@ -73,6 +74,7 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - nearest enemy "false": If to hit the nearest enemy
 - random enemy "false": If to hit a random enemy
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 - Sound: a section "sound_hammer_hit" of the boss, like sound_begin. Optional
 - Sound: a section "sound_hammer_miss" of the boss, like sound_begin. Optional
 
@@ -95,6 +97,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_heartbeat
 Players lose health with every heartbeat until they hurt someone.
@@ -113,6 +116,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_light_cross
 Beams of light to the left, right and top of the boss.
@@ -141,6 +145,7 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 
 ## rage_lightning_orb
 A ball of lightning in front of or on the boss.
@@ -148,6 +153,7 @@ plugin_name "ff2r_attack_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
 - where "boss": Where it starts. "look" is where the boss looks. Also "boss", "target", "enemies", "allies", "aimed enemy", "nearest enemy" and "random enemy"
 - where distance "": Max distance of the players from "where". No max range if left blank
+- targets "": Section that chooses the place instead of "where", see docs/targets.md
 - duration "3.0": Duration
 - speed "0.0": Flying speed in the direction the boss looks. 0 stays in place
 - harmless "false": If it deals no damage
@@ -170,3 +176,4 @@ plugin_name "ff2r_power_abilities". Happens when its slot is activated.
 - nearest enemy "false": If the nearest enemy gets this
 - random enemy "false": If a random enemy gets this
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md

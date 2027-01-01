@@ -34,6 +34,7 @@ plugin_name "ff2r_effect_abilities". Happens when its slot is activated.
 - random enemy "false": If to play it from a random enemy
 - everyone "false": If to play it from every chosen player. Only one of them if false
 - distance "": Max distance of enemies and allies. Empty means: No max range
+- targets "": Section that chooses the players instead of these settings, see docs/targets.md
 - Sound: a section "sound_target" of the boss, like sound_begin. Optional
 
 ## special_action_sounds

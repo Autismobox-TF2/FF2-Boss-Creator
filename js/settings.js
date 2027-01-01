@@ -96,7 +96,7 @@ export function prepareSetting(s, own, titleOf) {
   if (over.least) out.least = over.least;
   if (over.each) out.each = over.each;
   if (over.usual) out.usual = over.usual;
-  out.hidden = !!over.hide || s.type === 'slot';
+  out.hidden = !!over.hide || ['slot', 'targets'].includes(s.type); // "targets" gets a card of its own
   if (s.settings) out.settings = s.settings;
   return out;
 }
