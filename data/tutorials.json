@@ -2349,18 +2349,18 @@
     },
     "trigger:6": {
       "result": "A Spy who backstabs the boss gets launched into the air.",
-      "example": {"6": [["rage_launch", {"boss": null, "target": "1000.0"}]]},
+      "example": {"6": [["rage_launch", {"boss": null, "nearest enemy": "1000.0"}]]},
       "steps": [
         {"card": "trigger:6", "text": "This starts at every backstab on the boss."},
-        {"card": "rage_launch", "target": "target", "text": "Put what should happen under it. Drop {target} on it."}
+        {"card": "rage_launch", "target": "nearest enemy", "text": "Put what should happen under it. Drop {nearest enemy} on it, because that is the Spy."}
       ]
     },
     "trigger:7": {
       "result": "A Soldier who market gardens the boss gets launched into the air.",
-      "example": {"7": [["rage_launch", {"boss": null, "target": "1000.0"}]]},
+      "example": {"7": [["rage_launch", {"boss": null, "nearest enemy": "1000.0"}]]},
       "steps": [
         {"card": "trigger:7", "text": "This starts when someone hits the boss with a Market Gardener while rocket jumping."},
-        {"card": "rage_launch", "target": "target", "text": "Put what should happen under it. Drop {target} on it."}
+        {"card": "rage_launch", "target": "nearest enemy", "text": "Put what should happen under it. Drop {nearest enemy} on it, because that is the Soldier."}
       ]
     },
     "sound": {
