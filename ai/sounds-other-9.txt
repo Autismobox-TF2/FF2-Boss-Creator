@@ -1,0 +1,244 @@
+# Sounds of TF2, everything else, part 9 of 13
+
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
+
+npc/overwatch/radiovoice/illegalinoperation63s.wav
+npc/overwatch/radiovoice/immediateamputation.wav
+npc/overwatch/radiovoice/incitingpopucide.wav
+npc/overwatch/radiovoice/industrialzone.wav
+npc/overwatch/radiovoice/infection.wav
+npc/overwatch/radiovoice/infestedzone.wav
+npc/overwatch/radiovoice/inject.wav
+npc/overwatch/radiovoice/innoculate.wav
+npc/overwatch/radiovoice/inprogress.wav
+npc/overwatch/radiovoice/intercede.wav
+npc/overwatch/radiovoice/interlock.wav
+npc/overwatch/radiovoice/investigate.wav
+npc/overwatch/radiovoice/investigateandreport.wav
+npc/overwatch/radiovoice/isnow.wav
+npc/overwatch/radiovoice/isolate.wav
+npc/overwatch/radiovoice/jury.wav
+npc/overwatch/radiovoice/king.wav
+npc/overwatch/radiovoice/leadersreportratios.wav
+npc/overwatch/radiovoice/level5anticivilactivity.wav
+npc/overwatch/radiovoice/line.wav
+npc/overwatch/radiovoice/lock.wav
+npc/overwatch/radiovoice/lockdownlocationsacrificecode.wav
+npc/overwatch/radiovoice/lostbiosignalforunit.wav
+npc/overwatch/radiovoice/nine.wav
+npc/overwatch/radiovoice/noncitizen.wav
+npc/overwatch/radiovoice/nonpatrolregion.wav
+npc/overwatch/radiovoice/nonsanctionedarson51.wav
+npc/overwatch/radiovoice/off2.wav
+npc/overwatch/radiovoice/off4.wav
+npc/overwatch/radiovoice/officerat.wav
+npc/overwatch/radiovoice/officerclosingonsuspect.wav
+npc/overwatch/radiovoice/on1.wav
+npc/overwatch/radiovoice/on3.wav
+npc/overwatch/radiovoice/one.wav
+npc/overwatch/radiovoice/outlandzone.wav
+npc/overwatch/radiovoice/patrol.wav
+npc/overwatch/radiovoice/permanentoffworld.wav
+npc/overwatch/radiovoice/politistablizationmarginal.wav
+npc/overwatch/radiovoice/posession69.wav
+npc/overwatch/radiovoice/prematuremissiontermination.wav
+npc/overwatch/radiovoice/prepareforfinalsentencing.wav
+npc/overwatch/radiovoice/preparetoinnoculate.wav
+npc/overwatch/radiovoice/preparetoreceiveverdict.wav
+npc/overwatch/radiovoice/preparevisualdownload.wav
+npc/overwatch/radiovoice/preserve.wav
+npc/overwatch/radiovoice/pressure.wav
+npc/overwatch/radiovoice/productionblock.wav
+npc/overwatch/radiovoice/promotingcommunalunrest.wav
+npc/overwatch/radiovoice/prosecute.wav
+npc/overwatch/radiovoice/publicnoncompliance507.wav
+npc/overwatch/radiovoice/quick.wav
+npc/overwatch/radiovoice/recalibratesocioscan.wav
+npc/overwatch/radiovoice/recievingconflictingdata.wav
+npc/overwatch/radiovoice/recklessoperation99.wav
+npc/overwatch/radiovoice/reinforcementteamscode3.wav
+npc/overwatch/radiovoice/remainingunitscontain.wav
+npc/overwatch/radiovoice/reminder100credits.wav
+npc/overwatch/radiovoice/remindermemoryreplacement.wav
+npc/overwatch/radiovoice/reporton.wav
+npc/overwatch/radiovoice/reportplease.wav
+npc/overwatch/radiovoice/repurposedarea.wav
+npc/overwatch/radiovoice/residentialblock.wav
+npc/overwatch/radiovoice/resistingpacification148.wav
+npc/overwatch/radiovoice/respond.wav
+npc/overwatch/radiovoice/restrict.wav
+npc/overwatch/radiovoice/restrictedblock.wav
+npc/overwatch/radiovoice/restrictedincursioninprogress.wav
+npc/overwatch/radiovoice/rewardnotice.wav
+npc/overwatch/radiovoice/riot404.wav
+npc/overwatch/radiovoice/roller.wav
+npc/overwatch/radiovoice/search.wav
+npc/overwatch/radiovoice/sector.wav
+npc/overwatch/radiovoice/serve.wav
+npc/overwatch/radiovoice/seven.wav
+npc/overwatch/radiovoice/six.wav
+npc/overwatch/radiovoice/socialfractureinprogress.wav
+npc/overwatch/radiovoice/sociocide.wav
+npc/overwatch/radiovoice/sociostabilizationrestored.wav
+npc/overwatch/radiovoice/stabilizationjurisdiction.wav
+npc/overwatch/radiovoice/stationblock.wav
+npc/overwatch/radiovoice/statuson243suspect.wav
+npc/overwatch/radiovoice/sterilize.wav
+npc/overwatch/radiovoice/stick.wav
+npc/overwatch/radiovoice/stormsystem.wav
+npc/overwatch/radiovoice/subject.wav
+npc/overwatch/radiovoice/suspectisnow187.wav
+npc/overwatch/radiovoice/suspectmalignantverdictcodeis.wav
+npc/overwatch/radiovoice/suspend.wav
+npc/overwatch/radiovoice/suspendnegotiations.wav
+npc/overwatch/radiovoice/switchcomtotac3.wav
+npc/overwatch/radiovoice/switchtotac5reporttocp.wav
+npc/overwatch/radiovoice/tap.wav
+npc/overwatch/radiovoice/teamsreportstatus.wav
+npc/overwatch/radiovoice/terminalprosecution.wav
+npc/overwatch/radiovoice/terminalrestrictionzone.wav
+npc/overwatch/radiovoice/threattoproperty51b.wav
+npc/overwatch/radiovoice/three.wav
+npc/overwatch/radiovoice/transitblock.wav
+npc/overwatch/radiovoice/two.wav
+npc/overwatch/radiovoice/union.wav
+npc/overwatch/radiovoice/unitdeserviced.wav
+npc/overwatch/radiovoice/unitdownat.wav
+npc/overwatch/radiovoice/unlawfulentry603.wav
+npc/overwatch/radiovoice/upi.wav
+npc/overwatch/radiovoice/vice.wav
+npc/overwatch/radiovoice/victor.wav
+npc/overwatch/radiovoice/violationofcivictrust.wav
+npc/overwatch/radiovoice/wasteriver.wav
+npc/overwatch/radiovoice/weapon94.wav
+npc/overwatch/radiovoice/workforceintake.wav
+npc/overwatch/radiovoice/xray.wav
+npc/overwatch/radiovoice/yellow.wav
+npc/overwatch/radiovoice/youarechargedwithterminal.wav
+npc/overwatch/radiovoice/youarejudgedguilty.wav
+npc/overwatch/radiovoice/zero.wav
+npc/overwatch/radiovoice/zone.wav
+npc/roller/blade_cut.wav
+npc/roller/blade_in.wav
+npc/roller/blade_out.wav
+npc/roller/code2.wav
+npc/roller/mine/combine_mine_active_loop1.wav
+npc/roller/mine/combine_mine_deactivate1.wav
+npc/roller/mine/combine_mine_deploy1.wav
+npc/roller/mine/rmine_blades_in1 to 3.wav
+npc/roller/mine/rmine_blades_out1 to 3.wav
+npc/roller/mine/rmine_blip1.wav
+npc/roller/mine/rmine_blip3.wav
+npc/roller/mine/rmine_chirp_answer1.wav
+npc/roller/mine/rmine_chirp_quest1.wav
+npc/roller/mine/rmine_explode_shock1.wav
+npc/roller/mine/rmine_movefast_loop1.wav
+npc/roller/mine/rmine_moveslow_loop1.wav
+npc/roller/mine/rmine_predetonate.wav
+npc/roller/mine/rmine_seek_loop2.wav
+npc/roller/mine/rmine_shockvehicle1 to 2.wav
+npc/roller/mine/rmine_taunt1 to 2.wav
+npc/roller/mine/rmine_tossed1.wav
+npc/roller/remote_yes.wav
+npc/scanner/cbot_discharge1.wav
+npc/scanner/cbot_energyexplosion1.wav
+npc/scanner/cbot_fly_loop.wav
+npc/scanner/cbot_servochatter.wav
+npc/scanner/cbot_servoscared.wav
+npc/scanner/combat_scan1 to 5.wav
+npc/scanner/combat_scan_loop1 to 2.wav
+npc/scanner/combat_scan_loop4.wav
+npc/scanner/combat_scan_loop6.wav
+npc/scanner/scanner_alert1.wav
+npc/scanner/scanner_blip1.wav
+npc/scanner/scanner_combat_loop1.wav
+npc/scanner/scanner_electric1 to 2.wav
+npc/scanner/scanner_explode_crash2.wav
+npc/scanner/scanner_nearmiss1 to 2.wav
+npc/scanner/scanner_pain1 to 2.wav
+npc/scanner/scanner_photo1.wav
+npc/scanner/scanner_scan1 to 2.wav
+npc/scanner/scanner_scan4 to 5.wav
+npc/scanner/scanner_scan_loop1 to 2.wav
+npc/scanner/scanner_siren1 to 2.wav
+npc/scanner/scanner_talk1 to 2.wav
+npc/sniper/echo1.wav
+npc/sniper/reload1.wav
+npc/sniper/sn_blockdown.wav
+npc/sniper/sniper1.wav
+npc/stalker/breathing3.wav
+npc/stalker/go_alert2.wav
+npc/stalker/go_alert2a.wav
+npc/stalker/laser_burn.wav
+npc/stalker/laser_flesh.wav
+npc/stalker/stalker_footstep_left1 to 2.wav
+npc/stalker/stalker_footstep_right1 to 2.wav
+npc/strider/charging.wav
+npc/strider/creak1 to 4.wav
+npc/strider/fire.wav
+npc/strider/strider_legstretch1 to 3.wav
+npc/strider/strider_minigun.wav
+npc/strider/strider_minigun2.wav
+npc/strider/strider_skewer1.wav
+npc/strider/strider_step1 to 6.wav
+npc/strider/striderx_alert2.wav
+npc/strider/striderx_alert4 to 6.wav
+npc/strider/striderx_die1.wav
+npc/strider/striderx_pain2.wav
+npc/strider/striderx_pain5.wav
+npc/strider/striderx_pain7 to 8.wav
+npc/turret_floor/active.wav
+npc/turret_floor/alarm.wav
+npc/turret_floor/alert.wav
+npc/turret_floor/click1.wav
+npc/turret_floor/deploy.wav
+npc/turret_floor/die.wav
+npc/turret_floor/ping.wav
+npc/turret_floor/retract.wav
+npc/turret_floor/shoot1 to 3.wav
+npc/turret_wall/turret_loop1.wav
+npc/vort/attack_charge.wav
+npc/vort/attack_shoot.wav
+npc/vort/claw_swing1 to 2.wav
+npc/vort/foot_hit.wav
+npc/vort/health_charge.wav
+npc/vort/vort_foot1 to 4.wav
+npc/vort/vort_pain3.wav
+npc/waste_scanner/grenade_fire.wav
+npc/zombie/claw_miss1 to 2.wav
+npc/zombie/claw_strike1 to 3.wav
+npc/zombie/foot1 to 3.wav
+npc/zombie/foot_slide1 to 3.wav
+npc/zombie/moan_loop1 to 4.wav
+npc/zombie/zo_attack1 to 2.wav
+npc/zombie/zombie_alert1 to 3.wav
+npc/zombie/zombie_die1 to 3.wav
+npc/zombie/zombie_hit.wav
+npc/zombie/zombie_pain1 to 6.wav
+npc/zombie/zombie_pound_door.wav
+npc/zombie/zombie_voice_idle1.wav
+npc/zombie/zombie_voice_idle10 to 14.wav
+npc/zombie/zombie_voice_idle2 to 9.wav
+npc/zombie_poison/pz_alert1 to 2.wav
+npc/zombie_poison/pz_breathe_loop1 to 2.wav
+npc/zombie_poison/pz_call1.wav
+npc/zombie_poison/pz_die1 to 2.wav
+npc/zombie_poison/pz_idle2 to 4.wav
+npc/zombie_poison/pz_left_foot1.wav
+npc/zombie_poison/pz_pain1 to 3.wav
+npc/zombie_poison/pz_right_foot1.wav
+npc/zombie_poison/pz_throw2 to 3.wav
+npc/zombie_poison/pz_warn1 to 2.wav
+passtime/ball_catch.wav
+passtime/ball_dropped.wav
+passtime/ball_get.wav
+passtime/ball_homing.wav
+passtime/ball_idle.wav
+passtime/ball_intercepted.wav
+passtime/ball_smack.wav
+passtime/ball_stolen.wav
+passtime/crowd_boo.wav
+passtime/crowd_cheer.wav
+passtime/crowd_react_neg.wav
+passtime/crowd_react_pos.wav
+passtime/horn_air1 to 4.wav
