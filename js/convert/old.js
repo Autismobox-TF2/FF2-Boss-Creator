@@ -20,7 +20,7 @@ export function readText(bytes) {
 // A forgotten quote made older versions read a part of the file wrong, sometimes all that came after it
 const QUOTES = [
   [/^(\s*)"?((?:sound_|weapon|ability)\w*)"?$/, '$1"$2"'],
-  [/^(\s*"(?:\d+|arg\d+)"\s*"[^"]+)$/, '$1"'],
+  [/^(\s*"(?!desc)\w+"\s*"[^"]+)$/i, '$1"'],
   [/^(\s*"\d+)(\s*"[^"]*")$/, '$1"$2'],
   [/^(\s*"\d+"\s*)([^"\s][^"]*")$/, '$1"$2'],
   [/^(\s*"(?:arg)?\d+"\s*)"\s*("[^"]+")$/, '$1$2'],
@@ -167,6 +167,8 @@ function fromStart(a) {
 }
 // A button that keeps conditions on until the rage is gone
 function drain(a) {
+  // Only there for an old plugin, which asks this one when its power is on
+  if (!conditions(a.text(11)) && !list(a.text(11)) && a.boss.has(/^dot_(?!base$)/, n => !ABILITIES[n]) && !a.boss.has(/^dot_(?!base$)/, n => ABILITIES[n])) return null;
   a.called('ragemin ragedrain startragepenalty endragepenalty startsound endsound startparticlename startparticleduration endparticlename endparticleduration condition nooverlay cooldown buttonmode');
   const values = { always: list(a.text(11)), button: { 0: '13', 1: '25', 2: '11' }[a.num(14)] ?? '13', hold: 'false', minimum: a.num(1), cost: a.num(3), drain: round(a.num(2) * 10), cooldown: a.is(13) ? a.num(13) : '' };
   const out = [part('special_condition', values, { power: true })];
@@ -378,7 +380,13 @@ function lasting(a) {
   const back = a.boss.free(), duration = a.num(4), first = weapon(a, a.text(2, 'tf_weapon_bottle'), a.num(3), a.text(1), { 'weapon slot': '2' });
   return [first, ...(+duration > 0 && a.text(6) ? [part('rage_delay', { slot: a.slot, delay: duration, low: back, high: back }), weapon({ slot: back }, a.text(6), a.num(7), a.text(5), { 'weapon slot': '2' })] : [])];
 }
-function fog(a, color, start, end, thick, duration) { return { color: color.map(n => a.num(n, '255')).join(' ; '), start: a.num(start, '64'), end: a.num(end, '384'), density: a.num(thick, '1'), duration }; }
+// Newer versions had words for its settings, and the color in one of them
+function fogWords(a) {
+  const as = { 2: ['color 1 red'], 3: ['color 1 green'], 4: ['color 1 blue'], 8: ['fog start', 'start distance'], 9: ['fog end', 'end distance'], 10: ['fog density', 'density'] }, color = /^(\d+)\D+(\d+)\D+(\d+)/.exec(a.text('color1'));
+  for (const [n, names] of Object.entries(as)) for (const k of names) if (a.text(k)) a.values[`arg${n}`] ||= a.values[k];
+  if (color) [2, 3, 4].forEach((n, i) => { a.values[`arg${n}`] ||= color[i + 1]; });
+}
+function fog(a, color, start, end, thick, duration) { fogWords(a); return { color: color.map(n => a.num(n, '255')).join(' ; '), start: a.num(start, '64'), end: a.num(end, '384'), density: a.num(thick, '1'), duration }; }
 function stripped(a) {
   const effect = a.num(1), duration = a.num(2, '5'), distance = a.distance(3), enemy = { 0: '22', 1: '25', 2: '41', 3: '30', 4: '27', 5: '24' }[effect], own = { 7: '26', 8: '32' }[effect];
   if (effect === '6') return [part('rage_stun', { slot: a.slot, duration, distance, flags: '2', slowdown: '0' })];
@@ -498,7 +506,7 @@ const ABILITIES = {
   scalemodel: a => [part('special_scale', { scale: a.num(1, number(a.values.scale) || '1') })], rage_scaleboss: a => [part('rage_scale', { slot: a.slot, boss: a.num(1, '1'), duration: a.num(2, '10') })], rage_scaleplayers: a => [part('rage_scale', { slot: a.slot, enemies: a.num(1, '1'), distance: a.num(3, ''), duration: a.num(2, '10') })],
   rage_outline: a => [part('rage_outline', { slot: a.slot, duration: a.num(1, '5'), enemies: 'true', distance: a.distance(2) })], special_outline: a => forever(a, ['rage_outline', { duration: '9999', enemies: 'true' }]),
   rage_transparency: a => [part('rage_color', { slot: a.slot, color: `255 ; 255 ; 255 ; ${Math.round((100 - a.num(1, '50')) * 2.55)}`, duration: a.num(2, '20') })],
-  rage_fog_fx: a => [part('rage_fog', { slot: a.slot, ...fog(a, [2, 3, 4], 8, 9, 10, a.num(11, '5')) })], fog_fx: a => { ['color 1 red', 'color 1 green', 'color 1 blue'].forEach((k, n) => { if (a.values[k]) a.values[`arg${n + 2}`] ||= a.values[k]; }); ['start distance', 'end distance', 'density'].forEach((k, n) => { if (a.values[k]) a.values[`arg${n + 8}`] ||= a.values[k]; }); return forever(a, ['rage_fog', fog(a, [2, 3, 4], 8, 9, 10, '9999')]); },
+  rage_fog_fx: a => [part('rage_fog', { slot: a.slot, ...fog(a, [2, 3, 4], 8, 9, 10, a.num(11, '5')) })], fog_fx: a => forever(a, ['rage_fog', fog(a, [2, 3, 4], 8, 9, 10, '9999')]),
   rage_abstractspy: a => [part('rage_disguise', { slot: a.slot, boss: 'true', duration: a.num(1), class: 'random' })], projectile_particles: a => [part('special_projectile_effect', { particle: a.text(1), count: a.num(2, '1') })],
   special_dissolve: () => [part('special_dissolve', {})], special_dropprop: a => [part('special_dropprop', { model: model(a, 1), 'remove ragdolls': String(a.is(3)), duration: a.num(2) })], special_noanims: a => [part('special_noanims', { 'custom model animation': 'false', 'custom model rotates': String(a.is(1)) })],
   rage_tradespam: a => [part('rage_tradespam', { slot: a.slot, path: a.text(1) ? picture(a.text(1)) : 'freak_fortress_2/demopan/trade_', duration: '6', blind: '0', muffle: '1', enemies: 'true', count: '12' })],
@@ -579,7 +587,7 @@ Object.assign(ABILITIES, {
   'ff2r_laserbeam:rage_laserbeam': a => [part('rage_beam', { slot: a.slot, delay: a.num('delay', '1'), duration: a.num('duration', '5'), interval: '0.1', damage: a.num('max_damage', '10'), buildings: a.num('max_building_damage', '10'), distance: a.num('max_distance', '1500'), width: round(a.num('beam_radius', '4') * 4), freeze: String(a.text('freeze', '1') !== '0'), color: [...'rgb'].map(c => a.num(`beam_color_${c}`, '255')).concat(a.num('beam_alpha', '255')).join(' ; ') })],
 
   rage_rocket_ring: a => [part('rage_rocket_ring', { slot: a.slot, count: a.num(1, '20'), spin: a.num(2, '70'), damage: a.num(4, '120'), duration: a.num(5, '20'), speed: a.num(8, '200'), 'end speed': a.num(9, '3800'), growth: a.num(10, '1'), tilt: String(a.num(6) === '1'), model: model(a, 7) })],
-  rage_rott_static_weapons: a => { for (const at of [1, 11]) if (a.text(at)) a.boss.weapons.push({ name: low(a.text(at)), nodes: nodesOf({ index: a.num(at + 1), attributes: list(a.text(at + 2)), show: String(a.is(at + 3)), clip: at === 1 ? a.num(5, '') : '', ammo: at === 1 ? a.num(6, '') : '' }) }); return []; },
+  rage_rott_static_weapons: a => { a.called('classname index attributes visibility set_ammo use_secondary - - - - melee_classname melee_index melee_attributes melee_visibility'); for (const at of [1, 11]) if (a.text(at)) a.boss.weapons.push({ name: low(a.text(at)), nodes: nodesOf({ index: a.num(at + 1), attributes: list(a.text(at + 2)), show: String(a.is(at + 3)), clip: at === 1 ? a.num(5, '') : '', ammo: at === 1 ? a.num(6, '') : '' }) }); return []; },
   ff2_rope: a => { const up = a.num(1, '500'); a.sound(8, '', 'sound_rope'); return [part('special_rope', { button: '11', cost: a.num(4), cooldown: a.num(3, '1'), duration: a.num(11, '10'), steepest: a.num(5, '-45'), up, down: up, swing: a.num(10, '600'), sway: a.num(13, '0.7'), pull: a.num(9, '1'), fall: a.num(12, '0.65'), model: model(a, 7), material: slashes(a.text(6, 'materials/sprites/laser.vmt')), width: '1', text: 'Rope: ALT-FIRE in midair', 'rope text': 'ALT-FIRE: up   CROUCH: down   JUMP: let go' })]; }, rope_strings: nothing,
   rage_earthquake_machine: a => {
     const f = bits(a, 19), looks = a.boss.old('earthquake_machine_aesthetics'), color = looks ? bits(looks, 13) : 0;
@@ -594,7 +602,8 @@ Object.assign(ABILITIES, {
     return [part('rage_meteors', { slot: a.slot, duration: a.num(1, '10'), rate: a.num(5, '10'), distance: a.num(4, '800'), damage: a.num(3, '50'), speed: round(a.num(2, '1') * 1100, 1), angle: a.num(6, '45'), model: pathsOf(a.text(7)), particle: a.text(8), hit_low: hit, hit_high: hit }), f & 4 && part('rage_freeze', { slot: hit, duration: a.num(10, '7.5'), model: model(a, 11), alpha: Math.round(a.num(12, '1') * 255), health: a.num(15), presses: a.num(16), target: 'true' }), burn && part('rage_condition', { slot: hit, target: burn })].filter(Boolean);
   },
   rage_rott_weapons: a => { // its weapons are in abilities with the same number of settings each
-    const all = a.boss.olds('rage_rott_weapon_info').filter(w => w.text(3)).slice(0, +a.num(1, '1')), show = a.is(2);
+    a.called('count visibility');
+    const all = a.boss.olds('rage_rott_weapon_info').filter(w => w.called('type clip classname index attributes duration') || true).filter(w => w.text(3)).slice(0, +a.num(1, '1')), show = a.is(2);
     return all.length ? oneOf(a, all.map(w => ['rage_new_weapon', Object.fromEntries(weapon(w, w.text(3), w.num(4), w.text(5), { 'weapon slot': '0', clip: w.num(2), lifetime: +w.num(6) > 0 ? w.num(6) : '', show }).c.filter(x => x.k !== 'slot').map(x => [x.k, x.v]))])) : null;
   },
   rage_altered_sounds: a => { [[2, 'jump'], [3, 'kill'], [4, 'attack']].forEach(([n, k]) => a.sound(n, '', `sound_action_${k}`)); return a.num(6) === '1' ? [part('special_action_sounds', { start: 'true' })] : [part('special_action_sounds', { start: 'false' }), part('rage_action_sounds', { slot: a.slot, duration: a.num(1, '8') })]; },
@@ -643,6 +652,14 @@ function wordSounds(n, out) {
     }
   }
 }
+// Bosses for the plugin that ran these on VSH 2 have such digits as slots. Their plugins or comments give them away
+const DIGIT_SLOTS = /vsh2defaults|\bCT_(RAGE|CHARGE|LIFE_LOSS)\b/;
+function fromDigits(nodes) {
+  const go = n => {
+    if (n.c) { if (low(n.k) !== 'sounds') n.c.forEach(go); } else if (low(n.k) === 'slot' && /^[01]{1,9}$/.test(n.v)) { const at = [...n.v].reverse(); n.v = at[1] === '1' || !at.includes('1') ? '0' : DIGITS[at.indexOf('1')]; }
+  };
+  nodes.forEach(go);
+}
 function fromWords(nodes, lost) {
   if (!nodes.some(n => n.c && ['weapons', 'abilities', 'sounds', 'downloads'].includes(low(n.k)))) return nodes;
   const out = [];
@@ -660,7 +677,8 @@ function fromWords(nodes, lost) {
       if (get(p.c, 'plugin_name') !== undefined) { out.push({ k: get(p.c, 'name') ?? p.k, c: p.c }); continue; }
       for (const x of p.c) if (x.c && low(x.k) !== 'simple hint') {
         const known = WORDS[low(x.k)];
-        if (!known) { lost.push([x.k, p.k]); continue; }
+        // It may have the name from other configs, and otherwise it stays as it is
+        if (!known) { out.push({ k: x.k, c: [...x.c, { k: 'plugin_name', v: p.k }] }); continue; }
         out.push({ k: known[0], c: [...x.c.filter(s => !s.c).map(s => ({ k: low(s.k) === 'slot' ? 'arg0' : known[1][low(s.k)] ? `arg${known[1][low(s.k)]}` : s.k, v: s.v })), { k: 'plugin_name', v: p.k }] });
       }
     } else if (name === 'sounds') wordSounds(n, out);
@@ -691,7 +709,7 @@ function convert(source) {
   const lost = [], left = [], options = {}, sounds = new Map(), files = { precache: new Map(), download: new Map() }, extras = [], waiting = [], spells = [];
   let abilities = [], slot = 50;
   const boss = {
-    options, weapons: [], free: () => String(slot++), has: name => waiting.some(w => w.name === name),
+    options, weapons: [], free: () => String(slot++), has: (name, more = () => true) => waiting.some(w => (name.test ? name.test(w.name) : w.name === name) && more(w.name.replace(/_?\d+$/, ''))),
     olds: name => waiting.filter(w => w.name.replace(/_?\d+$/, '') === name).map(w => new Ability(w.name, w.c, boss)), old: name => boss.olds(name)[0], soundsOf: event => sounds.get(event) ?? [],
     sound(event, path, note, nodes) { const l = sounds.get(event) ?? sounds.set(event, []).get(event); l.push({ path: soundPath(path), note, nodes }); },
   };
@@ -867,10 +885,14 @@ export function fromOld(text) {
   let whole = true, all;
   try { all = parseKV(text); whole = !all.some(wrong); } catch { whole = false; }
   if (!whole) all = parseLoosely(text);
+  const tidy = n => { n.k = n.k.trim(); n.c?.forEach(tidy); };
+  all.forEach(tidy);
+  if (DIGIT_SLOTS.test(text)) fromDigits(all);
   const [first, ...rest] = all.filter(n => n.c);
   if (!first) return null;
   // With a } too many, older versions never read what came after it
   const nodes = [...first.c, ...rest.flatMap(n => (INSIDE.test(low(n.k)) || get(n.c, 'plugin_name') !== undefined ? [n] : []))];
+  if (!nodes.some(n => /^(name|class|model|health_formula|info|abilities|fversion|ability\d+)$/i.test(n.k))) return null;
   const old = nodes.some(n => /^ability\d+$/i.test(n.k)) || get(nodes, 'fversion') !== '2';
   if (!old) return whole ? null : { text: writeKV([{ ...first, c: nodes }]), lost: [], left: [], old };
   const { root, lost, left } = convert(nodes);

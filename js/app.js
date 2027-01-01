@@ -3,8 +3,9 @@ import { parts, loadParts } from './parts.js';
 import { emptyBoss, newId, newBlock, upgrade, readConfig, writeConfig, check, emptySlots, slug, neededRelease, allSounds, soundFile } from './boss.js';
 import { SOURCES, PICTURES } from './convert/kinds.js';
 import { convertSounds } from './convert/sound.js';
+import { fromOld } from './convert/old.js';
 import { fetchFile } from './get.js';
-import { files, unpack, addFiles, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
+import { files, unpack, addFiles, findConfigs, collect, restoreFiles, removeFile, clearFiles, findFile } from './files.js';
 import { initBlocks, drawBlocks, showBlocks, showTree } from './blocks.js';
 import { hasTf2, loadIndex, loadPack, packsOf, CLASS_NAMES, classOf, classModel, classOfModel, classOfAnimations, allMoves, loadWeapons, loadSounds, knowsSound, hearSound, comesWithGame, loadNames, loadFirstPerson, handsModel, defaultBosses, loadWhole } from './tf2.js';
 import { createViewer } from './viewer.js';
@@ -581,9 +582,9 @@ async function download() {
 // more is for when it fails, also for when it works
 function openConfig(text, name, more = '', also = '') {
   try {
-    const boss = readConfig(text, name);
-    replaceBoss(boss, `Opened ${boss.props.name || name || 'the boss'}.${also}`);
-    opened = emptySlots(text);
+    const past = fromOld(text), boss = readConfig(past?.text ?? text, name), called = boss.props.name || name || 'the boss', without = new Set(past?.lost.filter(([, plugin]) => plugin).map(([ability]) => ability)).size;
+    replaceBoss(boss, `${past?.old ? `Converted ${called} from an older Freak Fortress 2.${without ? ` ${without} of its abilities ${without === 1 ? 'has' : 'have'} no card here, see the warnings.` : ''}` : `Opened ${called}.`}${also}`);
+    opened = emptySlots(past?.text ?? text);
     $('hello').hidden = true;
     draw();
     status();
@@ -603,7 +604,9 @@ async function take(found, { event, weapon } = {}) {
   const silent = kept.length ? ` This browser can't convert ${few(kept)}, so TF2 may not play ${kept.length === 1 ? 'it' : 'them'}.` : '', left = names => (names.length ? ` Skipped ${few(names)}.` : '');
   list = heard.list;
   skipped.push(...heard.skipped);
-  const { added, config, ...more } = addFiles(list, slug(app.boss));
+  const configs = findConfigs(list), config = configs.length > 1 ? await choose(configs) : configs[0];
+  if (configs.length && !config) { $('toast').hidden = true; return; }
+  const { added, ...more } = addFiles(list, slug(app.boss));
   skipped = [...skipped, ...more.skipped];
   const opened = config && openConfig(config.text, config.name, added.length ? ' Its files were added to the open boss.' : '', left(heard.skipped) + silent);
   const mdl = added.filter(p => /\.mdl$/i.test(p)), sounds = added.filter(p => p.startsWith('sound/'));
@@ -628,6 +631,14 @@ async function take(found, { event, weapon } = {}) {
     left(skipped),
     silent,
   ].join(''));
+}
+// One of the bosses in a download, or nothing
+function choose(configs) {
+  return new Promise(done => {
+    const nameOf = c => { try { return readConfig(fromOld(c.text)?.text ?? c.text).props.name || c.name; } catch { return c.name; } };
+    ask('Which boss do you want to open?', ...configs.map(c => [nameOf(c), c.name, () => done(c)]));
+    $('dialog').addEventListener('close', () => done(null), { once: true }); // after the choice, if there was one
+  });
 }
 // Models from other programs become models of TF2. Returns null when there are none
 async function convert(list, weapon) {
@@ -727,7 +738,7 @@ async function readLink() {
       if (bytes[0] === 0x78) bytes = await stream(bytes, new DecompressionStream('deflate'));
       text = new TextDecoder().decode(bytes);
     }
-    const name = readConfig(text).props.name || 'this boss';
+    const name = readConfig(fromOld(text)?.text ?? text).props.name || 'this boss';
     confirm(`Open ${name}?`, 'The link has a boss in it. It replaces the one you have open. Look it over before you put it on a server.', 'Open', () => openConfig(text, ''));
     waiting = name;
     $('dialog').addEventListener('close', () => { waiting = ''; }, { once: true });
@@ -738,7 +749,7 @@ async function readLink() {
 let waiting = ''; // the name of a boss in a link, until someone opens it or not
 const texts = () => [...(waiting ? [`${waiting} from the link is not open yet. Press Open in the question on the page. These warnings are about the boss that is open now.`] : []), ...checks().map(c => c.text)];
 function offerTools() {
-  const open = text => { readConfig(text); openConfig(text, ''); return texts(); }; // the first one throws when the text is wrong
+  const open = text => { readConfig(fromOld(text)?.text ?? text); openConfig(text, ''); return texts(); }; // the first one throws when the text is wrong
   globalThis.bossCreator = { open, config: exported, warnings: texts };
   const tool = (name, description, properties, execute, readOnlyHint) => document.modelContext?.registerTool({
     name, description, inputSchema: { type: 'object', properties, required: Object.keys(properties) }, annotations: { readOnlyHint },
@@ -849,7 +860,7 @@ async function start() {
     ['Empty boss', 'Only health, speed and fists', () => { clearFiles(); version++; replaceBoss(emptyBoss(), 'Started a new boss.'); }]);
   $('hello-go').onclick = () => go('guide');
   $('hello-close').onclick = () => { $('hello').hidden = true; try { localStorage.setItem(GUIDED, '1'); } catch { /* shown again next time */ } };
-  $('open').onclick = () => ask('Open a boss', ['From your computer', 'An Overtime config or a zip', () => pick()], ['Paste a config', 'Such as one from an AI assistant', pasteConfig],
+  $('open').onclick = () => ask('Open a boss', ['From your computer', 'A config or a zip, also of an older Freak Fortress 2', () => pick()], ['Paste a config', 'Such as one from an AI assistant', pasteConfig],
     ...examples.map(x => [x.name, x.about, async () => openConfig(await example(x.file), x.file)]));
   $('zip').onclick = download;
   $('copy').onclick = () => navigator.clipboard.writeText(exported()).then(() => toast('Copied the config.'), () => toast('Your browser refused to copy.'));

@@ -14,7 +14,7 @@
 | `js/parts.js` | Turns the engine's list of parts into blocks |
 | `js/targets.js` | The cards inside a block that say who it hits and where |
 | `js/mdl.js`, `js/vtf.js`, `js/materials.js`, `js/viewer.js` | Read and show TF2 models and textures |
-| `js/convert/` | Turns models from other programs into models of TF2: `read.js` opens them, `fit.js` gives them the skeleton of a class, `write.js` makes the files and `dialog.js` is the window. `sound.js` turns sounds into ones that TF2 plays |
+| `js/convert/` | Turns models from other programs into models of TF2: `read.js` opens them, `fit.js` gives them the skeleton of a class, `write.js` makes the files and `dialog.js` is the window. `sound.js` turns sounds into ones that TF2 plays. `old.js` turns configs for older versions of Freak Fortress 2 into ones for Overtime |
 | `js/settings.js` | How each setting of an ability looks |
 | `js/firstperson.js` | The first-person view: which animation plays when, the hands and the weapon. It follows Valve's code, so check that before you change something |
 | `js/stage.js` | The piece of koth_badlands behind the model |
@@ -38,6 +38,16 @@
 A new ability shows up once `data/parts.json` has it. Add a line to `data/block-looks.json` to give it a name and an icon, and make its animation, see `demos/README.md`. The pop-up of a card shows its description under the name. When that doesn't say enough, put a text in `popup`. A card does one thing: an ability that does more gets several cards under `variants`. Who it hits and where are target cards. The site finds the shared settings of the engine for those, and `places` is for abilities with settings of their own. `rules` are the cards for when a spell can be used. The animation can be added here before the ability is in the engine.
 
 Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. The four bosses in `ff2ot/` are the only models made by others here, see `ff2ot/README.md`. Do not add more of those.
+
+## Bosses of older versions
+
+`js/convert/old.js` runs before a config is read, for dropped files, pasted text and links. A config is old when it has an `ability1` section, or no `"fversion" "2"`.
+
+- `ABILITIES` has a function for each old ability, which returns abilities of Overtime. To support another one, add it there. When two plugins use the same name, put the plugin in front: `"plugin:ability"`
+- Old plugins gave their settings as `arg1` or as words. `a.called('duration distance')` makes the words `arg1` and `arg2`
+- An ability without a function stays in the config with its old plugin, and the site warns about it
+- Keep what the boss did, also when it looks like a mistake: old versions used the first of two equal settings, and read nothing after a `}` too many. A forgotten quote is repaired, because those bosses did work
+- Test a change with many real configs: each has to convert, open and export. Do not add configs of others to this repository
 
 ## Pull requests
 

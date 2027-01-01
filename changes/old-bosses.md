@@ -1,0 +1,2 @@
+- Bosses made for older versions of Freak Fortress 2 open here too, and are converted to Overtime
+- A download with more than one boss asks which one to open
