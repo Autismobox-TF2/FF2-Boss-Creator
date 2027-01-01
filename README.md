@@ -10,7 +10,6 @@ Everything stays on your device. Nothing is ever uploaded to a server.
 ## AI Disclaimer
 
 The code for this website is checked by humans, and generated with AI.
-Placeholder animations are created by AI. The goal is to replace them with human made ones.
 
 
 ## Running it

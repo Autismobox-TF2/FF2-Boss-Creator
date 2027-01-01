@@ -1,0 +1,1 @@
+- Every card shows a clip from the game instead of a drawn animation
