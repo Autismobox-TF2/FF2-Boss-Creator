@@ -131,7 +131,7 @@
     },
     "rage_totem": {
       "result": "A Dispenser where the boss looks marks enemies near it for death, until they destroy it.",
-      "example": {"0": [["rage_totem", {"enemies": "30", "duration": "20.0", "health": "450"}]]},
+      "example": {"0": [["rage_totem", {"enemies": "30 ; 0.6", "allies": null, "duration": "20.0", "health": "450"}]]},
       "steps": [
         {"card": "rage_totem", "target": "look", "text": "Drop a card on it for where it stands."},
         {"card": "rage_totem", "target": "enemies", "settings": ["health"], "text": "Drop {enemies} or {allies} on it for who gets the conditions. Click that card to pick them."},
@@ -173,7 +173,7 @@
       ]
     },
     "rage_chain": {
-      "result": "Lightning hits the nearest enemy for 150 damage and jumps to others close to them.",
+      "result": "Lightning hits the nearest enemy and jumps to others close to them. Each one gets less damage.",
       "example": {"0": [["rage_chain", {"damage": "150.0", "distance": "600.0", "players": "5"}]]},
       "steps": [
         {"card": "rage_chain", "target": "nearest enemy", "text": "The target card is who gets hit first. {target} works inside a card such as {special_hit}."},
@@ -182,10 +182,11 @@
       ]
     },
     "rage_damage": {
-      "result": "The rage does 100 damage to every enemy within 500 units.",
-      "example": {"0": [["rage_damage", {"enemies": "100.0", "distance": "500.0"}]]},
+      "result": "The rage does 200 damage to every enemy within 500 units.",
+      "example": {"0": [["rage_damage", {"enemies": "200.0", "distance": "500.0"}]]},
       "steps": [
         {"card": "rage_damage", "target": "enemies", "settings": ["distance"], "text": "Drop target cards on it for who gets hurt. Click {enemies} to set the damage and how far it reaches."},
+        {"card": "rage_damage", "target": "enemies", "text": "Players get three times the damage from hits of up to 160. Turn on \"Do normal damage with weapons\" in the Boss screen to stop that."},
         {"card": "trigger:0", "text": "It happens at once. Put it in {rage_repeat} to hurt players several times."}
       ]
     },
@@ -296,12 +297,12 @@
       ]
     },
     "rage_trap:throw": {
-      "result": "The boss presses a key to throw a saw blade. It sticks where it lands.",
-      "example": {"always": [["special_button", {"button": "25", "cooldown": "8.0", "cost": "0.0", "text": "Throw saw blade"}, {"": [["rage_trap:throw", {"duration": "15.0", "damage": "100.0"}]]}]]},
+      "result": "The boss presses a key to throw a saw blade. It hurts enemies it hits while it moves.",
+      "example": {"always": [["special_button", {"button": "25", "cooldown": "8.0", "cost": "0.0", "text": "Throw saw blade"}, {"": [["rage_trap:throw", {"duration": "15.0", "delay": "0.0", "damage": "200.0"}]]}]]},
       "steps": [
         {"card": "special_button", "settings": ["button", "cooldown"], "text": "Put it behind a button or under the rage."},
-        {"card": "rage_trap:throw", "settings": ["throw", "minimum speed"], "text": "It also hurts while it flies, as long as it is fast enough."},
-        {"card": "rage_trap:throw", "settings": ["duration", "damage"], "text": "Set how long it stays and how much it hurts."}
+        {"card": "rage_trap:throw", "settings": ["throw", "minimum speed"], "text": "It hurts less when it is slower, and not at all once it lies still."},
+        {"card": "rage_trap:throw", "settings": ["duration", "delay", "damage"], "text": "The blade only starts to hurt after the delay, so keep that short. Set how long it stays and how much it hurts."}
       ]
     },
     "special_drain_beam": {
@@ -440,7 +441,7 @@
       ]
     },
     "rage_sentry_buster": {
-      "result": "The boss taunts like a Sentry Buster and explodes, but survives it.",
+      "result": "The boss taunts like a Sentry Buster and explodes. That hurts everyone close, and the boss dies too.",
       "example": {"0": [["rage_sentry_buster", {"magnitude": "500", "radius": "300"}]]},
       "steps": [
         {"card": "rage_sentry_buster", "settings": ["magnitude", "radius"], "text": "Set the damage and how far the explosion reaches."}
@@ -1681,7 +1682,7 @@
       ]
     },
     "special_razorback_shield": {
-      "result": "A Razorback takes the first 1500 damage for the boss.",
+      "result": "The boss carries a Razorback. While they hold it, it takes the damage for them, up to 1500.",
       "example": {"always": [["special_razorback_shield", {"durability": "1500"}]]},
       "steps": [
         {"card": "special_razorback_shield", "settings": ["durability"], "text": "The Razorback breaks after this much damage."},
@@ -1817,10 +1818,10 @@
       ]
     },
     "rage_weapon_steal": {
-      "result": "After the rage, the boss can pick up weapons of dead players.",
+      "result": "After the rage, the next hit takes the weapon of that enemy instead of hurting them. The boss can also pick up dropped weapons.",
       "example": {"0": [["rage_weapon_steal"]]},
       "steps": [
-        {"card": "rage_weapon_steal", "settings": ["pickups"], "text": "The boss walks over a weapon to get it."}
+        {"card": "rage_weapon_steal", "settings": ["pickups"], "text": "The boss walks over a weapon to get it. That works the whole round, also before the rage."}
       ]
     },
     "special_danmaku_soul": {
@@ -1867,7 +1868,7 @@
     },
     "special_action_sounds": {
       "result": "The boss makes a sound at each jump, attack and kill.",
-      "example": {"always": [["special_action_sounds"]]},
+      "example": {"always": [["special_action_sounds", {}, {"sounds": {"sound_action_jump": ["vo/heavy_laughshort01.mp3"], "sound_action_attack": ["vo/heavy_cheers02.mp3"], "sound_action_kill": ["vo/heavy_laughlong01.mp3"]}}]]},
       "steps": [
         {"card": "special_action_sounds", "text": "Put it under Always on, and add the sounds on this card or in the Sounds screen."},
         {"card": "special_action_sounds", "settings": ["start"], "text": "Turn this off if they should only work after {rage_action_sounds}."}
@@ -1875,7 +1876,7 @@
     },
     "rage_action_sounds": {
       "result": "For 8 seconds after the rage, the boss makes sounds at each jump, attack and kill.",
-      "example": {"0": [["rage_action_sounds", {"duration": "8.0"}]], "always": [["special_action_sounds", {"start": "false"}]]},
+      "example": {"0": [["rage_action_sounds", {"duration": "8.0"}]], "always": [["special_action_sounds", {"start": "false"}, {"sounds": {"sound_action_jump": ["vo/heavy_laughshort01.mp3"], "sound_action_attack": ["vo/heavy_cheers02.mp3"], "sound_action_kill": ["vo/heavy_laughlong01.mp3"]}}]]},
       "steps": [
         {"card": "special_action_sounds", "settings": ["start"], "text": "Put {special_action_sounds} under Always on, and turn off {special_action_sounds/start}. That card has the sounds."},
         {"card": "rage_action_sounds", "settings": ["duration"], "text": "Put {rage_action_sounds} where they should start."}
@@ -2062,7 +2063,7 @@
       ]
     },
     "rage_target_class": {
-      "result": "Hitting a Medic takes 50 health more than hitting others.",
+      "result": "Hitting a Medic hurts more than hitting others.",
       "example": {"always": [["special_hit", {}, {"": [["rage_target_class", {}, {"medic": [["rage_damage", {"enemies": null, "target": "50.0"}]]}]]}]]},
       "steps": [
         {"card": "rage_target_class", "text": "It looks at the class of the player from the trigger, so put it in a card such as {special_hit}."},
@@ -2339,27 +2340,27 @@
       ]
     },
     "trigger:5": {
-      "result": "The boss explodes when they die.",
-      "example": {"5": [["rage_sentry_buster"]]},
+      "result": "Everyone within 400 units gets hurt when the boss dies.",
+      "example": {"5": [["rage_damage", {"enemies": "300.0", "distance": "400.0"}]]},
       "steps": [
         {"card": "trigger:5", "text": "This starts when the boss loses their last life."},
-        {"card": "rage_sentry_buster", "text": "Put what should happen under it. {rage_delay} doesn't work here."}
+        {"card": "rage_damage", "text": "Put what should happen under it. {rage_delay} doesn't work here."}
       ]
     },
     "trigger:6": {
       "result": "A Spy who backstabs the boss gets launched into the air.",
-      "example": {"6": [["rage_launch", {"boss": null, "target": "1000.0"}]]},
+      "example": {"6": [["rage_launch", {"boss": null, "nearest enemy": "1000.0"}]]},
       "steps": [
         {"card": "trigger:6", "text": "This starts at every backstab on the boss."},
-        {"card": "rage_launch", "target": "target", "text": "Put what should happen under it. Drop {target} on it."}
+        {"card": "rage_launch", "target": "nearest enemy", "text": "Put what should happen under it. Drop {nearest enemy} on it, because that is the Spy."}
       ]
     },
     "trigger:7": {
       "result": "A Soldier who market gardens the boss gets launched into the air.",
-      "example": {"7": [["rage_launch", {"boss": null, "target": "1000.0"}]]},
+      "example": {"7": [["rage_launch", {"boss": null, "nearest enemy": "1000.0"}]]},
       "steps": [
         {"card": "trigger:7", "text": "This starts when someone hits the boss with a Market Gardener while rocket jumping."},
-        {"card": "rage_launch", "target": "target", "text": "Put what should happen under it. Drop {target} on it."}
+        {"card": "rage_launch", "target": "nearest enemy", "text": "Put what should happen under it. Drop {nearest enemy} on it, because that is the Soldier."}
       ]
     },
     "sound": {

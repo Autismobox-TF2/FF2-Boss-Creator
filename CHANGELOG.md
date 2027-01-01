@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to f7891376c1d87cb0533ad70917e8be8044799338. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 19dd129b074d0bfafcc011cafab32496bf38f56a. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
@@ -54,6 +54,14 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - Fixed: Random critical hits was shown as off for bosses that have them
 - A warning for bosses with a companion, because both have to be on the server
 - Every card shows a clip from the game instead of a drawn animation
+- Fixed: the sounds of the default bosses had no length in the player
+- Every card has a description in its pop-up
+- Tutorial: the button also works for cards that a boss can have only once, and then replaces yours with the example
+- Fixed: the example with names for triggers couldn't be added
+- Fixed: names of triggers were lost after opening an exported boss
+- A warning when something starts at a lost life, but the boss has only one
+- Fixed: examples and texts that didn't do in the game what they said
+- A warning for "Give the boss extra lives" on a boss with one life, where it does nothing
 
 ## Version 1.2026.12.29
 
