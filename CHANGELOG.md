@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 9a9bec7c69ab23a04998d8e6686c976430813d57. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 147b33af0a4d35ef43493f59ca85bfadaac7c00e. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
@@ -26,6 +26,10 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - Buttons show which key they are, such as "Reload (R)"
 - "Make players jump nonstop" no longer starts with a sound
 - Fixed: a sound or effect that was cleared came back in the game
+- "Solve" next to a warning adds the card that is missing, or puts a card where it works
+- "Add uses to a button" has a list of the boss's buttons, and "Change a setting of another ability" a list of its cards and their settings
+- Warns about a button that never works because nothing gives it uses, and about more than 4 buttons
+- Fixed: the warning of "Add uses to a button" went away when another button had uses on
 
 ## Version 1.2026.12.29
 
