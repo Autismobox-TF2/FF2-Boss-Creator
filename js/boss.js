@@ -722,7 +722,7 @@ export function check(boss, files, known = () => false, counts = new Map()) {
   const have = new Set(files.map(f => f.toLowerCase())), p = boss.props, gone = f => !have.has(f.toLowerCase()) && !known(f);
   if (!p.name) bad('The boss has no name.', 'boss', { ids: ['f-name'] });
   if (p.companion) warn(`The companion "${p.companion}" is a separate boss. Install it on the server too, or this boss plays alone.`, 'boss', { ids: ['f-companion'] });
-  if (isOn(p.blocked)) warn('Players only see this boss as the companion of another boss. Install that boss on the server too.', 'boss', {});
+  if (isOn(p.blocked)) warn('Players only see this boss as the companion or minion of another boss. Install that boss on the server too.', 'boss', {});
   if (p.model && gone(p.model)) warn('The model is not among your files.', 'boss', { ids: ['f-model'] });
   if (!boss.weapons.length) bad('The boss has no weapon.', 'boss', { ids: ['add-weapon'] });
   boss.weapons.forEach((w, n) => { const m = get(w.nodes, 'worldmodel'); if (m && gone(m)) warn(`The model of weapon ${n + 1} is not among your files.`, 'boss', { ids: [`w${n}-worldmodel`] }); });
