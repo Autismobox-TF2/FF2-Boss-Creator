@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 353603e90c3cd2cf8fbaa8c731d7e420ed31eba5. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to d98148cca66ed2ea05e9ebe617041a60c1b0ffb7. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
@@ -36,6 +36,7 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - New cards start without add-ons. Bosses that you open show theirs by themselves and work the same
 - "Shoot faster" and "Reload faster" are two cards, and so are "For the nearest enemy" and "For a random enemy"
 - New cards to save a place, select the next one, stop the debris, spit out swallowed enemies, return players to their team, and for when the boss looks at an enemy
+- A Tutorial button on cards shows how to set them up, with an example to add to your boss
 
 ## Version 1.2026.12.29
 
