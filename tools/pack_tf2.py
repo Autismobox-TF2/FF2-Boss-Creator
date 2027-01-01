@@ -480,17 +480,28 @@ def shine(text, read):
     return keep, files
 
 
+def shown(m):
+    """The numbers of the materials that a model shows on RED and BLU. The others are for the gold weapons and the like"""
+    d, i = m.d, m.i
+    refs = [struct.unpack_from(f"<{i(220)}h", d, i(228) + n * i(220) * 2) for n in range(min(2, i(224)))]
+    parts = [i(236) + n * 16 for n in range(i(232))]
+    models = [p + i(p + 12) for p in parts if i(p + 4)]
+    meshes = [q + i(q + 76) + n * 116 for q in models for n in range(i(q + 72))]
+    return {row[i(r)] for r in meshes for row in refs}
+
+
 def pack_model(folder, path, size, skip=r"(?!)", shines=True):
-    """A model with its textures, as [path, data] pairs"""
+    """A model with its textures, as [path, data] pairs. skip is for the names of materials that it doesn't show"""
     read = lambda p: next((f.read_bytes() for f in [folder / p.lower().replace("//", "/")] if f.exists()), None)
     m, stem = Mdl(read(path)), path[:-4]
     files = [(path, slim_mdl(m)), (f"{stem}.vvd", slim_vvd(read(f"{stem}.vvd"))), (f"{stem}.dx90.vtx", slim_vtx(read(f"{stem}.dx90.vtx")))]
     names = [m.s(m.i(208) + n * 64 + m.i(m.i(208) + n * 64)).decode("latin1").replace("\\", "/") for n in range(m.i(204))]
     paths = [m.s(m.i(m.i(216) + n * 4)).decode("latin1").replace("\\", "/") for n in range(m.i(212))] or [""]
-    return files + pack_materials(read, names, paths, size, skip, shines)
+    seen = shown(m)
+    return files + pack_materials(read, [name for n, name in enumerate(names) if n in seen or not re.search(skip, name, re.I)], paths, size, shines)
 
 
-def pack_materials(read, names, paths, size, skip=r"(?!)", shines=True):
+def pack_materials(read, names, paths, size, shines=True):
     """Materials with their textures. names are looked up in every folder of paths"""
     files, done = [], set()
     for name in names:
@@ -499,12 +510,14 @@ def pack_materials(read, names, paths, size, skip=r"(?!)", shines=True):
             vmt = read(f)
             if vmt is None:
                 continue
-            if f in done or re.search(skip, f):
+            if f in done:
                 break
             text = vmt.decode("latin1")
             pick = lambda key: (re.search(rf'^\s*"?\{key}"?\s+"?([^"\s]+)', text, re.I | re.M) or [None, None])[1]
             keep = {k: pick(k) for k in ("$basetexture", "$alphatest", "$alphatestreference", "$translucent", "$additive", "$nocull", "$no_draw") if pick(k)}
             eye = pick("$iris")
+            if re.match(r'\s*"?refract\b', text, re.I):
+                keep = {"$no_draw": "1"}  # glass, which only bends what is behind it
             if eye:
                 color = re.search(r'^\s*"?\$ambientocclcolor"?\s+"(\[[^"]*\])"', text, re.I | re.M)
                 keep = {k: v for k, v in (("$iris", eye), ("$ambientoccltexture", pick("$ambientoccltexture")), ("$ambientocclcolor", color and color[1]), ("$dilation", pick("$dilation"))) if v}
@@ -513,7 +526,7 @@ def pack_materials(read, names, paths, size, skip=r"(?!)", shines=True):
             done.add(f)
             files.append((f, (("EyeRefract" if eye else "VertexLitGeneric") + "\n{\n" + "".join(f'"{k}" "{v}"\n' for k, v in keep.items()) + "}\n").encode()))
             for used in [v for k, v in keep.items() if v and k in ("$basetexture", "$iris", "$ambientoccltexture")] or [""]:
-                texture = (re.sub(r"\.vtf$", "", "materials/" + used.replace("\\", "/").lower()) + ".vtf").replace("//", "/")
+                texture = (re.sub(r"\.(vtf|psd|tga)$", "", "materials/" + used.replace("\\", "/").lower()) + ".vtf").replace("//", "/")
                 vtf = read(texture)
                 if vtf and texture not in done:
                     done.add(texture)

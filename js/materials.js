@@ -6,6 +6,8 @@ import { readVtf } from './vtf.js';
 
 // Files of the person come before those of TF2
 export const look = path => findFile(path) ?? inTf2(path);
+// The game leaves out the ending of a texture, which is sometimes the one of the file it was made from
+const bare = name => name.replace(/\.(vtf|psd|tga)$/i, '');
 const tidy = path => path.replace(/\\/g, '/').replace(/\/+/g, '/');
 
 export function texture(data, colorSpace = THREE.SRGBColorSpace) {
@@ -24,7 +26,7 @@ export const isOn = (vmt, key) => !!vmt?.[key] && vmt[key] !== '0';
 // Eyes draw an iris on the ball, pointing where the eye looks. The shader "Eyes" lays it over a texture of the ball. "EyeRefract"
 // has the white of the eye in the same texture, so it only uses the middle half of it. Follows Valve's eye_refract_ps2x.fxc
 function eye(vmt) {
-  const load = name => { const data = name && look(`materials/${name.replace(/\.vtf$/i, '')}.vtf`); return { value: data ? texture(data) : null }; };
+  const load = name => { const data = name && look(`materials/${bare(name)}.vtf`); return { value: data ? texture(data) : null }; };
   const refract = vmt.shader.startsWith('eyerefract'), number = (v, or) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : or);
   const dark = (vmt.$ambientocclcolor ?? '').match(/[\d.]+/g)?.map(Number) ?? [0.33];
   const e = {
@@ -68,7 +70,7 @@ export function aimEye(material, eye, rest) {
 function shine(m, vmt) {
   if (!isOn(vmt, '$phong')) return;
   const load = name => {
-    const path = tidy(`materials/${name.replace(/\.vtf$/i, '')}`), theirs = findFile(`${path}.vtf`), small = !theirs || path.endsWith('_shine'), data = theirs ?? inTf2(path.endsWith('_shine') ? `${path}.vtf` : `${path}_shine.vtf`);
+    const path = tidy(`materials/${bare(name)}`), theirs = findFile(`${path}.vtf`), small = !theirs || path.endsWith('_shine'), data = theirs ?? inTf2(path.endsWith('_shine') ? `${path}.vtf` : `${path}_shine.vtf`);
     try { return data ? { map: texture(data, THREE.NoColorSpace), small } : null; } catch { return null; }
   };
   const number = (key, or) => { const v = parseFloat(vmt[key]); return Number.isFinite(v) ? v : or; }, three = (key, or) => { const v = (vmt[key] ?? '').match(/-?[\d.]+/g)?.map(Number) ?? []; return new THREE.Vector3(...(v.length === 3 ? v : or)); };
@@ -117,7 +119,7 @@ export function makeMaterial(name, paths, missing) {
   const vmt = findVmt(name, paths);
   if (vmt?.$iris && /eye/.test(vmt.shader ?? '')) return eye(vmt);
   const m = new THREE.MeshStandardMaterial({ color: 0xb9b0a2, roughness: 0.82 });
-  const wanted = vmt?.$basetexture ? [`materials/${vmt.$basetexture.replace(/\.vtf$/i, '')}.vtf`] : paths.map(d => `materials/${d}/${name}.vtf`);
+  const wanted = vmt?.$basetexture ? [`materials/${bare(vmt.$basetexture)}.vtf`] : paths.map(d => `materials/${d}/${name}.vtf`);
   let broken = false;
   for (const w of wanted) {
     const data = look(w);
