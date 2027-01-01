@@ -469,11 +469,11 @@ function cardSounds(b, part) {
   const events = [...new Set([...(part?.sounds ?? []).map(s => s.name), ...(part?.moreSounds ?? [])])];
   return events.map(event => {
     const own = OF_SLOT.has(event), slot = event === 'sound_ability' && (b.values.slot ?? part.settings.find(s => s.name === 'slot')?.example ?? '0');
-    const list = () => (own ? (b.sounds ??= []) : app.boss.sounds), again = () => drawInspector(true);
+    const list = () => (own ? (b.sounds ??= []) : app.boss.sounds), again = () => { drawCanvas(); drawInspector(true); }; // the canvas has the warnings too
     const mine = list().filter(s => s.event === event && (slot === false || valueOf(s) === slot));
     return el('fieldset.rows', {}, el('legend', {}, events.length > 1 ? app.eventName(event) : 'Sound'),
       mine.map(s => {
-        const line = own || slot !== false ? el('div.line', {}, app.soundInput(s.path, v => app.change(() => { s.path = v; }, `${b.id}/${event}/${list().indexOf(s)}`), () => setTimeout(drawInspector, 250))) : app.soundLine(s, again);
+        const line = own || slot !== false ? el('div.line', {}, app.soundInput(s.path, v => { app.change(() => { s.path = v; }, `${b.id}/${event}/${list().indexOf(s)}`); drawCanvas(); })) : app.soundLine(s, again);
         line.append(el('button.x', { title: 'Remove', onclick: () => { app.change(() => list().splice(list().indexOf(s), 1)); again(); } }, '×'));
         return line;
       }),
