@@ -45,7 +45,7 @@ Gives a spell menu with multiple types of mana.
 plugin_name "ff2r_spellmenu_abilities". Always on. Keep the slot below.
 - slot "0": Ability slot to count for refresh rage flag
 - tickrate "0.1": Menu tick rate
-- weapon "-1": Weapon slot (0-9) or weapon index (10+)
+- weapon "-1": Weapon slot (0-9) or weapon index (10+). One of: -1 Any weapon, 0 Primary weapon, 1 Secondary weapon, 2 Melee weapon
 - limit "-1": Max amount of spells to choose from at once
 - refresh "0": When to refresh spell list if limit is enabled. Add up: 1 After a kill, 2 After a spell, 4 After a rage
 - jarate "0.0": Time without spells after getting hit by Jarate

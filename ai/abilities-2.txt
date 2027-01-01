@@ -72,10 +72,10 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-weapons.txt
 - rage_multiply_ammo: Multiplies the ammo of players
 - rage_restore_loadout: Resets the boss's class, model or weapons to the config. Keeps health and lives
 - rage_target_copy_weapons: Copies the target's weapons
-- rage_throwables: Sets how many throwables players have, such as baseballs, Jarate and Sandviches
 
 ## Weapons
 All settings: https://bosscreator.autismobox.com/ai/abilities-weapons-2.txt
+- rage_throwables: Sets how many throwables players have, such as baseballs, Jarate and Sandviches
 - rage_traitor_shots: Projectiles of players that miss come back as fireballs
 - rage_weapon_cases: Packs the primary and secondary weapons of players into cases. Breaking a case gives the weapon back
 - rage_weapon_mixup: Players switch to their next weapon after every shot

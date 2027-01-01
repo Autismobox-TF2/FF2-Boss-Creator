@@ -101,11 +101,11 @@ All settings: https://bosscreator.autismobox.com/ai/abilities-damage-4.txt
 - rage_toxic: Players hurt their enemies nearby
 - rage_trap: A trap that hurts enemies who touch it, such as a saw blade
 - special_black_hole: The boss's rockets leave a black hole that pulls enemies in
-- special_burning_damage: The boss deals more damage to burning players
-- special_damage_limit: Caps the boss's damage per hit before crits. Prevents a Half-Zatoichi from one-shotting another Half-Zatoichi
 
 ## Attacks
 All settings: https://bosscreator.autismobox.com/ai/abilities-damage-5.txt
+- special_burning_damage: The boss deals more damage to burning players
+- special_damage_limit: Caps the boss's damage per hit before crits. Prevents a Half-Zatoichi from one-shotting another Half-Zatoichi
 - special_damage_multi: Changes the damage the boss deals. Other names, such as "special_damage_multi_2", multiply on top of each other
 - special_drain_beam: Hold attack to damage the enemy in front of the boss with a beam. Meant for a Medi Gun
 - special_projectile_blast: The boss's projectiles explode near enemies

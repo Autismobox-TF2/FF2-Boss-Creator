@@ -1,0 +1,4 @@
+- Every card does one thing. What else an ability can do is an add-on, a small card that you put in it, such as "Knockback", "Costs rage" or "Only on the ground"
+- New cards start without add-ons. Bosses that you open show theirs by themselves and work the same
+- "Shoot faster" and "Reload faster" are two cards, and so are "For the nearest enemy" and "For a random enemy"
+- New cards to save a place, select the next one, stop the debris, spit out swallowed enemies, return players to their team, and for when the boss looks at an enemy

@@ -14,13 +14,15 @@
 | `js/player.js` | Plays sounds, with the bar for pause, stop and volume. Every play button of the site goes through it |
 | `js/ammo.js` | How much spare ammo each weapon has |
 | `js/parts.js` | Turns the engine's list of parts into blocks |
-| `js/targets.js` | The cards inside a block that say who it hits and where |
+| `js/targets.js` | The cards inside a block that say who it hits and where, and the add-ons |
 | `js/mdl.js`, `js/vtf.js`, `js/materials.js`, `js/viewer.js` | Read and show TF2 models and textures |
 | `js/convert/` | Turns models from other programs into models of TF2: `read.js` opens them, `fit.js` gives them the skeleton of a class, `write.js` makes the files and `dialog.js` is the window. `sound.js` turns sounds into ones that TF2 plays |
 | `js/settings.js` | How each setting of an ability looks |
 | `js/lists.js` | The boxes to search in a long list of TF2, such as particle effects and attributes. The lists are in `tf2/lists.json`, made by `tools/pack_lists.py` |
 | `js/firstperson.js` | The first-person view: which animation plays when, the hands and the weapon. It follows Valve's code, so check that before you change something |
 | `js/stage.js` | The piece of koth_badlands behind the model |
+| `js/range.js` | The picture next to a setting that is a distance. Any number in units with "distance", "radius", "range" or "reach" in its name gets one by itself. `FROM` has the ones that are not measured from where you would expect, so check a new one there. `createRangeView` makes the same picture for another place on the page |
+| `js/figure.js` | Reads a model into meshes, and makes one that stands still |
 | `js/anim.js` | Reads and plays the animations inside a model |
 | `js/tf2.js`, `tf2/` | TF2's own models, animations and sounds, each loaded only when someone picks it. `tf2/hands/` and `tf2/first-person.json` are for the first-person view: the hands of each class with their animations, and which weapon uses which animation. `tf2/animations.json` lists the rarer animations of each class. Those are in `<class>_all.bin` and `<class>_workshop.bin`, which load when someone picks one |
 | `ff2ot/`, `examples/` | The four default bosses, which New starts from. Saxton Hale opens first. Run `tools/pack_ff2r.py` again when one of them changes in the engine, so the downloads stay the same |
@@ -32,6 +34,8 @@
 | `data/block-looks.json` | The category, name and icon of each ability |
 | `data/setting-looks.json`, `data/conditions.json` | Names, units and choices of settings where the engine's list isn't clear enough, and TF2's conditions. `off` is for an old setting that is on when a config leaves it out: new bosses get that value |
 | `llms.txt`, `ai/` | How to write a boss, as plain text for AI assistants. `tools/make_ai_pages.mjs` makes them from `data/`, `tools/ai_guide.md` and `tools/ai_example.cfg`. Run it after changing any of those |
+| `docs/cards.md`, `tools/check_cards.mjs`, `tools/atomic.json` | What every card has to live up to, and the check for it. Runs on every pull request |
+| `data/tutorials.json`, `js/tutorial.js` | The Tutorial button of a card: an example that works and how to make it, see `docs/tutorials.md`. `tools/check_tutorials.mjs` checks them on every pull request |
 | `tools/check_demos.mjs` | Checks that every card has an animation, and that it was looked at after the ability changed. Runs on every pull request |
 | `tools/check_sounds.mjs` | Checks that FF2 plays the sounds of an export, and that each stays with its card. Runs on every pull request |
 | `tools/check_site.mjs` | Opens the site in Chromium and Firefox and fails on any error, also with files of the version before still in the browser. Runs on every pull request |
@@ -40,7 +44,7 @@
 | `CHANGELOG.md`, `changes/`, `tools/changelog.mjs` | The changelog, see below |
 | `icons.svg` | All icons |
 
-A new ability shows up once `data/parts.json` has it. Add a line to `data/block-looks.json` to give it a name and an icon, and make its animation, see `demos/README.md`. The pop-up of a card shows its description under the name. When that doesn't say enough, put a text in `popup`. A card does one thing: an ability that does more gets several cards under `variants`. Who it hits and where are target cards. The site finds the shared settings of the engine for those, and `places` is for abilities with settings of their own. `rules` are the cards for when a spell can be used. `sounds` names sections for the sounds of an ability that the engine's list leaves out. A setting called `sound` gets a box with Play and a list of TF2's sounds by itself; one with another name needs `"y": "sound"` in `data/setting-looks.json`. The animation can be added here before the ability is in the engine.
+A new ability shows up once `data/parts.json` has it. Add a line to `data/block-looks.json` to give it a name and an icon, and make its animation, see `demos/README.md`. Then go through the checklist in `docs/cards.md`. The pop-up of a card shows its description under the name. When that doesn't say enough, put a text in `popup`. A card does one thing, see `docs/cards.md`: an ability that does more gets several cards under `variants`, and a second effect or a condition becomes an add-on under `extras`. Who it hits and where are target cards. The site finds the shared settings of the engine for those, and `places` is for abilities with settings of their own. `rules` are the cards for when a spell can be used. `sounds` names sections for the sounds of an ability that the engine's list leaves out. A setting called `sound` gets a box with Play and a list of TF2's sounds by itself; one with another name needs `"y": "sound"` in `data/setting-looks.json`. The animation can be added here before the ability is in the engine.
 
 When the engine reads a setting by position, such as the third effect for the third mark or the section "3" for the third result, an empty place has to stay empty, and removing one has to move the rest along. Give such a setting `each` in `data/setting-looks.json`. Also look up what the engine does with a number that is too high: if that breaks something, add a warning to `NEEDS` in `js/boss.js`.
 
