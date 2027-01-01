@@ -184,7 +184,7 @@ export function readConfig(text, file = '') {
   newPlugins(root);
   openGates(root);
   if (root.c.some(n => /^ability\d+$/i.test(n.k)) || get(root.c, 'fversion') !== '2')
-    throw new Error('This boss was made for an older Freak Fortress 2. It has to be ported to Overtime before it can be edited here');
+    throw new Error('This is not the config of a boss');
 
   const boss = { file: file.replace(/^.*\//, '').replace(/(\.cfg)?(\.txt)?$/i, ''), props: {}, weapons: [], scripts: [], sounds: [], downloads: [], extras: [] };
   const slotOfBlock = new Map(), bySlot = new Map(), always = [], starts = [], slotSounds = new Map(), refs = new Map();
@@ -868,7 +868,7 @@ export function check(boss, files, known = () => false, counts = new Map()) {
     if (need) warn(`"${title(part)}" ${need.text ?? need}.`, 'abilities', need.blocks ? { blocks: need.blocks } : here, need.solve);
     if (!part) {
       const known = findPart(b.name);
-      warn(known && b.plugin && !OLD.test(b.plugin) ? `"${b.name}" is not in ${b.plugin}. It belongs to ${known.plugin}.` : `"${b.name}" is an unknown ability. It is exported unchanged.`, 'abilities', here);
+      warn(known && b.plugin && !OLD.test(b.plugin) ? `"${b.name}" is not in ${b.plugin}. It belongs to ${known.plugin}.` : b.plugin ? `"${b.name}" has no card here. It is exported unchanged, and only works with ${b.plugin} on the server.` : `"${b.name}" is an unknown ability. It is exported unchanged.`, 'abilities', here);
     }
     for (const k of strangeSettings(part, b.values)) warn(`"${title(part)}" has no setting called "${k}".`, 'abilities', here);
     if (part?.name === 'rage_delay' && script.trigger === '5') late.push(b.id);
