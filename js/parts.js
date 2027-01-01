@@ -88,7 +88,7 @@ function prepare(p) {
   }
   // A trigger can go inside another one, unless it needs the whole round or has a row of slots
   part.nests = p.kind === 'passive' && category === 'when' && !looks.alone.includes(p.name) && !part.items && links.every(l => ['range', 'one'].includes(l.type));
-  const spots = { ...looks.places[p.name], addons: looks.extras?.[p.name], filled: looks.filled?.[p.name] };
+  const spots = { ...looks.places[p.name], addons: looks.extras?.[p.name], filled: looks.filled?.[p.name], texts: looks.texts?.[p.name] };
   part.places = placesOf(part.settings, spots);
   part.main = looks.main?.[p.name];
   // One ability can be several cards. "is" has the settings that make it that card, with ! for any other value
@@ -130,7 +130,7 @@ export function splitSettings(part, all) {
 const number = v => (/^-?\d*\.?\d+$/.test(v) ? String(+v) : v);
 export function partOf(b) {
   const part = partById(b.part);
-  const usual = name => { const s = part.settings.find(x => x.name === name); return s?.start ?? s?.example ?? ''; };
+  const usual = name => { const s = part.settings.find(x => x.name === name); return s?.unset ?? s?.start ?? s?.example ?? ''; };
   const has = (name, want) => { const now = number(b.values?.[name] ?? usual(name)); return want[0] === '!' ? now !== want.slice(1) : want === '<0' ? +now < 0 : now === want; };
   const fits = v => v.is && Object.entries(v.is).every(([name, want]) => has(name, want));
   return part?.variants?.find(fits) ?? part?.presets?.find(fits) ?? part;

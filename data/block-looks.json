@@ -972,6 +972,7 @@
     "upgrade": ["Upgrades them", "upgrade", "The Sentry guns get a higher level"],
     "loses health": ["Damages buildings", "broken-axe", "The buildings lose a part of their health"],
     "loses ammo": ["Takes ammo", "ammo-box", "The buildings lose a part of their ammo and metal"],
+    "loses rockets": ["Takes rockets", "rocket", "Sentry guns lose a part of their rockets"],
     "building damage": ["Against buildings", "sentry-gun", "Changes the damage to buildings"],
     "spy decloaks": ["When a Spy decloaks", "spectre", "Cards inside can target the Spy"],
     "sentry built": ["When an Engineer builds a Sentry gun", "sentry-gun", "Cards inside can target the Engineer"],
@@ -1041,7 +1042,7 @@
     "rage_explosive_dance": {"knockback": ["damage", "0.0", "180.0"]},
     "rage_tradespam": {"black screen": ["blind", "0", "2"], "hides others": ["muffle", "0", "2"]},
     "rage_picture": {"black screen": ["blind", "false", "true"], "hides others": ["muffle", "false", "true"]},
-    "rage_stunsg": {"loses health": ["health", "1.0", "0.6"], "loses ammo": ["ammo", "1.0", "0.5", "rocket"], "particle": ["particle", "", "yikes_fx"]},
+    "rage_stunsg": {"loses health": ["health", "1.0", "0.6"], "loses ammo": ["ammo", "1.0", "0.5"], "loses rockets": ["rocket", "1.0", "0.4"], "particle": ["particle", "", "yikes_fx"]},
     "special_damage_multi": {"building damage": ["buildings", "1.0", "2.0"]},
     "special_dropprop": {"removes body": ["remove ragdolls", "false", "true"]},
     "special_mobility": {"pit escape": ["emergency", "0.0", "2000.0"], "stuns boss": ["stun", "0.0", "2.0", "flags", "slowdown", "sound", "particle"]},
@@ -1083,7 +1084,7 @@
     "rage_charge": {"blocks rage": ["block", "0.0", "5.0"]},
     "special_rage_regen": {"only ground": ["ground", "false", "true"]},
     "rage_feign": {"less damage boss": ["damage", "1.0", "0.1"]},
-    "rage_steal_conditions": {"steals more": ["extra", "", "65"]},
+    "rage_steal_conditions": {"steals more": ["extra", "159", "65"]},
     "rage_danmaku_condition": {"scares": ["scare", "0.0", "400.0"], "boss conditions": ["conditions", "", ""]},
     "special_button": {"limited uses": ["limited", "false", "true"], "costs rage": ["cost", "0.0", "20.0"], "look up": ["look", "0.0", "45.0"], "only midair": ["ground", "true", "false"], "not midair": ["air", "true", "false"], "in water": ["water", "false", "true"]},
     "special_hit": {"only melee": ["melee", "false", "true"], "only ranged": ["ranged", "false", "true"], "only chance": ["chance", "1.0", "0.5"], "only weapons": ["weapons", "", "5"], "boss has": ["condition", "", "5"], "player has": ["target condition", "", "22"], "player lacks": ["target without", "", "5"]},
@@ -1102,6 +1103,9 @@
     "rage_restore_loadout": {"reset class": ["class", "false", "true"], "reset model": ["model", "false", "true"], "reset weapons": ["weapons", "false", "true"]},
     "rage_weapon_steal": {"changes class": ["classswap", "false", "true"], "class animations": ["animswap", "false", "true"], "class arms": ["hands", "", "models/weapons/c_models/c_scout_arms.mdl"]},
     "special_danmaku_soul": {"removes projectiles": ["projectiles", "false", "true"]}
+  },
+  "texts": {
+    "rage_grab": {"throws": ["text", "Hold: SPECIAL ATTACK (%d)", "Hold: SPECIAL ATTACK (%d)\\nThrow: RELOAD (%d)"]}
   },
   "filled": {
     "special_rockets": ["homing"],
