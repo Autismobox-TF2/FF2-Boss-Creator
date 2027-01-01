@@ -91,6 +91,8 @@ export function prepareSetting(s, own, titleOf) {
   if (over.top) out.top = true;
   if (over.d) out.unset = over.d; // what FF2 uses when a config leaves it out
   if (over.many) out.many = over.many;
+  if (over.from) out.from = over.from;
+  if (over.least) out.least = over.least;
   if (over.each) out.each = over.each;
   if (over.usual) out.usual = over.usual;
   out.hidden = !!over.hide || s.type === 'slot';
@@ -230,9 +232,9 @@ function pairEditor(value, put, unit) {
   return el('div.row.span', {}, box(0, 'Lowest'), 'to', box(1, 'Highest'));
 }
 // "0 ; 2" as a switch for each choice
-function checksEditor(value, put, options) {
+function checksEditor(value, put, options, least = 0) {
   const on = new Set(String(value ?? '').split(/[;,\s]+/).filter(Boolean).map(x => x.toLowerCase())), known = options.map(o => String(o.value));
-  return options.map(o => el('label.switch', {}, el('input', { type: 'checkbox', role: 'switch', checked: on.has(String(o.value)), onchange: e => { on[e.target.checked ? 'add' : 'delete'](String(o.value)); put([...known.filter(k => on.has(k)), ...[...on].filter(k => !known.includes(k))].join(' ; ')); } }), el('span', {}, o.text)));
+  return options.map(o => el('label.switch', {}, el('input', { type: 'checkbox', role: 'switch', checked: on.has(String(o.value)), onchange: e => { if (!e.target.checked && on.size <= least) { e.target.checked = true; return; } on[e.target.checked ? 'add' : 'delete'](String(o.value)); put([...known.filter(k => on.has(k)), ...[...on].filter(k => !known.includes(k))].join(' ; ')); } }), el('span', {}, o.text)));
 }
 const SLOT_NAMES = [['primary', 'Primary'], ['secondary', 'Secondary'], ['melee', 'Melee']];
 const weaponGroups = () => loadWeapons().then(list => {
@@ -282,12 +284,12 @@ export function settingRow(values, s, change, files) {
   if (s.usual && same(v ?? '', s.example)) return set(el('div.row', {}, el('span', {}, s.usual), el('button', { type: 'button', onclick: e => e.target.closest('.row').replaceWith(conditionEditor(v, x => put(x), s.type === 'conditions')) }, 'Change')));
   if (s.type === 'conditions' || s.type === 'conditionlist') return set(conditionEditor(v, x => put(x), s.type === 'conditions'));
   if (s.type === 'pair') return set(pairEditor(v, x => put(x, true), s.unit));
-  if (s.type === 'checks') return set(checksEditor(v, x => put(x), s.options));
+  if (s.type === 'checks') return set(checksEditor(v, x => put(x), s.options, s.least));
   if (s.type === 'condition') return box(conditionPicker(v ?? '', x => put(x), s.blank ?? 'Not needed'));
   if (s.type === 'weapon' && hasTf2()) return set(weaponEditor(values, s, change));
   if (hasTf2()) {
     if (s.type === 'attributes') return set(attributeEditor(v, x => put(x, true)));
-    const list = s.type === 'particle' ? particleGroups(s.kind) : s.type === 'model' ? modelGroups(s.kind, files, (s.options ?? []).map(o => [o.value, o.text])) : s.type === 'item' ? weaponGroups().then(g => [['', (s.options ?? []).map(o => [String(o.value), o.text])], ...g]) : s.type === 'weaponclass' ? classGroups() : null;
+    const list = s.type === 'particle' ? particleGroups(s.kind) : s.type === 'model' ? modelGroups(s.kind, files, (s.options ?? []).map(o => [o.value, o.text])) : s.type === 'item' ? weaponGroups().then(g => [['', (s.options ?? []).map(o => [String(o.value), o.text])], ...g.map(([name, rows]) => [name, rows.filter(([n]) => +n >= (s.from ?? 0))])]) : s.type === 'weaponclass' ? classGroups() : null;
     if (list && s.many) return set(manyPicker(v, x => put(x, true), { groups: list, label: s.label }, s.many, s.each && { word: s.each[1], amount: s.each[0], count: () => +values[s.each[0]] || 0 }));
     if (list) return set(picker({ value: v, groups: list, none: s.blank ?? 'None', label: s.label, put: x => put(x ?? '') }));
   }
