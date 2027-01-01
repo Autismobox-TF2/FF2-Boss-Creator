@@ -1,0 +1,1 @@
+- All sounds of TF2 play in much better quality, and about 2,800 that were missing are there, such as `buttons/blip1.wav`

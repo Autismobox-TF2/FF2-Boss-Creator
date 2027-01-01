@@ -1,0 +1,114 @@
+# Sounds of TF2, everything else, part 13 of 13
+
+Part of the guide at https://bosscreator.autismobox.com/llms.txt
+
+ui/quest_status_tick_advanced_complete_pda.wav
+ui/quest_status_tick_advanced_friend.wav
+ui/quest_status_tick_advanced_pda.wav
+ui/quest_status_tick_bonus_complete_halloween.wav
+ui/quest_status_tick_complete_halloween.wav
+ui/quest_status_tick_expert.wav
+ui/quest_status_tick_expert_complete.wav
+ui/quest_status_tick_expert_complete_pda.wav
+ui/quest_status_tick_expert_friend.wav
+ui/quest_status_tick_expert_pda.wav
+ui/quest_status_tick_novice.wav
+ui/quest_status_tick_novice_complete.wav
+ui/quest_status_tick_novice_complete_pda.wav
+ui/quest_status_tick_novice_friend.wav
+ui/quest_status_tick_novice_pda.wav
+ui/quest_turn_in_accepted.wav
+ui/quest_turn_in_accepted_halloween.wav
+ui/quest_turn_in_accepted_light.wav
+ui/quest_turn_in_decode.wav
+ui/quest_turn_in_decode_halloween.wav
+ui/rd_2base_alarm.wav
+ui/scored.wav
+ui/slide_down.wav
+ui/slide_up.wav
+ui/system_message_alert.wav
+ui/trade_changed.wav
+ui/trade_failure.wav
+ui/trade_ready.wav
+ui/trade_success.wav
+ui/trade_up_apply_stamp.wav
+ui/trade_up_apply_sticker.wav
+ui/trade_up_crate_smash.wav
+ui/trade_up_envelope_fold.wav
+ui/trade_up_envelope_slide_in.wav
+ui/trade_up_envelope_slide_out.wav
+ui/trade_up_envelope_spin.wav
+ui/trade_up_panel_slide.wav
+ui/training_point_big.wav
+ui/training_point_small.wav
+ui/tv_static.wav
+ui/tv_tune.mp3
+ui/tv_tune.wav
+ui/tv_tune2.mp3
+ui/tv_tune2.wav
+ui/tv_tune3.mp3
+ui/tv_tune3.wav
+ui/vote_failure.wav
+ui/vote_no.wav
+ui/vote_started.wav
+ui/vote_success.wav
+ui/vote_yes.wav
+vehicles/airboat/fan_blade_fullthrottle_loop1.wav
+vehicles/airboat/fan_blade_idle_loop1.wav
+vehicles/airboat/fan_motor_fullthrottle_loop1.wav
+vehicles/airboat/fan_motor_idle_loop1.wav
+vehicles/airboat/fan_motor_shut_off1.wav
+vehicles/airboat/fan_motor_start1.wav
+vehicles/airboat/pontoon_fast_water_loop1 to 2.wav
+vehicles/airboat/pontoon_impact_hard1 to 2.wav
+vehicles/airboat/pontoon_scrape_rough1 to 3.wav
+vehicles/airboat/pontoon_scrape_smooth1 to 3.wav
+vehicles/airboat/pontoon_splash1 to 2.wav
+vehicles/airboat/pontoon_stopped_water_loop1.wav
+vehicles/apc/apc_cruise_loop3.wav
+vehicles/apc/apc_firstgear_loop1.wav
+vehicles/apc/apc_idle1.wav
+vehicles/apc/apc_shutdown.wav
+vehicles/apc/apc_slowdown_fast_loop5.wav
+vehicles/apc/apc_start_loop3.wav
+vehicles/atv_ammo_close.wav
+vehicles/atv_ammo_open.wav
+vehicles/chopper_rotor2.wav
+vehicles/crane/crane_creak1 to 4.wav
+vehicles/crane/crane_extend_loop1.wav
+vehicles/crane/crane_extend_stop.wav
+vehicles/crane/crane_idle_loop3.wav
+vehicles/crane/crane_magnet_grab.wav
+vehicles/crane/crane_magnet_release.wav
+vehicles/crane/crane_magnet_switchon.wav
+vehicles/crane/crane_slow_to_idle_loop4.wav
+vehicles/crane/crane_startengine1.wav
+vehicles/crane/crane_turn_loop2.wav
+vehicles/diesel_loop2.wav
+vehicles/digger_grinder_loop1.wav
+vehicles/digger_grinder_stop1.wav
+vehicles/fast_windloop1.wav
+vehicles/jetski/jetski_no_gas_start.wav
+vehicles/jetski/jetski_off.wav
+vehicles/tank_readyfire1.wav
+vehicles/tank_turret_loop1.wav
+vehicles/tank_turret_start1.wav
+vehicles/tank_turret_stop1.wav
+vehicles/v8/first.wav
+vehicles/v8/fourth_cruise_loop2.wav
+vehicles/v8/second.wav
+vehicles/v8/skid_highfriction.wav
+vehicles/v8/skid_lowfriction.wav
+vehicles/v8/skid_normalfriction.wav
+vehicles/v8/third.wav
+vehicles/v8/v8_firstgear_rev_loop1.wav
+vehicles/v8/v8_idle_loop1.wav
+vehicles/v8/v8_rev_short_loop1.wav
+vehicles/v8/v8_start_loop1.wav
+vehicles/v8/v8_stop1.wav
+vehicles/v8/v8_throttle_off_fast_loop1.wav
+vehicles/v8/v8_throttle_off_slow_loop2.wav
+vehicles/v8/v8_turbo_on_loop1.wav
+vehicles/v8/vehicle_impact_heavy1 to 4.wav
+vehicles/v8/vehicle_impact_medium1 to 4.wav
+vehicles/v8/vehicle_rollover1 to 2.wav

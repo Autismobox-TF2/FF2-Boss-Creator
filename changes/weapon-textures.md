@@ -1,0 +1,1 @@
+- Fixed: the eagle of the Freedom Staff, and parts of six festive and other weapons, had no texture

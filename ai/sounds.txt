@@ -17,11 +17,19 @@ Part of the guide at https://bosscreator.autismobox.com/llms.txt
 - other voices, vo/halloween_merasmus/hall2015_fightmeras_win_01 and on: https://bosscreator.autismobox.com/ai/sounds-voices-2.txt
 - other voices, vo/halloween_merasmus/sf14_merasmus_possession_01 and on: https://bosscreator.autismobox.com/ai/sounds-voices-3.txt
 - other voices, vo/taunts/demo/taunt_demo_dose_fun_07 and on: https://bosscreator.autismobox.com/ai/sounds-voices-4.txt
-- weapons, weapons/3rd_degree_hit_01 and on: https://bosscreator.autismobox.com/ai/sounds-weapons.txt
-- weapons, weapons/fx/rics/arrow_impact_concrete4.wav and on: https://bosscreator.autismobox.com/ai/sounds-weapons-2.txt
-- weapons, weapons/sniper_railgun_single_crit.wav and on: https://bosscreator.autismobox.com/ai/sounds-weapons-3.txt
-- everything else, ambient/alarms/doomsday_lift_alarm.wav and on: https://bosscreator.autismobox.com/ai/sounds-other.txt
-- everything else, ambient_mp3/lair/cap_1_tone_metal_movement1 and on: https://bosscreator.autismobox.com/ai/sounds-other-2.txt
-- everything else, misc/outer_space_transition_01.wav and on: https://bosscreator.autismobox.com/ai/sounds-other-3.txt
-- everything else, player/taunt_didgeridoo_stand_up.wav and on: https://bosscreator.autismobox.com/ai/sounds-other-4.txt
-- everything else, ui/duel_challenge.wav and on: https://bosscreator.autismobox.com/ai/sounds-other-5.txt
+- weapons, weapons/357/357_fire2 and on: https://bosscreator.autismobox.com/ai/sounds-weapons.txt
+- weapons, weapons/flame_thrower_fire_hitloop.wav and on: https://bosscreator.autismobox.com/ai/sounds-weapons-2.txt
+- weapons, weapons/scatter_gun_double_shells_out.wav and on: https://bosscreator.autismobox.com/ai/sounds-weapons-3.txt
+- everything else, ambience/mechwhine.wav and on: https://bosscreator.autismobox.com/ai/sounds-other.txt
+- everything else, ambient/levels/canals/windchime4 and on: https://bosscreator.autismobox.com/ai/sounds-other-2.txt
+- everything else, ambient/spacebase/spacebase_drill.wav and on: https://bosscreator.autismobox.com/ai/sounds-other-3.txt
+- everything else, hl1/fvox/major_lacerations.wav and on: https://bosscreator.autismobox.com/ai/sounds-other-4.txt
+- everything else, music/hl1_song14 and on: https://bosscreator.autismobox.com/ai/sounds-other-5.txt
+- everything else, npc/combine_soldier/vo/grid.wav and on: https://bosscreator.autismobox.com/ai/sounds-other-6.txt
+- everything else, npc/ichthyosaur/attack_growl1 and on: https://bosscreator.autismobox.com/ai/sounds-other-7.txt
+- everything else, npc/metropolice/vo/residentialblock.wav and on: https://bosscreator.autismobox.com/ai/sounds-other-8.txt
+- everything else, npc/overwatch/radiovoice/illegalinoperation63s.wav and on: https://bosscreator.autismobox.com/ai/sounds-other-9.txt
+- everything else, passtime/horn_big.wav and on: https://bosscreator.autismobox.com/ai/sounds-other-10.txt
+- everything else, player/footsteps/giant1 and on: https://bosscreator.autismobox.com/ai/sounds-other-11.txt
+- everything else, player/taunt_yeti_standee_medic_swing1 and on: https://bosscreator.autismobox.com/ai/sounds-other-12.txt
+- everything else, ui/quest_status_tick_advanced_complete_pda.wav and on: https://bosscreator.autismobox.com/ai/sounds-other-13.txt

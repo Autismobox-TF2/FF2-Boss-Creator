@@ -5,6 +5,7 @@ import { cardName, demoOf } from './demos.js';
 import { emptyBoss, eachBlock, newBlock, newId, newItem, targetName } from './boss.js';
 import { parts, partOf } from './parts.js';
 import { group, settingRow } from './settings.js';
+import { OF_SLOT, newSound } from './sounds.js';
 import { apply, cardsIn, putCard, settingsIn } from './targets.js';
 
 let tutorials = {};
@@ -44,10 +45,11 @@ function makeCard([card, values = {}, mouths = {}], chains) {
   const b = newBlock(part);
   const put = (to, settings, from) => { for (const [k, v] of Object.entries(from)) { if (k !== 'name' && !settings.some(s => s.name === k)) throw new Error(`"${card}" has no setting "${k}"`); if (v === null) delete to[k]; else to[k] = structuredClone(v); } };
   const connect = (to, from) => { for (const [k, list] of Object.entries(from)) { if (!to[k]) throw new Error(`"${card}" has no connection "${k}"`); to[k] = make(list); } };
-  const { spells, ...rest } = mouths, rows = Object.entries(rest).filter(([k]) => b.rows?.[k]);
+  const { spells, sounds, ...rest } = mouths, rows = Object.entries(rest).filter(([k]) => b.rows?.[k]);
   put(b.values, part.settings, values);
   for (const [k, options] of rows) { b.rows[k] = options.map(make); delete rest[k]; }
   connect(b.mouths, rest);
+  if (sounds) b.sounds = sounds.map(path => newSound(part.sounds.map(s => s.name).find(n => OF_SLOT.has(n)), path));
   if (spells) b.items = spells.map(([own, then], n) => { const i = newItem(part, n); put(i.values, part.items.settings, own); connect(i.mouths, then); return i; });
   return b;
 }
