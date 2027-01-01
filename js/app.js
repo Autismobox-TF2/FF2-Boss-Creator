@@ -427,10 +427,11 @@ async function hear(path) {
 // chosen gets the path of a sound that can play here, and a function that finds out how many seconds it lasts
 function soundInput(value, put, chosen = () => {}, blank = 'folder/sound.mp3') {
   const list = el('datalist', { id: `sounds-${Math.random().toString(36).slice(2)}` }, [...files.keys()].filter(f => f.startsWith('sound/')).map(f => el('option', { value: f.slice(6) })));
-  const ready = () => { play.disabled = !canPlay(input.value); }, pick = path => chosen(path, () => lengthOf(path, hear).then(t => t && String(Math.ceil(t * 10) / 10)));
-  const input = el('input', { value: value ?? '', ariaLabel: 'Sound file', placeholder: blank, spellcheck: false, oninput: e => { put(e.target.value.trim().replace(/^sound\//, '')); ready(); }, onchange: () => { if (canPlay(input.value)) pick(input.value); } });
+  const typed = () => input.value.trim().replace(/^sound\//, ''); // as it goes in the config
+  const ready = () => { play.disabled = !canPlay(typed()); }, pick = path => chosen(path, () => lengthOf(path, hear).then(t => t && String(Math.ceil(t * 10) / 10)));
+  const input = el('input', { value: value ?? '', ariaLabel: 'Sound file', placeholder: blank, spellcheck: false, oninput: () => { put(typed()); ready(); }, onchange: () => { if (canPlay(typed())) pick(typed()); } });
   input.setAttribute('list', list.id);
-  const play = playButton(() => input.value, hear);
+  const play = playButton(typed, hear);
   ready();
   if (hasTf2() && play.disabled) loadSounds().then(ready);
   const browse = hasTf2() && el('button', { type: 'button', title: 'Choose a sound from TF2', onclick: () => browseSounds(path => { input.value = path; put(path); ready(); status(); pick(path); }) }, 'From TF2');
