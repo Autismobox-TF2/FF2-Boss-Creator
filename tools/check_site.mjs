@@ -88,7 +88,7 @@ async function use(page) {
     await page.waitForTimeout(3000);
     await page.click('#first');
   }
-  // The pop-up of a card has an animation
+  // The pop-up of a card has a clip
   await page.click('[data-tab="abilities"]');
   const card = page.locator('[draggable="true"]:visible').first();
   if (await card.count()) { await card.hover(); await page.waitForTimeout(1500); }
