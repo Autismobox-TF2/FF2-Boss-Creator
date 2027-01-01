@@ -646,6 +646,8 @@ const NEEDS = {
     eachBlock(boss, b => { if ((b.name || partById(b.part)?.name || '').toLowerCase() === name) any = true; });
     return !any && `changes "${v.ability}", but the boss doesn't have that ability`;
   },
+  // FF2 reads past the end of its list then
+  rage_random_slot: (v, _boss, b) => { const most = b.rows?.['']?.length; return most && !isOn(v.repeat) && +v.count > 1 && +v.count > most && `picks ${v.count}, but has only ${most === 1 ? '1 choice' : `${most} choices`}. Add choices, or let it pick the same one twice`; },
   rage_button_uses: (_v, boss) => { let any = false; eachBlock(boss, b => { if (isOn(b.values?.limited)) any = true; }); return !any && 'needs a button that only works with uses'; },
 };
 // If a target has been picked by the time this block runs. When that can't be known, the answer is yes
