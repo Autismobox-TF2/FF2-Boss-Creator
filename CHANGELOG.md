@@ -2,11 +2,12 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to aaa40e68b13f19dcb39514dea0fd6997ce1fa082. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 26b0322bfc2ceae7a8415dfca76af1c812a4423e. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
 - Turn off that the boss gains rage from taking damage, under "Health and rage"
+- Fixed: the eagle of the Freedom Staff, and parts of six festive and other weapons, had no texture
 
 ## Version 1.2026.12.29
 
