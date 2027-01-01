@@ -40,8 +40,9 @@
 | `data/tutorials.json`, `js/tutorial.js` | The Tutorial button of a card: an example that works and how to make it, see `docs/tutorials.md`. `tools/check_tutorials.mjs` checks them on every pull request, and `tools/check_examples.mjs` adds every example to a boss in the browser |
 | `tools/check_demos.mjs` | Checks that every card has a clip or a picture, and that it was looked at after the ability changed. Runs on every pull request |
 | `tools/check_targets.mjs` | Puts random targets on every ability that has them, writes them and reads them back, and fails when something got lost. Runs on every pull request |
+| `tools/check_export.mjs` | Makes random bosses, plays their export like FF2R does, and fails when a card doesn't run what is behind it. Runs on every pull request. Use `node tools/check_export.mjs 20000` after a change to how `js/boss.js` gives out slots |
 | `tools/check_sounds.mjs` | Checks that FF2 plays the sounds of an export, and that each stays with its card. Runs on every pull request |
-| `tools/check_site.mjs` | Opens the site in Chromium and Firefox and fails on any error, also with files of the version before still in the browser. Runs on every pull request |
+| `tools/check_site.mjs` | Opens the site in Chromium and Firefox and fails on any error, also with files of the version before still in the browser, and in a browser that can't show 3D. Runs on every pull request |
 | `tools/check_fps.mjs` | Measures the fps and the stutter of the 3D preview next to the version before, on the same machine, and fails when it got clearly slower or the camera turns unevenly. With `?fps` after the address, the site shows the same numbers. Does not run by itself: use it when you change how the preview draws or turns |
 | `js/get.js`, the script at the top of `index.html` | Give the site's files new addresses at every update, so a browser never mixes old and new ones. A new script goes on the list in `index.html`, and everything a script loads goes through `address()` or `fetchFile()`. A new version of a library in `vendor/` needs a new file name |
 | `CHANGELOG.md`, `changes/`, `tools/changelog.mjs` | The changelog, see below |
