@@ -1,0 +1,2 @@
+- Hands that a boss brings along show in first person, also when only its plugin uses them, with their own animations
+- Fixed: opening a large zip could stop halfway in Chrome
