@@ -1,4 +1,4 @@
-// Beams come up around the boss, and lift and stun the players in them
+// Beams come up around the boss, and lift the players in them
 import { COLORS as C, during, go, land, part } from '../kit.js';
 
 export default {
@@ -9,7 +9,7 @@ export default {
       const from = 0.9 + n * 0.25, on = during(t, from, 3.4, 0.25), up = go(t, from + 0.3, 3.5) * 1.3 * (1 - part(t, 3.55, 3.85) ** 2);
       s.ring([x, y], 0.36, C.iceDark, on, 0.06);
       s.thing([x, y], b => b.box(-0.34, -4, 0.68, 4, C.ice, 0.05), { alpha: on * 0.4, front: 0.4 });
-      if (kind) { s.man([x, y, up], { kind, look, arms: on }, { squash: land(t - 3.85) }); if (on > 0.5) s.stars([x, y, up], t, 1.02); }
+      if (kind) { s.man([x, y, up], { kind, look, arms: on }, { squash: land(t - 3.85) }); }
     });
   },
 };
