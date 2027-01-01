@@ -10,6 +10,8 @@
 | `js/blocks.js` | The Abilities screen |
 | `js/demos.js`, `demos/` | The small animations of the cards. They are placeholders made with AI, and the goal is to replace them with ones made by humans, in any style. `demos/README.md` says how to add one |
 | `js/boss.js` | Turns a boss into a config and back, and checks it for mistakes |
+| `js/sounds.js` | When each sound plays and what its value has to be. The engine skips a sound with another value, so a new kind of sound goes here |
+| `js/player.js` | Plays sounds, with the bar for pause, stop and volume. Every play button of the site goes through it |
 | `js/ammo.js` | How much spare ammo each weapon has |
 | `js/parts.js` | Turns the engine's list of parts into blocks |
 | `js/targets.js` | The cards inside a block that say who it hits and where |
@@ -35,7 +37,7 @@
 | `CHANGELOG.md`, `changes/`, `tools/changelog.mjs` | The changelog, see below |
 | `icons.svg` | All icons |
 
-A new ability shows up once `data/parts.json` has it. Add a line to `data/block-looks.json` to give it a name and an icon, and make its animation, see `demos/README.md`. The pop-up of a card shows its description under the name. When that doesn't say enough, put a text in `popup`. A card does one thing: an ability that does more gets several cards under `variants`. Who it hits and where are target cards. The site finds the shared settings of the engine for those, and `places` is for abilities with settings of their own. `rules` are the cards for when a spell can be used. The animation can be added here before the ability is in the engine.
+A new ability shows up once `data/parts.json` has it. Add a line to `data/block-looks.json` to give it a name and an icon, and make its animation, see `demos/README.md`. The pop-up of a card shows its description under the name. When that doesn't say enough, put a text in `popup`. A card does one thing: an ability that does more gets several cards under `variants`. Who it hits and where are target cards. The site finds the shared settings of the engine for those, and `places` is for abilities with settings of their own. `rules` are the cards for when a spell can be used. `sounds` names sections for the sounds of an ability that the engine's list leaves out. A setting called `sound` gets a box with Play and a list of TF2's sounds by itself; one with another name needs `"y": "sound"` in `data/setting-looks.json`. The animation can be added here before the ability is in the engine.
 
 Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. The site also works without that folder. The four bosses in `ff2ot/` are the only models made by others here, see `ff2ot/README.md`. Do not add more of those.
 

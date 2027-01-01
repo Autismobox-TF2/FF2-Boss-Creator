@@ -55,6 +55,7 @@ export function prepareSetting(s, own, titleOf) {
   if (!['choice', 'flags', 'suggest', 'class'].includes(out.type)) delete out.options;
   if (out.type === 'text' && /colou?r/i.test(s.name) && !/colors/.test(s.name)) out.type = 'color';
   if (/^(target )?(condition|without)$|^while$/.test(s.name)) out.type = 'condition';
+  if (out.type === 'text' && /^(end )?sounds?$/.test(s.name)) out.type = 'sound';
 
   text = text.replace(/^(red ?[;,] ?green ?(?:[;,]|and) ?blue(?:(?: ?[;,]| and) ?alpha)?)(?= of|[.]|$)/i, 'Color');
   // "X if left blank" goes in the empty box
@@ -215,7 +216,7 @@ function killIconEditor(value, save) {
 }
 
 // One setting. change(edits, again, merge) gets the new values, null to remove one. again draws the settings anew
-export function settingRow(values, s, change, files) {
+export function settingRow(values, s, change, files, soundInput) {
   const v = values[s.name], put = (x, merge) => change({ [s.name]: x === '' ? null : x }, false, merge && s.name);
   const names = (s.members ?? [s]).filter(Boolean).map(m => m.name).join(', '), hint = s.hint && el('span.hint', {}, s.hint);
   const box = (...inside) => el('label', { title: names }, el('span', {}, s.label), ...inside, hint), set = (...inside) => el('fieldset', { title: names }, el('legend', {}, s.label), ...inside, hint);
@@ -236,6 +237,16 @@ export function settingRow(values, s, change, files) {
     return box(el('select', { onchange: e => put(e.target.value) }, !found && el('option', { value: v ?? '' }, v ? v : s.blank ?? 'Not set'), options.map(o => el('option', { value: o.value, selected: same(String(o.value), v ?? '') }, optionText(o)))));
   }
   if (s.type === 'flags') { const on = +(v ?? 0); return set(s.options.map(o => el('label.switch', {}, el('input', { type: 'checkbox', checked: on & o.value, onchange: e => change({ [s.name]: String(e.target.checked ? on | o.value : on & ~o.value) }, true) }), el('span', {}, o.text)))); }
+  // An empty box means no sound, also when the ability has a usual one. For the ability that is not the same as a missing one
+  if (s.type === 'sound' && soundInput) {
+    const none = s.example && /^no sound/i.test(s.blank ?? ''), save = x => change({ [s.name]: x === '' && !none ? null : x }, false, s.name);
+    if (s.name !== 'sounds') return set(soundInput(v, save, undefined, s.blank));
+    const list = (v ?? '').split(';').map(x => x.trim()), rows = el('div.rows');
+    const store = () => save(list.filter(Boolean).join(' ; '));
+    const draw = () => fill(rows, list.map((x, n) => soundInput(x, now => { list[n] = now; store(); }, undefined, s.blank)), el('button', { type: 'button', onclick: () => { list.push(''); draw(); } }, 'Add another sound'));
+    draw();
+    return set(rows);
+  }
   const input = el('input', { value: v ?? '', placeholder: s.blank ?? (s.example ? `Usually ${s.example}` : 'Not set'), spellcheck: false, inputMode: s.type === 'number' ? 'decimal' : 'text', oninput: e => put(e.target.value, true) });
   const options = s.type === 'suggest' ? s.options.map(o => [o.value, o.text]) : s.type === 'model' ? files.filter(f => /\.mdl$/i.test(f)).map(f => [f]) : [];
   if (!options.length) return box(unitBox(input, s.unit));

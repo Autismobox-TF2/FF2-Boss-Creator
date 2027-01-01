@@ -64,6 +64,7 @@ function prepare(p) {
   part.hidden = part.twin || looks.retired.includes(p.name); // not in the list of cards
   part.short = looks.short[p.name] ?? shortTitle(title);
   part.sort = looks.sort?.[p.name];
+  part.moreSounds = looks.sounds?.[p.name]; // sections that the engine's list doesn't name
   // What a description calls "cooldown" is called what its own box says
   const named = (list, own) => name => { const s = list.find(x => x.name === name), other = looks.parts[name]; return s ? `"${prepareSetting(s, own?.[name], () => undefined).label}"` : other && `"${looks.short[name] ?? shortTitle(other[1])}"`; };
   const all = (list, own) => list.map(s => prepareSetting(s, own?.[s.name], named(list, own)));

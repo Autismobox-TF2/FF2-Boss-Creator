@@ -1,6 +1,7 @@
 // The Abilities screen: the palette, the blocks and the settings of the selected block.
 import { $, el, fill, icon, draggable, scrollButton, scrollRow, toast } from './dom.js';
 import { parts, partById, partOf, linked, mouthLabel } from './parts.js';
+import { OF_SLOT, newSound, valueOf } from './sounds.js';
 import { ALWAYS, group as grouped, settingRow, titleBits, shownValue, unused } from './settings.js';
 import { apply, cardsIn, putCard, settingsIn, swapCard, takeCard } from './targets.js';
 import { demo, demoOf, tip } from './demos.js';
@@ -452,21 +453,28 @@ const row = (values, s, key) => settingRow(values, s, (edits, again, merge) => {
   app.change(() => { for (const [k, v] of Object.entries(edits)) if (v == null) delete values[k]; else values[k] = v; }, merge && `${key}/${merge}`);
   drawCanvas();
   if (again) drawInspector(true);
-}, app.files());
+}, app.files(), app.soundInput);
 
 // Text with web addresses as links
 const linkify = text => text.split(/(https:\/\/[^\s,]+)/).map((t, n) => (n % 2 ? el('a', { href: t, target: '_blank', rel: 'noopener' }, 'the list on the TF2 Wiki') : t));
 
 let moreOpen = false;
 const nameOf = b => { const part = partOf(b); return part ? part.short : describe({ ...b, lasts: '' }, app.boss); };
-// The sounds that go with an ability, such as "sound_freeze". They are sounds of the boss, so they are in the Sounds screen too
-function cardSounds(part) {
-  const events = (part?.sounds ?? []).map(s => s.name).filter(n => n !== 'sound_ability');
-  return events.map((event, n) => {
-    const mine = app.boss.sounds.filter(s => s.event === event), again = () => drawInspector(true);
+// The sounds that go with an ability, such as "sound_freeze". They are sounds of the boss, so they are in the Sounds screen too.
+// Those that need the slot of the ability are in the block itself, and Super Jump and Weigh-down only show those of their own slot
+function cardSounds(b, part) {
+  const events = [...new Set([...(part?.sounds ?? []).map(s => s.name), ...(part?.moreSounds ?? [])])];
+  return events.map(event => {
+    const own = OF_SLOT.has(event), slot = event === 'sound_ability' && (b.values.slot ?? part.settings.find(s => s.name === 'slot')?.example ?? '0');
+    const list = () => (own ? (b.sounds ??= []) : app.boss.sounds), again = () => drawInspector(true);
+    const mine = list().filter(s => s.event === event && (slot === false || valueOf(s) === slot));
     return el('fieldset.rows', {}, el('legend', {}, events.length > 1 ? app.eventName(event) : 'Sound'),
-      mine.map(s => el('div.line', {}, app.soundInput(s.path, v => app.change(() => { s.path = v; }, `${event}/${app.boss.sounds.indexOf(s)}`)), el('button.x', { title: 'Remove', onclick: () => { app.change(() => app.boss.sounds.splice(app.boss.sounds.indexOf(s), 1)); again(); } }, '×'))),
-      app.soundAdder(path => { app.change(() => app.boss.sounds.push({ event, path, note: '' })); again(); }));
+      mine.map(s => {
+        const line = own || slot !== false ? el('div.line', {}, app.soundInput(s.path, v => app.change(() => { s.path = v; }, `${b.id}/${event}/${list().indexOf(s)}`), () => setTimeout(drawInspector, 250))) : app.soundLine(s, again);
+        line.append(el('button.x', { title: 'Remove', onclick: () => { app.change(() => list().splice(list().indexOf(s), 1)); again(); } }, '×'));
+        return line;
+      }),
+      app.soundAdder(path => { app.change(() => { const s = newSound(event, path); if (slot !== false) { s.note = slot; b.values.slot ??= slot; } list().push(s); }); again(); }));
   });
 }
 // The animation of the selected block. It is kept while its settings change, so that it doesn't start over
@@ -513,13 +521,15 @@ function drawInspector(force = false) {
     const all = [...grouped((part?.settings ?? []).filter(s => !hidden.has(s.name) && !s.hidden && !unused(s, b.values, targets))), ...Object.keys(b.values).filter(k => !known.has(k)).map(name => ({ name, label: name, type: 'text' }))];
     // The ones in the title come first, and long lists are folded in
     const main = all.filter(s => title.includes(`{${s.name}}`)), rest = all.filter(s => !main.includes(s)), room = rest.length > 7 ? Math.max(0, 5 - main.length) : rest.length;
+    const first = part?.category === 'sounds' && cardSounds(b, part); // what these cards are for
+    if (first) rows.push(first);
     rows.push([...main, ...rest.slice(0, room)].map(s => row(b.values, s, b.id)));
     if (rest.length > room) rows.push(el('details.more', { open: moreOpen, ontoggle: e => { moreOpen = e.target.open; } }, el('summary', {}, `${rest.length - room} more settings`), el('div', {}, rest.slice(room).map(s => row(b.values, s, b.id)))));
     for (const l of part?.links ?? []) if (b.rows?.[l.key] && !rowCount(b, l)) {
       const options = b.rows[l.key];
       rows.push(el('div.row', {}, act('Add an option', () => options.push([])), act('Remove the last option', () => options.pop(), options.length < 2 || options.at(-1).length > 0)));
     }
-    rows.push(cardSounds(part));
+    if (!first) rows.push(cardSounds(b, part));
     if (b.items) {
       b.items.forEach((item, i) => rows.push(el('details.item', { open: b.items.length < 3 }, el('summary', {}, item.values.name || `Spell ${i + 1}`),
         grouped(part.items.settings.filter(s => s.type !== 'slot to activate' && !s.hidden && !part.items.places.some(p => p.owns.includes(s.name)))).map(s => row(item.values, s, `${b.id}/${i}`)),
