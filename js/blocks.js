@@ -5,7 +5,7 @@ import { ALWAYS, group as grouped, settingRow, titleBits, shownValue } from './s
 import { loadNames } from './lists.js';
 import { apply, cardsIn, putCard, settingsIn, swapCard, takeCard } from './targets.js';
 import { demo, demoOf, tip } from './demos.js';
-import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowNames, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, mostOf, freeButton } from './boss.js';
+import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowNames, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, mostOf, freshCard, cardByName, cardChoices, namesFor } from './boss.js';
 
 let app, selected = null, chosen = null, search = '', group = 'trigger';
 // The selected target card: { place, name } of the selected block. spot is an empty place that the next clicked target card goes to: { id, key }
@@ -345,7 +345,7 @@ function groups() {
     cat === 'trigger' && ['0', '-1', '4', '5', '7'].filter(t => match('trigger', TRIGGERS[t])).map(t => paletteItem('trigger', TRIGGER_ICONS[t], TRIGGERS[t], 'Can also go inside another trigger', () => ({ id: newId(), on: t, mouths: { '': [] } }), () => addTrigger(t))),
     cat === 'sounds' && match('play a sound') && paletteItem('sounds', 'sounds', 'Play a sound', 'Plays one of the sounds you list', () => ({ id: newId(), sound: [''] })),
     ...parts.list.flatMap(p => [...(p.hidden ? [] : p.variants ?? [p]), ...p.presets]).filter(p => (p.category === 'when' ? 'trigger' : p.category) === cat && match(p.title, p.short, p.name, p.description, name)).map(p => (
-      paletteItem(p.category, p.icon, p.short, p.popup, () => freeButton(app.boss, newBlock(p)), undefined, used(p) && (mostOf(p) ? `The boss has ${mostOf(p)} of these already, and can't have more` : p.value ? 'The boss has one of these already, and can only have one' : 'The boss already has this. It only works once'), p.sort)
+      paletteItem(p.category, p.icon, p.short, p.popup, () => freshCard(app.boss, newBlock(p)), undefined, used(p) && (mostOf(p) ? `The boss has ${mostOf(p)} of these already, and can't have more` : p.value ? 'The boss has one of these already, and can only have one' : 'The boss already has this. It only works once'), p.sort)
     )).sort((a, b) => (a.dataset.sort ?? a.textContent).localeCompare(b.dataset.sort ?? b.textContent)),
     cat !== 'aim' && small(cat, name),
   ].flat().filter(Boolean)]);
@@ -392,7 +392,7 @@ function drawBlock(b) {
   if (b.sound) return shell('sounds', 'sounds', ['Play ', el('b', {}, b.sound.filter(Boolean).length > 1 ? `one of ${b.sound.length} sounds` : b.sound[0]?.replace(/^.*\//, '') || 'a sound')]);
   if (b.run) return shell('chain', 'chain', ['Run ', el('b.name', {}, app.boss.scripts.find(s => s.id === b.run)?.name ?? 'a chain that is gone')]);
   const lasts = b.lasts ? [', for ', el('b', {}, b.lasts), ' seconds'] : [];
-  const head = b.on != null ? [TRIGGERS[b.on], lasts] : part ? [titleBits(part, b.values, true, targetName(app.boss, b)).map(t => (t.value != null ? el('b', {}, t.value) : t)), lasts] : b.name;
+  const head = b.on != null ? [TRIGGERS[b.on], lasts] : part ? [titleBits(part, b.values, true, targetName(app.boss, b), namesFor(app.boss, b)).map(t => (t.value != null ? el('b', {}, t.value) : t)), lasts] : b.name;
   const mouths = [];
   const mouth = (label, list, places = []) => mouths.push(el('div.mouth', {}, label && el('div.say', {}, label, drawPlaces(b, places)), drawList(list, 'Drop here')));
   for (const [m, l] of Object.entries(b.mouths)) if (l.length || !part?.unlinked?.includes(m)) mouth(b.on != null ? '' : part ? mouthLabel(part, m) : m || 'then', l);
@@ -411,12 +411,12 @@ function drawBlock(b) {
 
 // What is wrong with the abilities, above the tree
 let notesOpen = true;
-const warningsOf = (id, all = app.checks()) => all.filter(c => c.at.blocks?.includes(id)).map(c => el('p.warning', {}, icon('hazard-sign'), el('span', {}, c.text)));
+const warningsOf = (id, all = app.checks()) => all.filter(c => c.at.blocks?.includes(id)).map(c => el('p.warning', {}, icon('hazard-sign'), el('span', {}, c.text), app.solver(c)));
 function drawNotes() {
   const all = app.checks().filter(c => c.tab === 'abilities'), box = $('notes');
   box.hidden = !all.length;
   if (all.length) fill(box, el('details', { open: notesOpen, ontoggle: e => { notesOpen = e.target.open; } }, el('summary', {}, icon('hazard-sign'), all.length === 1 ? 'One warning' : `${all.length} warnings`),
-    el('ul', {}, all.map(c => el('li', {}, el('span', {}, c.text), Object.keys(c.at).length > 0 && el('button', { onclick: () => app.reveal(c) }, 'Show'))))));
+    el('ul', {}, all.map(c => el('li', {}, el('span', {}, c.text), app.solver(c), Object.keys(c.at).length > 0 && el('button', { onclick: () => app.reveal(c) }, 'Show'))))));
   document.querySelectorAll('.warnings').forEach(w => fill(w, warningsOf(w.dataset.of, all)));
   const marked = new Set(all.flatMap(c => c.at.blocks ?? []));
   document.querySelectorAll('#canvas .block').forEach(b => { if (marked.has(b.dataset.id)) b.querySelector('.head').append(el('span.mark', { title: all.filter(c => c.at.blocks?.includes(b.dataset.id)).map(c => c.text).join('\n') }, icon('hazard-sign'))); });
@@ -462,6 +462,24 @@ const linkify = text => text.split(/(https:\/\/[^\s,]*[^\s,.])/).map((t, n) => (
 
 let moreOpen = false;
 const nameOf = b => { const part = partOf(b); return part ? part.short : describe({ ...b, lasts: '' }, app.boss); };
+// A setting that is about another card of the boss: a list of those cards, and of the settings of the one that is picked
+function aboutCards(b, s) {
+  const name = partById(b.part)?.name, { boss } = app;
+  if (!['rage_button_uses', 'rage_change_setting'].includes(name)) return s;
+  const list = all => all.map(([value, text]) => ({ value, text })), to = cardByName(boss, b.values.ability);
+  if (name === 'rage_button_uses') {
+    if (s.name !== 'ability') return s;
+    const now = b.values.ability, own = to && partById(to.part).name === 'special_button';
+    return { ...s, type: 'choice', options: [...(own || !now ? [] : [{ value: now, text: 'No button yet' }]), ...list(cardChoices(boss, 'special_button'))], blank: 'No button yet', also: () => ({}) };
+  }
+  const settings = to ? shownSettings(partOf(to), to.values).filter(x => !x.members && x.type !== 'section') : [], of = n => (to && partOf(to).settings.find(x => x.name === n));
+  const nowOf = (card, x) => String(card.values[x.name] ?? x.start ?? x.example ?? '');
+  if (s.name === 'ability') return { ...s, type: 'choice', blank: 'Choose a card', options: [...(to ? [] : [{ value: b.values.ability ?? '', text: b.values.ability ? `${b.values.ability}, not on this boss` : 'Choose a card' }]), ...list(cardChoices(boss))],
+    also: v => { const card = cardByName(boss, v), first = card && shownSettings(partOf(card), card.values).find(x => !x.members && x.type !== 'section'); return first ? { setting: first.name, value: nowOf(card, first) } : {}; } };
+  if (s.name === 'setting' && settings.length) { const now = b.values.setting, known = settings.some(x => x.name === now); return { ...s, type: 'choice', options: [...(known || !now ? [] : [{ value: now, text: of(now)?.label ?? now }]), ...settings.map(x => ({ value: x.name, text: x.label }))], also: v => ({ value: nowOf(to, of(v)) }) }; }
+  const kind = s.name === 'value' && of(b.values.setting);
+  return kind && kind.type !== 'section' ? { ...kind, name: 'value', label: s.label, clear: false, top: false, also: undefined } : s;
+}
 // The sounds that go with an ability, such as "sound_freeze". They are sounds of the boss, so they are in the Sounds screen too
 function cardSounds(part) {
   const events = (part?.sounds ?? []).map(s => s.name).filter(n => n !== 'sound_ability');
@@ -528,7 +546,7 @@ function drawInspector(force = false) {
     const who = targetName(app.boss, b), about = s => (who && /the player from the trigger/i.test(s.label) ? { ...s, label: s.label.replace(/the player from the trigger/i, who[0].toLowerCase() + who.slice(1)) } : s);
     const all = [...(part ? shownSettings(part, b.values, hidden) : []), ...Object.keys(b.values).filter(k => !known.has(k)).map(name => ({ name, label: name, type: 'text' }))];
     const [main, extra] = splitSettings(part, all);
-    rows.push(main.map(s => row(b.values, about(s), b.id)));
+    rows.push(main.map(s => row(b.values, aboutCards(b, about(s)), b.id)));
     if (extra.length) rows.push(el('details.more', { open: moreOpen, ontoggle: e => { moreOpen = e.target.open; } }, el('summary', {}, `${extra.length} more settings`), el('div', {}, extra.map(s => row(b.values, about(s), b.id)))));
     for (const l of part?.links ?? []) if (b.rows?.[l.key] && l.names !== 'names' && !rowCount(b, l)) {
       const options = b.rows[l.key];
@@ -547,7 +565,7 @@ function drawInspector(force = false) {
     el('button.x', { title: 'Close', onclick: () => { selected = null; drawBlocks(); } }, '×'),
     demoBox(b),
     el('div.acts', {}, act('Move up', swap(-1), !n, 'arrow-up'), act('Move down', swap(1), n === list.length - 1, 'plain-arrow'),
-      act('Duplicate', () => { const c = freeButton(app.boss, copy(b)); list.splice(n + 1, 0, c); selected = c.id; }, hasSingle(b), 'files'), el('button.main', { onclick: () => askRemove(b.id) }, icon('trash-can'), 'Delete')),
+      act('Duplicate', () => { const c = freshCard(app.boss, copy(b)); list.splice(n + 1, 0, c); selected = c.id; }, hasSingle(b), 'files'), el('button.main', { onclick: () => askRemove(b.id) }, icon('trash-can'), 'Delete')),
     el('div.warnings', { dataset: { of: b.id } }, warningsOf(b.id)),
     rows);
 }
