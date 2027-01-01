@@ -9,8 +9,12 @@ function crc32(bytes) {
   for (let i = 0; i < bytes.length; i++) c = table[(c ^ bytes[i]) & 255] ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
 }
-const pump = async (bytes, stream) =>
-  new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+// Without a Blob in between. With those, Chromium can stop halfway a zip with many files and never say so
+async function pump(bytes, stream) {
+  const writer = stream.writable.getWriter(), sent = writer.write(bytes).then(() => writer.close());
+  sent.catch(() => {}); // a damaged file fails while reading too
+  return new Uint8Array(await new Response(stream.readable).arrayBuffer());
+}
 
 // files: [{ path, data: Uint8Array | string }]
 export async function writeZip(files) {
