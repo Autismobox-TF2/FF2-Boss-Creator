@@ -1,5 +1,5 @@
 {
-  "about": "Texts and kinds of settings, where the engine's own description needs more. A text alone replaces the description: the first sentence is the name of the box, the rest is a hint, and \"X if left blank\" shows X in the empty box. t is that text, y the kind of box, o the choices or the ability/setting that has them, any the choice for a blank one, u the unit, n what a new card starts with, hide leaves it out, old only shows it for a boss that uses it, with only shows it with that target card, k is the part of the list that comes first, top puts it first on the card, many is for several with ; between them, d is what FF2 uses without it, and z what 0 seconds means.",
+  "about": "Texts and kinds of settings, where the engine's own description needs more. A text alone replaces the description: the first sentence is the name of the box, the rest is a hint, and \"X if left blank\" shows X in the empty box. t is that text, y the kind of box, o the choices or the ability/setting that has them, any the choice for a blank one, u the unit, n what a new card starts with, hide leaves it out, old only shows it for a boss that uses it, with only shows it with that target card, k is the part of the list that comes first, top puts it first on the card, many is for several with ; between them, each gives every place in that list its own box (the setting with the amount, and what one is called), d is what FF2 uses without it, and z what 0 seconds means.",
   "settings": {
     "*": {"where distance": "Max distance. No max range if left blank"},
     "rage_target_aim": {"width": "Aim help. How far next to the crosshair still counts", "friendly": "Teammates can be picked"},
@@ -92,7 +92,7 @@
     "rage_gaze": {"reverse": "Checks which enemies the boss looks at instead", "distance": "Max distance. 0 means no limit"},
     "rage_hold_button": {"half": "Time for a medium hold", "full": "Time for a long hold", "maximum": "Longest hold. Lets go by itself after this. 0 means no limit", "sound delay": "Delay before the hold sound", "loop delay": "Delay before the looping hold sound", "loop interval": "Time between loops"},
     "rage_mana": {"mana": "Number of the mana type. 0 is the first", "multiply": "Multiplier. 0.0 ; 2.0 picks a random number in between", "add": "Mana to add. Below 0 removes mana"},
-    "rage_mark": {"particles": {"t": "Particle effect of each mark", "many": "Add an effect", "k": "Unusual hats"}, "marks": "Kinds of marks. 8 at most"},
+    "rage_mark": {"particles": {"t": "Particle effect of each mark", "many": "Add an effect", "each": ["marks", "Mark"], "k": "Unusual hats"}, "marks": "Kinds of marks. 8 at most"},
     "rage_menu_mode": {"mode": "Mode to switch to. -1 is the next one"},
     "rage_power": {"use": "Part of the power that is used up. 1 is all of it"},
     "rage_random_slot": {"count": {"t": "Amount to pick", "d": "1"}, "repeat": "The same one can be picked twice"},
