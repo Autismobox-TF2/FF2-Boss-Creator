@@ -6,7 +6,7 @@ Part of the guide at https://bosscreator.autismobox.com/llms.txt
 Gives players attributes for a while, see https://wiki.teamfortress.com/wiki/List_of_item_attributes. Most weapon attributes affect all their weapons.
 plugin_name "ff2r_status_abilities". Happens when its slot is activated.
 - slot "0": Ability slot
-- attributes "2 ; 1.5": Attributes and values
+- attributes "2 ; 1.5 ; 107 ; 1.3": Attributes and values
 - duration "10.0": Duration
 - boss "true": If to change the boss
 - target "false": If to change the target

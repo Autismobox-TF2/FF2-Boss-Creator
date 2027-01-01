@@ -7,6 +7,8 @@
 // kind "who" has a setting that is true or false for each card, "amount" has a value for each card, such as a speed,
 // "where" has one setting with the name of the card, and "map" has a setting with a value for each combination in "sets".
 // "rules" has cards for when a spell can be used, which are the bits of one number.
+// "addons" has cards for what else an ability can do, or when it may. Each is one setting, which has the value "off" without the card,
+// and can have more settings that only matter with it. texts has a text that is different with the card: [setting, without, with].
 // one means a single card, and none is what happens without a card. more has other settings that belong to a card.
 // old has settings of earlier versions that mean the same as a card: [setting, value, card]. An engine that has only those
 // gets them, and "distance" names the ones for the max distance there.
@@ -36,7 +38,7 @@ const cardOf = (old, values, otherwise) => old?.find(([k, v]) => (v === 'true' ?
 export function placesOf(settings, looks = {}) {
   const shown = settings.filter(s => !s.hidden && !s.old), named = names => names.map(n => shown.find(s => s.name === n)).filter(Boolean), out = [];
   for (const [key, own] of Object.entries(looks)) {
-    const setting = own.sets && shown.find(s => s.name === key);
+    const setting = own?.sets && shown.find(s => s.name === key);
     if (setting) out.push({ key, kind: 'map', setting, names: [...new Set(Object.keys(own.sets).flatMap(k => k.split(', ')).filter(Boolean))], owns: [key], ...own });
   }
   // An engine without "where" has other settings for the same, which only know some of the cards
@@ -54,6 +56,9 @@ export function placesOf(settings, looks = {}) {
     // Before the place, as on the card
     out.splice(out.at(-1)?.kind === 'where' ? -1 : out.length, 0, { key: 'who', kind: yes.length === groups.length ? 'who' : 'amount', settings: groups, names: groups.map(s => s.name), more: { '*': distance }, ...looks.who });
   }
+  // Not the settings that this card doesn't have, or that an older engine doesn't know
+  const extra = Object.entries(looks.addons ?? {}).filter(([, [k]]) => shown.some(s => s.name === k)).map(([name, [key, off, on, ...more]]) => [name, { key, off, on, more: more.filter(k => shown.some(s => s.name === k)), setting: shown.find(s => s.name === key) }]);
+  if (extra.length) out.push({ key: 'addons', kind: 'addons', addons: Object.fromEntries(extra), settings: shown, names: extra.map(([n]) => n), none: 'Nothing else', filled: looks.filled, texts: looks.texts ?? {}, more: {}, owns: extra.flatMap(([, a]) => [a.key, ...a.more]) });
   for (const p of out) p.owns ??= [...p.names, ...Object.values(p.more).flat()];
   return out;
 }
@@ -66,6 +71,15 @@ export function rulesOf(settings, rules = {}) {
 // FF2R reads the number at the start, so "0x0003" is 0
 const bitsIn = v => parseInt(v, 10) || 0;
 
+// A config without the line gets what FF2R uses then
+const hasAddon = ({ key, off, setting }, values) => { const v = values[key] ?? setting.unset ?? setting.example ?? ''; return setting.type === 'boolean' ? isOn(v) !== isOn(off) : Array.isArray(v) || !same(String(v), off); };
+// Blank has to be written when FF2R has something else for a line that isn't there
+const without = ({ off, setting }) => (off === '' && !setting.example ? null : off);
+// The values of a new card with only these add-ons
+export const onlyAddons = (place, names = []) => Object.assign({}, ...place.names.map(n => { const a = place.addons[n]; return { [a.key]: names.includes(n) ? a.on ?? a.setting.start ?? a.setting.example : without(a) }; }));
+// The cards that people can add. The others are for what only old bosses use
+export const offered = place => (place.kind === 'addons' ? place.names.filter(n => !place.addons[n].setting.rare) : place.names);
+
 // The names of the cards that are in a place
 export function cardsIn(place, values) {
   if (place.kind === 'who') return whoOf(place.settings, values);
@@ -74,6 +88,7 @@ export function cardsIn(place, values) {
     const v = values[place.key] ?? place.setting.example;
     return (Object.entries(place.sets).find(([, x]) => same(x, v))?.[0] ?? '').split(', ').filter(Boolean);
   }
+  if (place.kind === 'addons') return place.names.filter(n => hasAddon(place.addons[n], values));
   if (place.kind === 'rules') return place.names.filter(n => (place.rules[n] > 0) === !!(bitsIn(values.flags) & Math.abs(place.rules[n])));
   const now = values.where || cardOf(place.old, values, place.setting.example);
   return now ? [now] : [];
@@ -81,6 +96,7 @@ export function cardsIn(place, values) {
 
 // The settings of a card, besides whom or where it is for
 export function settingsIn(place, name) {
+  if (place.kind === 'addons') return [place.addons[name].key, ...place.addons[name].more];
   const own = place.more?.[name] ?? (ANYONE.includes(name) ? place.more?.['*'] : null) ?? [];
   return place.kind === 'amount' ? [name, ...own] : own;
 }
@@ -95,6 +111,19 @@ function become(place, values, names) {
     if (!place.before) return { where: names[0] ?? null, ...empty };
     const [k, v] = place.old.find(([, , card]) => card === names[0]) ?? [];
     return { ...empty, ...(k && { [k]: v }) };
+  }
+  if (place.kind === 'addons') {
+    const now = cardsIn(place, values), out = {}, keep = new Set(names.flatMap(n => settingsIn(place, n)));
+    for (const n of place.names) {
+      const a = place.addons[n], usual = k => { const s = place.settings.find(x => x.name === k); return s.start ?? (s.example || undefined); };
+      if (now.includes(n) && !names.includes(n)) { out[a.key] = without(a); for (const k of a.more) if (!keep.has(k)) out[k] = null; }
+      if (!now.includes(n) && names.includes(n)) { out[a.key] = a.on ?? usual(a.key) ?? ''; for (const k of a.more) if (values[k] == null && usual(k) != null) out[k] = usual(k); }
+    }
+    // A text that names the button of an add-on, as long as nobody has changed it
+    for (const [n, [key, less, full]] of Object.entries(place.texts)) {
+      if (now.includes(n) !== names.includes(n) && (values[key] ?? full) === (now.includes(n) ? full : less)) out[key] = now.includes(n) ? less : full;
+    }
+    return out;
   }
   // Bits without a card stay as they are
   if (place.kind === 'rules') return { flags: String(place.names.reduce((v, n) => ((place.rules[n] > 0) === names.includes(n) ? v | Math.abs(place.rules[n]) : v & ~Math.abs(place.rules[n])), bitsIn(values.flags))) };

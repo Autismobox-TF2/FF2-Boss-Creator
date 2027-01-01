@@ -86,11 +86,12 @@ export function createFirstPerson({ canvas, build, lights, onInfo, onTime }) {
     const read = data => { for (const s of readSequences(data)) if (s.anim && !(s.flags & 0x800)) { const k = s.name.toLowerCase(); if (!byName.has(k)) byName.set(k, s); } };
     for (const data of [m.bytes, ...m.data.mdl.includes.map(look)]) if (data) try { read(data); } catch { /* a damaged file has no moves */ }
     const out = new Map();
-    for (const s of byName.values()) if (s.activity) out.set(s.activity.toUpperCase(), [...(out.get(s.activity.toUpperCase()) ?? []), s]);
+    for (const s of byName.values()) out.set(s.activity.toUpperCase(), [...(out.get(s.activity.toUpperCase()) ?? []), s]);
     return out;
   }
 
-  // setup: { hands, weapon, cls, name, item, rules, speeds, skin, crits, show }. hands and weapon are paths of models
+  // setup: { hands, weapon, cls, name, item, rules, speeds, skin, crits, show, own }. hands and weapon are paths of models,
+  // and own says that the hands are files of the person
   function arm(next) {
     const now = JSON.stringify({ ...next, skin: 0 });
     if (now === armed) { if (setup.skin !== next.skin) { setup.skin = next.skin; if (hands) skins(); } report(); return; }
@@ -108,12 +109,13 @@ export function createFirstPerson({ canvas, build, lights, onInfo, onTime }) {
     if (!note) try {
       hands = build(setup.hands);
       moves = readMoves(hands);
-      const any = [...moves.values()][0]?.[0];
+      const any = [...moves].find(([act]) => act)?.[1][0];
       if (any) put = poser(any, hands.data.mdl.bones);
       if (setup.weapon && look(setup.weapon)) {
         const made = build(setup.weapon), names = hands.data.mdl.bones.map(b => b.name.toLowerCase()), { bones } = made.data.mdl;
         const follow = bones.map(b => names.indexOf(b.name.toLowerCase()));
-        weapon = { ...made, follow, loose: jiggler(bones, follow), local: bones.map((b, n) => (b.parent < 0 ? made.rest[n].clone() : made.rest[b.parent].clone().invert().multiply(made.rest[n]))), barrel: bones.findIndex(b => b.name.toLowerCase() === 'barrel') };
+        // Hands of the person that have no place for a weapon show none
+        if (!setup.own || follow.some(n => n >= 0)) weapon = { ...made, follow, loose: jiggler(bones, follow), local: bones.map((b, n) => (b.parent < 0 ? made.rest[n].clone() : made.rest[b.parent].clone().invert().multiply(made.rest[n]))), barrel: bones.findIndex(b => b.name.toLowerCase() === 'barrel') };
       }
       if (setup.name) body.add(...hands.meshes, ...(weapon?.meshes ?? []));
       skins();
@@ -295,6 +297,8 @@ export function createFirstPerson({ canvas, build, lights, onInfo, onTime }) {
       if (!add(label, translate(act, true)) && label.startsWith('Critical') && hit) out.push({ name: hit.name + SAME, label: 'Critical hit, same as Attack' });
     }
     if (BALL.test(setup.name)) for (const [label, act] of fits) if (/^ACT_VM_(IDLE|DRAW|HITCENTER|SWINGHARD)$/.test(act)) add(label, translate(act, false), ', without the ball');
+    // Moves without a purpose in TF2. The plugin of the boss plays those
+    if (setup.own) for (const s of moves.get('') ?? []) if (!seen.has(s)) out.push({ name: s.name, label: s.name.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) });
     // Without a pose for this weapon, the hands keep the one of the class's normal weapon
     if (rest && setup.name && !out.some(m => m.label === 'Stand')) out.unshift({ name: rest.name, label: 'Stand' });
     return out;

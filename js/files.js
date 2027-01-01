@@ -2,6 +2,7 @@
 import { readZip } from './zip.js';
 import { readMdl } from './mdl.js';
 import { parseKV } from './keyvalues.js';
+import { readText } from './convert/old.js';
 
 export const files = new Map(); // path as the game knows it -> Uint8Array
 export const trial = new Map(); // the same, for a model that is being made and not kept yet
@@ -62,15 +63,20 @@ export async function unpack(found) {
   return { list: list.filter(([p]) => !/(^|\/)\._[^/]*$/.test(p)), skipped }; // Macs put a ._ file next to every file in a zip
 }
 
-// Returns { added: [paths], config: { name, text } | null, skipped: [names] }
+// The bosses among the files: [{ name, text }]. Downloads often have the list of bosses or other settings of a server too
+export function findConfigs(list) {
+  const all = list.filter(([p]) => /\.cfg$/i.test(p)).map(([p, data]) => ({ name: base(p.replace(/\\/g, '/')), text: readText(data) })), bosses = all.filter(c => /^\s*"?character"?\s*(\/\/.*)?\{/im.test(c.text));
+  return bosses.length ? bosses : all.slice(0, 1);
+}
+
+// Returns { added: [paths], skipped: [names] }
 export function addFiles(list, slug) {
   const added = [], skipped = [];
-  let config = null;
   const put = (path, data) => { files.set(path, data); added.push(path); };
   const loose = [];
   for (const [raw, data] of list) {
     const path = raw.replace(/\\/g, '/');
-    if (/\.cfg$/i.test(path)) { config ??= { name: base(path), text: new TextDecoder().decode(data) }; continue; }
+    if (/\.cfg$/i.test(path)) continue; // see findConfigs
     if (/\.(dx80|sw)\.vtx$/i.test(path)) continue; // not used any more by the game
     if (!/\.(mdl|vvd|vtx|phy|vmt|vtf|mp3|wav)$/i.test(path)) { if (!/(\.md|\.txt|\.sp|\.smx|\.inc)$/i.test(path)) skipped.push(base(path)); continue; }
     const known = /(?:^|\/)((?:models|materials|sound)\/.*)$/i.exec(path);
@@ -104,7 +110,7 @@ export function addFiles(list, slug) {
     } else if (/\.(mp3|wav)$/i.test(name)) put(`sound/${slug}/${name.toLowerCase().replace(/[^a-z0-9._-]+/g, '_')}`, data);
   }
   if (added.length) save(s => added.forEach(p => s.put(files.get(p), p)));
-  return { added, config, skipped };
+  return { added, skipped };
 }
 
 export function readVmt(data) {

@@ -1,0 +1,5 @@
+- The settings that matter most are on each card, and only the finer ones are under "more settings"
+- Cards with a cooldown say so, instead of "every 10 seconds"
+- Buttons show which key they are, such as "Reload (R)"
+- "Make players jump nonstop" no longer starts with a sound
+- Fixed: a sound or effect that was cleared came back in the game

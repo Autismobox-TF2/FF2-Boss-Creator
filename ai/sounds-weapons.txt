@@ -2,16 +2,33 @@
 
 Part of the guide at https://bosscreator.autismobox.com/llms.txt
 
+weapons/357/357_fire2 to 3.wav
+weapons/357/357_reload1.wav
+weapons/357/357_reload3 to 4.wav
+weapons/357/357_spin1.wav
+weapons/357_fire2.wav
 weapons/3rd_degree_hit_01 to 04.wav
 weapons/3rd_degree_hit_world_01 to 04.wav
 weapons/air_burster_explode1 to 3.wav
 weapons/air_burster_shoot.wav
 weapons/air_burster_shoot_crit.wav
+weapons/airboat/airboat_gun_energy1 to 2.wav
+weapons/airboat/airboat_gun_lastshot1 to 2.wav
+weapons/airboat/airboat_gun_loop2.wav
 weapons/airstrike_fire_01 to 03.wav
 weapons/airstrike_fire_crit.wav
 weapons/airstrike_small_explosion_01 to 03.wav
 weapons/ambassador_shoot.wav
 weapons/ambassador_shoot_crit.wav
+weapons/ar1/ar1_dist1 to 2.wav
+weapons/ar2/ar2_altfire.wav
+weapons/ar2/ar2_empty.wav
+weapons/ar2/ar2_reload.wav
+weapons/ar2/ar2_reload_push.wav
+weapons/ar2/ar2_reload_rotate.wav
+weapons/ar2/fire1.wav
+weapons/ar2/npc_ar2_altfire.wav
+weapons/ar2/npc_ar2_reload.wav
 weapons/axe_hit_flesh1 to 3.wav
 weapons/ball_buster_bounce_01 to 06.wav
 weapons/ball_buster_break_01.wav
@@ -84,6 +101,9 @@ weapons/buff_banner_horn_blue.wav
 weapons/buff_banner_horn_red.wav
 weapons/buffed_off.wav
 weapons/buffed_on.wav
+weapons/bugbait/bugbait_impact1.wav
+weapons/bugbait/bugbait_impact3.wav
+weapons/bugbait/bugbait_squeeze1 to 3.wav
 weapons/bumper_car_accelerate.wav
 weapons/bumper_car_decelerate.wav
 weapons/bumper_car_decelerate_quick.wav
@@ -106,6 +126,7 @@ weapons/cbar_hit1 to 2.wav
 weapons/cbar_hitbod1 to 3.wav
 weapons/cbar_miss1.wav
 weapons/cbar_miss1_crit.wav
+weapons/cguard/charging.wav
 weapons/cleaver_draw.wav
 weapons/cleaver_hit_02 to 03.wav
 weapons/cleaver_hit_05 to 07.wav
@@ -122,12 +143,19 @@ weapons/cow_mangler_reload.wav
 weapons/cow_mangler_reload_02 to 04.wav
 weapons/cow_mangler_reload_final.wav
 weapons/crit_power.wav
+weapons/crossbow/bolt_fly4.wav
+weapons/crossbow/bolt_load1 to 2.wav
+weapons/crossbow/bolt_skewer1.wav
+weapons/crossbow/fire1.wav
+weapons/crossbow/hit1.wav
+weapons/crossbow/hitbod1 to 2.wav
+weapons/crossbow/reload1.wav
+weapons/crowbar/crowbar_impact1 to 2.wav
 weapons/crusaders_crossbow_shoot.wav
 weapons/crusaders_crossbow_shoot_crit.wav
 weapons/csgo_awp_shoot.wav
 weapons/csgo_awp_shoot_crit.wav
-weapons/debris2.wav
-weapons/debris4.wav
+weapons/debris1 to 4.wav
 weapons/default_reload.wav
 weapons/demo_charge_hit_flesh1 to 3.wav
 weapons/demo_charge_hit_flesh_range1 to 3.wav
@@ -217,7 +245,7 @@ weapons/eviction_notice_03.wav
 weapons/eviction_notice_03_crit.wav
 weapons/eviction_notice_04.wav
 weapons/eviction_notice_04_crit.wav
-weapons/explode1 to 3.wav
+weapons/explode1 to 5.wav
 weapons/family_business_shoot.wav
 weapons/family_business_shoot_crit.wav
 weapons/fist_hit_world1 to 2.wav
@@ -234,28 +262,3 @@ weapons/flame_thrower_dg_loop_crit.wav
 weapons/flame_thrower_dg_start.wav
 weapons/flame_thrower_end.wav
 weapons/flame_thrower_fire_hit.wav
-weapons/flame_thrower_fire_hitloop.wav
-weapons/flame_thrower_loop.wav
-weapons/flame_thrower_loop_crit.wav
-weapons/flame_thrower_pilot.wav
-weapons/flame_thrower_start.wav
-weapons/flare_detonator_explode.wav
-weapons/flare_detonator_explode_world.wav
-weapons/flare_detonator_launch.wav
-weapons/flaregun_boltback.wav
-weapons/flaregun_boltforward.wav
-weapons/flaregun_impact_sentry.wav
-weapons/flaregun_shoot.wav
-weapons/flaregun_shoot_crit.wav
-weapons/flaregun_tube_closefinish.wav
-weapons/flaregun_tube_closestart.wav
-weapons/flaregun_worldreload.wav
-weapons/frontier_justice_shoot.wav
-weapons/frontier_justice_shoot_crit.wav
-weapons/fx/nearmiss/arrow_nearmiss.wav
-weapons/fx/nearmiss/arrow_nearmiss2 to 4.wav
-weapons/fx/nearmiss/bulletltor08 to 11.wav
-weapons/fx/nearmiss/bulletltor13 to 14.wav
-weapons/fx/nearmiss/dragons_fury_nearmiss.wav
-weapons/fx/rics/arrow_impact_concrete.wav
-weapons/fx/rics/arrow_impact_concrete2.wav
