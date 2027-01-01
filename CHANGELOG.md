@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to ba7ba388f88d9159aede0e36de05bd4a70a835da. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to 0807171ef3e2904e4a8cea410b0bab84aa837a00. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 
@@ -44,6 +44,8 @@ Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autism
 - Every card that plays a sound lets you choose it, such as "Play a sound from a player", Super Jump and footsteps
 - Fixed: music, "Loses a life" and the sounds of some cards never played in the game. Open your boss and export it again to fix it
 - All sounds of TF2 play in much better quality, and about 2,800 that were missing are there, such as `buttons/blip1.wav`
+- Bosses made for older versions of Freak Fortress 2 open here too, and are converted to Overtime
+- A download with more than one boss asks which one to open
 
 ## Version 1.2026.12.29
 
