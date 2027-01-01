@@ -4,6 +4,7 @@ import { parts, partById, partOf, linked, mouthLabel } from './parts.js';
 import { ALWAYS, group as grouped, settingRow, titleBits, shownValue, unused } from './settings.js';
 import { apply, cardsIn, putCard, settingsIn, swapCard, takeCard } from './targets.js';
 import { demo, demoOf, tip } from './demos.js';
+import { rangeOf, rangeTip } from './range.js';
 import { TRIGGERS, newBlock, newItem, newId, lists, eachBlock, rowOf, rowName, rowCount, describe, settleAlways, targetName, needsTarget, withoutTarget, hasTarget, mostOf, freeButton } from './boss.js';
 
 let app, selected = null, chosen = null, search = '', group = 'trigger';
@@ -448,11 +449,15 @@ function drawCanvas() {
 const hasSingle = b => partById(b.part)?.single || (mostOf(partById(b.part)) && used(partById(b.part))) || lists(b).flat().some(hasSingle);
 
 // The box for a setting. Typing in the same box counts as one step for Undo
-const row = (values, s, key) => settingRow(values, s, (edits, again, merge) => {
-  app.change(() => { for (const [k, v] of Object.entries(edits)) if (v == null) delete values[k]; else values[k] = v; }, merge && `${key}/${merge}`);
-  drawCanvas();
-  if (again) drawInspector(true);
-}, app.files());
+// part is the ability it belongs to. With that, a distance gets a picture of its range
+const row = (values, s, key, part) => {
+  const node = settingRow(values, s, (edits, again, merge) => {
+    app.change(() => { for (const [k, v] of Object.entries(edits)) if (v == null) delete values[k]; else values[k] = v; }, merge && `${key}/${merge}`);
+    drawCanvas();
+    if (again) drawInspector(true);
+  }, app.files());
+  return part ? rangeTip(node, () => rangeOf(part, values, s), app.bossModel) : node;
+};
 
 // Text with web addresses as links
 const linkify = text => text.split(/(https:\/\/[^\s,]+)/).map((t, n) => (n % 2 ? el('a', { href: t, target: '_blank', rel: 'noopener' }, 'the list on the TF2 Wiki') : t));
@@ -486,7 +491,7 @@ function drawTargetInspector(box, b, place) {
     demoBox({ id: `${b.id}/${place.key}/${card.name}`, target: card.name }),
     el('div.acts', {}, el('button', { onclick: () => select(b.id) }, icon('return-arrow'), nameOf(b)), takeCard(place, values, card.name) && el('button.main', { onclick: () => removeTarget() }, icon('trash-can'), 'Delete')),
     about && el('p', {}, `${about}.`),
-    names.map(k => settingsOf(b, place).find(s => s.name === k)).filter(Boolean).map(s => row(values, s, `${b.id}/${card.name}`)),
+    names.map(k => settingsOf(b, place).find(s => s.name === k)).filter(Boolean).map(s => row(values, s, `${b.id}/${card.name}`, partOf(b))),
     shared.length > 0 && names.length > 0 && el('p.hint', {}, `Also changes the distance of "${shared.join('" and "')}"`));
 }
 function drawInspector(force = false) {
@@ -513,8 +518,8 @@ function drawInspector(force = false) {
     const all = [...grouped((part?.settings ?? []).filter(s => !hidden.has(s.name) && !s.hidden && !unused(s, b.values, targets))), ...Object.keys(b.values).filter(k => !known.has(k)).map(name => ({ name, label: name, type: 'text' }))];
     // The ones in the title come first, and long lists are folded in
     const main = all.filter(s => title.includes(`{${s.name}}`)), rest = all.filter(s => !main.includes(s)), room = rest.length > 7 ? Math.max(0, 5 - main.length) : rest.length;
-    rows.push([...main, ...rest.slice(0, room)].map(s => row(b.values, s, b.id)));
-    if (rest.length > room) rows.push(el('details.more', { open: moreOpen, ontoggle: e => { moreOpen = e.target.open; } }, el('summary', {}, `${rest.length - room} more settings`), el('div', {}, rest.slice(room).map(s => row(b.values, s, b.id)))));
+    rows.push([...main, ...rest.slice(0, room)].map(s => row(b.values, s, b.id, part)));
+    if (rest.length > room) rows.push(el('details.more', { open: moreOpen, ontoggle: e => { moreOpen = e.target.open; } }, el('summary', {}, `${rest.length - room} more settings`), el('div', {}, rest.slice(room).map(s => row(b.values, s, b.id, part)))));
     for (const l of part?.links ?? []) if (b.rows?.[l.key] && !rowCount(b, l)) {
       const options = b.rows[l.key];
       rows.push(el('div.row', {}, act('Add an option', () => options.push([])), act('Remove the last option', () => options.pop(), options.length < 2 || options.at(-1).length > 0)));

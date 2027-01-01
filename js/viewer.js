@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { el } from './dom.js';
-import { buildModel, findPosture } from './mdl.js';
-import { readAnimations, restMatrices, player, firstChoice } from './anim.js';
+import { build } from './figure.js';
+import { findPosture } from './mdl.js';
+import { readAnimations, player, firstChoice } from './anim.js';
 import { findFile } from './files.js';
 import { loadPack } from './tf2.js';
 import { look, makeMaterial, aimEye } from './materials.js';
@@ -125,31 +126,6 @@ export function createViewer(host, onInfo, onTime, onFirst = () => {}) {
     boneLines.visible = options.bones;
     model.missing = [...new Set(missing)];
     dirty = true;
-  }
-
-  // Reads a model and makes its meshes
-  function build(path) {
-    const bytes = look(path), stem = path.slice(0, -4), vvd = look(`${stem}.vvd`), vtx = look(`${stem}.dx90.vtx`) ?? look(`${stem}.vtx`);
-    if (!vvd || !vtx) throw new Error(`Also drop in ${[!vvd && '.vvd', !vtx && '.dx90.vtx'].filter(Boolean).join(' and ')} with the same name`);
-    const data = buildModel(bytes, vvd, vtx), { position, normal, uv, bones, weights } = data.vvd;
-    const shared = { position: new THREE.BufferAttribute(position, 3), normal: new THREE.BufferAttribute(normal, 3), uv: new THREE.BufferAttribute(uv, 2), skinIndex: new THREE.BufferAttribute(bones, 4), skinWeight: new THREE.BufferAttribute(weights, 4) };
-    const rest = restMatrices(data.mdl.bones), joints = rest.map(() => new THREE.Bone()), skeleton = new THREE.Skeleton(joints, rest.map(m => m.clone().invert()));
-    const meshes = data.meshes.map(m => {
-      const g = new THREE.BufferGeometry();
-      for (const k in shared) g.setAttribute(k, shared[k]);
-      // Source draws triangles clockwise
-      const index = m.index.slice();
-      for (let n = 0; n < index.length; n += 3) [index[n + 1], index[n + 2]] = [index[n + 2], index[n + 1]];
-      g.setIndex(new THREE.BufferAttribute(index, 1));
-      const mesh = new THREE.SkinnedMesh(g);
-      mesh.bindMode = THREE.DetachedBindMode; // the bones are in the space of the model, not of the scene
-      mesh.bind(skeleton, new THREE.Matrix4());
-      mesh.userData = m;
-      mesh.castShadow = mesh.receiveShadow = true;
-      mesh.frustumCulled = false;
-      return mesh;
-    });
-    return { data, meshes, path, rest, joints, skeleton, bytes };
   }
 
   function show(path) {
