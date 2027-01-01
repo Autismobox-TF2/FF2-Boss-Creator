@@ -68,6 +68,8 @@ for (const [card, now] of cards) {
 }
 // Whatever is on the board needs one too, also an ability that has no card of its own
 for (const part of parts.list) if (!(partCard(part) in index)) problems.push(`${part.name} shows no clip on the board. Give it one, or add it to INSTEAD in js/demos.js`);
+// A card shows its own clip, never the one of another card
+for (const part of parts.list) if (!part.hidden && partCard(part) !== cardName(part.variants?.[0] ?? part)) problems.push(`${part.name} is a card, but shows the clip of ${partCard(part)}. Take it out of INSTEAD in js/demos.js`);
 // The clip of a new ability can come before the ability itself
 const early = Object.keys(index).filter(card => !cards.has(card));
 if (early.length) notes.push(`These have a clip, but aren't a card yet: ${early.join(', ')}`);
