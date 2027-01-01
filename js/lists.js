@@ -99,9 +99,19 @@ export function attributeEditor(value, put) {
   return box;
 }
 
-// Several picks with ; between them, such as a random model or an effect for each mark
-export function manyPicker(value, put, options, add) {
-  const rows = String(value ?? '').split(';').map(x => x.trim()).filter(Boolean), box = el('div.rows'), save = () => put(rows.filter(Boolean).join(' ; '));
+// Several picks with ; between them, such as a random model. With each, the place of a pick counts, such as an effect for each mark: every
+// place has its own box then, and an empty one stays empty
+export function manyPicker(value, put, options, add, each) {
+  const all = String(value ?? '').split(';').map(x => x.trim());
+  if (each) {
+    const save = () => { const last = all.findLastIndex(Boolean); put(all.slice(0, last + 1).join(' ; ')); };
+    const box = el('div.rows', { dataset: { amount: each.amount } });
+    // Also called when the amount changes
+    box.again = () => fill(box, Array.from({ length: Math.min(Math.max(each.count(), all.findLastIndex(Boolean) + 1, 1), 16) }, (_, n) => el('div', {}, el('span', {}, `${each.word} ${n + 1}`), picker({ ...options, value: all[n], label: `${options.label}: ${each.word} ${n + 1}`, put: v => { while (all.length < n) all.push(''); all[n] = v ?? ''; save(); } }))));
+    box.again();
+    return box;
+  }
+  const rows = all.filter(Boolean), box = el('div.rows'), save = () => put(rows.filter(Boolean).join(' ; '));
   const draw = () => fill(box, rows.map((r, n) => el('div.row', {}, picker({ ...options, value: r, clear: false, put: v => { rows[n] = v; save(); } }), el('button.x', { type: 'button', title: 'Remove', onclick: () => { rows.splice(n, 1); save(); draw(); } }, '×'))),
     picker({ ...options, value: '', clear: false, none: rows.length ? 'Add another' : add, put: v => { rows.push(v); save(); draw(); } }));
   draw();

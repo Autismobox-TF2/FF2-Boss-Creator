@@ -8,3 +8,4 @@
 - "Change rage" is now called "Add or take rage"
 - Cards with a duration of 0 seconds say how long that lasts, such as "until the round ends"
 - Older bosses with a random choice open with the choices apart. They all happened at once before
+- "Pick one at random" warns when it picks more than it has choices, because that breaks the ability in the game
