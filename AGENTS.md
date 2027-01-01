@@ -30,6 +30,7 @@
 | `data/setting-looks.json`, `data/conditions.json` | Names, units and choices of settings where the engine's list isn't clear enough, and TF2's conditions. `off` is for an old setting that is on when a config leaves it out: new bosses get that value |
 | `llms.txt`, `ai/` | How to write a boss, as plain text for AI assistants. `tools/make_ai_pages.mjs` makes them from `data/`, `tools/ai_guide.md` and `tools/ai_example.cfg`. Run it after changing any of those |
 | `docs/cards.md`, `tools/check_cards.mjs`, `tools/atomic.json` | What every card has to live up to, and the check for it. Runs on every pull request |
+| `data/tutorials.json`, `js/tutorial.js` | The Tutorial button of a card: an example that works and how to make it, see `docs/tutorials.md`. `tools/check_tutorials.mjs` checks them on every pull request |
 | `tools/check_demos.mjs` | Checks that every card has an animation, and that it was looked at after the ability changed. Runs on every pull request |
 | `tools/check_site.mjs` | Opens the site in Chromium and Firefox and fails on any error, also with files of the version before still in the browser. Runs on every pull request |
 | `tools/check_fps.mjs` | Measures the fps and the stutter of the 3D preview next to the version before, on the same machine, and fails when it got clearly slower or the camera turns unevenly. With `?fps` after the address, the site shows the same numbers. Does not run by itself: use it when you change how the preview draws or turns |
