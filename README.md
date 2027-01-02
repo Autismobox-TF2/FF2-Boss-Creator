@@ -20,7 +20,7 @@ There is nothing to build. Serve this folder with any web server, for example:
 npx http-server
 ```
 
-On GitHub Pages, choose "Deploy from a branch", `main`, and the root folder.
+On GitHub Pages, choose "GitHub Actions" as the source.
 
 ## Issues and pull requests
 
