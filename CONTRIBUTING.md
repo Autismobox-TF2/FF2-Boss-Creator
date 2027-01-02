@@ -45,8 +45,8 @@ Add `--browser chromium` to use only one of the two browsers.
 **Passing checks don't prove that something is right.** Many faults get past them, such as a button that does nothing or a file that is missing from the export. So use everything that your change touches. They also can't see if a text is true, if a picture shows the right thing, or how something looks. Before you open the pull request:
 
 - Use it several times in a row, in another order, and together with other cards. Undo and redo it, load the page again, and export a boss and open it again.
-- Put a new card under every trigger, on every ability and with every target that accepts it.
-- Play a new card for at least three rounds: use it more than once in a round, and see that nothing stays behind in the next one.
+- Try a new card once under each trigger and with each kind of target it accepts. Put a new target on three or four different abilities. The checks go through all the others.
+- Play a new card for at least three rounds: use it more than once in a round, and see that nothing stays behind in the next one. Also try it at a bad moment, such as when the boss or the target dies in the middle of it.
 - Look up what the engine really does before you write it in a card or a tutorial, and say in the pull request where you found it.
 - Choose an icon that exists in `icons.svg`.
 - Try each setting filled in, left empty and left out, with a very low and a very high number, and together with the other settings of the card.
