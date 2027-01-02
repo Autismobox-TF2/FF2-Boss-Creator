@@ -1,6 +1,6 @@
 # For agents and contributors
 
-`README.md` says what this site is, how to run it, and the rules for issues and pull requests. This file says where things are and how to change them.
+`README.md` says what this site is and how to run it. [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for issues and pull requests, and how to check your change. This file says where things are and how to change them.
 
 ## Where things are
 
@@ -42,6 +42,9 @@
 | `tools/check_targets.mjs` | Puts random targets on every ability that has them, writes them and reads them back, and fails when something got lost. Runs on every pull request |
 | `tools/check_export.mjs` | Makes random bosses, plays their export like FF2R does, and fails when a card doesn't run what is behind it. Runs on every pull request. Use `node tools/check_export.mjs 20000` after a change to how `js/boss.js` gives out slots |
 | `tools/check_sounds.mjs` | Checks that FF2 plays the sounds of an export, and that each stays with its card. Runs on every pull request |
+| `tools/check_known.mjs`, `tools/old_bosses/`, `tools/old_bosses.json` | Opens and exports the default bosses, and fails when something gets lost. It also turns every old ability and the made-up bosses in `tools/old_bosses/` into new ones, and fails when one becomes something else than before. Did you change that on purpose? Look at the difference it prints, and run it with `--seen`. Runs on every pull request |
+| `tools/check_data.mjs` | Checks that the files in `data/`, `ai/`, `ff2ot/` and `tf2/` are whole and belong together: `data/parts.json` and `data/releases.json` against the engine's releases, icons that exist, pages for AI that are up to date, and downloads that open. Runs on every pull request |
+| `tools/check_use.mjs` | Uses the site like a visitor in Chromium and Firefox: undo, coming back later, Copy, a link, opening and downloading a zip, and adding a model. It also fails when something important can't be seen or a page doesn't fit, on a computer and a phone. Something new that visitors make or save goes in here. Runs on every pull request |
 | `tools/check_site.mjs` | Opens the site in Chromium and Firefox and fails on any error, also with files of the version before still in the browser, and in a browser that can't show 3D. Runs on every pull request |
 | `tools/check_fps.mjs` | Measures the fps and the stutter of the 3D preview next to the version before, on the same machine, and fails when it got clearly slower or the camera turns unevenly. With `?fps` after the address, the site shows the same numbers. Does not run by itself: use it when you change how the preview draws or turns |
 | `js/get.js`, the script at the top of `index.html` | Give the site's files new addresses at every update, so a browser never mixes old and new ones. A new script goes on the list in `index.html`, and everything a script loads goes through `address()` or `fetchFile()`. A new version of a library in `vendor/` needs a new file name |
@@ -66,56 +69,13 @@ Files from Team Fortress 2 go in `tf2/` and nowhere else, see `tf2/README.md`. T
 
 ## Pull requests
 
-Every pull request solves an issue. Test it, and add a `## Proof` section to its text when there is something to see:
+[CONTRIBUTING.md](CONTRIBUTING.md) has the rules for issues, pull requests, proof and agents, and lists which checks to run. They apply to you too. Read it before you change something. In short:
 
-- An issue shows the problem. A pull request shows the same moment without and with the change, with a label on each. Something new only needs the new picture.
-- Use a screenshot when one moment shows it, and a short video for movement or timing. Record the real page, no mock-ups. Cropping is fine.
-- Use Saxton Hale or TF2's own models, not other models made by others. Leave out names and other personal details.
-- Upload the files with the text on GitHub. Do not commit them.
-
-If an agent makes your commits, each one ends with the line `Co-authored-by: Your Name <ID+username@users.noreply.github.com>`, so GitHub lists you as a contributor too. Your own noreply address is in your [email settings](https://github.com/settings/emails).
-
-### Text of a pull request
-
-Write for someone who hasn't seen the issue or the code. They should understand on the first read what changes and what it means for them. Use these parts, in this order:
-
-1. The 🤖 line if an agent wrote it, then `Fixes #number`, and the pull requests that have to be merged first.
-2. **`## Why`**: what goes wrong or is missing today, in one to three sentences.
-3. **`## What changed`**: numbered steps, one change each.
-4. **`## What changes from now on`**: what visitors or contributors do differently after the merge, as steps if there are several. If nobody has to do anything, say so.
-5. **`## Proof`**, if there is something to see.
-6. **`## Tested`**: how you checked it.
-
-How to write them:
-
-- **Say what it was and what it is now.** "It now prints every description that changed", not only "prints descriptions".
-- **Start with what someone notices or does.** Explain the name of a file, script or setting the first time, and leave out details of the code that nobody needs to judge the change.
-- **One change per step, in short sentences.** Put steps that someone follows in the order they do them.
-- **Say it when somebody has to do nothing.** That is an answer too.
-- **Read it once more as someone new to it.** If you have to read a sentence twice, rewrite it.
-
-For example, instead of this:
-
-> - `check_cards` fails for a new card until someone looked at the values that it starts with. `--seen NAME` says that they are good, and puts them in `tools/starts.json`
-
-write this:
-
-> ## Why
->
-> A new card starts with example values, and nobody had to check those. Once, that gave every new boss a third person view.
->
-> ## What changed
->
-> 1. **`tools/check_cards.mjs` now also checks start values.** It fails when a card is new, or when an existing card starts with other values than before. It names the card and the values.
-> 2. **You approve them with `node tools/check_cards.mjs --seen NAME`**, with the name of the card that the check gives. They are saved in the new file `tools/starts.json`.
->
-> ## What changes from now on
->
-> In most pull requests, nothing. When yours adds a card, or changes what a card starts with:
->
-> 1. The check fails and lists the start values.
-> 2. Check if they make a good start, and change them if not.
-> 3. Run the command from above, and commit `tools/starts.json`. The check then passes.
+- Open an issue first, and solve only that issue.
+- Write the text as "Text of a pull request" in `CONTRIBUTING.md` says.
+- Start the text with 🤖, and never say that a person reviewed it or that something was tested unless that happened.
+- Never claim how the game behaves from memory. Look it up in the engine's code, or say that you didn't check it.
+- Leave "Generated by" lines and links to conversations out of everything on GitHub and out of commits, also when your tools add them by default.
 
 ## Changelog
 

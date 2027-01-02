@@ -1,17 +1,16 @@
 #!/usr/bin/env node
 // Makes llms.txt and ai/: what an AI assistant needs to write a boss, as plain text, because most of them can't run scripts.
 // Every file stays under about 10,000 characters, since some assistants cut off or summarize longer pages.
-// Usage: node tools/make_ai_pages.mjs    Run it again after data/ or tf2/ changes.
-import { readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
+// Usage: node tools/make_ai_pages.mjs            Run it again after data/ or tf2/ changes.
+//        node tools/make_ai_pages.mjs --check    Writes nothing, and fails when a page is older than that. tools/check_data.mjs does this
+import { readFileSync, readdirSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { parts, setParts, partById } from '../js/parts.js';
 
 const root = new URL('../', import.meta.url), site = 'https://bosscreator.autismobox.com/', MOST = 9000;
 const json = f => JSON.parse(readFileSync(new URL(f, root), 'utf8'));
 const conditions = json('data/conditions.json');
 setParts(json('data/parts.json'), json('data/block-looks.json'), json('data/setting-looks.json'), conditions);
-rmSync(new URL('ai', root), { recursive: true, force: true });
-mkdirSync(new URL('ai', root));
-const write = (name, text) => { writeFileSync(new URL(name, root), `${text.trim()}\n`); return text.length; };
+const made = new Map(), write = (name, text) => { made.set(name, `${text.trim()}\n`); return text.length; };
 
 // Writes a list in as many files as it takes. Returns their addresses
 function pages(name, title, items, join = '\n') {
@@ -89,4 +88,17 @@ const text = readFileSync(new URL('tools/ai_guide.md', root), 'utf8')
   .replaceAll('{site}', site).replace('{example}', () => example).replace('{sounds}', () => sounds.join(' and '))
   .replace('{abilities}', index.map(p => p.url).join(' and ')).replace('{weapons}', weapons.map(p => p.url).join(' and ')).replace('{conditions}', states.map(p => p.url).join(' and '));
 if (/\{\w+\}/.test(text.replace(example, ''))) throw new Error('A name in the guide was not filled in');
-console.log('llms.txt', write('llms.txt', text), 'characters');
+const size = write('llms.txt', text);
+if (!process.argv.includes('--check')) console.log('llms.txt', size, 'characters');
+
+// ---------- Writing them, or only looking ----------
+
+if (process.argv.includes('--check')) {
+  const there = ['llms.txt', ...readdirSync(new URL('ai', root)).map(f => `ai/${f}`)], now = name => { try { return readFileSync(new URL(name, root), 'utf8'); } catch { return null; } };
+  const old = [...new Set([...there, ...made.keys()])].filter(name => now(name) !== (made.get(name) ?? null));
+  if (old.length) { console.error(`These pages for AI assistants are older than the data: ${old.join(', ')}. Run: node tools/make_ai_pages.mjs`); process.exitCode = 1; }
+} else {
+  rmSync(new URL('ai', root), { recursive: true, force: true });
+  mkdirSync(new URL('ai', root));
+  for (const [name, text] of made) writeFileSync(new URL(name, root), text);
+}
