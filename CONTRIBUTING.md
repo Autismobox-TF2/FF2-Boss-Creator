@@ -28,6 +28,7 @@ These checks also run on every pull request. All of them have to pass. They need
 | --- | --- | --- |
 | Anything | `node tools/changelog.mjs --check $(git merge-base main HEAD)`, after a commit | A second |
 | A card, or a file in `data/` | `node tools/check_cards.mjs`, `node tools/check_tutorials.mjs`, `node tools/check_targets.mjs`, `node tools/check_sounds.mjs` and `node tools/check_demos.mjs` | Seconds |
+| A file in `data/` or `js/` | `node tools/check_export.mjs` | Seconds |
 | A tutorial or an example | `node tools/check_examples.mjs NAME`, with the name of the card | Seconds for one card |
 | Something in `js/`, `css/` or `index.html` | `node tools/check_site.mjs` | Minutes |
 
@@ -111,13 +112,13 @@ write this:
 > 2. Check if they make a good start, and change them if not.
 > 3. Run the command from above, and commit `tools/starts.json`. The check then passes.
 
-Start the title with `[Website]`, or with `[Docs]` when only documents change.
+Start the title with `[Website]`, also when only documents change.
 
 ## Working with agents
 
 Agents are welcome, under these rules. They apply to everyone.
 
-- **You are responsible** for what your agent submits. Read all of it and understand it before you ask for a review. Keep the pull request a draft until then.
+- **You are responsible** for what your agent submits. Read all of it and understand it before you ask for a review. A pull request from a fork stays a draft until then.
 - **Label it.** Anything an agent writes on GitHub starts with this line, below any comments at the top. Do not put the emoji in the title.
 
   > 🤖 Written by an agent. Not yet reviewed by a human.
