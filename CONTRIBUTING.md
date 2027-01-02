@@ -44,10 +44,12 @@ Add `--browser chromium` to use only one of the two browsers.
 
 **Passing checks don't prove that something is right.** Many faults get past them, such as a button that does nothing or a file that is missing from the export. So use everything that your change touches. They also can't see if a text is true, if a picture shows the right thing, or how something looks. Before you open the pull request:
 
-- Undo and redo your change, load the page again, and export a boss and open it again.
+- Use it several times in a row, in another order, and together with other cards. Undo and redo it, load the page again, and export a boss and open it again.
+- Put a new card under every trigger, on every ability and with every target that accepts it.
+- Play a new card for at least three rounds: use it more than once in a round, and see that nothing stays behind in the next one.
 - Look up what the engine really does before you write it in a card or a tutorial, and say in the pull request where you found it.
 - Choose an icon that exists in `icons.svg`.
-- Try a setting filled in, left empty and left out.
+- Try each setting filled in, left empty and left out, with a very low and a very high number, and together with the other settings of the card.
 - When you fix a bug that a check could have found, add it to a check.
 
 ### You test it yourself
@@ -71,14 +73,15 @@ Every pull request has a `## Proof` section, also one by the owner or an agent o
 | Every change | The output of the checks you ran, and the commit you ran them on |
 | A fix | The same steps without and with the change: a picture, a video or the output of a check that fails without it |
 | Something visitors see or do | A picture or video of the real page, without and with the change. Something new only needs the new picture |
-| A card, target or tutorial | A video from the game of a boss that you exported from your version of the site, and its config. Also a picture of the card in the list and its pop-up |
+| A card, target or tutorial that is new or works differently | A video from the game of a boss that you exported from your version of the site, and its config. Also a picture of the card in the list and its pop-up. For a better text on a card, only the picture |
 | What an export holds | The config before and after, and the part that changed |
 | A check or a tool | Its output when all is well, and its output with a mistake that you put in on purpose |
 | Only documents | The output of each command that you wrote down or changed. If there is none, say that only text changed |
 
 - **An issue about a fault has proof too**: a picture or video of it.
-- **Say which commit it shows.** When you change the code after that, test again and replace the proof.
+- **Say which commit it shows.** When you change the code after that, test again and replace the proof. Commits that only merge `main` in don't count.
 - **Use a picture when one moment shows it**, and a short video for movement or timing. No mock-ups, and no output that you typed or changed yourself. Cropping is fine.
+- **Recording is free** with [OBS](https://obsproject.com), or with the Snipping Tool of Windows 11. GitHub takes a video of at most 10 MB, as `.mp4`, `.mov` or `.webm`. Keep it under 20 seconds, or make the picture smaller.
 - **An agent can't record the game or judge how something looks?** Then the person it works for does that.
 - Use Saxton Hale or TF2's own models, not other models made by others. Leave out names and other personal details.
 - Upload the files with the text on GitHub. Do not commit them.
