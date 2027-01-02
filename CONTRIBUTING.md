@@ -22,7 +22,7 @@ Found a way to harm visitors or their files? Don't open an issue. Report it with
 
 There is nothing to build. Start the site with `npx http-server`, and use your change like a visitor would. Also export a boss, open it again, and see if it stayed the same.
 
-These checks also run on every pull request. All of them have to pass. They need Node.js, and version 22 works.
+These checks also run on every pull request. All of them have to pass. They need Node.js 22 or newer. With an older one they stop with an error such as `Named export not found`. On Windows, run the commands in Git Bash, which comes with [Git](https://git-scm.com).
 
 | You changed | Run | Takes |
 | --- | --- | --- |
@@ -58,9 +58,9 @@ Everyone who opens a pull request has tested it, on their own computer. No one e
 
 Everything you need is free: Node.js, the browsers, Team Fortress 2 and a TF2 server on your own computer. You only need the game for a new card, clip or tutorial:
 
-1. Set up a server with the steps in the [readme of the engine](https://github.com/Autismobox-TF2/Freak-Fortress-2-Overtime#installation). Add `-insecure` to its start command.
-2. Export the boss from your version of the site, and put it on the server.
-3. Join with TF2, play it, and record it. [tf2/cards/README.md](tf2/cards/README.md) says how a clip should look.
+1. Export the boss from your version of the site.
+2. Follow [Testing in the game](https://github.com/Autismobox-TF2/Freak-Fortress-2-Overtime/blob/main/docs/testing-in-game.md) in the engine's repository. It goes from nothing to a server with your boss, bots and a video.
+3. For the clip of a card, [tf2/cards/README.md](tf2/cards/README.md) says how it should look.
 
 Can't do that? Then open an issue with your idea, so someone else can make it. Never copy a clip of another card to get past the check.
 
@@ -81,7 +81,7 @@ Every pull request has a `## Proof` section, also one by the owner or an agent o
 - **An issue about a fault has proof too**: a picture or video of it.
 - **Say which commit it shows.** When you change the code after that, test again and replace the proof. Commits that only merge `main` in don't count.
 - **Use a picture when one moment shows it**, and a short video for movement or timing. No mock-ups, and no output that you typed or changed yourself. Cropping is fine.
-- **Recording is free** with [OBS](https://obsproject.com), or with the Snipping Tool of Windows 11. GitHub takes a video of at most 10 MB, as `.mp4`, `.mov` or `.webm`. Keep it under 20 seconds, or make the picture smaller.
+- **Recording is free** with [OBS](https://obsproject.com), or with the Snipping Tool of Windows 11. GitHub takes a video of at most 10 MB, as `.mp4`, `.mov` or `.webm`. [Testing in the game](https://github.com/Autismobox-TF2/Freak-Fortress-2-Overtime/blob/main/docs/testing-in-game.md) says how to keep it small and your name out of it.
 - **An agent can't record the game or judge how something looks?** Then the person it works for does that.
 - Use Saxton Hale or TF2's own models, not other models made by others. Leave out names and other personal details.
 - Upload the files with the text on GitHub. Do not commit them.
