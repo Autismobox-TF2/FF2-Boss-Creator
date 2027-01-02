@@ -73,7 +73,7 @@ jobs:
           ref: main
           fetch-depth: 0
           # A rule that protects main also stops this workflow, except when it pushes with a deploy key that the rule
-          # lets through. Without the key, it pushes as GitHub itself, like before
+          # lets through. That key needs "Allow write access". Without the key, it pushes as GitHub itself, like before
           ssh-key: ${{ secrets.CHANGELOG_KEY }}
 
       - name: Write the Changelog
