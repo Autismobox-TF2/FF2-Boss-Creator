@@ -71,7 +71,8 @@ export function parseKV(text) {
   return block(0);
 }
 
-const quote = s => '"' + String(s).replace(/"/g, '\\"').replace(/\r?\n/g, ' ') + '"';
+// SourceMod takes every \" for a quote inside the text, also after \\. So a text can't end with a \, and one before a quote becomes \\
+const quote = s => '"' + String(s).replace(/\\+$/, '').replace(/(\\*)"/g, (_, slashes) => slashes + (slashes.length % 2 ? '\\' : '') + '\\"').replace(/\r?\n/g, ' ') + '"';
 
 // A node may also be { comment: "text" } or { blank: true }, and may carry `note`, a comment behind the line.
 export function writeKV(nodes, depth = 0) {
