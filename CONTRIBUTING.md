@@ -41,11 +41,12 @@ export NODE_PATH=~/playwright/node_modules
 
 Add `--browser chromium` to use only one of the two browsers.
 
-**Passing checks don't prove that something is right.** They can't see if a text is true, if a picture shows the right thing, or how something looks. So:
+**Passing checks don't prove that something is right.** Many faults get past them, such as a button that does nothing or a file that is missing from the export. So use everything that your change touches. They also can't see if a text is true, if a picture shows the right thing, or how something looks. Before you open the pull request:
 
+- Undo and redo your change, load the page again, and export a boss and open it again.
 - Look up what the engine really does before you write it in a card or a tutorial, and say in the pull request where you found it.
 - Choose an icon that exists in `icons.svg`.
-- Test the config with a setting filled in, left empty and left out.
+- Try a setting filled in, left empty and left out.
 - When you fix a bug that a check could have found, add it to a check.
 
 ### When you can't make a clip or test on a server

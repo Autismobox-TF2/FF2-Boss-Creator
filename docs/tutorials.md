@@ -10,7 +10,7 @@ An add-on needs none. The site shows the example of the card that it is on, with
 
 Who and where can also be `"targets": [{ "who": "enemies", "around": "look", "distance": "400.0" }]`, with the settings of the engine's section for each card. `"target": "#1"` in a step is the first of them, and `settings` are then settings of that card.
 
-Write the name of a card as `{rage_freeze}` and of a setting as `{rage_freeze/duration}`. The site fills in what they are called now, so a tutorial stays right when a name changes.
+Write the name of a card as `{rage_freeze}`, of a target as `{least health}` without `target:`, and of a setting as `{rage_freeze/duration}`. The site fills in what they are called now, so a tutorial stays right when a name changes.
 
 - Show one use that someone would really put on a boss, as small as possible. Visitors can add it to their boss with one click, so it has to work without changes.
 - Show only what the card itself does. Another card is there only when the example doesn't work without it.

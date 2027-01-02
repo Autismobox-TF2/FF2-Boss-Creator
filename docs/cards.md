@@ -25,6 +25,9 @@ A **target** is one card too, whatever it picks. Common choices are `ready` in `
 2. `data/tutorials.json`: its tutorial.
 3. `tf2/cards/`: its clip, see `tf2/cards/README.md`. If you can't record one, see `CONTRIBUTING.md`.
 4. `changes/`: a line for the changelog.
+5. Run `node tools/make_ai_pages.mjs`, and commit what it changes.
+
+A ready-made target needs its own who, spot or order. The site can't tell two apart that only differ in a number, such as how many.
 
 `tools/atomic.json` lists the settings that only tune. A setting that is in neither list fails the check, so every new one gets looked at. When an ability always does two things and has no setting to turn one off, change the ability in the engine.
 
