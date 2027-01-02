@@ -1,0 +1,1 @@
+- Fixed: a text that ends with a backslash, such as `C:\hale\`, broke the exported boss

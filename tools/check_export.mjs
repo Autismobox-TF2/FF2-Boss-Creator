@@ -2,7 +2,8 @@
 // Makes random bosses and checks that their export does what the cards say. Without a browser, in a few seconds.
 // - Every connection runs exactly the cards behind it, and nothing else, whatever card it comes from
 // - With triggers inside triggers, the export is played like FF2R does, with waits, and compared with what the cards mean
-// - Both again after opening the exported file
+// - Every text that someone can type stays the same, and doesn't touch what comes after it
+// - The first two again after opening the exported file
 // The bosses are the same every time, so a fault stays until it is fixed. It names the number of the boss.
 //
 // Usage: node tools/check_export.mjs          with 1000 bosses of each kind
@@ -185,6 +186,27 @@ for (let n = 1; n <= BOSSES; n++) {
     if (wrong < 0) continue;
     fault(`${what} runs something else than its cards${wrong ? ' after opening the export' : ''}`, n, `after ${log.join(', ')}: should run [${want}] and runs [${got[wrong]}]`);
     break;
+  }
+}
+
+// ---------- Texts ----------
+
+// FF2R reads two backslashes as one, and so does this. It can't read one at the end, because SourceMod then misses the end of the text.
+// Everything else has to come out as it was typed
+for (const typed of ['C:\\hale\\', 'two \\\\', 'three \\\\\\', 'he says \\"boo\\"', '"', 'a "b" c', 'a // b', 'a /* b */ c', '{x}', '} {', '[$WIN32]', ' spaces ', '\\n two \\n lines', '100%', 'Ünï ☃', '¯\\_(ツ)_/¯']) {
+  const boss = start(1), b = make(one(actions)), plain = v => v?.replace(/\\\\/g, '\\').replace(/\\+$/, '');
+  for (const k of ['name', 'description_en', 'model']) boss.props[k] = typed;
+  b.values[MARK] = typed;
+  boss.scripts.find(s => s.trigger === '0').blocks = [b];
+  const text = written(boss, 1);
+  if (text == null) continue;
+  if (/\\"$/m.test(text)) fault('SourceMod misses the end of a text', typed);
+  for (const [when, file] of [['in the export', () => text], ['after opening the export', () => writeConfig(readConfig(text, 'random.cfg'))]]) {
+    checked++;
+    try {
+      const nodes = parseKV(file())[0].c, got = [...['name', 'description_en', 'model'].map(k => get(nodes, k)), get(find(nodes, partById(b.part).name)?.c, MARK), ...(find(nodes, 'fversion') ? [] : ['nothing after it'])];
+      if (got.some(v => plain(v) !== plain(typed))) fault(`a text changes ${when}`, typed, `became ${JSON.stringify(got)}`);
+    } catch (e) { fault(`a text breaks the boss ${when}`, typed, e.message.replace(/\s+/g, ' ')); }
   }
 }
 
