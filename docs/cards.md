@@ -19,7 +19,15 @@ A config can leave a setting out. The card then has to show what FF2 does, which
 
 An add-on that does nothing without another one goes in `needs`, so the card warns about it and adds the other one.
 
-A **target** is one card too, whatever it picks. Common choices are `ready` in `data/block-looks.json`: the title, the icon, the pop-up, and the settings of the `"targets"` section that it fills in. They show up on every ability that has the section by themselves. Add one there instead of a setting on the ability. Each needs a tutorial and a clip, as `target:` and its name.
+A **target** is one card too, whatever it picks. Common choices are `ready` in `data/block-looks.json`: the title, the icon, the pop-up, and the settings of the `"targets"` section that it fills in. They show up on every ability that has the section by themselves. Add one there instead of a setting on the ability. Each needs a tutorial and a clip, as `target:` and its name. For a new one you change these files. "The enemy with the least health", or `least health`, is a good one to copy:
+
+1. `data/block-looks.json`: the title, icon and settings in `ready`, and the text of the pop-up in `popup`, as `target:least health`. The icon is an `id` from `icons.svg`.
+2. `data/tutorials.json`: its tutorial.
+3. `tf2/cards/`: its clip, see `tf2/cards/README.md`.
+4. `changes/`: a line for the changelog.
+5. Run `node tools/make_ai_pages.mjs`, and commit what it changes.
+
+A ready-made target needs its own who, spot or order. The site can't tell two apart that only differ in a number, such as how many.
 
 `tools/atomic.json` lists the settings that only tune. A setting that is in neither list fails the check, so every new one gets looked at. When an ability always does two things and has no setting to turn one off, change the ability in the engine.
 
