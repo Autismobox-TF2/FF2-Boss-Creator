@@ -30,6 +30,8 @@ Want to fix an issue or implement a suggestion? Create a Pull Request (PR). Pull
 Please add a '##Proof:' section to your PRs, with before-and-after screenshots or videos where applicable, so we can see what changed. Always test your PRs.
 (Screenshots and videos should be uploaded to Github, do not commit them!)
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for all steps and rules.
+
 
 ## License
 

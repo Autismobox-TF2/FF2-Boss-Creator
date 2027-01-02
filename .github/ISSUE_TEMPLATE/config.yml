@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A bug in the game, or an idea for an ability
+    url: https://github.com/Autismobox-TF2/Freak-Fortress-2-Overtime/issues
+    about: The site only shows the abilities. They are made in the repository of Freak Fortress 2 Overtime.
+  - name: A security problem
+    url: https://github.com/Autismobox-TF2/FF2-Boss-Creator/security/advisories/new
+    about: Report it in private, not in an issue.

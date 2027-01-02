@@ -10,7 +10,7 @@ An add-on needs none. The site shows the example of the card that it is on, with
 
 Who and where can also be `"targets": [{ "who": "enemies", "around": "look", "distance": "400.0" }]`, with the settings of the engine's section for each card. `"target": "#1"` in a step is the first of them, and `settings` are then settings of that card.
 
-Write the name of a card as `{rage_freeze}` and of a setting as `{rage_freeze/duration}`. The site fills in what they are called now, so a tutorial stays right when a name changes.
+Write the name of a card as `{rage_freeze}`, of a target as `{least health}` without `target:`, and of a setting as `{rage_freeze/duration}`. The site fills in what they are called now, so a tutorial stays right when a name changes.
 
 - Show one use that someone would really put on a boss, as small as possible. Visitors can add it to their boss with one click, so it has to work without changes.
 - Show only what the card itself does. Another card is there only when the example doesn't work without it.
@@ -21,6 +21,6 @@ Write the name of a card as `{rage_freeze}` and of a setting as `{rage_freeze/du
 
 `node tools/check_tutorials.mjs` fails when a tutorial uses a card or setting that doesn't exist, when its example gives a warning, or when a card has none. `node tools/check_examples.mjs` opens the site in Chromium and Firefox, puts every card on a boss, presses "Add this example to my boss", and fails when the boss doesn't have the example afterwards, gets a warning, or opens differently after the export. Both run on every pull request, and take about two minutes together. Name a few cards behind the second one to only try those.
 
-Neither plays the example. Before you add one, put it on a boss on a server with the newest release of FF2, which is what visitors have, and see if it does what `result` says.
+Neither plays the example. Before you add one, put it on a boss on a server with the newest release of FF2, which is what visitors have, and see if it does what `result` says. If you don't have a server, see "When you can't make a clip or test on a server" in `CONTRIBUTING.md`.
 
 When the boss already has a card that only works once, the button replaces the card that the tutorial was opened from. When that doesn't make room, the tutorial says why there is no button.
