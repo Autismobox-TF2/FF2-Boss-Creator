@@ -1,0 +1,17 @@
+name: Scratch
+on:
+  push:
+    branches: [claude/site-checks-scratch]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx -y playwright@1.63.0 install-deps chromium firefox
+      - run: node tools/test_pr.mjs

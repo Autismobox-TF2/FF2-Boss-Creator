@@ -44,7 +44,7 @@ function store(text) { try { localStorage.setItem(KEY, text); } catch { /* the e
 function step(from, to) {
   if (!from.length) return;
   to.push(JSON.stringify(app.boss));
-  load(JSON.parse(from.pop()));
+  from.pop();
 }
 function load(boss) {
   app.boss = boss;
