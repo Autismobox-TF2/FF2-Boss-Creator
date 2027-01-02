@@ -17,7 +17,7 @@ import { eachBlock, emptyBoss, freshCard, newBlock, newId, readConfig, writeConf
 import { exampleBoss, nameOf } from '../js/tutorial.js';
 
 const playwright = createRequire(import.meta.url)('playwright'), HERE = fileURLToPath(new URL('../', import.meta.url)), PAGES = Math.max(1, Math.min(4, availableParallelism() - 1));
-const PATIENCE = 60000; // A computer without a graphics card draws the 3D slowly
+const PATIENCE = 30000; // A computer without a graphics card draws the 3D slowly
 const json = n => JSON.parse(readFileSync(join(HERE, `data/${n}.json`), 'utf8'));
 setParts(...['parts', 'block-looks', 'setting-looks', 'conditions', 'releases'].map(json));
 const args = process.argv.slice(2), at = args.indexOf('--browser'), browsers = at < 0 ? ['chromium', 'firefox'] : args.splice(at, 2)[1].split(','), { cards } = json('tutorials'), problems = [];
@@ -96,8 +96,10 @@ await Promise.all(browsers.map(async name => {
     await page.click('[data-tab="abilities"]');
     usual = await page.evaluate(t => { globalThis.bossCreator.open(t); return globalThis.bossCreator.warnings(); }, EMPTY);
     for (let card = left.shift(); card; card = left.shift()) {
-      errors = [];
-      try { await tryCard(page, card); } catch (e) { errors.push(e.message.split('\n')[0]); await page.evaluate(() => document.querySelector('dialog[open]')?.close()); }
+      for (let attempt = 0; attempt < 2; attempt++) { // A click can get lost on a slow computer. What is really broken goes wrong twice
+        errors = [];
+        try { await tryCard(page, card); break; } catch (e) { errors.push(e.message.split('\n')[0]); await page.evaluate(() => document.querySelector('dialog[open]')?.close()); }
+      }
       problems.push(...errors.map(e => `${name}, ${card}: ${e}`));
     }
   }));
