@@ -19,7 +19,7 @@ Fixes #
 
 ## Proof
 
-<!-- Required. The output of the checks and the commit, and what the table under "Proof" in CONTRIBUTING.md asks for your change -->
+<!-- Required. What `node tools/test_pr.mjs` prints at the end, and what the table under "Proof" in CONTRIBUTING.md asks for your change -->
 
 ## Tested
 

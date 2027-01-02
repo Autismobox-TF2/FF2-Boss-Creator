@@ -11,7 +11,7 @@ Abilities themselves are made in the [engine](https://github.com/Autismobox-TF2/
 3. **Fork this repository**, and make a branch from `main` for this one issue.
 4. **Make the smallest change that solves it.** Two bugs are two issues and two pull requests.
 5. **Add a file to `changes/`** if visitors can notice it, see [changes/README.md](changes/README.md).
-6. **Test it yourself**: run the checks from the table below, use your change in a browser, and keep the proof. See "Proof".
+6. **Test it yourself**: use your change in a browser, run `node tools/test_pr.mjs` after your last commit, and keep the proof. See "Proof".
 7. **Open a pull request to `main`** with the proof in it, and turn on "Allow edits by maintainers".
 8. **Wait for the checks and the review.** On your first pull request, the checks start only after a maintainer allows them.
 9. **Solve every remark of the review**, however small. Only the owner merges. After that, the site updates by itself.
@@ -22,7 +22,9 @@ Found a way to harm visitors or their files? Don't open an issue. Report it with
 
 There is nothing to build. Start the site with `npx http-server`, and use your change like a visitor would. Also export a boss, open it again, and see if it stayed the same.
 
-These checks also run on every pull request. All of them have to pass. They need Node.js, and version 22 works.
+**`node tools/test_pr.mjs` runs everything that GitHub runs on a pull request.** It is required for every pull request. It tests your last commit, and ends with the part for under "## Proof". It needs Node.js 22 or newer and Git, works on Windows, macOS and Linux, and installs the browsers itself. A check on the pull request fails when something in it failed, or when code changed after that commit. Then run it again.
+
+While you work, run only what belongs to your change:
 
 | You changed | Run | Takes |
 | --- | --- | --- |
@@ -68,7 +70,7 @@ Every pull request has a `## Proof` section, also one by the owner or an agent o
 
 | Your change | Proof |
 | --- | --- |
-| Every change | The output of the checks you ran, and the commit you ran them on |
+| Every change | What `node tools/test_pr.mjs` prints at the end: every test, its result and the commit |
 | A fix | The same steps without and with the change: a picture, a video or the output of a check that fails without it |
 | Something visitors see or do | A picture or video of the real page, without and with the change. Something new only needs the new picture |
 | A card, target or tutorial | A video from the game of a boss that you exported from your version of the site, and its config. Also a picture of the card in the list and its pop-up |
