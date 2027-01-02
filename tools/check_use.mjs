@@ -11,7 +11,7 @@ import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readMdl } from '../js/mdl.js';
 import { readZip, writeZip } from '../js/zip.js';
@@ -20,7 +20,7 @@ const playwright = createRequire(import.meta.url)('playwright'), HERE = fileURLT
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.webm': 'video/webm' };
 const problems = [], browsers = at < 0 ? ['chromium', 'firefox'] : process.argv[at + 1].split(',');
 const server = createServer((request, response) => {
-  const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)), file = join(HERE, path.endsWith('/') ? `${path}index.html` : path);
+  const path = posix.normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)), file = join(HERE, path.endsWith('/') ? `${path}index.html` : path);
   if (!file.startsWith(HERE) || !existsSync(file) || !statSync(file).isFile()) { response.writeHead(404).end(); return; }
   response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
   createReadStream(file).pipe(response);
@@ -32,15 +32,15 @@ const need = (right, text) => { if (!right) throw new Error(text); };
 const config = page => page.evaluate(() => globalThis.bossCreator.config());
 // What the page says now, as soon as it is right. Otherwise what it says after a while
 async function becomes(page, right, text) {
-  for (let n = 0; n < 50; n++) { if (right(await config(page))) return; await page.waitForTimeout(100); }
+  for (let n = 0; n < 200; n++) { if (right(await config(page))) return; await page.waitForTimeout(100); }
   throw new Error(text);
 }
 async function open(context, hash = '') {
   const page = await context.newPage();
-  page.setDefaultTimeout(20000);
+  page.setDefaultTimeout(90000);
   page.on('pageerror', e => problems.push(`An error on the page: ${e.message}`));
   await page.goto(address + hash);
-  await page.waitForFunction(() => document.querySelector('.fatal') || globalThis.bossCreator, null, { timeout: 60000 });
+  await page.waitForFunction(() => document.querySelector('.fatal') || globalThis.bossCreator, null, { timeout: 120000 });
   need(!await page.$('.fatal'), 'the site does not start');
   return page;
 }
@@ -53,7 +53,7 @@ const zipOf = async files => Buffer.from(await (await writeZip(files)).arrayBuff
 // The zip that the site makes, as another program sees it
 async function downloaded(page) {
   await tab(page, 'export');
-  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('#zip')]), file = join(tmpdir(), `check_use_${process.pid}.zip`);
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 120000 }), page.click('#zip')]), file = join(tmpdir(), `check_use_${process.pid}.zip`);
   await download.saveAs(file);
   const test = spawnSync('python3', ['-c', 'import sys, zipfile; bad = zipfile.ZipFile(sys.argv[1]).testzip(); sys.exit(bad and f"{bad} is damaged")', file], { encoding: 'utf8' });
   need(!test.status, `the zip doesn't open in another program: ${test.stderr.trim().split('\n').at(-1)}`);
@@ -139,7 +139,7 @@ const STEPS = {
   async 'a model from another program'(context) {
     const page = await open(context), cube = ['0 0 0', '1 0 0', '1 1 0', '0 1 0', '0 0 1', '1 0 1', '1 1 1', '0 1 1'].map(v => `v ${v}`).concat(['1 4 3 2', '5 6 7 8', '1 2 6 5', '2 3 7 6', '3 4 8 7', '4 1 5 8'].map(f => `f ${f}`)).join('\n');
     await page.setInputFiles('#picker', { name: 'crate.obj', mimeType: 'text/plain', buffer: bytes(cube) });
-    await page.waitForFunction(() => { const b = document.querySelector('#dialog .main'), e = document.querySelector('#dialog .error'); return (b && !b.disabled) || e; }, null, { timeout: 60000 });
+    await page.waitForFunction(() => { const b = document.querySelector('#dialog .main'), e = document.querySelector('#dialog .error'); return (b && !b.disabled) || e; }, null, { timeout: 120000 });
     need(!await page.$('#dialog .error'), `the model is not made: ${await page.$eval('#dialog .error', e => e.textContent).catch(() => '')}`);
     await page.click('#dialog .main');
     await becomes(page, t => /"model"\s+"models\/freak_fortress_2\/[^"]*crate\.mdl"/.test(t), 'the boss does not wear the model');

@@ -9,7 +9,7 @@
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { extname, join, normalize, resolve } from 'node:path';
+import { extname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const playwright = createRequire(import.meta.url)('playwright');
@@ -23,7 +23,7 @@ const problems = [];
 
 let folder = HERE, updated = new Date(Date.UTC(2026, 0, 1)), keep = {}, newer = null, pages = 0; // newer: what it says when the page asks for the time of the newest version, and how late
 const server = createServer((request, response) => {
-  let path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname));
+  let path = posix.normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname));
   if (path.endsWith('/')) path += 'index.html';
   const file = join(folder, path), type = extname(path);
   if (!file.startsWith(folder) || !existsSync(file) || !statSync(file).isFile()) { response.writeHead(404).end(); return; }
@@ -62,7 +62,7 @@ function watch(page, where, bare = true) {
   return add;
 }
 async function started(page) {
-  await page.waitForFunction(() => document.querySelector('.fatal') || globalThis.bossCreator, null, { timeout: 60000 });
+  await page.waitForFunction(() => document.querySelector('.fatal') || globalThis.bossCreator, null, { timeout: 120000 });
   const fatal = await page.evaluate(() => document.querySelector('.fatal')?.textContent);
   if (fatal) throw new Error(fatal);
 }
@@ -93,8 +93,8 @@ async function use(page, most = Infinity) {
   const find = page.locator('#find');
   await find.fill('super jump');
   const card = page.locator('#palette .piece:visible').first();
-  await card.hover({ timeout: 10000 });
-  await page.waitForFunction(() => document.querySelector('#tip video')?.currentTime > 0, null, { timeout: 10000 }).catch(() => { throw new Error('The pop-up of a card plays no clip'); });
+  await card.hover({ timeout: 40000 });
+  await page.waitForFunction(() => document.querySelector('#tip video')?.currentTime > 0, null, { timeout: 40000 }).catch(() => { throw new Error('The pop-up of a card plays no clip'); });
   await find.fill('');
   // The picture of a range. Without 3D, it never comes
   for (const block of await page.locator('#canvas .block .head').all()) {
@@ -121,6 +121,7 @@ for (const name of browsers) {
   await run('a first visit', async (context, where) => {
     as(HERE, 1, {});
     const page = await context.newPage();
+    page.setDefaultTimeout(120000); // A computer without a graphics card draws the 3D slowly
     watch(page, where);
     await page.goto(address);
     await use(page);
@@ -131,6 +132,7 @@ for (const name of browsers) {
   await run('a visit without 3D', async (context, where) => {
     as(HERE, 1, {});
     const page = await context.newPage();
+    page.setDefaultTimeout(120000); // A computer without a graphics card draws the 3D slowly
     watch(page, where);
     await page.goto(address);
     await started(page);
@@ -144,6 +146,7 @@ for (const name of browsers) {
     as(HERE, 1, {});
     newer = news;
     const page = await context.newPage();
+    page.setDefaultTimeout(120000); // A computer without a graphics card draws the 3D slowly
     pages = 0;
     watch(page, where);
     await page.goto(`${address}#config=${encodeURIComponent('"character"\n{\n"name" "Test"\n"fversion" "2"\n}')}`);
@@ -162,6 +165,7 @@ for (const name of browsers) {
     await run(what, async (context, where) => {
       as(before, 1, kept);
       const page = await context.newPage();
+      page.setDefaultTimeout(120000); // A computer without a graphics card draws the 3D slowly
       await page.goto(address);
       await started(page);
       await page.waitForLoadState('networkidle');
@@ -169,7 +173,7 @@ for (const name of browsers) {
       as(HERE, 2, kept);
       watch(page, where, false);
       await page.goto(address);
-      if (kept === all) await page.waitForFunction(() => new Date(document.lastModified).getUTCDate() === 2, null, { timeout: 20000 });
+      if (kept === all) await page.waitForFunction(() => new Date(document.lastModified).getUTCDate() === 2, null, { timeout: 60000 });
       await started(page);
       await page.waitForLoadState('networkidle');
     });

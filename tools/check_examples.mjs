@@ -9,13 +9,15 @@
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { extname, join, normalize } from 'node:path';
+import { availableParallelism } from 'node:os';
+import { extname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { partOf, parts, setParts } from '../js/parts.js';
 import { eachBlock, emptyBoss, freshCard, newBlock, newId, readConfig, writeConfig } from '../js/boss.js';
 import { exampleBoss, nameOf } from '../js/tutorial.js';
 
-const playwright = createRequire(import.meta.url)('playwright'), HERE = fileURLToPath(new URL('../', import.meta.url)), PAGES = 4;
+const playwright = createRequire(import.meta.url)('playwright'), HERE = fileURLToPath(new URL('../', import.meta.url)), PAGES = Math.max(1, Math.min(4, availableParallelism() - 1));
+const PATIENCE = 30000; // A computer without a graphics card draws the 3D slowly
 const json = n => JSON.parse(readFileSync(join(HERE, `data/${n}.json`), 'utf8'));
 setParts(...['parts', 'block-looks', 'setting-looks', 'conditions', 'releases'].map(json));
 const args = process.argv.slice(2), at = args.indexOf('--browser'), browsers = at < 0 ? ['chromium', 'firefox'] : args.splice(at, 2)[1].split(','), { cards } = json('tutorials'), problems = [];
@@ -24,7 +26,7 @@ const names = args.length ? args : Object.keys(cards);
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
 const server = createServer((request, response) => {
-  const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)), file = join(HERE, path.endsWith('/') ? `${path}index.html` : path);
+  const path = posix.normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)), file = join(HERE, path.endsWith('/') ? `${path}index.html` : path);
   if (!file.startsWith(HERE) || !existsSync(file) || !statSync(file).isFile()) { response.writeHead(404).end(); return; }
   response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
   createReadStream(file).pipe(response);
@@ -41,7 +43,7 @@ const inside = boss => {
 
 async function tryCard(page, card) {
   const config = () => page.evaluate(() => globalThis.bossCreator.config()), open = text => page.evaluate(t => globalThis.bossCreator.open(t), text);
-  const example = writeConfig(exampleBoss(cards[card])), [kind, value] = card.split(/:(.*)/), part = offered.find(p => nameOf(p) === card), click = (what, where = page) => where.locator(what).first().click({ timeout: 5000 });
+  const example = writeConfig(exampleBoss(cards[card])), [kind, value] = card.split(/:(.*)/), part = offered.find(p => nameOf(p) === card), click = (what, where = page) => where.locator(what).first().click({ timeout: PATIENCE });
   // First the card itself: out of the list, or for the ones that go in another card, on a boss that has it
   if (kind === 'target' || kind === 'chain') {
     await open(example);
@@ -55,12 +57,12 @@ async function tryCard(page, card) {
     await open(EMPTY);
     const name = part?.short ?? 'Play a sound';
     await page.fill('#find', name);
-    await page.locator('#palette .piece').filter({ has: page.getByText(name, { exact: true }) }).first().click({ timeout: 5000 });
+    await page.locator('#palette .piece').filter({ has: page.getByText(name, { exact: true }) }).first().click({ timeout: PATIENCE });
     await page.fill('#find', '');
   }
   const before = readConfig(await config());
   await click('#inspector button.tutorial');
-  const replaces = /^Replace/.test(await page.locator('#dialog button.main').first().textContent({ timeout: 5000 }));
+  const replaces = /^Replace/.test(await page.locator('#dialog button.main').first().textContent({ timeout: PATIENCE }));
   await click('#dialog button.main');
   const text = await config(), boss = readConfig(text);
   await open(text);
@@ -89,13 +91,15 @@ await Promise.all(browsers.map(async name => {
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error' && !/WebGL/i.test(m.text())) errors.push(m.text()); });
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
-    await page.waitForFunction(() => globalThis.bossCreator, null, { timeout: 30000, polling: 100 });
+    await page.waitForFunction(() => globalThis.bossCreator, null, { timeout: PATIENCE, polling: 100 });
     if (await page.isVisible('#hello-close')) await page.click('#hello-close');
     await page.click('[data-tab="abilities"]');
     usual = await page.evaluate(t => { globalThis.bossCreator.open(t); return globalThis.bossCreator.warnings(); }, EMPTY);
     for (let card = left.shift(); card; card = left.shift()) {
-      errors = [];
-      try { await tryCard(page, card); } catch (e) { errors.push(e.message.split('\n')[0]); await page.evaluate(() => document.querySelector('dialog[open]')?.close()); }
+      for (let attempt = 0; attempt < 2; attempt++) { // A click can get lost on a slow computer. What is really broken goes wrong twice
+        errors = [];
+        try { await tryCard(page, card); break; } catch (e) { errors.push(e.message.split('\n')[0]); await page.evaluate(() => document.querySelector('dialog[open]')?.close()); }
+      }
       problems.push(...errors.map(e => `${name}, ${card}: ${e}`));
     }
   }));

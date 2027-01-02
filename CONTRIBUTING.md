@@ -11,7 +11,7 @@ Abilities themselves are made in the [engine](https://github.com/Autismobox-TF2/
 3. **Fork this repository**, and make a branch from `main` for this one issue.
 4. **Make the smallest change that solves it.** Two bugs are two issues and two pull requests.
 5. **Add a file to `changes/`** if visitors can notice it, see [changes/README.md](changes/README.md).
-6. **Test it yourself**: run the checks from the table below, use your change in a browser, and keep the proof. See "Proof".
+6. **Test it yourself**: use your change in a browser, run `node tools/test_pr.mjs` after your last commit, and keep the proof. See "Proof".
 7. **Open a pull request to `main`** with the proof in it, and turn on "Allow edits by maintainers".
 8. **Wait for the checks and the review.** On your first pull request, the checks start only after a maintainer allows them.
 9. **Solve every remark of the review**, however small. Only the owner merges. After that, the site updates by itself.
@@ -22,7 +22,13 @@ Found a way to harm visitors or their files? Don't open an issue. Report it with
 
 There is nothing to build. Start the site with `npx http-server`, and use your change like a visitor would. Also export a boss, open it again, and see if it stayed the same.
 
-These checks also run on every pull request. All of them have to pass. They need Node.js, and version 22 works.
+**`node tools/test_pr.mjs` runs everything that GitHub runs on a pull request.** It is required for every pull request. It tests your last commit, and ends with the part for under "## Proof". It needs Node.js 22 or newer and Git, works on Windows, macOS and Linux, and installs the browsers itself, which takes 1 GB. It runs for about 20 minutes. "The site opens and exports" takes 13 of those and says nothing meanwhile, so it doesn't hang. A check on the pull request fails when something in it failed, or when code changed after that commit. Then run it again. That also goes for a merge with `main` that changed the same file as you.
+
+Don't the browsers start on your computer? The command that the script names only works on Ubuntu and Debian. Otherwise, let GitHub run it: open the Actions tab of your fork, allow workflows, choose "Everything" and start it on your branch. The proof is on the page of that run.
+
+The check only reads the text, so someone could type the result themselves, or change the checks in the same pull request. That's why GitHub runs the same tests again, and the review looks at every change in `tools/` and `.github/`.
+
+While you work, run only what belongs to your change. On Windows, run the commands in Git Bash, which comes with [Git](https://git-scm.com).
 
 | You changed | Run | Takes |
 | --- | --- | --- |
@@ -44,10 +50,12 @@ Add `--browser chromium` to use only one of the two browsers.
 
 **Passing checks don't prove that something is right.** Many faults get past them, such as a button that does nothing or a file that is missing from the export. So use everything that your change touches. They also can't see if a text is true, if a picture shows the right thing, or how something looks. Before you open the pull request:
 
-- Undo and redo your change, load the page again, and export a boss and open it again.
+- Use it several times in a row, in another order, and together with other cards. Undo and redo it, load the page again, and export a boss and open it again.
+- Try a new card once under each trigger and with each kind of target it accepts. Put a new target on three or four different abilities. The checks go through all the others.
+- Play a new card for at least three rounds: use it more than once in a round, and see that nothing stays behind in the next one. Also try it at a bad moment, such as when the boss or the target dies in the middle of it.
 - Look up what the engine really does before you write it in a card or a tutorial, and say in the pull request where you found it.
 - Choose an icon that exists in `icons.svg`.
-- Try a setting filled in, left empty and left out.
+- Try each setting filled in, left empty and left out, with a very low and a very high number, and together with the other settings of the card.
 - When you fix a bug that a check could have found, add it to a check.
 
 ### You test it yourself
@@ -56,9 +64,9 @@ Everyone who opens a pull request has tested it, on their own computer. No one e
 
 Everything you need is free: Node.js, the browsers, Team Fortress 2 and a TF2 server on your own computer. You only need the game for a new card, clip or tutorial:
 
-1. Set up a server with the steps in the [readme of the engine](https://github.com/Autismobox-TF2/Freak-Fortress-2-Overtime#installation). Add `-insecure` to its start command.
-2. Export the boss from your version of the site, and put it on the server.
-3. Join with TF2, play it, and record it. [tf2/cards/README.md](tf2/cards/README.md) says how a clip should look.
+1. Export the boss from your version of the site.
+2. Follow [Testing in the game](https://github.com/Autismobox-TF2/Freak-Fortress-2-Overtime/blob/main/docs/testing-in-game.md) in the engine's repository. It goes from nothing to a server with your boss, bots and a video.
+3. For the clip of a card, [tf2/cards/README.md](tf2/cards/README.md) says how it should look.
 
 Can't do that? Then open an issue with your idea, so someone else can make it. Never copy a clip of another card to get past the check.
 
@@ -68,17 +76,18 @@ Every pull request has a `## Proof` section, also one by the owner or an agent o
 
 | Your change | Proof |
 | --- | --- |
-| Every change | The output of the checks you ran, and the commit you ran them on |
+| Every change | What `node tools/test_pr.mjs` prints at the end: every test, its result and the commit |
 | A fix | The same steps without and with the change: a picture, a video or the output of a check that fails without it |
 | Something visitors see or do | A picture or video of the real page, without and with the change. Something new only needs the new picture |
-| A card, target or tutorial | A video from the game of a boss that you exported from your version of the site, and its config. Also a picture of the card in the list and its pop-up |
+| A card, target or tutorial that is new or works differently | A video from the game of a boss that you exported from your version of the site, and its config. Also a picture of the card in the list and its pop-up. For a better text on a card, only the picture |
 | What an export holds | The config before and after, and the part that changed |
 | A check or a tool | Its output when all is well, and its output with a mistake that you put in on purpose |
 | Only documents | The output of each command that you wrote down or changed. If there is none, say that only text changed |
 
 - **An issue about a fault has proof too**: a picture or video of it.
-- **Say which commit it shows.** When you change the code after that, test again and replace the proof.
+- **Say which commit it shows.** When you change the code after that, test again and replace the proof. Commits that only merge `main` in don't count.
 - **Use a picture when one moment shows it**, and a short video for movement or timing. No mock-ups, and no output that you typed or changed yourself. Cropping is fine.
+- **Recording is free** with [OBS](https://obsproject.com), or with the Snipping Tool of Windows 11. GitHub takes a video of at most 10 MB, as `.mp4`, `.mov` or `.webm`. [Testing in the game](https://github.com/Autismobox-TF2/Freak-Fortress-2-Overtime/blob/main/docs/testing-in-game.md) says how to keep it small and your name out of it.
 - **An agent can't record the game or judge how something looks?** Then the person it works for does that.
 - Use Saxton Hale or TF2's own models, not other models made by others. Leave out names and other personal details.
 - Upload the files with the text on GitHub. Do not commit them.

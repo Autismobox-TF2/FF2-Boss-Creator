@@ -1,0 +1,31 @@
+name: Everything
+
+# For who can't run tools/test_pr.mjs themselves, such as an agent in the cloud. Start it by hand on a branch.
+# The last lines of the step are for under "Proof" in the pull request
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  everything:
+    name: Everything that a pull request needs
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Install Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install What the Browsers Need
+        run: npx -y playwright@1.63.0 install-deps chromium firefox
+
+      - name: Run Every Test
+        run: node tools/test_pr.mjs "$RUNNER_TEMP/tests"
+
+      - name: Show the Proof
+        if: always()
+        run: cat "$RUNNER_TEMP/tests/proof.md" >> "$GITHUB_STEP_SUMMARY"
