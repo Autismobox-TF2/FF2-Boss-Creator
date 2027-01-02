@@ -23,7 +23,7 @@ A **target** is one card too, whatever it picks. Common choices are `ready` in `
 
 1. `data/block-looks.json`: the title, icon and settings in `ready`, and the text of the pop-up in `popup`, as `target:least health`. The icon is an `id` from `icons.svg`.
 2. `data/tutorials.json`: its tutorial.
-3. `tf2/cards/`: its clip, see `tf2/cards/README.md`. If you can't record one, see `CONTRIBUTING.md`.
+3. `tf2/cards/`: its clip, see `tf2/cards/README.md`.
 4. `changes/`: a line for the changelog.
 5. Run `node tools/make_ai_pages.mjs`, and commit what it changes.
 

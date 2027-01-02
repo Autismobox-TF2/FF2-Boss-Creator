@@ -19,8 +19,8 @@ Fixes #
 
 ## Proof
 
-<!-- Pictures or a video, without and with the change. Leave this part out if there is nothing to see -->
+<!-- Required. The output of the checks and the commit, and what the table under "Proof" in CONTRIBUTING.md asks for your change -->
 
 ## Tested
 
-<!-- What you ran and tried, and in which browser. Also say what you could not test, such as the clip or a server -->
+<!-- What you tried yourself, in which browser, and what happened -->
