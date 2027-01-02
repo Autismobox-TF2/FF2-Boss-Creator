@@ -29,7 +29,7 @@ if (title !== undefined && !TAGS.some(t => title.startsWith(`${t} `))) wrong.pus
 // Examples in code don't count, but a part with only code isn't empty
 const text = body.replace(/\r/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/^(```|~~~)[\s\S]*?^\1/gm, 'code').replace(/`[^`\n]*`/g, 'code');
 if (!/\b(fix(es|ed)?|close[sd]?|resolve[sd]?):?\s+(#|https:\/\/github\.com\/\S+\/issues\/)\d+/i.test(text)) wrong.push('The text has no "Fixes #" with the number of its issue');
-const parts = ['Why', 'What changed', 'What changes from now on', 'Tested'];
+const parts = ['Why', 'What changed', 'What changes from now on', 'Proof', 'Tested'];
 const sections = text.split(/^## +/m).slice(1).map(s => [s.split('\n')[0].trim().toLowerCase(), s.slice(s.indexOf('\n') + 1 || s.length).trim()]);
 let last = -1;
 for (const p of parts) {
