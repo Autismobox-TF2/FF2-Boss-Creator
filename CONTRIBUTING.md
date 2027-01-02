@@ -11,8 +11,8 @@ Abilities themselves are made in the [engine](https://github.com/Autismobox-TF2/
 3. **Fork this repository**, and make a branch from `main` for this one issue.
 4. **Make the smallest change that solves it.** Two bugs are two issues and two pull requests.
 5. **Add a file to `changes/`** if visitors can notice it, see [changes/README.md](changes/README.md).
-6. **Run the checks** from the table below, and look at your change in a browser.
-7. **Open a pull request to `main`**, and turn on "Allow edits by maintainers".
+6. **Test it yourself**: run the checks from the table below, use your change in a browser, and keep the proof. See "Proof".
+7. **Open a pull request to `main`** with the proof in it, and turn on "Allow edits by maintainers".
 8. **Wait for the checks and the review.** On your first pull request, the checks start only after a maintainer allows them.
 9. **Solve every remark of the review**, however small. Only the owner merges. After that, the site updates by itself.
 
@@ -50,23 +50,36 @@ Add `--browser chromium` to use only one of the two browsers.
 - Try a setting filled in, left empty and left out.
 - When you fix a bug that a check could have found, add it to a check.
 
-### When you can't make a clip or test on a server
+### You test it yourself
 
-Every new card needs a clip from the game, and every new tutorial has to be played on a server. Not everyone can do that. Then:
+Everyone who opens a pull request has tested it, on their own computer. No one else does that for you, and a pull request without proof isn't reviewed.
 
-1. Do everything else, and open the pull request as a draft. The check for clips fails, and that is fine for now.
-2. Say under "Tested" exactly what is missing.
-3. Ask a maintainer to make the clip or play the example. Nothing is merged before that is done.
+Everything you need is free: Node.js, the browsers, Team Fortress 2 and a TF2 server on your own computer. You only need the game for a new card, clip or tutorial:
 
-Never copy a clip of another card to get past the check.
+1. Set up a server with the steps in the [readme of the engine](https://github.com/Autismobox-TF2/Freak-Fortress-2-Overtime#installation). Add `-insecure` to its start command.
+2. Export the boss from your version of the site, and put it on the server.
+3. Join with TF2, play it, and record it. [tf2/cards/README.md](tf2/cards/README.md) says how a clip should look.
+
+Can't do that? Then open an issue with your idea, so someone else can make it. Never copy a clip of another card to get past the check.
 
 ## Proof
 
-Add a `## Proof` section to the issue and the pull request when there is something to see:
+Every pull request has a `## Proof` section, also one by the owner or an agent of the owner. "I tested it and it works" is not proof. Someone who reads it has to see that it works.
 
-- An issue shows the problem. A pull request shows the same moment without and with the change, with a label on each. Something new only needs the new picture.
-- Show the part that your change is about. For a new card, that is the card in the list and its pop-up, because on a boss the title can come from its settings.
-- Use a screenshot when one moment shows it, and a short video for movement or timing. Record the real page, no mock-ups. Cropping is fine.
+| Your change | Proof |
+| --- | --- |
+| Every change | The output of the checks you ran, and the commit you ran them on |
+| A fix | The same steps without and with the change: a picture, a video or the output of a check that fails without it |
+| Something visitors see or do | A picture or video of the real page, without and with the change. Something new only needs the new picture |
+| A card, target or tutorial | A video from the game of a boss that you exported from your version of the site, and its config. Also a picture of the card in the list and its pop-up |
+| What an export holds | The config before and after, and the part that changed |
+| A check or a tool | Its output when all is well, and its output with a mistake that you put in on purpose |
+| Only documents | The output of each command that you wrote down or changed. If there is none, say that only text changed |
+
+- **An issue about a fault has proof too**: a picture or video of it.
+- **Say which commit it shows.** When you change the code after that, test again and replace the proof.
+- **Use a picture when one moment shows it**, and a short video for movement or timing. No mock-ups, and no output that you typed or changed yourself. Cropping is fine.
+- **An agent can't record the game or judge how something looks?** Then the person it works for does that.
 - Use Saxton Hale or TF2's own models, not other models made by others. Leave out names and other personal details.
 - Upload the files with the text on GitHub. Do not commit them.
 
@@ -78,8 +91,10 @@ Write for someone who hasn't seen the issue or the code. They should understand 
 2. **`## Why`**: what goes wrong or is missing today, in one to three sentences.
 3. **`## What changed`**: numbered steps, one change each.
 4. **`## What changes from now on`**: what visitors or contributors do differently after the merge, as steps if there are several. If nobody has to do anything, say so.
-5. **`## Proof`**, if there is something to see.
+5. **`## Proof`**: see the table under "Proof".
 6. **`## Tested`**: how you checked it.
+
+Run `node tools/check_pr.mjs TEXT.md` on a file with your text before you open the pull request. It finds parts that are missing. A check on the pull request does the same, and runs again when you change the text.
 
 How to write them:
 
@@ -126,6 +141,7 @@ Agents are welcome, under these rules. They apply to everyone.
   Once you have read all of it, you change the line to:
 
   > 🤖 Written by an agent, but I (human) reviewed it before posting.
+- **Leave out links to a conversation with an AI, and "Generated by" lines**, in texts and in commits. Some tools add them by themselves, so look before you post.
 - **People talk to people.** Don't let a bot answer someone, argue about a review or hold a discussion for you.
 - **Say only what happened.** An agent writes "I didn't check this" when it didn't.
 - **Name yourself as co-author.** Each commit that an agent makes ends with the line `Co-authored-by: Your Name <ID+username@users.noreply.github.com>`, so GitHub lists you as a contributor too. Your own noreply address is in your [email settings](https://github.com/settings/emails). An agent that doesn't know it asks, and doesn't make one up.
@@ -141,6 +157,7 @@ Agents are welcome, under these rules. They apply to everyone.
 Someone other than the author reviews the code of every pull request. That can be a person or another agent. The owner then decides about the merge.
 
 - **Read the whole change before you run it**, also changes in `tools/` and `.github/`.
+- **Look at the proof first.** Is it all there, does it show this change, and is it about the newest code? If not, ask for it, and say **Changes requested**.
 - **Judge the code**, not only the text of the pull request. Open and export a few bosses with and without the change, and compare them. Old bosses must stay the same.
 - **Check what no script can**: if the texts are true and clear, if the clip shows what the card does, and if the pictures under "Proof" are about this change.
 - **Leave one comment with the result.** It says **Approved** or **Changes requested**, and names the commit. For each fault, say where it is, what goes wrong and how to fix it.

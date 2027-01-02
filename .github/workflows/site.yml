@@ -8,6 +8,7 @@ permissions:
 
 jobs:
   check:
+    name: The site opens and exports
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -41,6 +42,7 @@ jobs:
           node tools/check_site.mjs --before "$RUNNER_TEMP/before"
 
   examples:
+    name: Examples of tutorials
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -58,6 +60,7 @@ jobs:
         run: node tools/check_examples.mjs
 
   use:
+    name: The site works for a visitor
     runs-on: ubuntu-latest
     timeout-minutes: 20
 

@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   check:
+    name: Line for the changelog
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
 
@@ -25,6 +26,7 @@ jobs:
 
   # GitHub Pages refuses links to other files, and sites over 1 GB
   pack:
+    name: The site can be published
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
 
@@ -46,8 +48,9 @@ jobs:
             exit 1
           fi
 
+  # With a deploy key, the changelog's own push starts this again. That one has nothing to do
   publish:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !startsWith(github.event.head_commit.message, 'Changelog of version')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -69,6 +72,9 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          # A rule that protects main also stops this workflow, except when it pushes with a deploy key that the rule
+          # lets through. That key needs "Allow write access". Without the key, it pushes as GitHub itself, like before
+          ssh-key: ${{ secrets.CHANGELOG_KEY }}
 
       - name: Write the Changelog
         run: |

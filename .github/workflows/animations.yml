@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   check:
+    name: Cards and clips
     runs-on: ubuntu-latest
 
     steps:
