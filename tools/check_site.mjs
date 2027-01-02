@@ -9,7 +9,7 @@
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { extname, join, normalize, resolve } from 'node:path';
+import { extname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const playwright = createRequire(import.meta.url)('playwright');
@@ -23,7 +23,7 @@ const problems = [];
 
 let folder = HERE, updated = new Date(Date.UTC(2026, 0, 1)), keep = {}, newer = null, pages = 0; // newer: what it says when the page asks for the time of the newest version, and how late
 const server = createServer((request, response) => {
-  let path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname));
+  let path = posix.normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname));
   if (path.endsWith('/')) path += 'index.html';
   const file = join(folder, path), type = extname(path);
   if (!file.startsWith(folder) || !existsSync(file) || !statSync(file).isFile()) { response.writeHead(404).end(); return; }

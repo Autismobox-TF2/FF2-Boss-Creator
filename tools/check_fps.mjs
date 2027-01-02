@@ -9,7 +9,7 @@
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { extname, join, normalize, resolve } from 'node:path';
+import { extname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const playwright = createRequire(import.meta.url)('playwright');
@@ -23,7 +23,7 @@ const problems = [];
 
 async function serve(folder) {
   const server = createServer((request, response) => {
-    const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)), file = join(folder, path.endsWith('/') ? `${path}index.html` : path);
+    const path = posix.normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)), file = join(folder, path.endsWith('/') ? `${path}index.html` : path);
     if (!file.startsWith(folder) || !existsSync(file) || !statSync(file).isFile()) { response.writeHead(404).end(); return; }
     response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
     if (request.method === 'HEAD') response.end(); else createReadStream(file).pipe(response);

@@ -9,7 +9,7 @@
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { partOf, parts, setParts } from '../js/parts.js';
 import { eachBlock, emptyBoss, freshCard, newBlock, newId, readConfig, writeConfig } from '../js/boss.js';
@@ -24,7 +24,7 @@ const names = args.length ? args : Object.keys(cards);
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
 const server = createServer((request, response) => {
-  const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)), file = join(HERE, path.endsWith('/') ? `${path}index.html` : path);
+  const path = posix.normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)), file = join(HERE, path.endsWith('/') ? `${path}index.html` : path);
   if (!file.startsWith(HERE) || !existsSync(file) || !statSync(file).isFile()) { response.writeHead(404).end(); return; }
   response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
   createReadStream(file).pipe(response);

@@ -91,8 +91,8 @@ function run() {
   const copy = join(folder, 'commit'), before = join(folder, 'before'), rows = [], failed = [];
   const clean = () => { for (const path of [copy, before]) { git(['worktree', 'remove', '--force', path], ROOT, true); rmSync(path, { recursive: true, force: true }); } git(['worktree', 'prune'], ROOT, true); };
   clean();
-  git(['worktree', 'add', '--detach', copy, commit]);
-  git(['worktree', 'add', '--detach', before, base]);
+  git(['-c', 'core.autocrlf=false', 'worktree', 'add', '--detach', copy, commit]);
+  git(['-c', 'core.autocrlf=false', 'worktree', 'add', '--detach', before, base]);
   const time = ms => ms < 1e5 ? `${Math.round(ms / 1e3)} s` : `${Math.round(ms / 6e4)} min`;
   process.on('SIGINT', () => { clean(); process.exit(1); });
   for (const [name, commands] of Object.entries(TESTS)) {
