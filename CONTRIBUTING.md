@@ -22,7 +22,11 @@ Found a way to harm visitors or their files? Don't open an issue. Report it with
 
 There is nothing to build. Start the site with `npx http-server`, and use your change like a visitor would. Also export a boss, open it again, and see if it stayed the same.
 
-**`node tools/test_pr.mjs` runs everything that GitHub runs on a pull request.** It is required for every pull request. It tests your last commit, and ends with the part for under "## Proof". It needs Node.js 22 or newer and Git, works on Windows, macOS and Linux, and installs the browsers itself. A check on the pull request fails when something in it failed, or when code changed after that commit. Then run it again.
+**`node tools/test_pr.mjs` runs everything that GitHub runs on a pull request.** It is required for every pull request. It tests your last commit, and ends with the part for under "## Proof". It needs Node.js 22 or newer and Git, works on Windows, macOS and Linux, and installs the browsers itself, which takes 1 GB. It runs for about 20 minutes. "The site opens and exports" takes 13 of those and says nothing meanwhile, so it doesn't hang. A check on the pull request fails when something in it failed, or when code changed after that commit. Then run it again. That also goes for a merge with `main` that changed the same file as you.
+
+Don't the browsers start on your computer? The command that the script names only works on Ubuntu and Debian. Otherwise, let GitHub run it: open the Actions tab of your fork, allow workflows, choose "Everything" and start it on your branch. The proof is on the page of that run.
+
+The check only reads the text, so someone could type the result themselves, or change the checks in the same pull request. That's why GitHub runs the same tests again, and the review looks at every change in `tools/` and `.github/`.
 
 While you work, run only what belongs to your change. On Windows, run the commands in Git Bash, which comes with [Git](https://git-scm.com).
 

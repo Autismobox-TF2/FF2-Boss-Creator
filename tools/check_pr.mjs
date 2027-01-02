@@ -48,15 +48,20 @@ await (async () => {
   const rows = Object.fromEntries([...proof.matchAll(/^\| ([^|]+?) \| ([^|]+?) \|/gm)].map(m => [m[1], m[2]]));
   for (const name of [...Object.keys(TESTS), TEXT]) {
     if (!rows[name]) wrong.push(`The output of tools/test_pr.mjs has no result of "${name}"`);
-    else if (!['passed', 'only on GitHub'].includes(rows[name])) wrong.push(`"${name}" didn't pass in the output of tools/test_pr.mjs`);
+    else if (rows[name] !== (name === TEXT ? 'only on GitHub' : 'passed')) wrong.push(`"${name}" didn't pass in the output of tools/test_pr.mjs`);
   }
   if (!head) return;
   if (!commits.some(c => c.sha === commit)) return wrong.push(`tools/test_pr.mjs ran on commit ${commit.slice(0, 7)}, which isn't in this pull request`);
-  // Merging main changes nothing of the pull request itself, and documents don't change what was tested
+  // Documents don't change what was tested. A merge may only bring what the other branch changed: a file that both changed,
+  // or that changed by hand, is new
+  const code = files => new Map(files.filter(f => !/\.md$/.test(f.filename)).map(f => [f.filename, f.status === 'removed' ? 'gone' : f.sha]));
   const later = new Set((await ask(`compare/${commit}...${head}`)).commits.map(c => c.sha));
-  for (const c of commits.filter(c => later.has(c.sha) && c.parents.length < 2)) {
-    const code = (await ask(`commits/${c.sha}`)).files.find(f => !/\.md$/.test(f.filename));
-    if (code) wrong.push(`Commit ${c.sha.slice(0, 7)} changed ${code.filename} after tools/test_pr.mjs ran. Run it again, and replace its output`);
+  for (const c of commits.filter(c => later.has(c.sha))) {
+    const files = [], [ours, theirs] = c.parents.map(p => p.sha);
+    for (let page = 1, got; page === 1 || got.length === 100; page++) files.push(...(got = (await ask(`commits/${c.sha}?per_page=100&page=${page}`)).files));
+    const here = code(files), there = theirs ? code((await ask(`compare/${ours}...${theirs}`)).files) : new Map();
+    const file = [...here.keys(), ...there.keys()].find(f => here.get(f) !== there.get(f));
+    if (file) wrong.push(`Commit ${c.sha.slice(0, 7)} changed ${file} after tools/test_pr.mjs ran. Run it again, and replace its output`);
   }
 })();
 
