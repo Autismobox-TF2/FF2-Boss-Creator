@@ -47,6 +47,7 @@ Every card has one: cards of abilities, each card of an ability that is split, c
 
 ## Start values
 
+- They come from the example in the engine's list, which isn't always a good start. See in the engine's code what each one does, and give another one in `data/setting-looks.json` if needed. Then run `node tools/check_cards.mjs --seen NAME`, which puts them in `tools/starts.json`. The check fails for values that nobody looked at. *
 - A new card does something useful right away, with values that fit a normal round.
 - No sound that the card isn't about. Add a start value of `""` in `data/setting-looks.json`. The exceptions, with the reason, are in `tools/check_cards.mjs`. *
 - This only changes new cards. A boss that is opened keeps what its config says, also when it leaves a setting out.

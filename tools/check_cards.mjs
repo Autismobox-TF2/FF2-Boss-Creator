@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Checks the points of docs/cards.md that a script can see, for every card that people can add. Runs on every pull request.
 // Usage: node tools/check_cards.mjs    With --list it prints every card with its settings, to read them all.
-import { readFileSync } from 'node:fs';
+//        node tools/check_cards.mjs --seen rage_dice special_mobility:1
+//          says that you looked at what a new card of these starts with. Without names, it is about all of them
+import { readFileSync, writeFileSync } from 'node:fs';
 import { apply, cardsIn, offered, putCard, settingsIn, takeCard } from '../js/targets.js';
 import { MOST_SHOWN, partOf, parts, setParts, shownSettings, splitSettings } from '../js/parts.js';
 import { check, eachBlock, emptyBoss, freshCard, newBlock, writeConfig } from '../js/boss.js';
@@ -103,5 +105,23 @@ for (const p of cards) {
   if (about() !== 0) wrong.push('uses for the right button still give a warning');
 }
 for (const key of Object.keys(looks.main)) { const [name, value] = key.split(':'), p = parts.list.find(x => x.name === name); if (!p || (value && !p.variants?.some(v => v.value === value))) wrong.push(`"main" has "${key}", which is not a card`); }
+// What a new card starts with comes from the example in the engine's list, which isn't always a good start: it once gave every new boss a third
+// person view. tools/starts.json has the values that someone looked at, so a new card or another example in the engine needs a look
+{
+  const at = process.argv.indexOf('--seen'), names = process.argv.slice(at + 1), file = new URL('tools/starts.json', root), starts = JSON.parse(readFileSync(file, 'utf8')), now = {};
+  for (const p of cards) { const b = newBlock(p); now[`${p.name}${p.preset ? `:${p.short}` : p.value ? `:${p.value}` : ''}`] = { ...b.values, ...Object.fromEntries(Object.entries(b.items?.[0]?.values ?? {}).map(([k, v]) => [`1.${k}`, v])) }; }
+  if (at >= 0) {
+    for (const n of names) if (!now[n]) wrong.push(`There is no card "${n}"`);
+    for (const card of names.length ? names : Object.keys(now)) if (now[card]) starts[card] = now[card];
+    for (const card of Object.keys(starts)) if (!now[card]) delete starts[card];
+    writeFileSync(file, `{\n${Object.keys(starts).sort().map(k => `  ${JSON.stringify(k)}: ${JSON.stringify(starts[k])}`).join(',\n')}\n}\n`);
+  }
+  for (const [card, values] of Object.entries(now)) {
+    const was = starts[card], say = v => (v == null ? 'nothing' : `"${v}"`);
+    const other = [...new Set([...Object.keys(was ?? {}), ...Object.keys(values)])].filter(k => was?.[k] !== values[k]).map(k => (was ? `"${k}" ${say(was[k])} became ${say(values[k])}` : `"${k}" ${say(values[k])}`));
+    if (!was || other.length) wrong.push(`${card}: ${was ? 'a new card starts with something else' : 'is new, and starts with'}: ${other.join(', ') || 'no values'}. See in the engine's code if that is a good start. If not, give another one in data/setting-looks.json. Then run: node tools/check_cards.mjs --seen "${card}"`);
+  }
+  for (const card of Object.keys(starts)) if (!now[card]) wrong.push(`tools/starts.json has "${card}", which is not a card. Run: node tools/check_cards.mjs --seen with the name of the card that took its place`);
+}
 console.log(wrong.length ? `${wrong.join('\n')}\n\n${wrong.length} of ${cards.length} cards need another look, see docs/cards.md` : `All ${cards.length} cards are fine, and "Solve" worked ${solved} times`);
 process.exit(wrong.length ? 1 : 0);
