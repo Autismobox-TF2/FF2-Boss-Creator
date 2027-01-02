@@ -20,6 +20,9 @@ jobs:
       - name: Check the Sounds of an Export
         run: node tools/check_sounds.mjs
 
+      - name: Check the Connections of an Export
+        run: node tools/check_export.mjs
+
       - name: Install the Browsers
         run: |
           npm install --prefix "$RUNNER_TEMP/playwright" playwright@1.63.0

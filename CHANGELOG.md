@@ -2,7 +2,7 @@
 
 Every day with an update of the [FF2:OT Boss Creator](https://bosscreator.autismobox.com/) is one version.
 
-<!-- Up to 008ce685793d3e1fc5a7997ec3b75ab0b1e40e7d. Written automatically from the files in changes/, see changes/README.md -->
+<!-- Up to aa8fcd236cef352d918ea4399d70918933c45164. Written automatically from the files in changes/, see changes/README.md -->
 
 ## Version 1.2027.01.01
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Opens the site in real browsers and fails on any error: in the console, in a script, or a file that doesn't load. Also when a
-// browser still has files of the version before, as happens right after an update. Runs on GitHub for every pull request
+// browser still has files of the version before, as happens right after an update, and when it refuses to show 3D. Runs on GitHub for every pull request
 //
 // Usage: node tools/check_site.mjs                       with Chromium and Firefox
 //        node tools/check_site.mjs --browser firefox     with one of them
@@ -66,16 +66,16 @@ async function started(page) {
   const fatal = await page.evaluate(() => document.querySelector('.fatal')?.textContent);
   if (fatal) throw new Error(fatal);
 }
-async function use(page) {
+async function use(page, most = Infinity) {
   await started(page);
   const tabs = await page.$$eval('[data-tab]', l => l.map(b => b.dataset.tab));
   const visit = async () => { for (const t of tabs) { await page.click(`[data-tab="${t}"]`); await page.waitForTimeout(300); } await page.click('[data-tab="boss"]'); };
   await visit();
   if (await page.isVisible('#version')) { await page.click('#version'); await page.click('#dialog .x'); }
   await page.click('#hello-close').catch(() => {});
-  // Every boss of New
+  // Every boss of New, or only the first ones
   await page.click('#new');
-  const choices = await page.locator('#dialog .choice').count();
+  const choices = Math.min(most, await page.locator('#dialog .choice').count());
   await page.keyboard.press('Escape');
   for (let n = 0; n < choices; n++) {
     await page.click('#new');
@@ -110,8 +110,8 @@ async function use(page) {
 
 for (const name of browsers) {
   const browser = await playwright[name].launch();
-  const run = async (what, steps) => {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } }), count = problems.length;
+  const run = async (what, steps, from = browser) => {
+    const context = await from.newContext({ viewport: { width: 1280, height: 900 } }), count = problems.length;
     try { await steps(context, `${name}, ${what}`); } catch (e) { problems.push(`${name}, ${what}: ${e.message}`); }
     await context.close();
     console.log(`${problems.length > count ? 'FAILED' : 'ok'}: ${name}, ${what}`);
@@ -125,6 +125,19 @@ for (const name of browsers) {
     await page.goto(address);
     await use(page);
   });
+
+  // Some browsers refuse WebGL, such as without a graphics driver. The site says so, and everything but the 3D works
+  const flat = await playwright[name].launch(name === 'firefox' ? { firefoxUserPrefs: { 'webgl.disabled': true } } : { args: ['--disable-3d-apis'] });
+  await run('a visit without 3D', async (context, where) => {
+    as(HERE, 1, {});
+    const page = await context.newPage();
+    watch(page, where);
+    await page.goto(address);
+    await started(page);
+    if (!await page.isVisible('.nogl')) throw new Error('the site does not say that the browser can\'t show 3D');
+    await use(page, 1);
+  }, flat);
+  await flat.close();
 
   // Someone opens a boss from a link, and hears about a newer version while the site asks whether to open it
   for (const [what, news] of [['a link while an update comes in', { by: 600, after: 4 }], ['a server with a slightly other time', { by: 5, after: 0 }]]) await run(what, async (context, where) => {
