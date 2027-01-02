@@ -74,6 +74,48 @@ Every pull request solves an issue. Test it, and add a `## Proof` section to its
 
 If an agent makes your commits, each one ends with the line `Co-authored-by: Your Name <ID+username@users.noreply.github.com>`, so GitHub lists you as a contributor too. Your own noreply address is in your [email settings](https://github.com/settings/emails).
 
+### Text of a pull request
+
+Write for someone who hasn't seen the issue or the code. They should understand on the first read what changes and what it means for them. Use these parts, in this order:
+
+1. The 🤖 line if an agent wrote it, then `Fixes #number`, and the pull requests that have to be merged first.
+2. **`## Why`**: what goes wrong or is missing today, in one to three sentences.
+3. **`## What changed`**: numbered steps, one change each.
+4. **`## What changes from now on`**: what visitors or contributors do differently after the merge, as steps if there are several. If nobody has to do anything, say so.
+5. **`## Proof`**, if there is something to see.
+6. **`## Tested`**: how you checked it.
+
+How to write them:
+
+- **Say what it was and what it is now.** "It now prints every description that changed", not only "prints descriptions".
+- **Start with what someone notices or does.** Explain the name of a file, script or setting the first time, and leave out details of the code that nobody needs to judge the change.
+- **One change per step, in short sentences.** Put steps that someone follows in the order they do them.
+- **Say it when somebody has to do nothing.** That is an answer too.
+- **Read it once more as someone new to it.** If you have to read a sentence twice, rewrite it.
+
+For example, instead of this:
+
+> - `check_cards` fails for a new card until someone looked at the values that it starts with. `--seen NAME` says that they are good, and puts them in `tools/starts.json`
+
+write this:
+
+> ## Why
+>
+> A new card starts with example values, and nobody had to check those. Once, that gave every new boss a third person view.
+>
+> ## What changed
+>
+> 1. **`tools/check_cards.mjs` now also checks start values.** It fails when a card is new, and names its values.
+> 2. **You approve them with `node tools/check_cards.mjs --seen NAME`.** They are saved in the new file `tools/starts.json`.
+>
+> ## What changes from now on
+>
+> In most pull requests, nothing. When yours adds a card:
+>
+> 1. The check fails and lists the start values.
+> 2. Check if they make a good start, and change them if not.
+> 3. Run the command from above, and commit `tools/starts.json`. The check then passes.
+
 ## Changelog
 
 Every day with an update of the site is one version, called after its date, such as 1.2026.12.28. All updates of that day are in it, and a day without an update has none. The site shows `CHANGELOG.md` behind the version number at the top, and every version is a [release](https://github.com/Autismobox-TF2/FF2-Boss-Creator/releases) too.
