@@ -28,11 +28,11 @@ These checks also run on every pull request. All of them have to pass. They need
 | --- | --- | --- |
 | Anything | `node tools/changelog.mjs --check $(git merge-base main HEAD)`, after a commit | A second |
 | A card, or a file in `data/` | `node tools/check_cards.mjs`, `node tools/check_tutorials.mjs`, `node tools/check_targets.mjs`, `node tools/check_sounds.mjs` and `node tools/check_demos.mjs` | Seconds |
-| A file in `data/` or `js/` | `node tools/check_export.mjs` | Seconds |
+| A file in `data/` or `js/` | `node tools/check_export.mjs`, `node tools/check_known.mjs` and `node tools/check_data.mjs` | Seconds |
 | A tutorial or an example | `node tools/check_examples.mjs NAME`, with the name of the card | Seconds for one card |
-| Something in `js/`, `css/` or `index.html` | `node tools/check_site.mjs` | Minutes |
+| Something in `js/`, `css/` or `index.html` | `node tools/check_use.mjs` and `node tools/check_site.mjs` | Minutes |
 
-The last two open real browsers with Playwright. Install it outside this folder, so that its files don't end up in your commit:
+The last three open real browsers with Playwright. Install it outside this folder, so that its files don't end up in your commit:
 
 ```
 npm install --prefix ~/playwright playwright
