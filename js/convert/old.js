@@ -895,6 +895,8 @@ function spellMenu({ c }, waiting, boss, sounds) {
   return [part('special_spell_menu', { slot: '0', tickrate: a.num('tick', '0.1'), weapon: a.num('weapon', '-1'), limit: +a.num('random') > 0 ? a.num('random') : '-1', refresh: String(parseInt(a.text('refresh')) || 0), jarate: a.num('jarate', '10'), manas: manas.map(([m, x]) => ({ k: String(40 + m), c: x })), spells })];
 }
 
+// The names that have a function, for tools/check_known.mjs
+export const oldAbilities = () => Object.keys(ABILITIES);
 // Gives null for a config that is made for Overtime already. lost has [ability, plugin] of what has no card, and left has
 // [ability, [[setting, value]]] of what a card can't do
 export function fromOld(text) {
