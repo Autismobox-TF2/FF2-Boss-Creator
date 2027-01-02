@@ -1,0 +1,25 @@
+name: Pull request
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  text:
+    name: Text of the pull request
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+
+      - name: Check the Title, the Text and the Commits
+        run: node tools/check_pr.mjs ${{ github.event.pull_request.number }}
+        env:
+          GH_TOKEN: ${{ github.token }}
